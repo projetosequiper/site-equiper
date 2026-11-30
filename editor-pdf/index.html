@@ -616,7 +616,7 @@ kbd { display: inline-block; min-width: 20px; padding: 1px 6px; border: 1px soli
           <div class="tb-cell wide"><small>Programa</small><b>Editor de PDF</b></div>
           <div class="tb-cell wide"><small>Empresa</small><b>Equiper Engenharia</b></div>
           <div class="tb-cell"><small>Uso</small><b>Interno</b></div>
-          <div class="tb-cell"><small>Versão</small><b>2.2</b></div>
+          <div class="tb-cell"><small>Versão</small><b>2.3</b></div>
           <div class="tb-cell"><small>Folha</small><b>01/01</b></div>
         </div>
       </div>
@@ -2153,8 +2153,8 @@ if (typeof module !== "undefined" && module.exports) module.exports = { createEn
 })();
 </script>
 <script type="module">
-const APP_VERSION = "2.2";
-const APP_BUILD = "2026-11-30 10:51";
+const APP_VERSION = "2.3";
+const APP_BUILD = "2026-11-30 11:24";
 const MUPDF_VERSION = "1.28.1";
 // ===== 00_util.js =====
 /*
@@ -5342,7 +5342,7 @@ async function pickAndOpen() {
     let hs;
     try { hs = await window.showOpenFilePicker({ types: PDF_TYPES, id: "eqp-abrir", multiple: true }); }
     catch (e) { if (e && e.name === "AbortError") return false; hs = null; }
-    if (hs && hs.length) { let any = false; for (const h of hs) any = (await openHandle(h)) || any; return any; }
+    if (hs && hs.length) return (await Promise.all(hs.map((h) => openHandle(h)))).some(Boolean);
   }
   return new Promise((resolve) => {
     const input = $("fileInput");
@@ -5350,28 +5350,61 @@ async function pickAndOpen() {
       input.removeEventListener("change", onChange);
       const files = [...(input.files || [])];
       input.value = "";
-      let any = false;
-      for (const f of files) any = (await openFile(f, null)) || any;
-      resolve(any);
+      resolve((await Promise.all(files.map((f) => openFile(f, null)))).some(Boolean));
     };
     input.addEventListener("change", onChange);
     input.click();
   });
 }
 
-async function openHandle(h) {
-  let f;
-  try {
-    if (h.queryPermission && (await h.queryPermission({ mode: "read" })) !== "granted" && (await h.requestPermission({ mode: "read" })) !== "granted") {
-      toast("Sem permissão para ler o arquivo.", { kind: "warn" }); return false;
-    }
-    f = await h.getFile();
-  } catch (e) { toast("O arquivo não foi encontrado. Ele pode ter sido movido ou apagado.", { kind: "warn" }); return false; }
-  return openFile(f, h);
+function openHandle(h) {
+  return enqueueOpen(h.name || "arquivo", async () => {
+    let f;
+    try {
+      if (h.queryPermission && (await h.queryPermission({ mode: "read" })) !== "granted" && (await h.requestPermission({ mode: "read" })) !== "granted") {
+        toast(`Sem permissão para ler “${h.name}”.`, { kind: "warn" }); return false;
+      }
+      f = await h.getFile();
+    } catch (e) { toast(`“${h.name}” não foi encontrado. Ele pode ter sido movido ou apagado.`, { kind: "warn" }); return false; }
+    return openFileNow(f, h);
+  });
 }
 
-async function openFile(file, handle) {
-  const bytes = new Uint8Array(await file.arrayBuffer());
+/**
+ * Fila de aberturas: um arquivo de cada vez, na ordem em que foram pedidos, venha de onde vier (Abrir,
+ * arrastar, "Abrir com" do Windows, recentes). Sem a fila, vários pedidos chegando juntos se atropelavam
+ * e alguns arquivos não abriam.
+ */
+const OpenQ = { chain: Promise.resolve(), pending: 0, total: 0, failed: [] };
+function openFile(file, handle) { return enqueueOpen(file.name, () => openFileNow(file, handle)); }
+function enqueueOpen(name, fn) {
+  OpenQ.pending++; OpenQ.total++;
+  const job = OpenQ.chain.then(async () => {
+    try {
+      if (OpenQ.total > 1) setStatus(`Abrindo ${OpenQ.total - OpenQ.pending + 1} de ${OpenQ.total}: ${name}`);
+      const ok = await fn();
+      if (!ok) OpenQ.failed.push(name);
+      return ok;
+    } catch (e) {
+      console.error(e);
+      OpenQ.failed.push(name);
+      return false;
+    } finally {
+      OpenQ.pending--;
+      if (!OpenQ.pending) {
+        if (OpenQ.total > 1 && OpenQ.failed.length) toast(`Abertos ${OpenQ.total - OpenQ.failed.length} de ${OpenQ.total}. Não abriram: ${OpenQ.failed.join(", ")}.`, { kind: "warn", ms: 10000 });
+        else if (OpenQ.total > 1) setStatus(`${OpenQ.total} arquivos abertos.`);
+        OpenQ.total = 0; OpenQ.failed = [];
+      }
+    }
+  });
+  OpenQ.chain = job.catch(() => {});
+  return job;
+}
+async function openFileNow(file, handle) {
+  let bytes;
+  try { bytes = new Uint8Array(await file.arrayBuffer()); }
+  catch (e) { toast(`Não foi possível ler “${file.name}”. Ele pode estar aberto em outro programa ou ter sido movido.`, { kind: "warn", ms: 8000 }); return false; }
   if (!looksLikePdf(bytes)) { toast(`“${file.name}” não é um PDF.`, { kind: "warn" }); return false; }
   const ok = await openPdfBytes(bytes, file.name, handle);
   if (ok) { saveLabel(); recentAdd(file, handle); }
@@ -5555,15 +5588,16 @@ function saveMenu() {
 // ------------------------------------------------------------------ arrastar e soltar
 
 async function dropFiles(dt) {
+  // O navegador só entrega os arquivos soltos enquanto o evento acontece: tudo é pego de uma vez,
+  // antes de qualquer espera (senão só o primeiro chegava).
   const items = [...(dt.items || [])].filter((it) => it.kind === "file");
+  const files = items.map((it) => it.getAsFile());
+  const handlesP = items.map((it) => (it.getAsFileSystemHandle ? it.getAsFileSystemHandle().catch(() => null) : Promise.resolve(null)));
+  const loose = [...(dt.files || [])];
+  const handles = await Promise.all(handlesP);
   const entries = [];
-  for (const it of items) {
-    let handle = null;
-    if (it.getAsFileSystemHandle) { try { handle = await it.getAsFileSystemHandle(); } catch (e) { handle = null; } }
-    const f = it.getAsFile();
-    if (f) entries.push({ f, handle: handle && handle.kind === "file" ? handle : null });
-  }
-  if (!entries.length) for (const f of dt.files || []) entries.push({ f, handle: null });
+  files.forEach((f, k) => { if (f) entries.push({ f, handle: handles[k] && handles[k].kind === "file" ? handles[k] : null }); });
+  if (!entries.length) for (const f of loose) entries.push({ f, handle: null });
   const pdfs = entries.filter((x) => /\.pdf$/i.test(x.f.name) || x.f.type === "application/pdf");
   const imgs = entries.filter((x) => /^image\//.test(x.f.type));
   if (!pdfs.length) {
@@ -5571,7 +5605,7 @@ async function dropFiles(dt) {
     toast("Solte um arquivo PDF.");
     return;
   }
-  const openAll = async () => { for (const x of pdfs) await openFile(x.f, x.handle); };
+  const openAll = () => Promise.all(pdfs.map((x) => openFile(x.f, x.handle)));
   if (!Doc.open) { await openAll(); return; }
   const v = await dialog({
     title: pdfs.length > 1 ? `${pdfs.length} PDFs soltos` : `“${pdfs[0].f.name}”`,
@@ -5606,7 +5640,7 @@ function launchInit(ready) {
   window.launchQueue.setConsumer(async (params) => {
     if (!params.files || !params.files.length) return;
     await ready;
-    for (const h of params.files) await openHandle(h);
+    await Promise.all(params.files.map((h) => openHandle(h)));
   });
 }
 
@@ -6144,7 +6178,7 @@ bus.on("doc:open", () => {
 bus.on("doc:close", () => { setTool("select"); recentsRender(); });
 
 // gancho para os testes automáticos (só com ?teste no endereço)
-if (/[?&]teste\b/.test(location.search)) window.EQP = { openFile, Doc, View, get PV() { return PV; }, setTool, Engine, Erase, Search, Words, Sel: () => Sel, selObj, saveAs, buildOutput, historyStep, eraseApply, eraseToggleWords, Thumbs, Lib, get Tool() { return Tool; } };
+if (/[?&]teste\b/.test(location.search)) window.EQP = { openFile, openHandle, Doc, View, get PV() { return PV; }, setTool, Engine, Erase, Search, Words, Sel: () => Sel, selObj, saveAs, buildOutput, historyStep, eraseApply, eraseToggleWords, Thumbs, Lib, get Tool() { return Tool; } };
 
 boot();
 
