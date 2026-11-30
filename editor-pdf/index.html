@@ -505,6 +505,13 @@ kbd { display: inline-block; min-width: 20px; padding: 1px 6px; border: 1px soli
   .boot-bar i { transition: none; }
 }
 @media print { body { display: none; } }
+
+/* aviso de versão nova no botão da barra */
+#installBtn { position: relative; }
+#installBtn.has-update { background: #fff; color: #000; }
+#installBtn.has-update::after { content: ""; position: absolute; top: -2px; right: -2px; width: 8px; height: 8px; border-radius: 50%; background: var(--red); box-shadow: 0 0 0 2px #000; }
+#installBtn.is-installed { background: transparent; color: #c9ccd1; }
+#installBtn.is-installed:hover { background: #222; color: #fff; }
 </style>
 </head>
 <body class="no-doc">
@@ -595,7 +602,7 @@ kbd { display: inline-block; min-width: 20px; padding: 1px 6px; border: 1px soli
           <div class="tb-cell wide"><small>Programa</small><b>Editor de PDF</b></div>
           <div class="tb-cell wide"><small>Empresa</small><b>Equiper Engenharia</b></div>
           <div class="tb-cell"><small>Uso</small><b>Interno</b></div>
-          <div class="tb-cell"><small>Versão</small><b>2.0</b></div>
+          <div class="tb-cell"><small>Versão</small><b>2.1</b></div>
           <div class="tb-cell"><small>Folha</small><b>01/01</b></div>
         </div>
       </div>
@@ -2111,7 +2118,8 @@ if (typeof module !== "undefined" && module.exports) module.exports = { createEn
 })();
 </script>
 <script type="module">
-const APP_VERSION = "2.0";
+const APP_VERSION = "2.1";
+const APP_BUILD = "2026-11-30 08:45";
 const MUPDF_VERSION = "1.28.1";
 // ===== 00_util.js =====
 /*
@@ -5454,46 +5462,210 @@ bus.on("doc:close", () => { Doc.saveHandle = null; Doc.saveName = ""; saveLabel(
 
 // ===== 80_pwa.js =====
 /*
- * Programa instalado: botão Instalar e funcionamento sem internet (service worker).
+ * Programa instalado: botão Instalar / Atualizar, funcionamento sem internet (service worker)
+ * e conferência de versão nova publicada no site.
  */
 
-const Pwa = { prompt: null, standalone: false };
+const Pwa = { prompt: null, standalone: false, installed: false, remote: null, asked: false };
 
-function pwaInit() {
+const fmtBuild = (b) => {
+  const m = /^(\d{4})-(\d{2})-(\d{2}) (\d{2}:\d{2})/.exec(b || "");
+  return m ? `${m[3]}/${m[2]}/${m[1]} ${m[4]}` : (b || "");
+};
+const verLabel = (v, b) => `versão ${v}${b ? " de " + fmtBuild(b) : ""}`;
+
+async function pwaInit() {
   Pwa.standalone = matchMedia("(display-mode: standalone)").matches || matchMedia("(display-mode: window-controls-overlay)").matches || navigator.standalone === true;
   document.body.classList.toggle("standalone", Pwa.standalone);
+  if (Pwa.standalone) { prefs.set("installedVersion", APP_VERSION); prefs.set("installedBuild", APP_BUILD); prefs.set("installedSeen", true); }
+
   window.addEventListener("beforeinstallprompt", (e) => {
+    // o navegador só oferece instalar quando o programa NÃO está instalado
     e.preventDefault();
     Pwa.prompt = e;
+    Pwa.installed = false;
+    prefs.set("installedSeen", false);
     pwaButtons();
   });
   window.addEventListener("appinstalled", () => {
     Pwa.prompt = null;
+    Pwa.installed = true;
+    prefs.set("installedSeen", true); prefs.set("installedVersion", APP_VERSION); prefs.set("installedBuild", APP_BUILD);
     pwaButtons();
     toast("Editor instalado. Ele aparece no menu Iniciar e pode ser fixado na barra de tarefas.", { ms: 8000 });
   });
-  pwaButtons();
+
   if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
-    // a página vem da rede quando há internet (versão nova na hora) e da cópia guardada quando não há
     navigator.serviceWorker.register("sw.js").catch((e) => console.warn("service worker:", e));
   }
+  Pwa.installed = Pwa.standalone || (await pwaDetectInstalled());
+  pwaButtons();
+}
+
+/** O programa está instalado neste computador? (Edge e Chrome respondem; nos outros, usa o que foi visto antes.) */
+async function pwaDetectInstalled() {
+  try {
+    if (navigator.getInstalledRelatedApps) {
+      const list = await navigator.getInstalledRelatedApps();
+      if (list && list.length) { prefs.set("installedSeen", true); return true; }
+    }
+  } catch (e) { /* sem resposta */ }
+  return !!prefs.get("installedSeen", false) && !Pwa.prompt;
+}
+
+/** Versão publicada no site (ou null, sem internet). */
+async function pwaRemote() {
+  if (!/^https?:$/.test(location.protocol)) return null;
+  try {
+    const r = await fetch("version.json?t=" + Date.now(), { cache: "no-store" });
+    if (!r.ok) return null;
+    const v = await r.json();
+    return v && v.build ? v : null;
+  } catch (e) { return null; }
+}
+
+/** Situação do botão: "install" | "update" | "installed" | null (escondido). */
+function pwaState() {
+  if (Pwa.remote && Pwa.remote.build > APP_BUILD) return "update";
+  if (Pwa.standalone) return null;
+  if (Pwa.installed) {
+    const ib = prefs.get("installedBuild", "");
+    return ib && ib < APP_BUILD ? "update" : "installed";
+  }
+  return Pwa.prompt ? "install" : null;
 }
 
 function pwaButtons() {
-  const can = !!Pwa.prompt && !Pwa.standalone;
-  $("installBtn").hidden = !can;
-  $("homeInstall").hidden = !can;
+  const st = pwaState(), b = $("installBtn"), h = $("homeInstall");
+  b.hidden = !st; h.hidden = st !== "install" && st !== "update";
+  b.classList.toggle("has-update", st === "update");
+  b.classList.toggle("is-installed", st === "installed");
+  const labels = { install: ["Instalar", "Instalar o editor neste computador"], update: ["Atualizar", "Há uma versão nova do editor"], installed: ["Instalado", "O editor já está instalado neste computador"] };
+  if (st) {
+    b.querySelector(".tb-label").textContent = labels[st][0];
+    b.title = labels[st][1];
+    h.querySelector("span:last-child").textContent = st === "update" ? "Atualizar o programa instalado" : "Instalar neste computador";
+  }
 }
 
+/** Clique no botão da barra (ou da tela inicial). */
 async function pwaInstall() {
-  if (!Pwa.prompt) { installHelp(); return; }
-  const e = Pwa.prompt;
-  Pwa.prompt = null;
+  const st = pwaState();
+  if (st === "install") {
+    const e = Pwa.prompt;
+    Pwa.prompt = null;
+    try { await e.prompt(); await e.userChoice; } catch (err) { installHelp(); }
+    pwaButtons();
+    return;
+  }
+  if (st === "update") { await pwaAskUpdate(true); return; }
+  if (st === "installed") {
+    busy("Conferindo se há versão nova…", null);
+    Pwa.remote = (await pwaRemote()) || Pwa.remote;
+    busyDone();
+    pwaButtons();
+    if (pwaState() === "update") { await pwaAskUpdate(true); return; }
+    const v = await dialog({
+      title: "O editor já está instalado",
+      body: el("div", { class: "help" }, [
+        el("p", { text: `O programa instalado neste computador está em dia: ${verLabel(APP_VERSION, APP_BUILD)}.` }),
+        el("p", { text: "Ele procura versões novas sozinho sempre que abre com internet." }),
+      ]),
+      actions: [{ label: "Atualizar mesmo assim", value: "force" }, { label: "Fechar", value: null, kind: "primary" }],
+    });
+    if (v === "force") await pwaUpdate();
+    return;
+  }
+  installHelp();
+}
+
+/** Pergunta se é para atualizar. `manual`: a pessoa clicou no botão (sem `manual`, pergunta uma vez só por versão). */
+async function pwaAskUpdate(manual) {
+  const r = Pwa.remote;
+  const newer = r && r.build > APP_BUILD;
+  if (!manual) {
+    if (!newer || Pwa.asked || prefs.get("updateLater", "") === r.build) return;
+    Pwa.asked = true;
+  }
+  const from = !Pwa.standalone && Pwa.installed && !newer
+    ? verLabel(prefs.get("installedVersion", "?"), prefs.get("installedBuild", ""))
+    : verLabel(APP_VERSION, APP_BUILD);
+  const to = newer ? verLabel(r.version, r.build) : verLabel(APP_VERSION, APP_BUILD);
+  const body = el("div", { class: "help" }, [
+    el("p", { text: `Você está com a ${from}. Já existe a ${to}.` }),
+    Doc.dirty ? el("p", { html: "<b>Atenção:</b> há alterações não salvas no PDF aberto. Salve antes, ou elas serão perdidas." }) : null,
+    el("p", { text: "A atualização leva poucos segundos e o editor abre de novo sozinho." }),
+  ].filter(Boolean));
+  const v = await dialog({
+    title: "Há uma versão nova do editor",
+    body,
+    actions: [{ label: "Depois", value: "later" }, { label: "Atualizar agora", value: "go", kind: "primary" }],
+  });
+  if (v === "go") await pwaUpdate();
+  else if (r) prefs.set("updateLater", r.build);
+}
+
+/** Baixa de novo o programa (página, ícones, motor se mudou) e reabre. */
+async function pwaUpdate() {
+  if (Doc.dirty && !(await confirmDialog("Atualizar agora?", "As alterações não salvas do PDF aberto serão perdidas.", "Atualizar mesmo assim", true))) return;
+  busy("Atualizando o editor…", null);
   try {
-    await e.prompt();
-    await e.userChoice;
-  } catch (err) { installHelp(); }
+    const reg = navigator.serviceWorker && (await navigator.serviceWorker.getRegistration());
+    if (reg) {
+      try { await reg.update(); } catch (e) { /* segue */ }
+      const sw = navigator.serviceWorker.controller || reg.active;
+      if (sw) {
+        await new Promise((resolve) => {
+          const done = (ev) => { if (ev.data && ev.data.t === "refreshed") { navigator.serviceWorker.removeEventListener("message", done); resolve(); } };
+          navigator.serviceWorker.addEventListener("message", done);
+          sw.postMessage({ t: "refresh" });
+          setTimeout(resolve, 20000);
+        });
+      }
+    }
+    const r = Pwa.remote;
+    prefs.set("installedVersion", r ? r.version : APP_VERSION);
+    prefs.set("installedBuild", r ? r.build : APP_BUILD);
+    prefs.set("updateLater", "");
+    Doc.savedChangeId = Doc.changeId;   // já confirmado acima: não perguntar de novo ao recarregar
+    location.reload();
+  } catch (e) {
+    busyDone();
+    toast("Não foi possível atualizar agora: " + e.message, { kind: "warn", ms: 8000 });
+  }
+}
+
+/** Confere a versão publicada e propõe atualizar quando a que está aberta for antiga. */
+async function pwaCheck() {
+  const r = await pwaRemote();
+  if (!r) return;
+  Pwa.remote = r;
   pwaButtons();
+  if (r.build > APP_BUILD) pwaAskUpdate(false);
+  else if (!Pwa.standalone && Pwa.installed && prefs.get("installedBuild", "") && prefs.get("installedBuild", "") < APP_BUILD) {
+    // aberto no navegador: o programa instalado ficou para trás
+    if (prefs.get("updateLater", "") !== APP_BUILD && !Pwa.asked) { Pwa.asked = true; Pwa.remote = r; pwaAskInstalledOld(); }
+  }
+}
+async function pwaAskInstalledOld() {
+  const v = await dialog({
+    title: "O programa instalado está desatualizado",
+    body: el("div", { class: "help" }, [
+      el("p", { text: `Neste computador está instalada a ${verLabel(prefs.get("installedVersion", "?"), prefs.get("installedBuild", ""))}. Esta página já é a ${verLabel(APP_VERSION, APP_BUILD)}.` }),
+      el("p", { text: "Atualizando, o programa do menu Iniciar passa a abrir já na versão nova." }),
+    ]),
+    actions: [{ label: "Depois", value: "later" }, { label: "Atualizar o programa", value: "go", kind: "primary" }],
+  });
+  if (v === "go") await pwaUpdate(); else prefs.set("updateLater", APP_BUILD);
+}
+
+function pwaWatch() {
+  setTimeout(pwaCheck, 2500);
+  setInterval(pwaCheck, 2 * 3600e3);
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible" && Date.now() - (Pwa.lastCheck || 0) > 30 * 60e3) { Pwa.lastCheck = Date.now(); pwaCheck(); }
+  });
+  Pwa.lastCheck = Date.now();
 }
 
 function installHelp() {
@@ -5508,7 +5680,7 @@ function installHelp() {
         el("li", { text: "Ele abre em janela própria, pelo menu Iniciar, e pode ser fixado na barra de tarefas." }),
         el("li", { text: "Funciona sem internet: o motor de PDF fica guardado neste computador." }),
         el("li", { text: "Para abrir PDFs direto nele, clique com o botão direito num PDF → Abrir com → Editor de PDF · Equiper." }),
-        el("li", { text: "Quando houver versão nova, ela é baixada sozinha na próxima vez em que o programa abrir com internet." }),
+        el("li", { text: "Quando houver versão nova, ele avisa ao abrir e pergunta se é para atualizar." }),
       ]),
     ]),
   });
@@ -5634,7 +5806,7 @@ const HELP = {
       el("div", { class: "tb-cell wide" }, [el("small", { text: "Programa" }), el("b", { text: "Editor de PDF" })]),
       el("div", { class: "tb-cell wide" }, [el("small", { text: "Empresa" }), el("b", { text: "Equiper Engenharia" })]),
       el("div", { class: "tb-cell" }, [el("small", { text: "Uso" }), el("b", { text: "Interno" })]),
-      el("div", { class: "tb-cell" }, [el("small", { text: "Versão" }), el("b", { text: APP_VERSION })]),
+      el("div", { class: "tb-cell" }, [el("small", { text: "Versão" }), el("b", { text: APP_VERSION + " · " + fmtBuild(APP_BUILD) })]),
       el("div", { class: "tb-cell" }, [el("small", { text: "Motor" }), el("b", { text: "MuPDF " + MUPDF_VERSION })]),
     ]),
     el("p", { html: "<b>Programa para uso interno da Equiper Engenharia.</b>" }),
@@ -5790,6 +5962,7 @@ async function boot() {
   $("boot").remove();
   setStatus("Pronto. Abra um PDF para começar.");
   bootResolve();
+  pwaWatch();
 }
 
 bus.on("doc:open", () => {

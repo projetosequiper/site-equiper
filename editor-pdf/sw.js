@@ -7,7 +7,7 @@
  *  - Motor de PDF (arquivos grandes, que não mudam): usa a cópia guardada; quem guarda
  *    é a própria página, na primeira abertura.
  */
-const SHELL = "eqp-pdf-shell-v3";
+const SHELL = "eqp-pdf-shell-v4";
 const ENGINE_PREFIX = "eqp-pdf-engine-";
 const ENGINE_FILES = ["mupdf.js", "mupdf-wasm.js", "mupdf-wasm.wasm"];
 const SHELL_FILES = [
@@ -78,4 +78,20 @@ self.addEventListener("fetch", (event) => {
   if (isEngineFile(url)) { event.respondWith(fromEngineCache(req)); return; }
   const isPage = req.mode === "navigate" || url.pathname.endsWith("/") || url.pathname.endsWith("/index.html");
   event.respondWith(networkFirst(req, isPage));
+});
+
+// A página pede para baixar de novo tudo o que fica guardado (botão Atualizar).
+self.addEventListener("message", (event) => {
+  if (!event.data || event.data.t !== "refresh") return;
+  event.waitUntil((async () => {
+    let ok = true;
+    const cache = await caches.open(SHELL);
+    for (const f of SHELL_FILES) {
+      try {
+        const r = await fetch(f, { cache: "reload" });
+        if (r.ok) await cache.put(f === "./" ? "./" : f, r); else ok = false;
+      } catch (e) { ok = false; }
+    }
+    if (event.source) event.source.postMessage({ t: "refreshed", ok });
+  })());
 });
