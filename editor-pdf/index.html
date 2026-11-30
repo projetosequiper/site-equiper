@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Editor de PDF · Equiper</title>
 <meta name="description" content="Editor de PDF de uso interno da Equiper Engenharia. Os arquivos são processados neste computador.">
+<meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#000000">
 <meta name="color-scheme" content="light dark">
 <link rel="manifest" href="manifest.json">
@@ -271,7 +272,7 @@ svg.ov * { vector-effect: non-scaling-stroke; }
 
 /* cursores por ferramenta */
 #viewer.c-grab { cursor: grab; } #viewer.c-grabbing { cursor: grabbing; }
-#viewer.c-cross { cursor: crosshair; } #viewer.c-text { cursor: text; }
+#viewer.c-cross, #viewer.c-pen { cursor: crosshair; } #viewer.c-text { cursor: text; }
 #viewer.c-row { cursor: row-resize; } #viewer.c-move { cursor: move; }
 #viewer.c-pointer { cursor: pointer; } #viewer.c-copy { cursor: copy; }
 #viewer.c-nwse { cursor: nwse-resize; } #viewer.c-nesw { cursor: nesw-resize; }
@@ -1302,12 +1303,14 @@ function createEngine(mupdf, options) {
     if (an.hasRect()) d.rect = safe(() => an.getRect(), d.bounds); else d.rect = d.bounds;
     if (type === "Line" && an.hasLine()) d.line = safe(() => an.getLine(), null);
     if (an.hasQuadPoints()) d.quads = safe(() => an.getQuadPoints(), null);
+    if (type === "Ink") d.strokes = safe(() => an.getInkList(), null);
     if (data) {
       d.props = data;
-      if (data.k === "rect" || data.k === "cloud" || data.k === "arrow" || data.k === "highlight") {
+      if (data.k === "rect" || data.k === "cloud" || data.k === "arrow" || data.k === "highlight" || data.k === "ink") {
         d.props = Object.assign({}, data, {
           color: safe(() => an.getColor(), [0, 0, 0]),
           width: an.hasBorder() ? safe(() => an.getBorderWidth(), 1) : 0,
+          opacity: safe(() => an.getOpacity(), 1),
         });
       }
     } else {
@@ -1358,6 +1361,14 @@ function createEngine(mupdf, options) {
       an.setColor(c); an.setInteriorColor(c);
       an.setBorderWidth(s.width != null ? s.width : 1.8);
       if (s.opacity != null) an.setOpacity(s.opacity);
+    } else if (s.kind === "ink") {
+      const strokes = (s.strokes || []).filter((st) => st && st.length);
+      if (!strokes.length) fail("Desenho vazio.");
+      an = pg.createAnnotation("Ink");
+      an.setInkList(strokes.map((st) => st.length === 1 ? [st[0], [st[0][0] + 0.01, st[0][1]]] : st));
+      an.setColor(s.color || [0.1, 0.4, 0.86]);
+      an.setBorderWidth(s.width != null ? s.width : 2);
+      if (s.opacity != null) an.setOpacity(s.opacity);
     } else if (s.kind === "highlight") {
       an = pg.createAnnotation("Highlight");
       an.setQuadPoints(s.quads);
@@ -1406,7 +1417,7 @@ function createEngine(mupdf, options) {
 
   function addObject(i, s) {
     need();
-    const names = { rect: "Retângulo", cloud: "Nuvem de revisão", arrow: "Seta", highlight: "Marca-texto", text: "Texto", note: "Nota", image: "Imagem", stamp: "Carimbo" };
+    const names = { ink: "Desenho", rect: "Retângulo", cloud: "Nuvem de revisão", arrow: "Seta", highlight: "Marca-texto", text: "Texto", note: "Nota", image: "Imagem", stamp: "Carimbo" };
     return op("Inserir " + (names[s.kind] || "objeto").toLowerCase(), [i], () => {
       const pg = P(i);
       let an;
@@ -1516,6 +1527,23 @@ function createEngine(mupdf, options) {
         if (patch.width != null) an.setBorderWidth(patch.width);
         if (patch.opacity != null) an.setOpacity(patch.opacity);
         an.update();
+      } else if (k === "ink") {
+        let strokes = an.getInkList();
+        if (mv) strokes = strokes.map((st) => st.map((p) => [p[0] + mv[0], p[1] + mv[1]]));
+        if (patch.rect) {
+          // estica os traços do retângulo atual (dos pontos) para o novo
+          let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+          for (const st of strokes) for (const p of st) { x0 = Math.min(x0, p[0]); y0 = Math.min(y0, p[1]); x1 = Math.max(x1, p[0]); y1 = Math.max(y1, p[1]); }
+          const b = an.getBounds(), padX = (x0 - b[0]), padY = (y0 - b[1]);
+          const r = normRect(patch.rect), nx0 = r[0] + padX, ny0 = r[1] + padY, nx1 = r[2] - padX, ny1 = r[3] - padY;
+          const sx = x1 > x0 ? (nx1 - nx0) / (x1 - x0) : 1, sy = y1 > y0 ? (ny1 - ny0) / (y1 - y0) : 1;
+          strokes = strokes.map((st) => st.map((p) => [nx0 + (p[0] - x0) * sx, ny0 + (p[1] - y0) * sy]));
+        }
+        if (mv || patch.rect) { an.clearInkList(); an.setInkList(strokes); }
+        if (patch.color) an.setColor(patch.color);
+        if (patch.width != null) an.setBorderWidth(patch.width);
+        if (patch.opacity != null) an.setOpacity(patch.opacity);
+        an.update();
       } else if (k === "highlight") {
         if (mv) an.setQuadPoints(shiftQuads(an.getQuadPoints(), mv[0], mv[1]));
         if (patch.color) an.setColor(patch.color);
@@ -1561,6 +1589,8 @@ function createEngine(mupdf, options) {
       } else if (data.k === "arrow") {
         const l = src.getLine();
         an = createShape(pg, { kind: "arrow", a: [l[0][0] + dx, l[0][1] + dy], b: [l[1][0] + dx, l[1][1] + dy], color: src.getColor(), width: src.getBorderWidth() });
+      } else if (data.k === "ink") {
+        an = createShape(pg, { kind: "ink", strokes: src.getInkList().map((st) => st.map((p) => [p[0] + dx, p[1] + dy])), color: src.getColor(), width: src.getBorderWidth(), opacity: src.getOpacity() });
       } else if (data.k === "highlight") {
         an = createShape(pg, { kind: "highlight", quads: shiftQuads(src.getQuadPoints(), dx, dy), color: src.getColor() });
       } else {
@@ -2165,6 +2195,7 @@ const ICONS = {
   cloud: '<path d="M6.5 8.5a3 3 0 0 1 5.5-1.2 3 3 0 0 1 5.5 1.2 2.8 2.8 0 0 1 1 5 3 3 0 0 1-4 4 3 3 0 0 1-5.5 0 3 3 0 0 1-3.5-4 2.8 2.8 0 0 1 1-5z"/>',
   arrow: '<path d="M5 19 18.5 5.5"/><path d="M9.5 5H19v9.5"/>',
   rect: '<rect x="4" y="6" width="16" height="12" rx="2"/>',
+  pen: '<path d="M4 20c2.5 0 3.5-1.6 4.6-3.6C10 13.8 11.4 12 14 12c1.8 0 2.6 1.2 2.6 2.4 0 1.6-1.3 2.6-2.8 2.6"/><path d="m15.5 4.5 4 4L13 15l-4.5.5.5-4.5z"/>',
   highlight: '<path d="m9 11-5.5 5.5V20H7l5.5-5.5"/><path d="m9 11 6.3-6.3a1.5 1.5 0 0 1 2.1 0l1.9 1.9a1.5 1.5 0 0 1 0 2.1L13 15z"/><path d="M14 20h6"/>',
   stamp: '<path d="M9 5a3 3 0 0 1 6 0c0 1.8-1 2.4-1 4.2V12h3.5a2 2 0 0 1 2 2v2.5h-15V14a2 2 0 0 1 2-2H10V9.2C10 7.4 9 6.8 9 5z"/><path d="M5 20.5h14"/>',
   image: '<rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="8.5" cy="10" r="1.6"/><path d="m21 15-4.8-4.8L7 19"/>',
@@ -3173,6 +3204,17 @@ function objectAt(i, x, y) {
     const o = st.objList[n], b = o.bounds;
     if (x < b[0] - t || x > b[2] + t || y < b[1] - t || y > b[3] + t) continue;
     if (o.kind === "arrow" && o.line) { if (distToSeg(x, y, o.line[0], o.line[1]) <= Math.max(t, (o.props.width || 1) * 0.8)) return o; continue; }
+    if (o.strokes && o.strokes.length) {
+      const tw = Math.max(t, ((o.props && o.props.width) || (o.ours ? 1 : 2)) / 2 + 2 / View.S());
+      let hit = false;
+      for (const s of o.strokes) {
+        if (s.length === 1 && Math.hypot(x - s[0][0], y - s[0][1]) <= tw) { hit = true; break; }
+        for (let k = 1; k < s.length && !hit; k++) if (distToSeg(x, y, s[k - 1], s[k]) <= tw) hit = true;
+        if (hit) break;
+      }
+      if (hit || (Sel && Sel.page === i && Sel.id === o.id)) return o;
+      continue;
+    }
     if (o.kind === "rect" || o.kind === "cloud") {
       const f = objFrame(o), w = Math.max(t, (o.props.width || 1) + (o.kind === "cloud" ? 5 : 0));
       const inner = x > f[0] + w && x < f[2] - w && y > f[1] + w && y < f[3] - w;
@@ -3310,7 +3352,7 @@ bus.on("page:hide", (i) => { if (Editor && Editor.opt.page === i) Editor.cancel(
  */
 
 const Tools = {};
-const TOOL_ORDER = ["select", "|", "erase", "replace", "search", "|", "text", "note", "library", "|", "cloud", "arrow", "rect", "highlight", "|", "space", "pages"];
+const TOOL_ORDER = ["select", "|", "erase", "replace", "search", "|", "text", "note", "library", "|", "draw", "cloud", "arrow", "rect", "highlight", "|", "space", "pages"];
 let Tool = null;
 
 function railBuild() {
@@ -3605,8 +3647,8 @@ function fbForSelection(o) {
       fbBtn({ icon: "bold", cls: p.bold ? "on" : "", title: "Negrito", onClick: () => upd({ bold: !p.bold }) }),
       fbBtn({ icon: "italic", cls: p.italic ? "on" : "", title: "Itálico", onClick: () => upd({ italic: !p.italic }) }));
     nodes.push(fbSep(), fbBtn({ icon: "edit", label: "Editar", title: "Editar o texto (duplo clique)", onClick: () => editTextObject(i, o) }), ...tail);
-  } else if (o.kind === "rect" || o.kind === "cloud" || o.kind === "arrow") {
-    const key = o.kind === "arrow" ? "arrow" : o.kind === "cloud" ? "cloud" : "shape";
+  } else if (o.kind === "rect" || o.kind === "cloud" || o.kind === "arrow" || o.kind === "ink") {
+    const key = o.kind === "arrow" ? "arrow" : o.kind === "cloud" ? "cloud" : o.kind === "ink" ? "ink" : "shape";
     nodes.push(...fbSwatches(PALETTE, p.color, (c) => { Style[key].color = c; saveStyle(); upd({ color: c }); }), fbSep(),
       fbBtn({ icon: "minus", title: "Traço mais fino", onClick: () => upd({ width: Math.max(0.5, Math.round((p.width - 0.5) * 2) / 2) }) }),
       el("span", { class: "fb-num", text: fmtNum(p.width || 0) }),
@@ -3689,7 +3731,7 @@ function resizeDrag(i, o, h) {
   }
   const f = objFrame(o).slice(), fw = f[2] - f[0], fh = f[3] - f[1];
   const corner = h.length === 2;
-  const keep = corner && (o.kind === "image" || o.kind === "stamp" || o.kind === "text" || o.kind === "note");
+  const keep = corner && (o.kind === "image" || o.kind === "stamp" || o.kind === "text" || o.kind === "note" || o.kind === "ink");
   let nf = f;
   const cb = cv ? canvasBox(cv) : [f[0], f[1]];
   if (cv) cv.style.transformOrigin = `${(f[0] - cb[0]) * View.S()}px ${(f[1] - cb[1]) * View.S()}px`;
@@ -4300,6 +4342,7 @@ const STYLE_DEFAULTS = {
   cloud: { color: [0.84, 0.1, 0.12], width: 1.5 },
   arrow: { color: [0.84, 0.1, 0.12], width: 1.8 },
   hl: { color: [1, 0.9, 0.2] },
+  ink: { color: [0.1, 0.4, 0.86], width: 2, soft: false },
 };
 const Style = (() => {
   const saved = prefs.get("style", null) || {};
@@ -4449,6 +4492,66 @@ Tools.arrow = {
         ovSet(i, "tool", "");
         if (!moved || Math.hypot(b[0] - a[0], b[1] - a[1]) < 4) { if (!moved) toast("Arraste para desenhar a seta."); return; }
         objAdd(i, { kind: "arrow", a, b, color: Style.arrow.color, width: Style.arrow.width }, "seta");
+      },
+      cancel() { ovSet(i, "tool", ""); },
+    };
+  },
+};
+
+// ------------------------------------------------------------------ desenho à mão livre
+
+const INK_WIDTHS = [{ v: 1, label: "Fino" }, { v: 2, label: "Médio" }, { v: 4, label: "Grosso" }, { v: 8, label: "Extra" }];
+
+/** Tira pontos quase em linha reta (Ramer–Douglas–Peucker), para o traço ficar leve e liso. */
+function simplify(pts, tol) {
+  if (pts.length < 3) return pts;
+  const keep = new Uint8Array(pts.length); keep[0] = keep[pts.length - 1] = 1;
+  const stack = [[0, pts.length - 1]];
+  while (stack.length) {
+    const [a, b] = stack.pop();
+    let best = -1, dmax = tol;
+    for (let k = a + 1; k < b; k++) { const d = distToSeg(pts[k][0], pts[k][1], pts[a], pts[b]); if (d > dmax) { dmax = d; best = k; } }
+    if (best > 0) { keep[best] = 1; stack.push([a, best], [best, b]); }
+  }
+  return pts.filter((_, k) => keep[k]);
+}
+const r2 = (v) => Math.round(v * 100) / 100;
+
+Tools.draw = {
+  id: "draw", label: "Desenhar", icon: "pen", key: "D", cursor: "pen", title: "Desenhar à mão livre",
+  panel() {
+    const s = Style.ink, set = (k, v) => { s[k] = v; saveStyle(); renderPanel(); };
+    return [
+      P_.sec(null, [P_.hint("Segure o botão e desenhe na folha, como uma caneta. Cada traço vira um objeto: dá para mover, mudar o tamanho, a cor ou excluir com <b>Selecionar</b>.")]),
+      P_.sec("Cor", [P_.swatches(PALETTE, s.color, (c) => set("color", c))]),
+      P_.sec("Espessura do traço", [
+        P_.seg(INK_WIDTHS, INK_WIDTHS.reduce((a, w) => Math.abs(w.v - s.width) < Math.abs(a - s.width) ? w.v : a, INK_WIDTHS[0].v), (v) => set("width", v)),
+        el("div", { class: "row" }, [P_.num(s.width, { min: 0.25, max: 40, step: 0.25, unit: "pt", label: "Espessura", onChange: (v) => set("width", v) })]),
+      ]),
+      P_.sec(null, [P_.check("Traço translúcido", s.soft, (v) => set("soft", v), "Como um marcador: o que está embaixo continua aparecendo.")]),
+      P_.sec(null, [P_.hint("Segure <kbd>Shift</kbd> para fazer uma linha reta.")]),
+    ];
+  },
+  hover(e, at) { setCursor(at && at.inside ? "pen" : ""); },
+  down(e, at) {
+    if (!at.inside) return null;
+    const i = at.page, st = Style.ink, pts = [[at.x, at.y]];
+    const color = rgbCss(st.color), op = st.soft ? 0.45 : 1;
+    const draw = (list) => ovSet(i, "tool", `<polyline points="${list.map((p) => p[0] + "," + p[1]).join(" ")}" fill="none" stroke="${color}" stroke-opacity="${op}" stroke-width="${st.width}" stroke-linecap="round" stroke-linejoin="round"/>`);
+    let straight = false;
+    draw(pts);
+    return {
+      move(ev) {
+        const evs = ev.getCoalescedEvents ? ev.getCoalescedEvents() : [ev];
+        for (const ce of (evs.length ? evs : [ev])) pts.push(ptOn(i, ce));
+        straight = ev.shiftKey;
+        draw(straight ? [pts[0], pts[pts.length - 1]] : pts);
+      },
+      up(ev, moved) {
+        const tol = Math.max(0.15, 0.5 / View.S());
+        let list = straight ? [pts[0], pts[pts.length - 1]] : simplify(pts, tol);
+        list = list.map((p) => [r2(p[0]), r2(p[1])]);
+        objAdd(i, { kind: "ink", strokes: [list], color: st.color, width: st.width, opacity: st.soft ? 0.45 : 1 }, "desenho").then(() => ovSet(i, "tool", ""));
       },
       cancel() { ovSet(i, "tool", ""); },
     };
@@ -5437,7 +5540,7 @@ const TILES = [
   { icon: "eraser", t: "Apagar de verdade", d: "Palavras ou áreas saem do arquivo, não ficam só cobertas.", tool: "erase" },
   { icon: "replace", t: "Trocar um texto", d: "Clique na palavra e digite. Letra, tamanho e cor são copiados.", tool: "replace" },
   { icon: "sign", t: "Assinar e carimbar", d: "Assinaturas, carimbos e imagens guardados para reusar.", tool: "library" },
-  { icon: "cloud", t: "Revisar o desenho", d: "Nuvem de revisão, seta, retângulo, marca-texto e nota.", tool: "cloud" },
+  { icon: "cloud", t: "Revisar o desenho", d: "Desenho à mão, nuvem de revisão, seta, retângulo e nota.", tool: "draw" },
   { icon: "space", t: "Linhas em branco", d: "Abra espaço ou tire uma faixa, e o resto acompanha.", tool: "space" },
   { icon: "pages", t: "Organizar folhas", d: "Girar, excluir, mudar a ordem, juntar e extrair.", tool: "pages" },
 ];
@@ -5493,7 +5596,7 @@ const HELP = {
     ]),
     el("h3", { text: "Inserir e revisar" }),
     el("ul", null, [
-      li("<b>Texto</b> e <b>Nota</b>: clique e digite. <b>Nuvem</b>, <b>Seta</b>, <b>Retângulo</b> e <b>Marca-texto</b>: arraste."),
+      li("<b>Texto</b> e <b>Nota</b>: clique e digite. <b>Desenhar</b>: segure e desenhe à mão livre, com cor e espessura à escolha (<kbd>Shift</kbd> faz linha reta). <b>Nuvem</b>, <b>Seta</b>, <b>Retângulo</b> e <b>Marca-texto</b>: arraste."),
       li("<b>Carimbos</b> guarda assinaturas (PNG ou JPG; o fundo branco pode sair sozinho) e carimbos de texto com nome e data."),
       li("Com <b>Selecionar</b>, mova, mude o tamanho pelos quadradinhos, troque a cor ou exclua. Duplo clique edita um texto."),
       li("Ao salvar, o que foi inserido passa a fazer parte da folha."),
