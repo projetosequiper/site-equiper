@@ -162,10 +162,24 @@ select.field { padding-right: 6px; }
 .tb.install:hover { background: #e8e8e8; }
 .tb-group { display: flex; align-items: center; gap: 1px; }
 .zoom-val { min-width: 58px; font: 600 15px/1 var(--tech); letter-spacing: .01em; }
-.doc-title { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; padding: 0 10px; color: #c9ccd1; }
-#docName { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-#docState { flex: none; font-size: 11.5px; color: #8d9198; }
-#docState.dirty { color: #ffb4b6; }
+/* abas: uma por PDF aberto; a vermelha é onde você está */
+.tabs { flex: 1; min-width: 0; display: flex; align-items: flex-end; align-self: stretch; gap: 2px; padding: 0 8px; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+.tabs::-webkit-scrollbar { display: none; }
+.tab {
+  flex: 0 1 220px; min-width: 96px; height: 38px; margin-bottom: 7px; display: flex; align-items: center; gap: 6px; padding: 0 6px 0 12px;
+  border-radius: 10px; color: #a9adb3; cursor: pointer; position: relative; user-select: none;
+}
+.tab:hover { background: #1a1a1a; color: #e8e8e8; }
+.tab.on { background: #262626; color: #fff; }
+.tab.on::after { content: ""; position: absolute; left: 12px; right: 12px; bottom: -7px; height: 2px; border-radius: 2px; background: var(--red); }
+.tab:focus-visible { outline: 2px solid var(--grip); outline-offset: -2px; }
+.tab-n { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13.5px; font-weight: 550; }
+.tab-dot { flex: none; width: 7px; height: 7px; border-radius: 50%; background: #ff8a8e; display: none; }
+.tab.dirty .tab-dot { display: block; }
+.tab-x { flex: none; width: 22px; height: 22px; border: 0; border-radius: 6px; padding: 0; display: grid; place-items: center; background: transparent; color: inherit; opacity: 0; }
+.tab:hover .tab-x, .tab.on .tab-x { opacity: .75; }
+.tab-x:hover { opacity: 1; background: #3a3a3a; }
+.tab.dirty:not(:hover) .tab-x { display: none; }
 .save-split { display: flex; margin-left: 4px; }
 .save-main, .save-more {
   display: inline-flex; align-items: center; gap: 7px; height: 36px; border: 0; background: var(--red); color: #fff; font-weight: 650;
@@ -532,7 +546,7 @@ kbd { display: inline-block; min-width: 20px; padding: 1px 6px; border: 1px soli
     <span class="app-name">Editor de PDF</span>
   </button>
   <button id="openBtn" class="tb" title="Abrir PDF (Ctrl+O)"><span data-ic="open"></span><span class="tb-label">Abrir</span></button>
-  <div class="doc-title"><span id="docName"></span><span id="docState"></span></div>
+  <div class="tabs" id="tabs" role="tablist" aria-label="Arquivos abertos"></div>
   <div class="tb-group" id="histGroup">
     <button id="undoBtn" class="tb sq" disabled><span data-ic="undo"></span></button>
     <button id="redoBtn" class="tb sq" disabled><span data-ic="redo"></span></button>
@@ -602,7 +616,7 @@ kbd { display: inline-block; min-width: 20px; padding: 1px 6px; border: 1px soli
           <div class="tb-cell wide"><small>Programa</small><b>Editor de PDF</b></div>
           <div class="tb-cell wide"><small>Empresa</small><b>Equiper Engenharia</b></div>
           <div class="tb-cell"><small>Uso</small><b>Interno</b></div>
-          <div class="tb-cell"><small>Versão</small><b>2.1</b></div>
+          <div class="tb-cell"><small>Versão</small><b>2.2</b></div>
           <div class="tb-cell"><small>Folha</small><b>01/01</b></div>
         </div>
       </div>
@@ -624,7 +638,7 @@ kbd { display: inline-block; min-width: 20px; padding: 1px 6px; border: 1px soli
 <div id="dialogs"></div>
 <div id="menus"></div>
 <div id="toasts" aria-live="polite"></div>
-<input type="file" id="fileInput" accept="application/pdf,.pdf" hidden>
+<input type="file" id="fileInput" multiple accept="application/pdf,.pdf" hidden>
 <input type="file" id="mergeInput" accept="application/pdf,.pdf" multiple hidden>
 <input type="file" id="imageInput" accept="image/png,image/jpeg,image/webp,image/gif,image/bmp" hidden>
 
@@ -2051,7 +2065,13 @@ if (typeof module !== "undefined" && module.exports) module.exports = { createEn
   "use strict";
   if (typeof self === "undefined" || typeof self.postMessage !== "function" || typeof createEngine !== "function") return;
 
-  let engine = null;
+  let mupdfLib = null, version = "";
+  const engines = new Map();   // um motor (um PDF) por aba
+  const engineFor = (d, create) => {
+    let e = engines.get(d);
+    if (!e && create) { e = createEngine(mupdfLib, { emit: (ev, data) => self.postMessage({ t: "event", ev, data, d }) }); engines.set(d, e); }
+    return e;
+  };
   const queue = [];          // pedidos de desenho pendentes
   let pumping = false;
 
@@ -2072,6 +2092,8 @@ if (typeof module !== "undefined" && module.exports) module.exports = { createEn
     let best = 0;
     for (let i = 1; i < queue.length; i++) if (queue[i].pri < queue[best].pri) best = i;
     const job = queue.splice(best, 1)[0];
+    const engine = engineFor(job.d, false);
+    if (!engine) { self.postMessage({ t: "res", id: job.id, canceled: true }); schedule(); return; }
     try {
       const r = job.kind === "object" ? engine.renderObject(job.a) : engine.renderRegion(job.a);
       reply(job.id, r);
@@ -2091,14 +2113,15 @@ if (typeof module !== "undefined" && module.exports) module.exports = { createEn
       error: (msg) => self.postMessage({ t: "log", level: "error", msg }),
       warning: (msg) => self.postMessage({ t: "log", level: "warn", msg }),
     });
-    engine = createEngine(mupdf, { emit: (ev, data) => self.postMessage({ t: "event", ev, data }) });
-    self.postMessage({ t: "ready", version: engine.version });
+    mupdfLib = mupdf;
+    version = createEngine(mupdf, {}).version;
+    self.postMessage({ t: "ready", version });
   }
 
   self.onmessage = (e) => {
     const m = e.data;
     if (m.t === "init") { init(m).catch((err) => self.postMessage({ t: "fatal", e: String((err && err.message) || err) })); return; }
-    if (!engine) { replyError(m.id, new Error("O motor de PDF ainda não foi carregado.")); return; }
+    if (!mupdfLib) { replyError(m.id, new Error("O motor de PDF ainda não foi carregado.")); return; }
     if (m.t === "render") { queue.push(m); schedule(); return; }
     if (m.t === "cancel") {
       const drop = new Set(m.ids);
@@ -2109,17 +2132,29 @@ if (typeof module !== "undefined" && module.exports) module.exports = { createEn
     }
     if (m.t === "call") {
       try {
+        const engine = engineFor(m.d, m.m === "open");
+        if (!engine) {
+          // aba já fechada: nada a fazer
+          if (m.m === "close") { reply(m.id, undefined); return; }
+          throw new Error("Este arquivo já foi fechado.");
+        }
         const fn = engine[m.m];
         if (typeof fn !== "function") throw new Error("Comando desconhecido: " + m.m);
-        reply(m.id, fn.apply(engine, m.a || []));
-      } catch (err) { replyError(m.id, err); }
+        const r = fn.apply(engine, m.a || []);
+        if (m.m === "close") engines.delete(m.d);
+        reply(m.id, r);
+      } catch (err) {
+        // um PDF que não abriu não deixa motor sobrando
+        if (m.m === "open") { const e = engines.get(m.d); if (e && !e.isOpen()) engines.delete(m.d); }
+        replyError(m.id, err);
+      }
     }
   };
 })();
 </script>
 <script type="module">
-const APP_VERSION = "2.1";
-const APP_BUILD = "2026-11-30 09:38";
+const APP_VERSION = "2.2";
+const APP_BUILD = "2026-11-30 10:51";
 const MUPDF_VERSION = "1.28.1";
 // ===== 00_util.js =====
 /*
@@ -2464,6 +2499,7 @@ const Engine = {
   seq: 1,
   pending: new Map(),
   ready: false,
+  docId: 0,            // aba ativa: os comandos vão para o PDF dela
 
   /** Baixa (ou lê da cópia local) os arquivos do motor e inicia o worker. */
   async boot(onProgress) {
@@ -2545,11 +2581,13 @@ const Engine = {
   },
 
   /** Chama um comando do motor. */
-  call(m, ...a) { return this.send({ t: "call", m, a }).promise; },
+  call(m, ...a) { return this.send({ t: "call", m, a, d: this.docId }).promise; },
+  /** Chama um comando no PDF de uma aba específica. */
+  callOn(d, m, ...a) { return this.send({ t: "call", m, a, d }).promise; },
   /** Chama um comando entregando buffers ao worker (sem copiar). */
-  callT(m, a, transfer) { return this.send({ t: "call", m, a }, transfer).promise; },
+  callT(m, a, transfer) { return this.send({ t: "call", m, a, d: this.docId }, transfer).promise; },
   /** Pede um desenho; devolve { id, promise }. Quanto menor `pri`, mais cedo é atendido. */
-  render(kind, a, pri) { return this.send({ t: "render", kind, a, pri: pri || 0 }); },
+  render(kind, a, pri) { return this.send({ t: "render", kind, a, pri: pri || 0, d: this.docId }); },
   cancel(ids) { if (ids.length) this.worker.postMessage({ t: "cancel", ids }); },
 };
 
@@ -2636,62 +2674,170 @@ async function historyStep(kind) {
   logAction((kind === "undo" ? "Desfeito: " : "Refeito: ") + (name || "última alteração"));
 }
 
-/** Abre um PDF a partir dos bytes. `handle` (opcional) permite salvar por cima e lembrar nos recentes. */
+// ------------------------------------------------------------------ abas (vários PDFs abertos)
+
+const Tabs = { list: [], active: 0, seq: 1, MAX: 15 };
+const DOC_KEYS = ["open", "name", "handle", "saveHandle", "saveName", "size", "count", "pages", "journal", "rev", "changeId", "savedChangeId", "encrypted"];
+
+function tabById(id) { return Tabs.list.find((t) => t.id === id) || null; }
+function tabCur() { return tabById(Tabs.active); }
+function anyDirty() { tabStash(); return Tabs.list.some((t) => t.state.open && t.state.changeId !== t.state.savedChangeId); }
+
+/** Guarda o estado da aba ativa (documento, posição na tela, marcações para apagar). */
+function tabStash() {
+  const t = tabCur();
+  if (!t || !Doc.open) return;
+  t.state = {};
+  for (const k of DOC_KEYS) t.state[k] = Doc[k];
+  const v = $("viewer");
+  t.view = { zoom: View.zoom, page: View.page, sl: v.scrollLeft, st: v.scrollTop };
+  t.erase = Erase.marks.slice();
+}
+
+/** Mostra a aba `id` (sem perguntar nada). */
+function tabShow(id, isNew) {
+  const t = tabById(id);
+  if (!t) return;
+  Tabs.active = id;
+  Engine.docId = id;
+  for (const k of DOC_KEYS) Doc[k] = t.state[k];
+  Doc.epoch++;
+  Doc.restoreView = isNew ? null : t.view;
+  document.body.classList.remove("no-doc");
+  bus.emit("doc:open");
+  Doc.restoreView = null;
+  if (!isNew && t.erase && t.erase.length) { Erase.marks = t.erase.slice(); for (let i = 0; i < Doc.count; i++) eraseDraw(i); if (Tool === Tools.erase) { renderPanel(); eraseFloat(); } }
+  if (typeof saveLabel === "function") saveLabel();
+  updateChrome();
+}
+
+async function tabSwitch(id) {
+  if (id === Tabs.active || !tabById(id)) return;
+  commitEditor(); cancelDrag();
+  tabStash();
+  Engine.cancel([...View.reqs]); View.reqs.clear();
+  tabShow(id, false);
+}
+function tabStep(d) {
+  if (Tabs.list.length < 2) return;
+  const k = Tabs.list.findIndex((t) => t.id === Tabs.active);
+  tabSwitch(Tabs.list[(k + d + Tabs.list.length) % Tabs.list.length].id);
+}
+
+/** Já existe uma aba com este arquivo? */
+async function tabFind(name, size, handle) {
+  for (const t of Tabs.list) {
+    const st = t.id === Tabs.active ? Doc : t.state;
+    if (handle && st.handle) { try { if (await st.handle.isSameEntry(handle)) return t; } catch (e) { /* segue */ } }
+    else if (!handle && !st.handle && st.name === name && st.size === size) return t;
+  }
+  return null;
+}
+
+/** Abre um PDF numa aba nova. `handle` (opcional) permite salvar por cima e lembrar nos recentes. */
 async function openPdfBytes(bytes, name, handle) {
-  if (Doc.dirty && !(await confirmDialog("Abrir outro arquivo?", "Há alterações que ainda não foram salvas. Elas serão perdidas.", "Abrir mesmo assim", true))) return false;
-  busy("Abrindo " + name + "…", null);
   const size = bytes.length;
+  const dup = await tabFind(name, size, handle);
+  if (dup) { await tabSwitch(dup.id); toast(`“${name}” já está aberto.`); return true; }
+  if (Tabs.list.length >= Tabs.MAX) { toast(`No máximo ${Tabs.MAX} arquivos abertos ao mesmo tempo. Feche algum para abrir outro.`, { kind: "warn" }); return false; }
+  const id = Tabs.seq++;
+  busy("Abrindo " + name + "…", null);
   try {
-    let r = await Engine.callT("open", [bytes, name], [bytes.buffer]);
+    let r = await Engine.send({ t: "call", m: "open", a: [bytes, name], d: id }, [bytes.buffer]).promise;
     while (r && r.needsPassword) {
       busyDone();
       const pw = await promptText({
         title: "PDF protegido por senha", type: "password", okLabel: "Abrir", label: "Senha",
-        text: r.wrong ? "A senha não confere. Tente de novo." : "Digite a senha para abrir este arquivo.",
+        text: (r.wrong ? "A senha não confere. Tente de novo." : "Digite a senha para abrir este arquivo.") + " (" + name + ")",
       });
-      if (pw == null) { if (!Doc.open) setStatus("Abertura cancelada."); return false; }
+      if (pw == null) { await Engine.callOn(id, "close").catch(() => {}); if (!Doc.open) setStatus("Abertura cancelada."); return false; }
       busy("Abrindo " + name + "…", null);
-      r = await Engine.call("unlock", pw);
+      r = await Engine.callOn(id, "unlock", pw);
     }
-    Doc.open = true; Doc.name = name; Doc.handle = handle || null; Doc.size = size;
-    Doc.encrypted = !!r.encrypted;
-    applyInfo(r);
-    Doc.epoch++; Doc.rev = new Array(Doc.count).fill(0);
-    Doc.changeId = 0; Doc.savedChangeId = 0;
-    document.body.classList.remove("no-doc");
-    sessionLog.length = 0; $("lgLog").hidden = true;
-    bus.emit("doc:open");
-    updateChrome();
+    commitEditor(); cancelDrag();
+    tabStash();
+    const tab = { id, state: {
+      open: true, name, handle: handle || null, saveHandle: null, saveName: "", size, count: r.count, pages: r.pages, journal: r.journal,
+      rev: new Array(r.count).fill(0), changeId: 0, savedChangeId: 0, encrypted: !!r.encrypted,
+    }, view: null, erase: [] };
+    Tabs.list.push(tab);
+    tabShow(id, true);
     logAction(`Aberto ${name} — ${Doc.count} ${Doc.count === 1 ? "página" : "páginas"}, ${fmtBytes(size)}`);
     if (r.repaired) toast("O arquivo estava com a estrutura danificada e foi reparado ao abrir.");
     if (r.encrypted) toast("PDF protegido: a cópia que você salvar ficará sem senha.");
     return true;
   } catch (e) {
     console.error(e);
-    toast(e.user ? e.message : "Não foi possível abrir o arquivo: " + e.message, { kind: "warn", ms: 7000 });
+    Engine.callOn(id, "close").catch(() => {});
+    toast(e.user ? e.message : `Não foi possível abrir “${name}”: ` + e.message, { kind: "warn", ms: 7000 });
     if (!Doc.open) document.body.classList.add("no-doc");
     return false;
   } finally { busyDone(); }
 }
 
-async function closeDoc() {
-  if (!Doc.open) return;
-  if (Doc.dirty && !(await confirmDialog("Fechar o arquivo?", "Há alterações que ainda não foram salvas. Elas serão perdidas.", "Fechar sem salvar", true))) return;
-  await Engine.call("close");
-  Doc.open = false; Doc.name = ""; Doc.handle = null; Doc.count = 0; Doc.pages = []; Doc.changeId = Doc.savedChangeId = 0;
+/** Fecha uma aba (a ativa, se `id` não vier). */
+async function closeDoc(id) {
+  if (id == null) id = Tabs.active;
+  const t = tabById(id);
+  if (!t) return;
+  if (id !== Tabs.active) await tabSwitch(id);
+  if (Doc.dirty && !(await confirmDialog("Fechar “" + Doc.name + "”?", "Há alterações que ainda não foram salvas. Elas serão perdidas.", "Fechar sem salvar", true))) return;
+  commitEditor(); cancelDrag();
+  await Engine.callOn(id, "close").catch(() => {});
+  const k = Tabs.list.indexOf(t);
+  Tabs.list.splice(k, 1);
+  const next = Tabs.list[k] || Tabs.list[k - 1];
+  if (next) { Engine.cancel([...View.reqs]); View.reqs.clear(); tabShow(next.id, false); return; }
+  Tabs.active = 0; Engine.docId = 0;
+  Doc.open = false; Doc.name = ""; Doc.handle = null; Doc.saveHandle = null; Doc.saveName = ""; Doc.count = 0; Doc.pages = []; Doc.changeId = Doc.savedChangeId = 0;
   document.body.classList.add("no-doc");
   bus.emit("doc:close");
   updateChrome();
   setStatus("Pronto.");
 }
 
+/** Fecha várias abas, perguntando uma vez só sobre as não salvas. */
+async function closeTabs(ids) {
+  tabStash();
+  const dirty = ids.map(tabById).filter((t) => t && (t.id === Tabs.active ? Doc.dirty : t.state.changeId !== t.state.savedChangeId));
+  if (dirty.length && !(await confirmDialog(dirty.length === 1 ? `Fechar sem salvar “${dirty[0].state.name}”?` : `${dirty.length} arquivos têm alterações não salvas`, "As alterações não salvas serão perdidas.", "Fechar sem salvar", true))) return;
+  for (const id of ids) { const t = tabById(id); if (t) { if (t.id === Tabs.active) Doc.savedChangeId = Doc.changeId; else t.state.savedChangeId = t.state.changeId; await closeDoc(id); } }
+}
+
+function tabsRender() {
+  const bar = $("tabs");
+  tabStash();
+  bar.textContent = "";
+  for (const t of Tabs.list) {
+    const st = t.id === Tabs.active ? Doc : t.state, on = t.id === Tabs.active;
+    const dirty = st.changeId !== st.savedChangeId;
+    const x = el("button", { class: "tab-x", title: "Fechar", "aria-label": "Fechar " + st.name }, [ic("x", 14)]);
+    x.addEventListener("click", (e) => { e.stopPropagation(); closeDoc(t.id); });
+    const tab = el("div", { class: "tab" + (on ? " on" : "") + (dirty ? " dirty" : ""), role: "tab", "aria-selected": String(on), tabindex: "0", title: st.name + (dirty ? " — alterações não salvas" : "") }, [
+      el("span", { class: "tab-n", text: st.name.replace(/\.pdf$/i, "") }), el("span", { class: "tab-dot" }), x,
+    ]);
+    tab.addEventListener("click", () => tabSwitch(t.id));
+    tab.addEventListener("auxclick", (e) => { if (e.button === 1) { e.preventDefault(); closeDoc(t.id); } });
+    tab.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); tabSwitch(t.id); } });
+    tab.addEventListener("contextmenu", (e) => {
+      e.preventDefault();
+      const anchor = { getBoundingClientRect: () => ({ left: e.clientX, right: e.clientX, top: e.clientY, bottom: e.clientY }) };
+      showMenu(anchor, [
+        { label: "Fechar", icon: "x", onClick: () => closeDoc(t.id) },
+        { label: "Fechar as outras", icon: "x", disabled: Tabs.list.length < 2, onClick: () => closeTabs(Tabs.list.filter((o) => o !== t).map((o) => o.id)) },
+        { label: "Fechar todas", icon: "x", onClick: () => closeTabs(Tabs.list.map((o) => o.id)) },
+      ]);
+    });
+    bar.append(tab);
+  }
+  const on = bar.querySelector(".tab.on");
+  if (on) on.scrollIntoView({ block: "nearest", inline: "nearest" });
+}
+
 /** Atualiza barra superior e legenda conforme o estado do documento. */
 function updateChrome() {
   const o = Doc.open, j = Doc.journal;
-  $("docName").textContent = o ? Doc.name : "";
-  const st = $("docState");
-  st.textContent = !o ? "" : Doc.dirty ? "alterações não salvas" : (Doc.changeId ? "salvo" : "");
-  st.classList.toggle("dirty", Doc.dirty);
+  tabsRender();
   $("undoBtn").disabled = !o || !j.canUndo;
   $("redoBtn").disabled = !o || !j.canRedo;
   $("undoBtn").title = "Desfazer" + (j.undoName ? ": " + j.undoName.toLowerCase() : "") + " (Ctrl+Z)";
@@ -3031,11 +3177,14 @@ function revealRect(i, rect) {
 }
 
 bus.on("doc:open", () => {
-  View.page = 0;
+  const rv = Doc.restoreView;            // ao voltar para uma aba: o mesmo zoom e o mesmo lugar
+  View.page = rv ? clamp(rv.page, 0, Doc.count - 1) : 0;
   viewBuild(null);
-  View.zoom = Math.min(fitWidthZoom(), 1.5);
+  View.zoom = rv ? rv.zoom : Math.min(fitWidthZoom(), 1.5);
   $("pages").style.setProperty("--s", View.S());
   viewLayout();
+  const v = $("viewer");
+  if (rv) { v.scrollLeft = rv.sl; v.scrollTop = rv.st; } else { v.scrollLeft = 0; v.scrollTop = 0; }
   bus.emit("view:zoom");
   viewTick(true);
 });
@@ -5187,20 +5336,23 @@ function looksLikePdf(bytes) {
   return false;
 }
 
+/** Escolher um ou vários PDFs; cada um abre na sua aba. */
 async function pickAndOpen() {
   if (FS.open) {
     let hs;
-    try { hs = await window.showOpenFilePicker({ types: PDF_TYPES, id: "eqp-abrir", multiple: false }); }
+    try { hs = await window.showOpenFilePicker({ types: PDF_TYPES, id: "eqp-abrir", multiple: true }); }
     catch (e) { if (e && e.name === "AbortError") return false; hs = null; }
-    if (hs && hs[0]) return openHandle(hs[0]);
+    if (hs && hs.length) { let any = false; for (const h of hs) any = (await openHandle(h)) || any; return any; }
   }
   return new Promise((resolve) => {
     const input = $("fileInput");
     const onChange = async () => {
       input.removeEventListener("change", onChange);
-      const f = input.files && input.files[0];
+      const files = [...(input.files || [])];
       input.value = "";
-      resolve(f ? await openFile(f, null) : false);
+      let any = false;
+      for (const f of files) any = (await openFile(f, null)) || any;
+      resolve(any);
     };
     input.addEventListener("change", onChange);
     input.click();
@@ -5222,7 +5374,7 @@ async function openFile(file, handle) {
   const bytes = new Uint8Array(await file.arrayBuffer());
   if (!looksLikePdf(bytes)) { toast(`“${file.name}” não é um PDF.`, { kind: "warn" }); return false; }
   const ok = await openPdfBytes(bytes, file.name, handle);
-  if (ok) { Doc.saveHandle = null; Doc.saveName = ""; saveLabel(); recentAdd(file, handle); }
+  if (ok) { saveLabel(); recentAdd(file, handle); }
   return ok;
 }
 
@@ -5419,17 +5571,18 @@ async function dropFiles(dt) {
     toast("Solte um arquivo PDF.");
     return;
   }
-  if (!Doc.open) { await openFile(pdfs[0].f, pdfs[0].handle); return; }
+  const openAll = async () => { for (const x of pdfs) await openFile(x.f, x.handle); };
+  if (!Doc.open) { await openAll(); return; }
   const v = await dialog({
     title: pdfs.length > 1 ? `${pdfs.length} PDFs soltos` : `“${pdfs[0].f.name}”`,
     body: el("p", { text: "O que fazer com " + (pdfs.length > 1 ? "estes arquivos?" : "este arquivo?") }),
     actions: [
       { label: "Cancelar", value: null },
-      pdfs.length === 1 ? { label: "Abrir no lugar do atual", value: "open" } : null,
-      { label: "Juntar no fim do PDF aberto", value: "merge", kind: "primary" },
-    ].filter(Boolean),
+      { label: `Juntar no fim de “${Doc.name}”`, value: "merge" },
+      { label: pdfs.length > 1 ? "Abrir em abas" : "Abrir em outra aba", value: "open", kind: "primary" },
+    ],
   });
-  if (v === "open") await openFile(pdfs[0].f, pdfs[0].handle);
+  if (v === "open") await openAll();
   else if (v === "merge") await pagesMergeFiles(pdfs.map((x) => x.f), -1);
 }
 
@@ -5453,11 +5606,11 @@ function launchInit(ready) {
   window.launchQueue.setConsumer(async (params) => {
     if (!params.files || !params.files.length) return;
     await ready;
-    await openHandle(params.files[0]);
+    for (const h of params.files) await openHandle(h);
   });
 }
 
-window.addEventListener("beforeunload", (e) => { if (Doc.dirty) { e.preventDefault(); e.returnValue = ""; } });
+window.addEventListener("beforeunload", (e) => { if (anyDirty()) { e.preventDefault(); e.returnValue = ""; } });
 bus.on("doc:close", () => { Doc.saveHandle = null; Doc.saveName = ""; saveLabel(); });
 
 
@@ -5763,7 +5916,8 @@ const HELP = {
   uso: () => [
     el("h3", { text: "Abrir e salvar" }),
     el("ul", null, [
-      li("Abra pelo botão <b>Abrir</b>, arrastando o PDF para a janela ou, com o programa instalado, por <b>Abrir com</b> no Windows."),
+      li("Abra pelo botão <b>Abrir</b>, arrastando o PDF para a janela ou, com o programa instalado, por <b>Abrir com</b> no Windows. Dá para escolher vários de uma vez: cada PDF abre na sua <b>aba</b>, na barra de cima."),
+      li("Clique numa aba para trocar de arquivo; cada uma guarda o seu zoom, a página e o desfazer. O <b>×</b> (ou o botão do meio do mouse) fecha a aba; o botão direito dá a opção de fechar as outras."),
       li("<b>Salvar como…</b> cria uma cópia com <b>_editado</b> no nome. Depois disso, <kbd>Ctrl</kbd>+<kbd>S</kbd> grava de novo na mesma cópia."),
       li("Na seta ao lado de Salvar dá para <b>salvar por cima do original</b> e escolher se textos e marcações ficam editáveis."),
       li("Os arquivos são abertos e alterados neste computador. Nada é enviado para a internet."),
@@ -5806,6 +5960,7 @@ const HELP = {
       ["Excluir · Duplicar · Empurrar", "<kbd>Delete</kbd> · <kbd>Ctrl</kbd>+<kbd>D</kbd> · setas (com <kbd>Shift</kbd>, 10×)"],
       ["Terminar um texto", "<kbd>Ctrl</kbd>+<kbd>Enter</kbd> ou clicar fora; <kbd>Esc</kbd> cancela"],
       ["Voltar para Selecionar", "<kbd>Esc</kbd>"],
+      ["Trocar de aba", "<kbd>Ctrl</kbd>+<kbd>Tab</kbd> · <kbd>Ctrl</kbd>+<kbd>PgDn</kbd> / <kbd>PgUp</kbd>"],
       ["Ajuda", "<kbd>F1</kbd>"],
     ];
     const tools = TOOL_ORDER.filter((id) => id !== "|" && Tools[id].key && Tools[id].key.length === 1)
@@ -5877,6 +6032,8 @@ function keysInit() {
     if (k === "F1") { e.preventDefault(); helpDialog(); return; }
     if (ctrl && lower === "o") { e.preventDefault(); pickAndOpen(); return; }
     if (!Doc.open) return;
+    if (ctrl && k === "Tab") { e.preventDefault(); tabStep(e.shiftKey ? -1 : 1); return; }
+    if (ctrl && (k === "PageDown" || k === "PageUp")) { e.preventDefault(); tabStep(k === "PageDown" ? 1 : -1); return; }
     if (ctrl && lower === "s") { e.preventDefault(); if (e.shiftKey) saveAs(); else save(); return; }
     if (ctrl && lower === "f") { e.preventDefault(); setTool("search", { showPanel: true }); if (document.body.classList.contains("side-off")) sideShow(true); return; }
     if (inField(e)) return;
