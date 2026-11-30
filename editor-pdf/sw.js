@@ -7,7 +7,7 @@
  *  - Motor de PDF (arquivos grandes, que não mudam): usa a cópia guardada; quem guarda
  *    é a própria página, na primeira abertura.
  */
-const SHELL = "eqp-pdf-shell-v4";
+const SHELL = "eqp-pdf-shell-v5";
 const ENGINE_PREFIX = "eqp-pdf-engine-";
 const ENGINE_FILES = ["mupdf.js", "mupdf-wasm.js", "mupdf-wasm.wasm"];
 const SHELL_FILES = [
@@ -52,19 +52,44 @@ async function fromEngineCache(request) {
   return fetch(request);
 }
 
+/** A página termina em </html>; se o fim não está lá, a resposta chegou cortada. */
+function pageIsWhole(buf) {
+  const tail = new TextDecoder().decode(new Uint8Array(buf, Math.max(0, buf.byteLength - 64)));
+  return /<\/html>\s*$/i.test(tail);
+}
+
+/**
+ * Rede primeiro, cópia guardada se a rede falhar. A resposta é lida INTEIRA antes de ser entregue ou guardada:
+ * entregar enquanto ainda chega deixava a página cortada quando um carregamento atropelava o outro
+ * (vários PDFs abertos de uma vez), e a página cortada ficava parada na tela de carga.
+ */
 async function networkFirst(request, isPage) {
   const cache = await caches.open(SHELL);
   const key = isPage ? "./" : request;
   try {
     const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), 4000);
-    const fresh = await fetch(request, { signal: ctrl.signal, cache: "no-cache" });
-    clearTimeout(timer);
-    if (fresh && fresh.ok) cache.put(key, fresh.clone());
-    return fresh;
+    const timer = setTimeout(() => ctrl.abort(), 6000);
+    let fresh, buf;
+    try {
+      fresh = await fetch(request, { signal: ctrl.signal, cache: "no-cache" });
+      // redirecionamentos e respostas sem corpo seguem como vieram
+      if (fresh.type !== "basic" || fresh.status < 200 || [204, 205, 304].includes(fresh.status)) { clearTimeout(timer); return fresh; }
+      buf = await fresh.arrayBuffer();
+    } finally { clearTimeout(timer); }
+    const headers = new Headers(fresh.headers);
+    headers.delete("content-length"); headers.delete("content-encoding");   // o corpo já está lido e descompactado
+    const init = { status: fresh.status, statusText: fresh.statusText, headers };
+    if (!fresh.ok) return new Response(buf, init);
+    if (isPage && !pageIsWhole(buf)) throw new Error("página incompleta");
+    cache.put(key, new Response(buf.slice(0), init)).catch(() => {});
+    return new Response(buf, init);
   } catch (err) {
     const hit = await cache.match(key, { ignoreSearch: true });
-    if (hit) return hit;
+    if (hit) {
+      if (!isPage) return hit;
+      const buf = await hit.arrayBuffer();
+      if (pageIsWhole(buf)) return new Response(buf, { status: hit.status, statusText: hit.statusText, headers: hit.headers });
+    }
     throw err;
   }
 }

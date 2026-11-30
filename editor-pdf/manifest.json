@@ -20,5 +20,5 @@
     { "action": "./", "accept": { "application/pdf": [".pdf"] } }
   ],
   "related_applications": [{ "platform": "webapp", "url": "manifest.json" }],
-  "launch_handler": { "client_mode": ["focus-existing", "auto"] }
+  "launch_handler": { "client_mode": "navigate-new" }
 }
