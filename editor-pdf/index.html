@@ -2119,7 +2119,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = { createEn
 </script>
 <script type="module">
 const APP_VERSION = "2.1";
-const APP_BUILD = "2026-11-30 08:45";
+const APP_BUILD = "2026-11-30 08:59";
 const MUPDF_VERSION = "1.28.1";
 // ===== 00_util.js =====
 /*
@@ -2203,6 +2203,7 @@ const ICONS = {
   cloud: '<path d="M6.5 8.5a3 3 0 0 1 5.5-1.2 3 3 0 0 1 5.5 1.2 2.8 2.8 0 0 1 1 5 3 3 0 0 1-4 4 3 3 0 0 1-5.5 0 3 3 0 0 1-3.5-4 2.8 2.8 0 0 1 1-5z"/>',
   arrow: '<path d="M5 19 18.5 5.5"/><path d="M9.5 5H19v9.5"/>',
   rect: '<rect x="4" y="6" width="16" height="12" rx="2"/>',
+  refresh: '<path d="M20 11a8 8 0 0 0-14.6-4.5L4 8"/><path d="M4 3v5h5"/><path d="M4 13a8 8 0 0 0 14.6 4.5L20 16"/><path d="M20 21v-5h-5"/>',
   pen: '<path d="M4 20c2.5 0 3.5-1.6 4.6-3.6C10 13.8 11.4 12 14 12c1.8 0 2.6 1.2 2.6 2.4 0 1.6-1.3 2.6-2.8 2.6"/><path d="m15.5 4.5 4 4L13 15l-4.5.5.5-4.5z"/>',
   highlight: '<path d="m9 11-5.5 5.5V20H7l5.5-5.5"/><path d="m9 11 6.3-6.3a1.5 1.5 0 0 1 2.1 0l1.9 1.9a1.5 1.5 0 0 1 0 2.1L13 15z"/><path d="M14 20h6"/>',
   stamp: '<path d="M9 5a3 3 0 0 1 6 0c0 1.8-1 2.4-1 4.2V12h3.5a2 2 0 0 1 2 2v2.5h-15V14a2 2 0 0 1 2-2H10V9.2C10 7.4 9 6.8 9 5z"/><path d="M5 20.5h14"/>',
@@ -5524,10 +5525,10 @@ async function pwaRemote() {
   } catch (e) { return null; }
 }
 
-/** Situação do botão: "install" | "update" | "installed" | null (escondido). */
+/** Situação do botão: "install" | "update" | "installed" | "check" (programa instalado, aberto) | null (escondido). */
 function pwaState() {
   if (Pwa.remote && Pwa.remote.build > APP_BUILD) return "update";
-  if (Pwa.standalone) return null;
+  if (Pwa.standalone) return "check";
   if (Pwa.installed) {
     const ib = prefs.get("installedBuild", "");
     return ib && ib < APP_BUILD ? "update" : "installed";
@@ -5539,11 +5540,18 @@ function pwaButtons() {
   const st = pwaState(), b = $("installBtn"), h = $("homeInstall");
   b.hidden = !st; h.hidden = st !== "install" && st !== "update";
   b.classList.toggle("has-update", st === "update");
-  b.classList.toggle("is-installed", st === "installed");
-  const labels = { install: ["Instalar", "Instalar o editor neste computador"], update: ["Atualizar", "Há uma versão nova do editor"], installed: ["Instalado", "O editor já está instalado neste computador"] };
+  const labels = {
+    install: ["Instalar", "Instalar o editor neste computador", "install"],
+    update: ["Atualizar", "Há uma versão nova do editor", "install"],
+    installed: ["Instalado", "O editor já está instalado neste computador", "install"],
+    check: ["v" + APP_VERSION, `Versão ${APP_VERSION} de ${fmtBuild(APP_BUILD)} — clique para buscar atualização`, "refresh"],
+  };
+  b.classList.toggle("is-installed", st === "installed" || st === "check");
   if (st) {
     b.querySelector(".tb-label").textContent = labels[st][0];
     b.title = labels[st][1];
+    const icn = b.querySelector("span:first-child");
+    if (icn.dataset.icNow !== labels[st][2]) { icn.innerHTML = icon(labels[st][2], 20); icn.dataset.icNow = labels[st][2]; }
     h.querySelector("span:last-child").textContent = st === "update" ? "Atualizar o programa instalado" : "Instalar neste computador";
   }
 }
@@ -5559,17 +5567,21 @@ async function pwaInstall() {
     return;
   }
   if (st === "update") { await pwaAskUpdate(true); return; }
-  if (st === "installed") {
-    busy("Conferindo se há versão nova…", null);
-    Pwa.remote = (await pwaRemote()) || Pwa.remote;
+  if (st === "installed" || st === "check") {
+    busy("Buscando atualização…", null);
+    const r = await pwaRemote();
     busyDone();
+    if (r) Pwa.remote = r;
+    Pwa.lastCheck = Date.now();
     pwaButtons();
     if (pwaState() === "update") { await pwaAskUpdate(true); return; }
     const v = await dialog({
-      title: "O editor já está instalado",
+      title: r ? "O editor está em dia" : "Sem conexão com o site",
       body: el("div", { class: "help" }, [
-        el("p", { text: `O programa instalado neste computador está em dia: ${verLabel(APP_VERSION, APP_BUILD)}.` }),
-        el("p", { text: "Ele procura versões novas sozinho sempre que abre com internet." }),
+        el("p", { text: r
+          ? `Esta é a versão mais nova: ${verLabel(APP_VERSION, APP_BUILD)}.`
+          : `Não foi possível consultar o site agora (sem internet?). Você está com a ${verLabel(APP_VERSION, APP_BUILD)}.` }),
+        el("p", { text: "O editor também procura versões novas sozinho sempre que abre com internet." }),
       ]),
       actions: [{ label: "Atualizar mesmo assim", value: "force" }, { label: "Fechar", value: null, kind: "primary" }],
     });
