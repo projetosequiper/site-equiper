@@ -526,6 +526,23 @@ kbd { display: inline-block; min-width: 20px; padding: 1px 6px; border: 1px soli
 #installBtn.has-update::after { content: ""; position: absolute; top: -2px; right: -2px; width: 8px; height: 8px; border-radius: 50%; background: var(--red); box-shadow: 0 0 0 2px #000; }
 #installBtn.is-installed { background: transparent; color: #c9ccd1; }
 #installBtn.is-installed:hover { background: #222; color: #fff; }
+
+/* configurações */
+.cfg h3 { margin: 20px 0 6px; }
+.cfg h3:first-child { margin-top: 2px; }
+.cfg .lbl { display: block; margin: 12px 0 5px; font-weight: 600; font-size: 13.5px; }
+.cfg-opts { display: grid; gap: 4px; }
+.cfg-opt { display: flex; gap: 10px; align-items: flex-start; padding: 8px 10px; border-radius: 10px; cursor: pointer; }
+.cfg-opt:hover { background: var(--panel-2); }
+.cfg-opt input { margin-top: 3px; accent-color: var(--red); flex: none; }
+.cfg-opt b { display: block; font-weight: 600; font-size: 13.5px; }
+.cfg-opt small { display: block; color: var(--text-2); font-size: 12.5px; line-height: 1.4; margin-top: 2px; }
+.cfg-sub { margin: 0 0 6px 34px; gap: 8px; flex-wrap: wrap; align-items: center; font-size: 13px; color: var(--text-2); }
+.cfg-sub .field.num { width: 70px; }
+.cfg .field:not(.num) { width: 100%; max-width: 320px; }
+.cfg small.hint { display: block; margin-top: 5px; }
+.cfg .check input { accent-color: var(--red); }
+.cfg-foot { margin-top: 18px; padding-top: 12px; border-top: 1px solid var(--line); }
 </style>
 </head>
 <body class="no-doc">
@@ -575,6 +592,7 @@ kbd { display: inline-block; min-width: 20px; padding: 1px 6px; border: 1px soli
   </div>
   <button id="installBtn" class="tb install" hidden title="Instalar o editor neste computador"><span data-ic="install"></span><span class="tb-label">Instalar</span></button>
   <button id="themeBtn" class="tb sq" title="Tema claro ou escuro"><span data-ic="moon"></span></button>
+  <button id="cfgBtn" class="tb sq" title="Configurações"><span data-ic="gear"></span></button>
   <button id="helpBtn" class="tb sq" title="Ajuda (F1)"><span data-ic="help"></span></button>
   <div class="save-split">
     <button id="saveBtn" class="save-main" disabled title="Salvar o PDF editado (Ctrl+S)"><span data-ic="save"></span><span>Salvar como…</span></button>
@@ -633,7 +651,7 @@ kbd { display: inline-block; min-width: 20px; padding: 1px 6px; border: 1px soli
           <div class="tb-cell wide"><small>Programa</small><b>Editor de PDF</b></div>
           <div class="tb-cell wide"><small>Empresa</small><b>Equiper Engenharia</b></div>
           <div class="tb-cell"><small>Uso</small><b>Interno</b></div>
-          <div class="tb-cell"><small>Versão</small><b>2.5</b></div>
+          <div class="tb-cell"><small>Versão</small><b>2.6</b></div>
           <div class="tb-cell"><small>Folha</small><b>01/01</b></div>
         </div>
       </div>
@@ -2170,8 +2188,8 @@ if (typeof module !== "undefined" && module.exports) module.exports = { createEn
 })();
 </script>
 <script type="module">
-const APP_VERSION = "2.5";
-const APP_BUILD = "2026-12-01 19:37";
+const APP_VERSION = "2.6";
+const APP_BUILD = "2026-12-01 20:35";
 const MUPDF_VERSION = "1.28.1";
 // ===== 00_util.js =====
 /*
@@ -2256,6 +2274,7 @@ const ICONS = {
   fit: '<path d="M4 9V6a2 2 0 0 1 2-2h3M15 4h3a2 2 0 0 1 2 2v3M20 15v3a2 2 0 0 1-2 2h-3M9 20H6a2 2 0 0 1-2-2v-3"/>',
   sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>',
   moon: '<path d="M20 14.5A8 8 0 0 1 9.5 4a7 7 0 1 0 10.5 10.5z"/>',
+  gear: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
   help: '<circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 1 1 3.6 2.3c-.8.5-1.2 1-1.2 1.9"/><path d="M12 17h.01"/>',
   install: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8"/><path d="M12 7v6"/><path d="m9.5 10.5 2.5 2.5 2.5-2.5"/>',
   chevDown: '<path d="m6 9 6 6 6-6"/>',
@@ -2348,6 +2367,28 @@ const prefs = {
   get(key, dflt) { try { const v = localStorage.getItem("eqp." + key); return v == null ? dflt : JSON.parse(v); } catch (e) { return dflt; } },
   set(key, val) { try { localStorage.setItem("eqp." + key, JSON.stringify(val)); } catch (e) { /* sem armazenamento: segue sem lembrar */ } },
 };
+
+/**
+ * Configurações do programa: ficam guardadas neste computador (no perfil do navegador de quem usa)
+ * e valem para todas as janelas do editor. Tela em Configurações (botão de engrenagem).
+ */
+const CFG_DEFAULTS = {
+  launchMode: "burst",     // PDFs abertos pelo Windows: "burst" (juntos viram abas) | "always" (sempre em abas) | "never" (sempre janela nova)
+  burstSec: 6,             // tempo que define "chegaram juntos"
+  saveSuffix: "_editado",  // acrescentado ao nome no Salvar como
+  zipNames: "changed",     // nomes dentro do .zip: "changed" (só os alterados levam o sufixo) | "all" | "none"
+  openZoom: "width",       // zoom ao abrir: "width" | "page" | "100"
+  updateCheck: true,       // procurar versão nova sozinho
+  recents: true,           // lembrar os arquivos abertos
+};
+const Cfg = {
+  get(k) { const v = prefs.get("cfg." + k, CFG_DEFAULTS[k]); return v == null ? CFG_DEFAULTS[k] : v; },
+  set(k, v) { prefs.set("cfg." + k, v); if (typeof bus !== "undefined") bus.emit("cfg", k); },
+  reset() { for (const k of Object.keys(CFG_DEFAULTS)) { try { localStorage.removeItem("eqp.cfg." + k); } catch (e) { /* idem */ } } prefs.set("theme", null); if (typeof bus !== "undefined") bus.emit("cfg", "*"); },
+};
+/** Sufixo do nome ao salvar, limpo de caracteres que o Windows não aceita. */
+function cfgSuffix() { return String(Cfg.get("saveSuffix") || "").replace(/[\\/:*?"<>|]/g, "").slice(0, 40); }
+const reEsc = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 /** Banco local (IndexedDB) para os carimbos/imagens guardados e os arquivos recentes. */
 const idb = {
@@ -2892,7 +2933,8 @@ function updateChrome() {
   $("redoBtn").title = "Refazer" + (j.redoName ? ": " + j.redoName.toLowerCase() : "") + " (Ctrl+Y)";
   $("saveBtn").disabled = !o; $("saveMenuBtn").disabled = !o;
   for (const id of ["lgPageCell", "lgFormatCell", "lgZoomCell"]) $(id).hidden = !o;
-  document.title = (o ? (Doc.dirty ? "• " : "") + Doc.name + " — " : "") + "Editor de PDF · Equiper";
+  const novos = typeof Win !== "undefined" && Win.unseen ? `(${Win.unseen} ${Win.unseen === 1 ? "novo" : "novos"}) ` : "";
+  document.title = novos + (o ? (Doc.dirty ? "• " : "") + Doc.name + " — " : "") + "Editor de PDF · Equiper";
 }
 
 
@@ -3228,7 +3270,8 @@ bus.on("doc:open", () => {
   const rv = Doc.restoreView;            // ao voltar para uma aba: o mesmo zoom e o mesmo lugar
   View.page = rv ? clamp(rv.page, 0, Doc.count - 1) : 0;
   viewBuild(null);
-  View.zoom = rv ? rv.zoom : Math.min(fitWidthZoom(), 1.5);
+  const oz = Cfg.get("openZoom");
+  View.zoom = rv ? rv.zoom : oz === "100" ? 1 : oz === "page" ? fitPageZoom() : Math.min(fitWidthZoom(), 1.5);
   $("pages").style.setProperty("--s", View.S());
   viewLayout();
   const v = $("viewer");
@@ -5619,7 +5662,7 @@ async function recentsLoad() {
 }
 async function recentAdd(file, handle) {
   Recents.curId = null;
-  if (!handle) return;
+  if (!handle || !Cfg.get("recents")) return;
   let found = null;
   for (const r of Recents.list) { try { if (r.handle && (await r.handle.isSameEntry(handle))) { found = r; break; } } catch (e) { /* segue */ } }
   const rec = found || { id: uid(), thumb: null };
@@ -5657,7 +5700,7 @@ function fmtWhen(t) {
 
 function recentsRender() {
   const box = $("recents"), list = $("recentList");
-  box.hidden = false;
+  box.hidden = !Cfg.get("recents");
   list.textContent = "";
   $("recentsClear").hidden = !Recents.list.length;
   if (!Recents.list.length) list.append(el("p", { class: "recents-empty", text: "Os PDFs que você abrir aparecem aqui, para reabrir com um clique." }));
@@ -5683,7 +5726,8 @@ $("recentsClear").addEventListener("click", async () => { await idb.clear("recen
 // ------------------------------------------------------------------ salvar
 
 const baseName = () => Doc.name.replace(/\.pdf$/i, "");
-function editedName() { const b = baseName(); return (/_editado$/i.test(b) ? b : b + "_editado") + ".pdf"; }
+/** Nome sugerido no Salvar como: o nome do arquivo + o texto de Configurações (padrão "_editado"). */
+function editedName() { const b = baseName(), suf = cfgSuffix(); return (!suf || new RegExp(reEsc(suf) + "$", "i").test(b) ? b : b + suf) + ".pdf"; }
 
 async function buildOutput() {
   commitEditor();
@@ -5724,7 +5768,7 @@ async function saveBytesAs(bytes, name, types) {
 
 /**
  * Salvar em .zip: só o arquivo da aba atual ou todas as abas (pergunta quando há mais de uma).
- * Dentro do zip, o PDF que foi alterado leva "_editado" no nome (como no Salvar como); o que não foi, mantém o nome.
+ * Nomes dentro do zip conforme Configurações (padrão: o PDF alterado leva o sufixo "_editado"; o que não foi, mantém o nome).
  */
 async function saveZip() {
   if (!Doc.open) return false;
@@ -5756,7 +5800,8 @@ async function saveZip() {
       const out = await Engine.callOn(t.id, "exportDoc", { flatten: !SaveOpt.keepEditable, cleanMeta: SaveOpt.cleanMeta });
       baked += out.baked || 0;
       let base = st.name.replace(/\.pdf$/i, "");
-      if (st.changeId > 0 && !/_editado$/i.test(base)) base += "_editado";
+      const suf = cfgSuffix(), zn = Cfg.get("zipNames");
+      if (suf && (zn === "all" || (zn === "changed" && st.changeId > 0)) && !new RegExp(reEsc(suf) + "$", "i").test(base)) base += suf;
       let name = base + ".pdf";
       for (let i = 2; used.has(name.toLowerCase()); i++) name = `${base} (${i}).pdf`;
       used.add(name.toLowerCase());
@@ -5772,7 +5817,8 @@ async function saveZip() {
   // nome sugerido: o do zip de origem, o do arquivo, ou um nome com a data
   const zips = new Set(tabs.map((t) => (t.id === Tabs.active ? Doc : t.state).zipName || ""));
   let sug;
-  if (zips.size === 1 && [...zips][0]) sug = [...zips][0].replace(/\.zip$/i, "").replace(/_editado$/i, "") + "_editado.zip";
+  const zsuf = cfgSuffix();
+  if (zips.size === 1 && [...zips][0]) { const zb = [...zips][0].replace(/\.zip$/i, ""); sug = (zsuf && !new RegExp(reEsc(zsuf) + "$", "i").test(zb) ? zb + zsuf : zb) + ".zip"; }
   else if (tabs.length === 1) sug = files[0].name.replace(/\.pdf$/i, "") + ".zip";
   else sug = "PDFs_Equiper_" + new Date().toLocaleDateString("sv-SE") + ".zip";
   const h = await saveBytesAs(zip, sug, ZIP_TYPES);
@@ -5903,6 +5949,12 @@ function launchPump() { for (const h of launchTake()) openHandle(h, { burst: win
 window.addEventListener("beforeunload", (e) => { if (anyDirty()) { e.preventDefault(); e.returnValue = ""; } });
 bus.on("doc:close", () => { Doc.saveHandle = null; Doc.saveName = ""; saveLabel(); });
 
+bus.on("cfg", async (k) => {
+  if (k !== "recents" && k !== "*") return;
+  if (!Cfg.get("recents")) { await idb.clear("recents"); Recents.list = []; }
+  recentsRender();
+});
+
 
 // ===== 75_windows.js =====
 /*
@@ -5915,17 +5967,26 @@ bus.on("doc:close", () => { Doc.saveHandle = null; Doc.saveName = ""; saveLabel(
  *     e então se fecham;
  *   - se a coletora não confirmar (fechou, travou, não conseguiu ler), a janela abre o arquivo ela mesma:
  *     nenhum arquivo se perde.
- * A coletora só recebe durante a "rajada" (alguns segundos depois de abrir ou do último arquivo recebido).
- * Passado esse tempo, um PDF aberto pelo Windows fica na janela nova, que é a que está na frente da pessoa.
+ * Quanto tempo a coletora recebe depende de Configurações:
+ *   - "burst" (padrão): só durante a rajada (N segundos depois de abrir ou do último arquivo recebido);
+ *     depois, um PDF aberto pelo Windows fica na janela nova, que é a que está na frente da pessoa;
+ *   - "always": enquanto estiver aberta (a aba nova pode entrar numa janela que está atrás; o título avisa);
+ *   - "never": cada PDF aberto pelo Windows fica na sua janela.
  */
 
-const Win = { id: uid(), t0: Date.now(), collector: false, release: null, last: Date.now(), timer: 0, draining: false, again: false, bc: null, QUIET: 6000 };
+const Win = { id: uid(), t0: Date.now(), collector: false, release: null, last: Date.now(), timer: 0, draining: false, again: false, bc: null, unseen: 0 };
+/** Quanto tempo a janela continua recebendo arquivos do Windows (Configurações). */
+function winQuiet() {
+  const mode = Cfg.get("launchMode");
+  if (mode === "always") return Infinity;
+  return clamp(+Cfg.get("burstSec") || 6, 2, 600) * 1000;
+}
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 /** Identifica a "rajada" atual: arquivos do sistema que chegam com poucos segundos de diferença. */
 function winBurst() {
   const now = Date.now();
-  if (!Win.burstId || now - (Win.burstAt || 0) > Win.QUIET) Win.burstId = "r" + now;
+  if (!Win.burstId || now - (Win.burstAt || 0) > Math.min(winQuiet(), 15000)) Win.burstId = "r" + now;
   Win.burstAt = now;
   return Win.burstId;
 }
@@ -5982,10 +6043,10 @@ function winCollectStart() {
   clearInterval(Win.timer);
   Win.timer = setInterval(async () => {
     await winDrain();
-    const idle = Date.now() - Win.last > Win.QUIET && !Win.draining && OpenQ.pending === 0;
+    const idle = Date.now() - Win.last > winQuiet() && !Win.draining && OpenQ.pending === 0;
     if (!idle) return;
     await winDrain();                                   // última olhada antes de parar de receber
-    if (Date.now() - Win.last <= Win.QUIET) return;
+    if (Date.now() - Win.last <= winQuiet()) return;
     clearInterval(Win.timer);
     if (Win.bc) Win.bc.onmessage = null;
     Win.collector = false;
@@ -6016,6 +6077,8 @@ async function winDrain() {
         try { mine = await Inbox.take(it.id); } catch (e) { mine = null; }
         if (!mine) continue;                            // a janela de origem desistiu de esperar e abriu ela mesma
         Win.last = Date.now();
+        // a janela não pode se trazer para a frente: se ela não está à vista, avisa pelo título (aparece na barra de tarefas)
+        if (document.hidden || !document.hasFocus()) { Win.unseen++; updateChrome(); }
         openFile(f, it.handle, { burst: winBurst() });
       }
     } while (Win.again);
@@ -6062,7 +6125,9 @@ function winWaitLaunch(ms) {
  */
 async function winStart() {
   try { Win.bc = new BroadcastChannel("eqp-caixa"); } catch (e) { Win.bc = null; }
+  window.addEventListener("focus", () => { if (Win.unseen) { Win.unseen = 0; updateChrome(); } });
   if (!("launchQueue" in window) || !window.indexedDB) return "normal";
+  if (Cfg.get("launchMode") === "never") return "normal";        // configurado: cada PDF na sua janela
   if (await winTryCollect()) return "normal";
   // Outra janela está juntando os arquivos agora. Se esta veio com arquivo, entrega para ela.
   if (!Launch.pending.length) await winWaitLaunch(1500);
@@ -6075,6 +6140,13 @@ async function winStart() {
   await sleep(600);
   return window.closed ? "closed" : "normal";       // se o navegador não deixou fechar, vira uma janela comum
 }
+
+bus.on("cfg", (k) => {
+  if (k !== "launchMode" && k !== "burstSec" && k !== "*") return;
+  const mode = Cfg.get("launchMode");
+  if (mode === "never" && Win.collector) { clearInterval(Win.timer); if (Win.bc) Win.bc.onmessage = null; Win.collector = false; if (Win.release) { Win.release(); Win.release = null; } }
+  else if (mode === "always" && !Win.collector) { Win.last = Date.now(); winTryCollect(); }
+});
 
 
 // ===== 80_pwa.js =====
@@ -6269,10 +6341,10 @@ async function pwaCheck() {
   if (!r) return;
   Pwa.remote = r;
   pwaButtons();
-  if (r.build > APP_BUILD) pwaAskUpdate(false);
+  if (r.build > APP_BUILD) { if (Cfg.get("updateCheck")) pwaAskUpdate(false); }
   else if (!Pwa.standalone && Pwa.installed && prefs.get("installedBuild", "") && prefs.get("installedBuild", "") < APP_BUILD) {
     // aberto no navegador: o programa instalado ficou para trás
-    if (prefs.get("updateLater", "") !== APP_BUILD && !Pwa.asked) { Pwa.asked = true; Pwa.remote = r; pwaAskInstalledOld(); }
+    if (Cfg.get("updateCheck") && prefs.get("updateLater", "") !== APP_BUILD && !Pwa.asked) { Pwa.asked = true; Pwa.remote = r; pwaAskInstalledOld(); }
   }
 }
 async function pwaAskInstalledOld() {
@@ -6381,6 +6453,7 @@ const HELP = {
     el("ul", null, [
       li("Abra pelo botão <b>Abrir</b>, arrastando o PDF para a janela ou, com o programa instalado, por <b>Abrir com</b> no Windows. Dá para escolher vários de uma vez: cada PDF abre na sua <b>aba</b>, na barra de cima."),
       li("Selecionando vários PDFs no Windows e mandando abrir, cada um chega numa janela e elas se juntam sozinhas numa só, em abas (as outras se fecham em um instante). Um PDF aberto pelo Windows mais tarde, com o editor já parado em outro arquivo, abre numa janela nova."),
+      li("Em <b>Configurações</b> (engrenagem na barra de cima) dá para escolher se os PDFs abertos pelo Windows vão sempre para abas, só quando chegam juntos (e com quanto tempo de diferença) ou sempre para janela nova; o texto acrescentado ao nome ao salvar; o zoom ao abrir; o tema; e outros. Fica guardado neste computador."),
       li("Clique numa aba para trocar de arquivo; cada uma guarda o seu zoom, a página e o desfazer. O <b>×</b> (ou o botão do meio do mouse) fecha a aba; o botão direito dá a opção de fechar as outras."),
       li("<b>Salvar como…</b> cria uma cópia com <b>_editado</b> no nome. Depois disso, <kbd>Ctrl</kbd>+<kbd>S</kbd> grava de novo na mesma cópia."),
       li("Na seta ao lado de Salvar dá para <b>salvar por cima do original</b> e escolher se textos e marcações ficam editáveis."),
@@ -6447,6 +6520,90 @@ const HELP = {
     el("p", { html: "Usa o <b>MuPDF</b> (Artifex Software), sob a licença AGPL-3.0. O código-fonte deste editor acompanha o programa, na pasta <b>fonte</b> do endereço onde ele está publicado. Letras Figtree e Barlow, sob a licença SIL Open Font." }),
   ],
 };
+
+// ------------------------------------------------------------------ configurações
+
+function cfgDialog() {
+  const body = el("div", { class: "help cfg" });
+  const radio = (key, opts, onChange) => {
+    const name = "cfg-" + key, cur = key === "theme" ? (prefs.get("theme", null) || "auto") : String(Cfg.get(key));
+    return el("div", { class: "cfg-opts", role: "radiogroup" }, opts.map((o) => {
+      const r = el("input", { type: "radio", name, value: o.v });
+      r.checked = cur === o.v;
+      r.addEventListener("change", () => { if (r.checked) onChange(o.v); });
+      return el("label", { class: "cfg-opt" }, [r, el("span", null, [el("b", { text: o.label }), o.sub ? el("small", { text: o.sub }) : null])]);
+    }));
+  };
+  const check = (key, label, sub) => P_.check(label, Cfg.get(key), (v) => Cfg.set(key, v), sub);
+  const build = () => {
+    body.textContent = "";
+    const mode = Cfg.get("launchMode");
+    const secs = el("input", { class: "field num", type: "number", min: "2", max: "600", step: "1", "aria-label": "Segundos" });
+    secs.value = String(Cfg.get("burstSec"));
+    secs.addEventListener("change", () => { const v = clamp(Math.round(+secs.value || 6), 2, 600); secs.value = String(v); Cfg.set("burstSec", v); });
+    const suf = el("input", { class: "field", type: "text", maxlength: "40", placeholder: "(nada)", "aria-label": "Texto acrescentado ao nome" });
+    suf.value = Cfg.get("saveSuffix");
+    const sufHint = el("small", { class: "hint" });
+    const sufShow = () => { const x = String(suf.value).replace(/[\\/:*?"<>|]/g, ""); sufHint.textContent = "Exemplo: PEDIDO_010980.pdf vira PEDIDO_010980" + x + ".pdf" + (x ? "" : " (mesmo nome: o Windows pergunta antes de substituir)"); };
+    suf.addEventListener("input", sufShow);
+    suf.addEventListener("change", () => { Cfg.set("saveSuffix", suf.value); suf.value = Cfg.get("saveSuffix"); sufShow(); });
+    sufShow();
+    const secsRow = mode === "burst" ? el("div", { class: "row cfg-sub" }, [el("span", { text: "Considerar “juntos” os que chegam com até" }), secs, el("span", { class: "unit", text: "segundos de diferença" })]) : null;
+    body.append(
+      el("h3", { text: "PDFs abertos pelo Windows" }),
+      el("p", { class: "hint", text: "Vale para duplo clique e “Abrir com”. O botão Abrir de dentro do editor sempre abre em aba." }),
+      radio("launchMode", [
+        { v: "burst", label: "Juntar em abas os que chegam juntos", sub: "Os PDFs abertos de uma vez ficam numa janela, em abas. Um PDF aberto mais tarde vem numa janela nova, na sua frente." },
+        { v: "always", label: "Sempre em abas, na janela que já está aberta", sub: "A janela não vem para a frente sozinha: se ela estiver atrás de outras, o título na barra de tarefas avisa “(1 novo)”." },
+        { v: "never", label: "Sempre numa janela nova", sub: "Cada PDF aberto pelo Windows fica na sua própria janela." },
+      ], (v) => { Cfg.set("launchMode", v); build(); }),
+      el("h3", { text: "Salvar" }),
+      el("label", { class: "lbl", text: "Texto acrescentado ao nome no Salvar como" }),
+      suf, sufHint,
+      el("label", { class: "lbl", text: "Nomes dos PDFs dentro do .zip" }),
+      radio("zipNames", [
+        { v: "changed", label: "Só os alterados levam o texto acima" },
+        { v: "all", label: "Todos levam o texto acima" },
+        { v: "none", label: "Todos com o nome original" },
+      ], (v) => Cfg.set("zipNames", v)),
+      el("h3", { text: "Tela" }),
+      el("label", { class: "lbl", text: "Zoom ao abrir um PDF" }),
+      radio("openZoom", [
+        { v: "width", label: "Largura da folha" },
+        { v: "page", label: "Folha inteira", sub: "Bom para pranchas: mostra o desenho todo." },
+        { v: "100", label: "100%" },
+      ], (v) => Cfg.set("openZoom", v)),
+      el("label", { class: "lbl", text: "Tema" }),
+      radio("theme", [
+        { v: "auto", label: "Igual ao Windows" },
+        { v: "light", label: "Claro" },
+        { v: "dark", label: "Escuro" },
+      ], (v) => { prefs.set("theme", v === "auto" ? null : v); themeApply(); }),
+      el("h3", { text: "Outros" }),
+      check("updateCheck", "Avisar quando houver versão nova", "Desligado, o editor só procura quando você clica no botão de versão."),
+      check("recents", "Lembrar os arquivos abertos recentemente", "Desligar apaga a lista que aparece na tela inicial."),
+      el("p", { class: "hint cfg-foot", text: "As mudanças valem na hora e ficam guardadas neste computador, para este usuário do Windows. Limpar os dados de navegação do Edge ou do Chrome apaga as configurações." }),
+    );
+    // o campo de segundos fica logo abaixo da opção a que pertence
+    if (secsRow) { const first = body.querySelector(".cfg-opt"); first.after(secsRow); }
+    hydrateIcons(body);
+  };
+  build();
+  dialog({
+    title: "Configurações",
+    body,
+    wide: true,
+    actions: [
+      { label: "Restaurar padrões", value: () => "reset" },
+      { label: "Fechar", value: null, kind: "primary" },
+    ],
+  }).then(async (v) => {
+    if (v !== "reset") return;
+    if (await confirmDialog("Restaurar os padrões?", "Todas as configurações desta tela voltam ao que vinha de fábrica.", "Restaurar")) {
+      Cfg.reset(); themeApply(); toast("Configurações restauradas."); cfgDialog();
+    } else cfgDialog();
+  });
+}
 
 function logDialog() {
   const list = el("ul", { class: "loglist" }, sessionLog.map((x) => el("li", null, [
@@ -6568,6 +6725,7 @@ async function boot() {
   $("zoomVal").addEventListener("click", zoomMenu);
   $("themeBtn").addEventListener("click", themeToggle);
   $("helpBtn").addEventListener("click", () => helpDialog());
+  $("cfgBtn").addEventListener("click", cfgDialog);
   $("brand").addEventListener("click", () => helpDialog("sobre"));
   $("installBtn").addEventListener("click", pwaInstall);
   $("homeInstall").addEventListener("click", pwaInstall);
@@ -6613,7 +6771,7 @@ bus.on("doc:open", () => {
 bus.on("doc:close", () => { setTool("select"); recentsRender(); });
 
 // gancho para os testes automáticos (só com ?teste no endereço)
-if (/[?&]teste\b/.test(location.search)) window.EQP = { openFile, openHandle, saveZip, zipReadPdfs, Win, Launch, Tabs, Doc, View, get PV() { return PV; }, setTool, Engine, Erase, Search, Words, Sel: () => Sel, selObj, saveAs, buildOutput, historyStep, eraseApply, eraseToggleWords, Thumbs, Lib, get Tool() { return Tool; } };
+if (/[?&]teste\b/.test(location.search)) window.EQP = { openFile, openHandle, Cfg, cfgDialog, saveZip, zipReadPdfs, Win, Launch, Tabs, Doc, View, get PV() { return PV; }, setTool, Engine, Erase, Search, Words, Sel: () => Sel, selObj, saveAs, buildOutput, historyStep, eraseApply, eraseToggleWords, Thumbs, Lib, get Tool() { return Tool; } };
 
 boot();
 
