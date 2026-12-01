@@ -616,7 +616,7 @@ kbd { display: inline-block; min-width: 20px; padding: 1px 6px; border: 1px soli
     <div class="sheet-body">
       <div class="sheet-main">
         <h1 id="homeTitle">Solte um PDF nesta folha</h1>
-        <p class="sheet-lead">ou abra um arquivo e escolha por onde começar. Tudo é processado neste computador: o PDF não é enviado para a internet.</p>
+        <p class="sheet-lead">ou abra um arquivo e escolha por onde começar. Também serve um .zip com PDFs dentro. Tudo é processado neste computador: nada é enviado para a internet.</p>
         <div class="sheet-actions">
           <button class="btn primary big" id="homeOpen"><span data-ic="open"></span><span>Abrir PDF…</span></button>
           <button class="btn big" id="homeInstall" hidden><span data-ic="install"></span><span>Instalar neste computador</span></button>
@@ -633,7 +633,7 @@ kbd { display: inline-block; min-width: 20px; padding: 1px 6px; border: 1px soli
           <div class="tb-cell wide"><small>Programa</small><b>Editor de PDF</b></div>
           <div class="tb-cell wide"><small>Empresa</small><b>Equiper Engenharia</b></div>
           <div class="tb-cell"><small>Uso</small><b>Interno</b></div>
-          <div class="tb-cell"><small>Versão</small><b>2.4</b></div>
+          <div class="tb-cell"><small>Versão</small><b>2.5</b></div>
           <div class="tb-cell"><small>Folha</small><b>01/01</b></div>
         </div>
       </div>
@@ -655,7 +655,7 @@ kbd { display: inline-block; min-width: 20px; padding: 1px 6px; border: 1px soli
 <div id="dialogs"></div>
 <div id="menus"></div>
 <div id="toasts" aria-live="polite"></div>
-<input type="file" id="fileInput" multiple accept="application/pdf,.pdf" hidden>
+<input type="file" id="fileInput" multiple accept="application/pdf,.pdf,application/zip,.zip" hidden>
 <input type="file" id="mergeInput" accept="application/pdf,.pdf" multiple hidden>
 <input type="file" id="imageInput" accept="image/png,image/jpeg,image/webp,image/gif,image/bmp" hidden>
 
@@ -2170,8 +2170,8 @@ if (typeof module !== "undefined" && module.exports) module.exports = { createEn
 })();
 </script>
 <script type="module">
-const APP_VERSION = "2.4";
-const APP_BUILD = "2026-11-30 12:47";
+const APP_VERSION = "2.5";
+const APP_BUILD = "2026-12-01 19:37";
 const MUPDF_VERSION = "1.28.1";
 // ===== 00_util.js =====
 /*
@@ -2198,6 +2198,7 @@ if ("launchQueue" in window) {
 function launchTake() { const l = Launch.pending; Launch.pending = []; return l; }
 
 const $ = (id) => document.getElementById(id);
+const escapeHtml = (t) => String(t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const $$ = (sel, root) => Array.from((root || document).querySelectorAll(sel));
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const ptToMm = (pt) => pt * 25.4 / 72;
@@ -2246,6 +2247,7 @@ const bus = {
 
 const ICONS = {
   open: '<path d="M3 7.5a2 2 0 0 1 2-2h3.6a2 2 0 0 1 1.5.7l.8 1a2 2 0 0 0 1.5.7H19a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+  zip: '<path d="M6 3h8l4 4v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v4h4"/><path d="M10 9h1.5M11.5 11H13M10 13h1.5M11.5 15H13M10 17h3"/>',
   save: '<path d="M12 4v11"/><path d="m7.5 10.5 4.5 4.5 4.5-4.5"/><path d="M5 20h14"/>',
   undo: '<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>',
   redo: '<path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/>',
@@ -2637,6 +2639,7 @@ const Doc = {
   open: false,
   name: "",
   handle: null,        // FileSystemFileHandle, quando o navegador deu acesso ao arquivo
+  zipName: "",
   size: 0,
   count: 0,
   pages: [],           // [{ w, h, rot }] em pontos
@@ -2713,7 +2716,7 @@ async function historyStep(kind) {
 // ------------------------------------------------------------------ abas (vários PDFs abertos)
 
 const Tabs = { list: [], active: 0, seq: 1, MAX: 30 };
-const DOC_KEYS = ["open", "name", "handle", "saveHandle", "saveName", "size", "count", "pages", "journal", "rev", "changeId", "savedChangeId", "encrypted"];
+const DOC_KEYS = ["open", "name", "handle", "saveHandle", "saveName", "size", "count", "pages", "journal", "rev", "changeId", "savedChangeId", "encrypted", "zipName"];
 
 function tabById(id) { return Tabs.list.find((t) => t.id === id) || null; }
 function tabCur() { return tabById(Tabs.active); }
@@ -2797,6 +2800,7 @@ async function openPdfBytes(bytes, name, handle, opt) {
     const tab = { id, state: {
       open: true, name, handle: handle || null, saveHandle: null, saveName: "", size, count: r.count, pages: r.pages, journal: r.journal,
       rev: new Array(r.count).fill(0), changeId: 0, savedChangeId: 0, encrypted: !!r.encrypted,
+      zipName: (opt && opt.zip) || "",      // veio de dentro de um .zip (para sugerir o nome ao salvar em .zip)
     }, view: null, erase: [] };
     if (opt && opt.burst) {
       // arquivos que chegam juntos do sistema ("Abrir com" em vários) ficam em ordem de nome entre si
@@ -2833,7 +2837,7 @@ async function closeDoc(id) {
   const next = Tabs.list[k] || Tabs.list[k - 1];
   if (next) { Engine.cancel([...View.reqs]); View.reqs.clear(); tabShow(next.id, false); return; }
   Tabs.active = 0; Engine.docId = 0;
-  Doc.open = false; Doc.name = ""; Doc.handle = null; Doc.saveHandle = null; Doc.saveName = ""; Doc.count = 0; Doc.pages = []; Doc.changeId = Doc.savedChangeId = 0;
+  Doc.open = false; Doc.name = ""; Doc.handle = null; Doc.saveHandle = null; Doc.saveName = ""; Doc.zipName = ""; Doc.count = 0; Doc.pages = []; Doc.changeId = Doc.savedChangeId = 0;
   document.body.classList.add("no-doc");
   bus.emit("doc:close");
   updateChrome();
@@ -5364,6 +5368,134 @@ bus.on("doc:pages", (pages) => {
 bus.on("view:page", (i) => thumbsMarkCur(i));
 
 
+// ===== 68_zip.js =====
+/*
+ * Arquivos .zip: ler os PDFs de dentro de um zip e gravar um zip com PDFs.
+ * Feito aqui mesmo (sem biblioteca), usando a compactação que o navegador já tem.
+ */
+
+const ZIP_MAX_TOTAL = 1500e6;   // limite de segurança para o conteúdo descompactado
+
+function looksLikeZip(bytes) {
+  return bytes.length > 22 && bytes[0] === 0x50 && bytes[1] === 0x4b && (bytes[2] === 0x03 || bytes[2] === 0x05) && (bytes[3] === 0x04 || bytes[3] === 0x06);
+}
+
+function zipFail(msg) { const e = new Error(msg); e.user = true; return e; }
+
+// Nomes antigos (sem a marca de UTF-8) vêm na página de código do DOS usada no Brasil (CP850).
+const CP850_HIGH = "ÇüéâäàåçêëèïîìÄÅÉæÆôöòûùÿÖÜø£Ø×ƒáíóúñÑªº¿®¬½¼¡«»░▒▓│┤ÁÂÀ©╣║╗╝¢¥┐└┴┬├─┼ãÃ╚╔╩╦╠═╬¤ðÐÊËÈıÍÎÏ┘┌█▄¦Ì▀ÓßÔÒõÕµþÞÚÛÙýÝ¯´­±‗¾¶§÷¸°¨·¹³²■ ";
+function zipName(bytes, utf8) {
+  if (utf8) return new TextDecoder("utf-8").decode(bytes);
+  try { return new TextDecoder("utf-8", { fatal: true }).decode(bytes); } catch (e) { /* não é UTF-8: página de código antiga */ }
+  let s = "";
+  for (const b of bytes) s += b < 128 ? String.fromCharCode(b) : CP850_HIGH[b - 128];
+  return s;
+}
+
+async function zipPipe(bytes, stream) {
+  const out = new Blob([bytes]).stream().pipeThrough(stream);
+  return new Uint8Array(await new Response(out).arrayBuffer());
+}
+
+/**
+ * Lê um zip e devolve os PDFs de dentro: [{ name, data }] (name sem as pastas).
+ * `other` conta os arquivos que não são PDF (para avisar).
+ */
+async function zipReadPdfs(bytes) {
+  const dv = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength), n = bytes.length;
+  let eocd = -1;
+  for (let k = n - 22; k >= Math.max(0, n - 22 - 65535); k--) if (dv.getUint32(k, true) === 0x06054b50) { eocd = k; break; }
+  if (eocd < 0) throw zipFail("O arquivo .zip está danificado ou incompleto.");
+  const count = dv.getUint16(eocd + 10, true), cdSize = dv.getUint32(eocd + 12, true), cdOff = dv.getUint32(eocd + 16, true);
+  if (count === 0xffff || cdOff === 0xffffffff || cdSize === 0xffffffff) throw zipFail("Este .zip é grande demais para abrir aqui (formato ZIP64). Descompacte no Windows e abra os PDFs.");
+  if (cdOff + cdSize > n) throw zipFail("O arquivo .zip está danificado ou incompleto.");
+  const entries = [];
+  let p = cdOff, other = 0, total = 0;
+  for (let k = 0; k < count; k++) {
+    if (p + 46 > n || dv.getUint32(p, true) !== 0x02014b50) throw zipFail("O arquivo .zip está danificado.");
+    const flags = dv.getUint16(p + 8, true), method = dv.getUint16(p + 10, true);
+    const csize = dv.getUint32(p + 20, true), usize = dv.getUint32(p + 24, true);
+    const nl = dv.getUint16(p + 28, true), el2 = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true), local = dv.getUint32(p + 42, true);
+    const full = zipName(bytes.subarray(p + 46, p + 46 + nl), !!(flags & 0x800)).replace(/\\/g, "/");
+    p += 46 + nl + el2 + cl;
+    const base = full.split("/").pop();
+    if (!base || full.endsWith("/")) continue;                             // pasta
+    if (full.startsWith("__MACOSX/") || base.startsWith("._") || base.startsWith(".")) continue;   // sobras do macOS e ocultos
+    if (!/\.pdf$/i.test(base)) { other++; continue; }
+    if (flags & 1) throw zipFail("Este .zip é protegido por senha. Descompacte no Windows (com a senha) e abra os PDFs.");
+    if (csize === 0xffffffff || usize === 0xffffffff || local === 0xffffffff) throw zipFail("Este .zip é grande demais para abrir aqui (formato ZIP64). Descompacte no Windows e abra os PDFs.");
+    if (method !== 0 && method !== 8) throw zipFail(`O arquivo “${base}” usa um tipo de compactação que o editor não lê. Descompacte no Windows e abra os PDFs.`);
+    total += usize;
+    if (total > ZIP_MAX_TOTAL) throw zipFail("O conteúdo deste .zip é grande demais para abrir de uma vez. Descompacte no Windows e abra os PDFs.");
+    entries.push({ name: base, path: full, method, csize, usize, local });
+  }
+  const out = [];
+  for (const e of entries) {
+    if (e.local + 30 > n || dv.getUint32(e.local, true) !== 0x04034b50) throw zipFail("O arquivo .zip está danificado.");
+    const start = e.local + 30 + dv.getUint16(e.local + 26, true) + dv.getUint16(e.local + 28, true);
+    if (start + e.csize > n) throw zipFail("O arquivo .zip está danificado ou incompleto.");
+    const raw = bytes.subarray(start, start + e.csize);
+    let data;
+    if (e.method === 0) data = raw.slice();
+    else {
+      if (typeof DecompressionStream !== "function") throw zipFail("Este navegador não descompacta .zip. Use o Edge ou o Chrome atualizados.");
+      try { data = await zipPipe(raw, new DecompressionStream("deflate-raw")); }
+      catch (err) { throw zipFail(`Não foi possível descompactar “${e.name}”. O .zip pode estar danificado.`); }
+    }
+    out.push({ name: e.name, path: e.path, data });
+  }
+  out.sort((a, b) => a.path.localeCompare(b.path, "pt-BR", { numeric: true, sensitivity: "base" }));
+  return { files: out, other };
+}
+
+// ---- gravar
+
+let CRC_TABLE = null;
+function crc32(bytes) {
+  if (!CRC_TABLE) {
+    CRC_TABLE = new Uint32Array(256);
+    for (let i = 0; i < 256; i++) { let c = i; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; CRC_TABLE[i] = c >>> 0; }
+  }
+  let c = 0xffffffff;
+  for (let i = 0; i < bytes.length; i++) c = CRC_TABLE[(c ^ bytes[i]) & 0xff] ^ (c >>> 8);
+  return (c ^ 0xffffffff) >>> 0;
+}
+
+/** Monta um zip com os arquivos dados: [{ name, data: Uint8Array }]. Devolve Uint8Array. */
+async function zipWrite(files) {
+  const enc = new TextEncoder(), now = new Date();
+  const dosTime = (now.getHours() << 11) | (now.getMinutes() << 5) | (now.getSeconds() >> 1);
+  const dosDate = ((now.getFullYear() - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate();
+  const parts = [], central = [];
+  let offset = 0;
+  for (const f of files) {
+    const name = enc.encode(f.name), crc = crc32(f.data);
+    let body = f.data, method = 0;
+    if (typeof CompressionStream === "function") {
+      try { const z = await zipPipe(f.data, new CompressionStream("deflate-raw")); if (z.length < f.data.length) { body = z; method = 8; } } catch (e) { /* guarda sem compactar */ }
+    }
+    if (f.data.length > 0xfffffffe || offset + body.length > 0xfffffffe) throw zipFail("O conjunto é grande demais para um .zip comum (mais de 4 GB).");
+    const head = new DataView(new ArrayBuffer(30));
+    head.setUint32(0, 0x04034b50, true); head.setUint16(4, 20, true); head.setUint16(6, 0x800, true); head.setUint16(8, method, true);
+    head.setUint16(10, dosTime, true); head.setUint16(12, dosDate, true); head.setUint32(14, crc, true);
+    head.setUint32(18, body.length, true); head.setUint32(22, f.data.length, true); head.setUint16(26, name.length, true); head.setUint16(28, 0, true);
+    const cen = new DataView(new ArrayBuffer(46));
+    cen.setUint32(0, 0x02014b50, true); cen.setUint16(4, 20, true); cen.setUint16(6, 20, true); cen.setUint16(8, 0x800, true); cen.setUint16(10, method, true);
+    cen.setUint16(12, dosTime, true); cen.setUint16(14, dosDate, true); cen.setUint32(16, crc, true);
+    cen.setUint32(20, body.length, true); cen.setUint32(24, f.data.length, true); cen.setUint16(28, name.length, true);
+    cen.setUint32(42, offset, true);
+    parts.push(new Uint8Array(head.buffer), name, body);
+    central.push(new Uint8Array(cen.buffer), name);
+    offset += 30 + name.length + body.length;
+  }
+  const cdSize = central.reduce((a, b) => a + b.length, 0);
+  const end = new DataView(new ArrayBuffer(22));
+  end.setUint32(0, 0x06054b50, true); end.setUint16(8, files.length, true); end.setUint16(10, files.length, true);
+  end.setUint32(12, cdSize, true); end.setUint32(16, offset, true);
+  return new Uint8Array(await new Blob([...parts, ...central, new Uint8Array(end.buffer)]).arrayBuffer());
+}
+
+
 // ===== 70_file.js =====
 /*
  * Arquivos: abrir (seletor, arrastar e soltar, "Abrir com"), recentes e salvar
@@ -5372,6 +5504,9 @@ bus.on("view:page", (i) => thumbsMarkCur(i));
 
 const FS = { open: typeof window.showOpenFilePicker === "function", save: typeof window.showSaveFilePicker === "function" };
 const PDF_TYPES = [{ description: "Documento PDF", accept: { "application/pdf": [".pdf"] } }];
+const OPEN_TYPES = [{ description: "PDF ou .zip com PDFs", accept: { "application/pdf": [".pdf"], "application/zip": [".zip"] } }];
+const ZIP_TYPES = [{ description: "Arquivo compactado (.zip)", accept: { "application/zip": [".zip"] } }];
+const isZipName = (f) => /\.zip$/i.test(f.name) || /^application\/(zip|x-zip-compressed)$/.test(f.type || "");
 const SaveOpt = { keepEditable: prefs.get("keepEditable", false), cleanMeta: prefs.get("cleanMeta", false) };
 
 function looksLikePdf(bytes) {
@@ -5384,7 +5519,7 @@ function looksLikePdf(bytes) {
 async function pickAndOpen() {
   if (FS.open) {
     let hs;
-    try { hs = await window.showOpenFilePicker({ types: PDF_TYPES, id: "eqp-abrir", multiple: true }); }
+    try { hs = await window.showOpenFilePicker({ types: OPEN_TYPES, id: "eqp-abrir", multiple: true }); }
     catch (e) { if (e && e.name === "AbortError") return false; hs = null; }
     if (hs && hs.length) return (await Promise.all(hs.map((h) => openHandle(h)))).some(Boolean);
   }
@@ -5449,10 +5584,29 @@ async function openFileNow(file, handle, opt) {
   let bytes;
   try { bytes = new Uint8Array(await file.arrayBuffer()); }
   catch (e) { toast(`Não foi possível ler “${file.name}”. Ele pode estar aberto em outro programa ou ter sido movido.`, { kind: "warn", ms: 8000 }); return false; }
-  if (!looksLikePdf(bytes)) { toast(`“${file.name}” não é um PDF.`, { kind: "warn" }); return false; }
+  if (looksLikeZip(bytes)) return openZipNow(file, bytes);
+  if (!looksLikePdf(bytes)) { toast(`“${file.name}” não é um PDF nem um .zip com PDFs.`, { kind: "warn" }); return false; }
   const ok = await openPdfBytes(bytes, file.name, handle, opt);
   if (ok) { saveLabel(); recentAdd(file, handle); }
   return ok;
+}
+
+/** Abre os PDFs de dentro de um .zip, cada um numa aba. */
+async function openZipNow(file, bytes) {
+  let r;
+  busy("Descompactando " + file.name + "…", null);
+  try { r = await zipReadPdfs(bytes); }
+  catch (e) { if (!e.user) console.error(e); toast(e.user ? e.message : `Não foi possível abrir “${file.name}”: ` + e.message, { kind: "warn", ms: 9000 }); return false; }
+  finally { busyDone(); }
+  if (!r.files.length) { toast(`“${file.name}” não tem nenhum PDF dentro.`, { kind: "warn", ms: 7000 }); return false; }
+  const burst = "zip" + Date.now();
+  let n = 0;
+  for (const f of r.files) if (await openPdfBytes(f.data, f.name, null, { burst, zip: file.name })) n++;
+  saveLabel();
+  if (n) logAction(`Aberto ${file.name}: ${n} ${n === 1 ? "PDF" : "PDFs"}`);
+  const left = r.files.length - n;
+  if (r.other || left) toast(`${n} ${n === 1 ? "PDF aberto" : "PDFs abertos"} de “${file.name}”.` + (left ? ` ${left} não ${left === 1 ? "abriu" : "abriram"}.` : "") + (r.other ? ` ${r.other} ${r.other === 1 ? "arquivo que não é PDF ficou" : "arquivos que não são PDF ficaram"} de fora.` : ""), { ms: 8000 });
+  return n > 0;
 }
 
 // ------------------------------------------------------------------ recentes
@@ -5556,15 +5710,78 @@ async function writeHandle(h, bytes) {
 }
 
 /** Salva bytes num arquivo escolhido pela pessoa (ou baixa, se o navegador não deixar escolher). */
-async function saveBytesAs(bytes, name) {
+async function saveBytesAs(bytes, name, types) {
+  const zip = types === ZIP_TYPES;
   if (FS.save) {
     let h = null;
-    try { h = await window.showSaveFilePicker({ suggestedName: name, types: PDF_TYPES, id: "eqp-salvar" }); }
+    try { h = await window.showSaveFilePicker({ suggestedName: name, types: types || PDF_TYPES, id: zip ? "eqp-salvar-zip" : "eqp-salvar" }); }
     catch (e) { if (e && e.name === "AbortError") return null; h = null; }
     if (h) return (await writeHandle(h, bytes)) ? h : null;
   }
-  downloadBytes(bytes, name);
+  downloadBytes(bytes, name, zip ? "application/zip" : undefined);
   return { name, download: true };
+}
+
+/**
+ * Salvar em .zip: só o arquivo da aba atual ou todas as abas (pergunta quando há mais de uma).
+ * Dentro do zip, o PDF que foi alterado leva "_editado" no nome (como no Salvar como); o que não foi, mantém o nome.
+ */
+async function saveZip() {
+  if (!Doc.open) return false;
+  commitEditor();
+  tabStash();
+  let tabs = [tabCur()];
+  if (Tabs.list.length > 1) {
+    const n = Tabs.list.length;
+    const v = await dialog({
+      title: "Salvar em .zip",
+      body: el("div", { class: "help" }, [
+        el("p", { text: "O que vai dentro do .zip?" }),
+        el("ul", null, [
+          el("li", { html: `<b>Só este arquivo:</b> ${escapeHtml(Doc.name)}` }),
+          el("li", { html: `<b>Todas as abas:</b> os ${n} PDFs abertos nesta janela.` }),
+        ]),
+      ]),
+      actions: [{ label: "Cancelar", value: null }, { label: "Só este arquivo", value: "one" }, { label: `Todas as ${n} abas`, value: "all", kind: "primary" }],
+    });
+    if (!v) return false;
+    if (v === "all") tabs = Tabs.list.slice();
+  }
+  const files = [], used = new Set();
+  let baked = 0, zip = null;
+  try {
+    for (let k = 0; k < tabs.length; k++) {
+      const t = tabs[k], st = t.id === Tabs.active ? Doc : t.state;
+      busy(tabs.length > 1 ? `Preparando o .zip… ${k + 1} de ${tabs.length}` : "Preparando o .zip…", tabs.length > 1 ? k / tabs.length : null);
+      const out = await Engine.callOn(t.id, "exportDoc", { flatten: !SaveOpt.keepEditable, cleanMeta: SaveOpt.cleanMeta });
+      baked += out.baked || 0;
+      let base = st.name.replace(/\.pdf$/i, "");
+      if (st.changeId > 0 && !/_editado$/i.test(base)) base += "_editado";
+      let name = base + ".pdf";
+      for (let i = 2; used.has(name.toLowerCase()); i++) name = `${base} (${i}).pdf`;
+      used.add(name.toLowerCase());
+      files.push({ name, data: out.bytes });
+    }
+    busy("Compactando…", null);
+    zip = await zipWrite(files);
+  } catch (e) {
+    console.error(e);
+    toast(e.user ? e.message : "Não foi possível montar o .zip: " + e.message, { kind: "warn", ms: 8000 });
+    return false;
+  } finally { busyDone(); }
+  // nome sugerido: o do zip de origem, o do arquivo, ou um nome com a data
+  const zips = new Set(tabs.map((t) => (t.id === Tabs.active ? Doc : t.state).zipName || ""));
+  let sug;
+  if (zips.size === 1 && [...zips][0]) sug = [...zips][0].replace(/\.zip$/i, "").replace(/_editado$/i, "") + "_editado.zip";
+  else if (tabs.length === 1) sug = files[0].name.replace(/\.pdf$/i, "") + ".zip";
+  else sug = "PDFs_Equiper_" + new Date().toLocaleDateString("sv-SE") + ".zip";
+  const h = await saveBytesAs(zip, sug, ZIP_TYPES);
+  if (!h) return false;
+  for (const t of tabs) { if (t.id === Tabs.active) Doc.savedChangeId = Doc.changeId; else t.state.savedChangeId = t.state.changeId; }
+  updateChrome(); saveLabel();
+  logAction(`Salvo ${h.name} com ${files.length} ${files.length === 1 ? "PDF" : "PDFs"}`);
+  toast(`Salvo: ${h.name} (${files.length} ${files.length === 1 ? "PDF" : "PDFs"}, ${fmtBytes(zip.length)})`);
+  return true;
 }
 
 function markSaved(name, out) {
@@ -5620,6 +5837,7 @@ function saveMenu() {
     { label: Doc.saveHandle ? `Salvar em ${Doc.saveName}` : "Salvar", icon: "save", key: "Ctrl+S", onClick: save },
     { label: "Salvar como…", icon: "save", key: "Ctrl+Shift+S", onClick: saveAs },
     { label: "Salvar por cima do original", icon: "save", disabled: !Doc.handle, onClick: saveOverOriginal },
+    { label: Tabs.list.length > 1 ? "Salvar em .zip (esta aba ou todas)…" : "Salvar em .zip…", icon: "zip", onClick: saveZip },
     { sep: true },
     { check: { label: "Manter textos e marcações editáveis", sub: "Ficam como anotações do PDF; este editor reabre e altera depois.", checked: SaveOpt.keepEditable, onChange: (v) => { SaveOpt.keepEditable = v; prefs.set("keepEditable", v); } } },
     { check: { label: "Limpar autor, título e outros dados", sub: "Tira as informações do arquivo que não aparecem na folha.", checked: SaveOpt.cleanMeta, onChange: (v) => { SaveOpt.cleanMeta = v; prefs.set("cleanMeta", v); } } },
@@ -5642,15 +5860,16 @@ async function dropFiles(dt) {
   const entries = [];
   files.forEach((f, k) => { if (f) entries.push({ f, handle: handles[k] && handles[k].kind === "file" ? handles[k] : null }); });
   if (!entries.length) for (const f of loose) entries.push({ f, handle: null });
-  const pdfs = entries.filter((x) => /\.pdf$/i.test(x.f.name) || x.f.type === "application/pdf");
+  const pdfs = entries.filter((x) => /\.pdf$/i.test(x.f.name) || x.f.type === "application/pdf" || isZipName(x.f));
+  const hasZip = pdfs.some((x) => isZipName(x.f));
   const imgs = entries.filter((x) => /^image\//.test(x.f.type));
   if (!pdfs.length) {
     if (imgs.length && Doc.open) { for (const x of imgs) await libImport(x.f); setTool("library", { showPanel: true }); return; }
-    toast("Solte um arquivo PDF.");
+    toast("Solte um arquivo PDF ou um .zip com PDFs.");
     return;
   }
   const openAll = () => Promise.all(pdfs.map((x) => openFile(x.f, x.handle)));
-  if (!Doc.open) { await openAll(); return; }
+  if (!Doc.open || hasZip) { await openAll(); return; }      // um .zip sempre abre em abas
   const v = await dialog({
     title: pdfs.length > 1 ? `${pdfs.length} PDFs soltos` : `“${pdfs[0].f.name}”`,
     body: el("p", { text: "O que fazer com " + (pdfs.length > 1 ? "estes arquivos?" : "este arquivo?") }),
@@ -6165,6 +6384,7 @@ const HELP = {
       li("Clique numa aba para trocar de arquivo; cada uma guarda o seu zoom, a página e o desfazer. O <b>×</b> (ou o botão do meio do mouse) fecha a aba; o botão direito dá a opção de fechar as outras."),
       li("<b>Salvar como…</b> cria uma cópia com <b>_editado</b> no nome. Depois disso, <kbd>Ctrl</kbd>+<kbd>S</kbd> grava de novo na mesma cópia."),
       li("Na seta ao lado de Salvar dá para <b>salvar por cima do original</b> e escolher se textos e marcações ficam editáveis."),
+      li("<b>Arquivos .zip:</b> abrir (ou arrastar) um .zip abre cada PDF de dentro numa aba. Em <b>Salvar em .zip</b>, na seta ao lado de Salvar, o editor pergunta se vai só o arquivo da aba atual ou todas as abas; o PDF que foi alterado leva <b>_editado</b> no nome dentro do zip."),
       li("Os arquivos são abertos e alterados neste computador. Nada é enviado para a internet."),
       li("Com o editor instalado e definido como padrão para PDF, os arquivos podem aparecer com uma folha em branco no Windows. Para mostrar o ícone da Equiper, <a href=\"ferramentas/Icone_PDF_Equiper.bat\" download>baixe este ajuste</a> e abra-o com dois cliques. Não precisa de administrador."),
     ]),
@@ -6393,7 +6613,7 @@ bus.on("doc:open", () => {
 bus.on("doc:close", () => { setTool("select"); recentsRender(); });
 
 // gancho para os testes automáticos (só com ?teste no endereço)
-if (/[?&]teste\b/.test(location.search)) window.EQP = { openFile, openHandle, Win, Launch, Tabs, Doc, View, get PV() { return PV; }, setTool, Engine, Erase, Search, Words, Sel: () => Sel, selObj, saveAs, buildOutput, historyStep, eraseApply, eraseToggleWords, Thumbs, Lib, get Tool() { return Tool; } };
+if (/[?&]teste\b/.test(location.search)) window.EQP = { openFile, openHandle, saveZip, zipReadPdfs, Win, Launch, Tabs, Doc, View, get PV() { return PV; }, setTool, Engine, Erase, Search, Words, Sel: () => Sel, selObj, saveAs, buildOutput, historyStep, eraseApply, eraseToggleWords, Thumbs, Lib, get Tool() { return Tool; } };
 
 boot();
 
