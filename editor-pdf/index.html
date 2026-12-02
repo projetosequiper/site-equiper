@@ -651,7 +651,7 @@ kbd { display: inline-block; min-width: 20px; padding: 1px 6px; border: 1px soli
           <div class="tb-cell wide"><small>Programa</small><b>Editor de PDF</b></div>
           <div class="tb-cell wide"><small>Empresa</small><b>Equiper Engenharia</b></div>
           <div class="tb-cell"><small>Uso</small><b>Interno</b></div>
-          <div class="tb-cell"><small>Versão</small><b>2.6</b></div>
+          <div class="tb-cell"><small>Versão</small><b>2.7</b></div>
           <div class="tb-cell"><small>Folha</small><b>01/01</b></div>
         </div>
       </div>
@@ -2188,8 +2188,8 @@ if (typeof module !== "undefined" && module.exports) module.exports = { createEn
 })();
 </script>
 <script type="module">
-const APP_VERSION = "2.6";
-const APP_BUILD = "2026-12-01 20:35";
+const APP_VERSION = "2.7";
+const APP_BUILD = "2026-12-02 09:33";
 const MUPDF_VERSION = "1.28.1";
 // ===== 00_util.js =====
 /*
@@ -5627,7 +5627,7 @@ async function openFileNow(file, handle, opt) {
   let bytes;
   try { bytes = new Uint8Array(await file.arrayBuffer()); }
   catch (e) { toast(`Não foi possível ler “${file.name}”. Ele pode estar aberto em outro programa ou ter sido movido.`, { kind: "warn", ms: 8000 }); return false; }
-  if (looksLikeZip(bytes)) return openZipNow(file, bytes);
+  if (looksLikeZip(bytes)) return openZipNow(file, bytes, handle);
   if (!looksLikePdf(bytes)) { toast(`“${file.name}” não é um PDF nem um .zip com PDFs.`, { kind: "warn" }); return false; }
   const ok = await openPdfBytes(bytes, file.name, handle, opt);
   if (ok) { saveLabel(); recentAdd(file, handle); }
@@ -5635,7 +5635,7 @@ async function openFileNow(file, handle, opt) {
 }
 
 /** Abre os PDFs de dentro de um .zip, cada um numa aba. */
-async function openZipNow(file, bytes) {
+async function openZipNow(file, bytes, handle) {
   let r;
   busy("Descompactando " + file.name + "…", null);
   try { r = await zipReadPdfs(bytes); }
@@ -5646,7 +5646,7 @@ async function openZipNow(file, bytes) {
   let n = 0;
   for (const f of r.files) if (await openPdfBytes(f.data, f.name, null, { burst, zip: file.name })) n++;
   saveLabel();
-  if (n) logAction(`Aberto ${file.name}: ${n} ${n === 1 ? "PDF" : "PDFs"}`);
+  if (n) { logAction(`Aberto ${file.name}: ${n} ${n === 1 ? "PDF" : "PDFs"}`); recentAdd(file, handle, { zip: n }); }
   const left = r.files.length - n;
   if (r.other || left) toast(`${n} ${n === 1 ? "PDF aberto" : "PDFs abertos"} de “${file.name}”.` + (left ? ` ${left} não ${left === 1 ? "abriu" : "abriram"}.` : "") + (r.other ? ` ${r.other} ${r.other === 1 ? "arquivo que não é PDF ficou" : "arquivos que não são PDF ficaram"} de fora.` : ""), { ms: 8000 });
   return n > 0;
@@ -5660,18 +5660,31 @@ async function recentsLoad() {
   Recents.list = (await idb.all("recents")).sort((a, b) => b.when - a.when);
   recentsRender();
 }
-async function recentAdd(file, handle) {
+/**
+ * A lista é a mesma para todas as janelas do editor. Quando uma janela abre um arquivo, avisa as outras;
+ * e cada janela relê a lista ao voltar a ficar em foco (ex.: a tela inicial que ficou aberta enquanto
+ * PDFs eram abertos pelo Windows em outra janela).
+ */
+const RecentsBC = (() => { try { return new BroadcastChannel("eqp-recentes"); } catch (e) { return null; } })();
+if (RecentsBC) RecentsBC.onmessage = () => recentsLoad();
+function recentsTell() { if (RecentsBC) { try { RecentsBC.postMessage(1); } catch (e) { /* segue */ } } }
+window.addEventListener("focus", () => recentsLoad());
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") recentsLoad(); });
+async function recentAdd(file, handle, extra) {
   Recents.curId = null;
   if (!handle || !Cfg.get("recents")) return;
+  // relê do banco: outra janela pode ter mudado a lista
+  try { Recents.list = (await idb.all("recents")).sort((a, b) => b.when - a.when); } catch (e) { /* segue com a da memória */ }
   let found = null;
   for (const r of Recents.list) { try { if (r.handle && (await r.handle.isSameEntry(handle))) { found = r; break; } } catch (e) { /* segue */ } }
   const rec = found || { id: uid(), thumb: null };
-  Object.assign(rec, { name: file.name, size: file.size, when: Date.now(), handle, pages: Doc.count, format: Doc.pages[0] ? sheetFormat(Doc.pages[0].w, Doc.pages[0].h) : "" });
+  Object.assign(rec, { name: file.name, size: file.size, when: Date.now(), handle, pages: extra && extra.zip ? 0 : Doc.count, zip: (extra && extra.zip) || 0, format: Doc.pages[0] ? sheetFormat(Doc.pages[0].w, Doc.pages[0].h) : "" });
   Recents.curId = rec.id;
   Recents.list = [rec, ...Recents.list.filter((r) => r !== rec)];
   for (const old of Recents.list.slice(8)) idb.del("recents", old.id);
   Recents.list = Recents.list.slice(0, 8);
   await idb.put("recents", rec);
+  recentsTell();
   recentsRender();
 }
 bus.on("thumb:first", (canvas) => {
@@ -5683,7 +5696,7 @@ bus.on("thumb:first", (canvas) => {
     c.getContext("2d").drawImage(canvas, 0, 0, w, c.height);
     rec.thumb = c.toDataURL("image/jpeg", 0.8);
     rec.thumbDone = true;
-    idb.put("recents", rec);
+    idb.put("recents", rec).then(recentsTell);
     recentsRender();
   } catch (e) { /* sem miniatura */ }
 });
@@ -5707,7 +5720,7 @@ function recentsRender() {
   for (const r of Recents.list) {
     const b = el("button", { class: "recent", title: "Abrir " + r.name }, [
       el("span", { class: "rt" }, [r.thumb ? el("img", { src: r.thumb, alt: "" }) : ic("pages", 18)]),
-      el("span", { class: "rn" }, [el("b", { text: r.name }), el("small", { text: [fmtWhen(r.when), r.pages ? r.pages + (r.pages === 1 ? " folha" : " folhas") : "", fmtBytes(r.size || 0)].filter(Boolean).join(" · ") })]),
+      el("span", { class: "rn" }, [el("b", { text: r.name }), el("small", { text: [fmtWhen(r.when), r.zip ? ".zip com " + r.zip + (r.zip === 1 ? " PDF" : " PDFs") : r.pages ? r.pages + (r.pages === 1 ? " folha" : " folhas") : "", fmtBytes(r.size || 0)].filter(Boolean).join(" · ") })]),
     ]);
     b.addEventListener("click", async () => {
       const ok = await openHandle(r.handle);
