@@ -543,6 +543,21 @@ kbd { display: inline-block; min-width: 20px; padding: 1px 6px; border: 1px soli
 .cfg small.hint { display: block; margin-top: 5px; }
 .cfg .check input { accent-color: var(--red); }
 .cfg-foot { margin-top: 18px; padding-top: 12px; border-top: 1px solid var(--line); }
+
+/* somar áreas */
+.m-area { fill: #12a150; fill-opacity: .22; stroke: #0c7a3c; stroke-width: 1.5; }
+.m-area.soft { fill-opacity: .1; stroke-dasharray: 4 3; }
+.m-area.poly { fill-opacity: .18; stroke-width: 2; }
+.m-area-t { fill: #0a5f2f; font: 700 1px var(--ui); paint-order: stroke; stroke: #fff; stroke-width: 3px; stroke-linejoin: round; }
+.m-area-t.seg { fill: var(--grip); font-weight: 600; }
+.m-vtx { fill: #fff; stroke: var(--grip); stroke-width: 1.5; }
+.mk-v { flex: none; font: 600 13px var(--tech); padding: 0 4px; white-space: nowrap; }
+.area-total .at-row { display: flex; align-items: baseline; justify-content: space-between; padding: 4px 2px 10px; border-bottom: 2px solid var(--red); margin-bottom: 10px; }
+.area-total .at-row span { font-weight: 600; color: var(--text-2); }
+.area-total .at-row b { font: 700 24px var(--tech); }
+.area-total .link { margin-top: 8px; }
+.hint.warn { color: #9a5b00; background: #fff6e0; border-radius: 8px; padding: 8px 10px; }
+:root[data-theme="dark"] .hint.warn { color: #ffcf7a; background: #3a2c10; }
 </style>
 </head>
 <body class="no-doc">
@@ -651,7 +666,7 @@ kbd { display: inline-block; min-width: 20px; padding: 1px 6px; border: 1px soli
           <div class="tb-cell wide"><small>Programa</small><b>Editor de PDF</b></div>
           <div class="tb-cell wide"><small>Empresa</small><b>Equiper Engenharia</b></div>
           <div class="tb-cell"><small>Uso</small><b>Interno</b></div>
-          <div class="tb-cell"><small>Versão</small><b>2.8</b></div>
+          <div class="tb-cell"><small>Versão</small><b>2.9</b></div>
           <div class="tb-cell"><small>Folha</small><b>01/01</b></div>
         </div>
       </div>
@@ -2188,8 +2203,8 @@ if (typeof module !== "undefined" && module.exports) module.exports = { createEn
 })();
 </script>
 <script type="module">
-const APP_VERSION = "2.8";
-const APP_BUILD = "2026-12-02 14:47";
+const APP_VERSION = "2.9";
+const APP_BUILD = "2026-12-02 17:54";
 const MUPDF_VERSION = "1.28.1";
 // ===== 00_util.js =====
 /*
@@ -2274,6 +2289,8 @@ const ICONS = {
   fit: '<path d="M4 9V6a2 2 0 0 1 2-2h3M15 4h3a2 2 0 0 1 2 2v3M20 15v3a2 2 0 0 1-2 2h-3M9 20H6a2 2 0 0 1-2-2v-3"/>',
   sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>',
   moon: '<path d="M20 14.5A8 8 0 0 1 9.5 4a7 7 0 1 0 10.5 10.5z"/>',
+  area: '<path d="M4 6l7-2 9 4-2 11-12 1z"/><circle cx="4" cy="6" r="1.3"/><circle cx="11" cy="4" r="1.3"/><circle cx="20" cy="8" r="1.3"/><circle cx="18" cy="19" r="1.3"/><circle cx="6" cy="20" r="1.3"/>',
+  ruler: '<path d="M3 15.5 15.5 3l5.5 5.5L8.5 21z"/><path d="M7 12l2 2M10 9l1.5 1.5M13 6l2 2"/>',
   gear: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
   help: '<circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 1 1 3.6 2.3c-.8.5-1.2 1-1.2 1.9"/><path d="M12 17h.01"/>',
   install: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8"/><path d="M12 7v6"/><path d="m9.5 10.5 2.5 2.5 2.5-2.5"/>',
@@ -3601,7 +3618,7 @@ bus.on("page:hide", (i) => { if (Editor && Editor.opt.page === i) Editor.cancel(
  */
 
 const Tools = {};
-const TOOL_ORDER = ["select", "|", "erase", "replace", "search", "|", "text", "note", "library", "|", "draw", "cloud", "arrow", "rect", "highlight", "|", "space", "pages"];
+const TOOL_ORDER = ["select", "|", "erase", "replace", "search", "areas", "|", "text", "note", "library", "|", "draw", "cloud", "arrow", "rect", "highlight", "|", "space", "pages"];
 let Tool = null;
 
 function railBuild() {
@@ -5411,6 +5428,419 @@ bus.on("doc:pages", (pages) => {
 bus.on("view:page", (i) => thumbsMarkCur(i));
 
 
+// ===== 64_areas.js =====
+/*
+ * Áreas: somar as áreas dos ambientes de uma planta.
+ *   - "Ler da planta": clique no ambiente; o editor acha a área escrita nele (ex.: "40,57 m²") e o nome.
+ *   - "Medir": clique nos cantos do ambiente; a área sai pela escala (lida da folha, escolhida ou calibrada).
+ * A lista fica por aba (cada PDF tem a sua) e não altera o arquivo, a não ser que se insira o quadro na folha.
+ */
+
+const Areas = {
+  byDoc: new Map(),             // id da aba → { items: [], scale: { kind, denom | mpp, label } | null }
+  seq: 1,
+  mode: prefs.get("areasMode", "read"),
+  draft: null,                  // medição em andamento: { page, pts: [[x,y]], cur: [x,y] }
+  cal: null,                    // calibração em andamento: { page, a, b }
+  placing: false,               // próximo clique insere o quadro na folha
+  hoverLabel: null,
+};
+const PT_MM = 25.4 / 72;
+const SCALES = [20, 25, 50, 75, 100, 125, 200, 250, 500, 1000];
+
+function areasState() {
+  let s = Areas.byDoc.get(Tabs.active);
+  if (!s) { s = { items: [], scale: null, measures: 0 }; Areas.byDoc.set(Tabs.active, s); }
+  return s;
+}
+const fmtArea = (v) => v.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const fmtLen = (v) => v.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+// ------------------------------------------------------------------ ler as áreas escritas na planta
+
+/** "1.234,56" / "40,57" / "40.57" → número (ou NaN). */
+function parseBR(t) {
+  t = String(t).trim();
+  if (!/^\d[\d.,]*$/.test(t)) return NaN;
+  if (t.includes(",")) return parseFloat(t.replace(/\./g, "").replace(",", "."));
+  const dots = (t.match(/\./g) || []).length;
+  if (dots === 1 && /\.\d{1,2}$/.test(t)) return parseFloat(t);     // 40.57 → decimal
+  return parseFloat(t.replace(/\./g, ""));
+}
+const UNIT_RE = /^(m²|m2|m\^2|m㎡|㎡)$/i;
+
+/** Rótulos de área da página: [{ value, quad, rect, name, nameRect }]. Guardado junto das palavras. */
+function areaLabels(i) {
+  const c = Words.get(i);
+  if (!c) return null;
+  if (c.areaLabels) return c.areaLabels;
+  const W = c.words, out = [], used = new Set();
+  const join = (a, b) => [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[2], b[2]), Math.max(a[3], b[3])];
+  for (let n = 0; n < W.length; n++) {
+    let t = W[n].t.replace(/^.*[=:]/, "");            // "A=40,57m²", "Área:40,57"
+    let m = /^(\d[\d.,]*)(m²|m2|m\^2|㎡)$/i.exec(t), num = null, last = n;
+    if (m) num = m[1];
+    else if (/^\d[\d.,]*$/.test(t)) {
+      const nx = W[n + 1], nx2 = W[n + 2];
+      if (nx && nx.l === W[n].l && UNIT_RE.test(nx.t)) { num = t; last = n + 1; }
+      else if (nx && nx.l === W[n].l && /^m$/i.test(nx.t) && nx2 && nx2.t === "2") { num = t; last = n + 2; }
+      else if (nx && nx.l !== W[n].l && UNIT_RE.test(nx.t) && Math.abs(nx.q[1] - W[n].q[1]) < (W[n].q[5] - W[n].q[1]) * 0.8) { num = t; last = n + 1; }
+    }
+    if (num == null) continue;
+    const value = parseBR(num.replace(/[.,]$/, ""));
+    if (!isFinite(value) || value <= 0 || value > 1e6) continue;
+    let rect = quadRect(W[n].q);
+    for (let k = n + 1; k <= last; k++) rect = join(rect, quadRect(W[k].q));
+    for (let k = n; k <= last; k++) used.add(k);
+    out.push({ value, rect, quad: rectQuad(rect), n, name: "", nameRect: null });
+  }
+  // nome do ambiente: as linhas de texto logo acima do número (até duas), na mesma coluna
+  for (const lb of out) {
+    const h = lb.rect[3] - lb.rect[1], cx = (lb.rect[0] + lb.rect[2]) / 2, half = Math.max(lb.rect[2] - lb.rect[0], h * 6);
+    const lines = new Map();
+    W.forEach((w, k) => {
+      if (used.has(k)) return;
+      const r = quadRect(w.q), wcx = (r[0] + r[2]) / 2;
+      if (r[3] > lb.rect[1] + h * 0.3 || lb.rect[1] - r[3] > h * 4.2) return;     // acima e perto
+      if (Math.abs(wcx - cx) > half) return;
+      if (/^(PD|P\.D\.|H|HT)=?/i.test(w.t) || /\d+[.,]\d+m$/i.test(w.t)) return;    // "PD= 2,60m", cotas
+      const key = w.l;
+      if (!lines.has(key)) lines.set(key, []);
+      lines.get(key).push({ w, r });
+    });
+    const sorted = [...lines.values()].map((ws) => {
+      ws.sort((a, b) => a.r[0] - b.r[0]);
+      let r = ws[0].r; for (const x of ws) r = join(r, x.r);
+      return { text: ws.map((x) => x.w.t).join(" "), r };
+    }).sort((a, b) => b.r[3] - a.r[3]);                                             // de baixo para cima
+    const pick = [];
+    let bottom = lb.rect[1];
+    for (const ln of sorted) {
+      const lh = ln.r[3] - ln.r[1];
+      if (bottom - ln.r[3] > Math.max(lh, h) * 1.9) break;                            // espaço grande: outro bloco
+      if (/^\d[\d.,]*\s*(m²|m2)?$/i.test(ln.text)) continue;
+      pick.unshift(ln); bottom = ln.r[1];
+      if (pick.length === 2) break;
+    }
+    if (pick.length) {
+      lb.name = pick.map((x) => x.text).join(" ").replace(/\s+/g, " ").trim();
+      lb.nameRect = pick.reduce((a, x) => (a ? join(a, x.r) : x.r), null);
+    }
+  }
+  c.areaLabels = out;
+  return out;
+}
+
+/** Rótulo de área mais perto do ponto (dentro de uma distância razoável). */
+function areaLabelAt(i, x, y) {
+  const L = areaLabels(i);
+  if (!L || !L.length) return null;
+  const pg = Doc.pages[i], lim = Math.min(pg.w, pg.h) * 0.18;
+  let best = null, bd = Infinity;
+  for (const lb of L) {
+    const r = lb.nameRect ? [Math.min(lb.rect[0], lb.nameRect[0]), lb.nameRect[1], Math.max(lb.rect[2], lb.nameRect[2]), lb.rect[3]] : lb.rect;
+    const dx = Math.max(r[0] - x, 0, x - r[2]), dy = Math.max(r[1] - y, 0, y - r[3]);
+    const d = Math.hypot(dx, dy);
+    if (d < bd) { bd = d; best = lb; }
+  }
+  return bd <= lim ? best : null;
+}
+
+// ------------------------------------------------------------------ escala
+
+/** Procura a escala escrita na folha ("ESC.: 1/50", "ESCALA 1:100"). */
+function areaScaleFromPage(i) {
+  const c = Words.get(i);
+  if (!c) return null;
+  const W = c.words;
+  for (let n = 0; n < W.length; n++) {
+    const m = /^1[:/](\d{1,4})$/.exec(W[n].t);
+    if (!m) continue;
+    // precisa de "ESC" por perto (na mesma linha ou logo antes)
+    const near = W.slice(Math.max(0, n - 3), n).some((w) => /^esc/i.test(w.t)) || W.some((w) => w.l === W[n].l && /^esc/i.test(w.t));
+    if (near) return +m[1];
+  }
+  return null;
+}
+/** Metros reais por ponto do PDF na página `i` (ou null, se não houver escala). */
+function areaMpp(i) {
+  const s = areasState().scale;
+  if (s && s.kind === "cal") return s.mpp;
+  const denom = s && s.kind === "scale" ? s.denom : areaScaleFromPage(i);
+  return denom ? PT_MM * denom / 1000 : null;
+}
+function areaScaleLabel(i) {
+  const s = areasState().scale;
+  if (s && s.kind === "cal") return "calibrada (" + s.label + ")";
+  if (s && s.kind === "scale") return "1:" + s.denom;
+  const d = areaScaleFromPage(i);
+  return d ? "1:" + d + " (lida da folha)" : null;
+}
+
+function polyArea(pts) {
+  let a = 0;
+  for (let k = 0, j = pts.length - 1; k < pts.length; j = k++) a += (pts[j][0] + pts[k][0]) * (pts[j][1] - pts[k][1]);
+  return Math.abs(a / 2);
+}
+function polyCentroid(pts) {
+  let x = 0, y = 0;
+  for (const p of pts) { x += p[0]; y += p[1]; }
+  return [x / pts.length, y / pts.length];
+}
+
+// ------------------------------------------------------------------ lista
+
+function areasToggleLabel(i, lb) {
+  const st = areasState();
+  const k = st.items.findIndex((it) => it.kind === "read" && it.page === i && Math.abs(it.rect[0] - lb.rect[0]) < 0.5 && Math.abs(it.rect[1] - lb.rect[1]) < 0.5);
+  if (k >= 0) st.items.splice(k, 1);
+  else st.items.push({ id: Areas.seq++, kind: "read", page: i, name: lb.name || "Ambiente", value: lb.value, rect: lb.rect, nameRect: lb.nameRect });
+  areasChanged();
+}
+function areasAddMeasure(i, pts) {
+  const mpp = areaMpp(i);
+  if (!mpp) { toast("Escolha a escala da folha (ou calibre) antes de medir.", { kind: "warn" }); return; }
+  const st = areasState();
+  st.measures = (st.measures || 0) + 1;
+  st.items.push({ id: Areas.seq++, kind: "measure", page: i, name: "Medição " + st.measures, value: polyArea(pts) * mpp * mpp, pts, mpp });
+  areasChanged();
+}
+function areasTotal() { return areasState().items.reduce((a, it) => a + it.value, 0); }
+
+function areasDraw(i) {
+  if (!PV[i] || !PV[i].near) return;
+  if (Tool !== Tools.areas) { ovSet(i, "pick", ""); return; }
+  let html = "";
+  for (const it of areasState().items) {
+    if (it.page !== i) continue;
+    if (it.kind === "read") {
+      html += svgRect(it.rect, "m-area");
+      if (it.nameRect) html += svgRect(it.nameRect, "m-area soft");
+    } else {
+      html += `<polygon class="m-area poly" points="${it.pts.map((p) => p.join(",")).join(" ")}"/>`;
+      const c = polyCentroid(it.pts), fs = 11 / View.S();
+      html += `<text class="m-area-t" x="${c[0]}" y="${c[1]}" font-size="${fs}" text-anchor="middle">${fmtArea(it.value)} m²</text>`;
+    }
+  }
+  ovSet(i, "pick", html);
+}
+function areasDrawAll() { for (let i = 0; i < PV.length; i++) if (PV[i] && PV[i].near) areasDraw(i); }
+function areasChanged() { areasDrawAll(); if (Tool === Tools.areas) renderPanel(); }
+
+function areasText(withTotal) {
+  const st = areasState(), multi = new Set(st.items.map((it) => it.page)).size > 1;
+  const lines = st.items.map((it) => `${it.name}${multi ? " (folha " + (it.page + 1) + ")" : ""}\t${fmtArea(it.value)} m²`);
+  if (withTotal) lines.push(`TOTAL\t${fmtArea(areasTotal())} m²`);
+  return lines.join("\n");
+}
+async function areasCopy() {
+  try { await navigator.clipboard.writeText(areasText(true)); toast("Lista copiada. Cole no Excel, no e-mail ou no WhatsApp."); }
+  catch (e) { toast("Não foi possível copiar.", { kind: "warn" }); }
+}
+async function areasRename(it) {
+  const t = await promptText({ title: "Nome do ambiente", label: "Nome", value: it.name, okLabel: "Salvar" });
+  if (t == null || !t.trim()) return;
+  it.name = t.trim();
+  renderPanel();
+}
+async function areasPlace(i, x, y) {
+  Areas.placing = false;
+  const pg = Doc.pages[i], size = Math.round(clamp(Math.min(pg.w, pg.h) / 70, 7, 14) * 2) / 2;
+  const st = areasState();
+  const rows = st.items.map((it) => `${it.name}: ${fmtArea(it.value)} m²`);
+  rows.push(`ÁREA TOTAL: ${fmtArea(areasTotal())} m²`);
+  const id = await objAdd(i, { kind: "text", text: rows.join("\n"), px: x, py: y, font: "sans", size, bold: false, italic: false, color: [0, 0, 0] }, "quadro de áreas");
+  if (id) { setTool("select"); select(i, id); toast("Quadro inserido. Arraste para posicionar; duplo clique para editar."); }
+}
+
+// ------------------------------------------------------------------ calibrar
+
+async function areasCalibrate() {
+  Areas.cal = { page: -1, a: null, b: null };
+  Areas.draft = null;
+  setCursor("cross");
+  toast("Clique no começo e no fim de uma medida conhecida (ex.: uma cota).", { ms: 6000 });
+  renderPanel();
+}
+async function areasCalDone(i, a, b) {
+  Areas.cal = null;
+  ovSet(i, "tool", "");
+  const d = Math.hypot(b[0] - a[0], b[1] - a[1]);
+  if (d < 2) { renderPanel(); return; }
+  const t = await promptText({ title: "Calibrar a escala", label: "Comprimento real dessa medida (em metros)", value: "", okLabel: "Calibrar", text: "Ex.: 3,50" });
+  const L = parseBR(String(t || "").replace(/\s*m$/i, ""));
+  if (!(L > 0)) { renderPanel(); return; }
+  const mpp = L / d, denom = Math.round(mpp * 1000 / PT_MM);
+  areasState().scale = { kind: "cal", mpp, label: "≈ 1:" + denom };
+  // medições já feitas passam a usar a escala nova
+  for (const it of areasState().items) if (it.kind === "measure") { it.value = polyArea(it.pts) * mpp * mpp; it.mpp = mpp; }
+  toast(`Escala calibrada: ≈ 1:${denom}.`);
+  areasChanged();
+}
+
+// ------------------------------------------------------------------ ferramenta
+
+Tools.areas = {
+  id: "areas", label: "Somar áreas", short: "Áreas", icon: "area", key: "M", cursor: "pointer", title: "Somar áreas da planta",
+  enter() { Areas.draft = null; Areas.cal = null; areasDrawAll(); },
+  leave() { Areas.draft = null; Areas.cal = null; Areas.placing = false; ovClear("tool"); for (let i = 0; i < PV.length; i++) if (PV[i] && PV[i].near) ovSet(i, "pick", ""); },
+  panel() {
+    const st = areasState(), i = View.page, read = Areas.mode === "read";
+    const L = read ? areaLabels(i) : null;
+    const multi = new Set(st.items.map((it) => it.page)).size > 1;
+    const list = el("div", { class: "mklist" }, st.items.map((it) => el("div", { class: "mk" }, [
+      el("span", { class: "mk-p", text: "F" + (it.page + 1) }),
+      el("button", { class: "mk-t", title: "Clique para mudar o nome", text: it.name, onclick: () => areasRename(it) }),
+      el("span", { class: "mk-v", text: fmtArea(it.value) }),
+      el("button", { class: "mk-x", title: "Tirar da soma", onclick: () => { st.items.splice(st.items.indexOf(it), 1); areasChanged(); } }, [ic("x", 16)]),
+    ])));
+    const sc = areaScaleLabel(i);
+    const scaleSel = el("select", { class: "field", "aria-label": "Escala" }, [
+      el("option", { value: "", text: areaScaleFromPage(i) ? "Lida da folha (1:" + areaScaleFromPage(i) + ")" : "Escolha…" }),
+      ...SCALES.map((d) => el("option", { value: String(d), text: "1:" + d })),
+      ...(st.scale && st.scale.kind === "cal" ? [el("option", { value: "cal", text: "Calibrada " + st.scale.label })] : []),
+    ]);
+    scaleSel.value = st.scale ? (st.scale.kind === "cal" ? "cal" : String(st.scale.denom)) : "";
+    scaleSel.addEventListener("change", () => {
+      const v = scaleSel.value;
+      if (v === "cal") return;
+      st.scale = v ? { kind: "scale", denom: +v } : null;
+      const mpp = areaMpp(i);
+      if (mpp) for (const it of st.items) if (it.kind === "measure") { it.value = polyArea(it.pts) * mpp * mpp; it.mpp = mpp; }
+      areasChanged();
+    });
+    return [
+      P_.sec(null, [
+        P_.seg([{ v: "read", label: "Ler da planta" }, { v: "measure", label: "Medir" }], Areas.mode, (v) => { Areas.mode = v; prefs.set("areasMode", v); Areas.draft = null; ovClear("tool"); renderPanel(); }),
+        read
+          ? P_.hint("Clique em cada ambiente: o editor acha a área escrita nele (ex.: <b>40,57 m²</b>) e o nome, e vai somando. Clique de novo para tirar.")
+          : P_.hint("Clique nos cantos do ambiente. Para fechar, clique no primeiro ponto, dê duplo clique ou aperte <kbd>Enter</kbd>. <kbd>Shift</kbd> deixa o lado reto; <kbd>Backspace</kbd> volta um ponto; <kbd>Esc</kbd> cancela."),
+        read && L && !L.length ? el("p", { class: "hint warn", html: "Não encontrei áreas escritas nesta folha. Em PDFs exportados do CAD, as letras às vezes viram desenho e não dá para ler. Use <b>Medir</b>." }) : null,
+      ]),
+      read ? null : P_.sec("Escala", [
+        scaleSel,
+        el("div", { class: "row" }, [P_.btn(Areas.cal ? "Clique nos 2 pontos…" : "Calibrar com uma medida", "ruler", areasCalibrate, "grow")]),
+        P_.hint(sc ? "Usando " + sc + "." : "Sem escala: escolha acima ou calibre."),
+      ]),
+      P_.sec("Ambientes", [st.items.length ? list : P_.hint("Nenhum ainda.")], st.items.length || ""),
+      el("div", { class: "sticky-apply area-total" }, [
+        el("div", { class: "at-row" }, [el("span", { text: "Total" }), el("b", { text: fmtArea(areasTotal()) + " m²" })]),
+        el("div", { class: "row" }, [
+          P_.btn("Copiar", "copy", areasCopy, "grow", { disabled: !st.items.length, title: "Copiar a lista com o total" }),
+          P_.btn("Inserir na folha", "text", () => { Areas.placing = true; toast("Clique na folha onde o quadro deve ficar."); setCursor("copy"); }, "grow", { disabled: !st.items.length }),
+        ]),
+        st.items.length ? el("button", { class: "link", text: "Limpar a lista", onclick: () => { st.items = []; st.measures = 0; areasChanged(); } }) : null,
+        multi ? P_.hint("A soma inclui ambientes de mais de uma folha.") : null,
+      ]),
+    ];
+  },
+  hover(e, at) {
+    ovSet(at ? at.page : View.page, "hover", "");
+    if (!e || !at || !at.inside) { ovClear("hover"); return; }
+    const i = at.page;
+    if (Areas.placing) { setCursor("copy"); return; }
+    if (Areas.cal) {
+      setCursor("cross");
+      if (Areas.cal.a && Areas.cal.page === i) ovSet(i, "tool", `<line class="m-draw" x1="${Areas.cal.a[0]}" y1="${Areas.cal.a[1]}" x2="${at.x}" y2="${at.y}"/>`);
+      return;
+    }
+    if (Areas.mode === "measure") {
+      setCursor("cross");
+      const d = Areas.draft;
+      if (d && d.page === i) { d.cur = areasSnap(d, [at.x, at.y], e.shiftKey); areasDrawDraft(); }
+      return;
+    }
+    ovClear("hover");
+    const lb = areaLabelAt(i, at.x, at.y);
+    if (lb) {
+      ovSet(i, "hover", svgRect(lb.rect, "m-hover blue") + (lb.nameRect ? svgRect(lb.nameRect, "m-hover blue") : ""));
+      setCursor("pointer");
+    } else setCursor("");
+  },
+  down(e, at) {
+    if (!at.inside) return null;
+    const i = at.page;
+    return {
+      up: (ev, moved) => {
+        if (moved) return;
+        if (Areas.placing) { areasPlace(i, at.x, at.y); return; }
+        if (Areas.cal) {
+          if (!Areas.cal.a || Areas.cal.page !== i) { Areas.cal = { page: i, a: [at.x, at.y], b: null }; return; }
+          areasCalDone(i, Areas.cal.a, [at.x, at.y]);
+          return;
+        }
+        if (Areas.mode === "measure") { areasClick(i, [at.x, at.y], ev.shiftKey); return; }
+        const lb = areaLabelAt(i, at.x, at.y);
+        if (lb) areasToggleLabel(i, lb);
+        else if (areaLabels(i) && !areaLabels(i).length) toast("Não há áreas escritas nesta folha. Use o modo Medir.", { kind: "warn" });
+      },
+    };
+  },
+  dblclick() { if (Areas.mode === "measure" && Areas.draft) areasFinish(); },
+  keydown(e) {
+    if (Areas.mode !== "measure" || !Areas.draft) return false;
+    if (e.key === "Enter") { areasFinish(); return true; }
+    if (e.key === "Backspace") { Areas.draft.pts.pop(); if (!Areas.draft.pts.length) Areas.draft = null; areasDrawDraft(); return true; }
+    return false;
+  },
+  escape() {
+    if (Areas.draft || Areas.cal || Areas.placing) { Areas.draft = null; Areas.cal = null; Areas.placing = false; ovClear("tool"); renderPanel(); return true; }
+    return false;
+  },
+};
+
+/** Shift: lado reto (horizontal ou vertical) a partir do último ponto. */
+function areasSnap(d, p, shift) {
+  const last = d.pts[d.pts.length - 1];
+  if (!shift || !last) return p;
+  return Math.abs(p[0] - last[0]) > Math.abs(p[1] - last[1]) ? [p[0], last[1]] : [last[0], p[1]];
+}
+function areasClick(i, p, shift) {
+  let d = Areas.draft;
+  if (!d || d.page !== i) { d = Areas.draft = { page: i, pts: [], cur: p }; }
+  p = areasSnap(d, p, shift);
+  // clicar perto do primeiro ponto fecha
+  if (d.pts.length >= 3 && Math.hypot(p[0] - d.pts[0][0], p[1] - d.pts[0][1]) < 8 / View.S()) { areasFinish(); return; }
+  const last = d.pts[d.pts.length - 1];
+  if (last && Math.hypot(p[0] - last[0], p[1] - last[1]) < 0.5) return;          // clique repetido (duplo clique)
+  d.pts.push(p); d.cur = p;
+  areasDrawDraft();
+}
+function areasFinish() {
+  const d = Areas.draft;
+  Areas.draft = null;
+  ovClear("tool");
+  if (!d || d.pts.length < 3) { if (d) toast("Marque pelo menos 3 cantos."); return; }
+  areasAddMeasure(d.page, d.pts);
+}
+function areasDrawDraft() {
+  const d = Areas.draft;
+  ovClear("tool");
+  if (!d) return;
+  const pts = d.pts.concat(d.cur ? [d.cur] : []);
+  let html = `<polygon class="m-draw fill" points="${pts.map((p) => p.join(",")).join(" ")}"/>`;
+  const r = 4 / View.S();
+  for (const p of d.pts) html += `<circle class="m-vtx" cx="${p[0]}" cy="${p[1]}" r="${r}"/>`;
+  const mpp = areaMpp(d.page);
+  if (mpp && pts.length >= 2) {
+    const c = polyCentroid(pts), fs = 11 / View.S();
+    const a = pts.length >= 3 ? fmtArea(polyArea(pts) * mpp * mpp) + " m²" : "";
+    const last = d.pts[d.pts.length - 1], seg = last && d.cur ? fmtLen(Math.hypot(d.cur[0] - last[0], d.cur[1] - last[1]) * mpp) + " m" : "";
+    if (a) html += `<text class="m-area-t" x="${c[0]}" y="${c[1]}" font-size="${fs}" text-anchor="middle">${a}</text>`;
+    if (seg && d.cur) html += `<text class="m-area-t seg" x="${d.cur[0] + 8 / View.S()}" y="${d.cur[1] - 8 / View.S()}" font-size="${fs}">${seg}</text>`;
+  }
+  ovSet(d.page, "tool", html);
+}
+
+bus.on("page:show", (i) => { if (Tool === Tools.areas) areasDraw(i); });
+bus.on("words:loaded", (i) => { if (Tool === Tools.areas) { areasDraw(i); if (i === View.page) renderPanel(); } });
+bus.on("view:page", () => { if (Tool === Tools.areas) renderPanel(); });
+bus.on("view:zoom", () => { if (Tool === Tools.areas) { areasDrawAll(); areasDrawDraft(); } });
+bus.on("doc:open", () => { Areas.draft = null; Areas.cal = null; Areas.placing = false; if (Tool === Tools.areas) { areasDrawAll(); renderPanel(); } });
+bus.on("doc:struct", () => { const s = Areas.byDoc.get(Tabs.active); if (s) { s.items = []; s.measures = 0; } });
+bus.on("doc:close", () => { for (const id of [...Areas.byDoc.keys()]) if (!Tabs.list.some((t) => t.id === id)) Areas.byDoc.delete(id); });
+
+
 // ===== 68_zip.js =====
 /*
  * Arquivos .zip: ler os PDFs de dentro de um zip e gravar um zip com PDFs.
@@ -6491,6 +6921,12 @@ const HELP = {
       li("Com <b>Selecionar</b>, mova, mude o tamanho pelos quadradinhos, troque a cor ou exclua. Duplo clique edita um texto."),
       li("Ao salvar, o que foi inserido passa a fazer parte da folha."),
     ]),
+    el("h3", { text: "Somar áreas de uma planta" }),
+    el("ul", null, [
+      li("Em <b>Áreas</b>, modo <b>Ler da planta</b>: clique em cada ambiente; o editor acha a área escrita (ex.: 40,57 m²) e o nome, e mostra o total. Clique de novo para tirar da soma."),
+      li("Modo <b>Medir</b>: clique nos cantos do ambiente (Shift deixa o lado reto). A escala é lida da folha (“ESC.: 1/50”), escolhida na lista ou calibrada clicando numa cota conhecida. Serve também quando as letras do PDF viraram desenho e não dá para ler."),
+      li("<b>Copiar</b> leva a lista com o total (cola no Excel ou no WhatsApp); <b>Inserir na folha</b> põe o quadro de áreas no PDF."),
+    ]),
     el("h3", { text: "Linhas em branco e folhas" }),
     el("ul", null, [
       li("<b>Espaço</b> abre um espaço na altura clicada ou remove a faixa arrastada; o que está abaixo acompanha."),
@@ -6784,7 +7220,7 @@ bus.on("doc:open", () => {
 bus.on("doc:close", () => { setTool("select"); recentsRender(); });
 
 // gancho para os testes automáticos (só com ?teste no endereço)
-if (/[?&]teste\b/.test(location.search)) window.EQP = { openFile, openHandle, Cfg, cfgDialog, saveZip, zipReadPdfs, Win, Launch, Tabs, Doc, View, get PV() { return PV; }, setTool, Engine, Erase, Search, Words, Sel: () => Sel, selObj, saveAs, buildOutput, historyStep, eraseApply, eraseToggleWords, Thumbs, Lib, get Tool() { return Tool; } };
+if (/[?&]teste\b/.test(location.search)) window.EQP = { openFile, openHandle, Cfg, cfgDialog, Areas, areasState, saveZip, zipReadPdfs, Win, Launch, Tabs, Doc, View, get PV() { return PV; }, setTool, Engine, Erase, Search, Words, Sel: () => Sel, selObj, saveAs, buildOutput, historyStep, eraseApply, eraseToggleWords, Thumbs, Lib, get Tool() { return Tool; } };
 
 boot();
 
