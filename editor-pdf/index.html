@@ -737,7 +737,7 @@ kbd { display: inline-block; min-width: 20px; padding: 1px 6px; border: 1px soli
           <div class="tb-cell wide"><small>Programa</small><b>Editor de PDF</b></div>
           <div class="tb-cell wide"><small>Empresa</small><b>Equiper Engenharia</b></div>
           <div class="tb-cell"><small>Uso</small><b>Interno</b></div>
-          <div class="tb-cell"><small>Versão</small><b>3.0</b></div>
+          <div class="tb-cell"><small>Versão</small><b>3.2</b></div>
           <div class="tb-cell"><small>Folha</small><b>01/01</b></div>
         </div>
       </div>
@@ -1579,7 +1579,7 @@ function createEngine(mupdf, options) {
         an = pg.createAnnotation("Stamp");
         const list = buildImage(img, s.w, s.h);
         setCustom(pg, an, [s.x, s.y, s.x + s.w, s.y + s.h], list);
-        writeMark(an, Object.assign({ k: "image", name: s.name || "" }, s.layer ? { layer: s.layer } : {}));
+        writeMark(an, Object.assign({ k: "image", name: s.name || "" }, s.layer ? { layer: s.layer } : {}, s.meta || {}));
         applyCustom(pg, an, list);
         img.destroy();
       } else if (s.kind === "stamp") {
@@ -1699,6 +1699,7 @@ function createEngine(mupdf, options) {
         if (patch.opacity != null) an.setOpacity(patch.opacity);
         an.update();
       }
+      if (patch.meta) { const d2 = readMark(an) || data; Object.assign(d2, patch.meta); delete d2.k; writeMark(an, Object.assign({ k }, d2)); }
       if (patch.layer !== undefined) {
         const d2 = readMark(an) || data;
         if (patch.layer) d2.layer = patch.layer; else delete d2.layer;
@@ -2307,8 +2308,8 @@ if (typeof module !== "undefined" && module.exports) module.exports = { createEn
 })();
 </script>
 <script type="module">
-const APP_VERSION = "3.0";
-const APP_BUILD = "2026-12-03 08:15";
+const APP_VERSION = "3.2";
+const APP_BUILD = "2026-12-03 09:01";
 const MUPDF_VERSION = "1.28.1";
 // ===== 00_util.js =====
 /*
@@ -5560,11 +5561,13 @@ function equipNextTag(def) {
 }
 
 /** Tamanho na folha (pt): largura real ÷ escala; sem escala, um tamanho legível. Inclui a identificação. */
-function equipSize(item, pg, i) {
-  const def = equipOf(item.key), mpp = typeof areaMpp === "function" ? areaMpp(i != null ? i : View.page) : null;
+function equipSizeFor(def, mpp, tag) {
   const w = Math.max(mpp ? def.m / mpp : 34 * def.w / 100, 12 * def.w / 100);
-  const u = w / def.w, { W, H } = equipSvg(def, EQ.showTag ? "X" : "", EQ.color);
+  const u = w / def.w, { W, H } = equipSvg(def, tag ? "X" : "", [0, 0, 0]);
   return [W * u, H * u];
+}
+function equipSize(item, pg, i) {
+  return equipSizeFor(equipOf(item.key), typeof areaMpp === "function" ? areaMpp(i != null ? i : View.page) : null, EQ.showTag);
 }
 
 async function equipPlace(i, rect, item) {
@@ -5575,7 +5578,10 @@ async function equipPlace(i, rect, item) {
   let png;
   try { png = await svgToPng(svg, W * scale, H * scale); } catch (e) { toast("Não foi possível desenhar o símbolo.", { kind: "warn" }); return 0; }
   const w = rect[2] - rect[0], h = w * H / W;
-  const id = await objAdd(i, { kind: "image", data: png, x: rect[0], y: rect[1], w, h, name: tag || def.name, layer: def.layer }, def.name + (tag ? " " + tag : ""));
+  const [w0] = equipSize(item, null, i), mpp = areaMpp(i);
+  // guarda a escala usada, para a calibração poder reajustar depois (se não foi redimensionado à mão)
+  const meta = { eq: def.key, tag: !!tag, mpp: Math.abs(w - w0) / w0 < 0.04 ? (mpp || 0) : -1 };
+  const id = await objAdd(i, { kind: "image", data: png, x: rect[0], y: rect[1], w, h, name: tag || def.name, layer: def.layer, meta }, def.name + (tag ? " " + tag : ""));
   EQ.tag = "";
   return id;
 }
@@ -6207,9 +6213,16 @@ function areaLabelAt(i, x, y) {
 // ------------------------------------------------------------------ escala
 
 /** Procura a escala escrita na folha ("ESC.: 1/50", "ESCALA 1:100"). */
+const ScaleSeen = new Map();       // "aba:folha" → escala lida (as palavras são recarregadas a cada alteração da folha)
 function areaScaleFromPage(i) {
-  const c = Words.get(i);
-  if (!c) return null;
+  const key = Tabs.active + ":" + i, c = Words.get(i);
+  if (!c) return ScaleSeen.has(key) ? ScaleSeen.get(key) : null;
+  if (c.scaleRead !== undefined) return c.scaleRead;
+  c.scaleRead = areaScaleRead(c);
+  ScaleSeen.set(key, c.scaleRead);
+  return c.scaleRead;
+}
+function areaScaleRead(c) {
   const W = c.words;
   for (let n = 0; n < W.length; n++) {
     const m = /^1[:/](\d{1,4})$/.exec(W[n].t);
@@ -6222,7 +6235,11 @@ function areaScaleFromPage(i) {
 /** Metros reais por ponto do PDF na página `i` (ou null, se não houver escala). */
 function areaMpp(i) {
   const s = areasState().scale;
-  if (s && s.kind === "cal") return s.mpp;
+  if (s && s.kind === "cal") {
+    // calibrou numa folha com escala escrita: as outras folhas recebem a mesma correção, proporcional à escala delas
+    const d = s.ratio ? areaScaleFromPage(i) : null;
+    return d ? PT_MM * d / 1000 * s.ratio : s.mpp;
+  }
   const denom = s && s.kind === "scale" ? s.denom : areaScaleFromPage(i);
   return denom ? PT_MM * denom / 1000 : null;
 }
@@ -6299,6 +6316,8 @@ async function areasAddPath(i, pts) {
   if (Areas.drawPath) await areasDrawPathOnSheet(it);
 }
 
+function pathLabelText(it) { const sys = sysOf(it.sys); return (sys.short ? sys.short + " " : "") + fmtLen(it.value) + " m"; }
+
 /** Desenha o trajeto na folha, na cor do sistema, e escreve o comprimento perto do maior trecho. */
 async function areasDrawPathOnSheet(it) {
   const sys = sysOf(it.sys), pg = Doc.pages[it.page];
@@ -6314,9 +6333,9 @@ async function areasDrawPathOnSheet(it) {
     const size = Math.round(clamp(Math.min(pg.w, pg.h) / 90, 5, 12) * 2) / 2;
     const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2;
     const off = size * 0.4, nx = Math.sin(ang * Math.PI / 180) * off, ny = -Math.cos(ang * Math.PI / 180) * off;
-    const txt = (sys.short ? sys.short + " " : "") + fmtLen(it.value) + " m";
+    const txt = pathLabelText(it);
     const t = await run(() => Engine.call("addObject", it.page, { kind: "text", text: txt, px: mx + nx, py: my + ny, size, color: sys.c, bold: true, anchor: "bl", angle: -ang, layer: sys.layer }));
-    if (t) it.objs.push({ page: it.page, id: t.id });
+    if (t) { it.objs.push({ page: it.page, id: t.id }); it.label = { page: it.page, id: t.id, text: txt }; }
   }
   await pagesChanged([it.page]);
   logAction(`Trajeto ${sys.label} desenhado na folha ${it.page + 1}`);
@@ -6461,9 +6480,7 @@ async function areasSetPd(it) {
 }
 
 /** Quadro de texto na folha com o resumo. */
-async function areasPlace(i, x, y) {
-  Areas.placing = null;
-  const pg = Doc.pages[i], size = Math.round(clamp(Math.min(pg.w, pg.h) / 70, 7, 14) * 2) / 2;
+function surveyBoardText() {
   const S = surveySummary(), rows = [];
   for (const it of S.areas) rows.push(`${it.name}: ${it.sub ? "− " : ""}${fmtArea(it.value)} m²${S.pdOf(it) ? ` (V = ${fmt2(it.value * S.pdOf(it))} m³)` : ""}`);
   if (S.areas.length) rows.push(`ÁREA TOTAL: ${fmtArea(S.areaTotal)} m²` + (S.volRows.length ? ` · VOLUME: ${fmt2(S.volTotal)} m³` : ""));
@@ -6471,9 +6488,18 @@ async function areasPlace(i, x, y) {
   for (const g of S.bySys) rows.push(`${g.sys.label}: ${fmtLen(g.len)} m` + (S.st.extra ? ` (+${S.st.extra}% = ${fmtLen(g.withExtra)} m)` : ""));
   for (const g of S.byCat) rows.push(`${g.cat.name}: ${g.n}`);
   for (const t of S.texts) rows.push(`“${t.text}”: ${t.value}`);
-  const id = await objAdd(i, { kind: "text", text: rows.join("\n"), px: x, py: y, font: "sans", size, bold: false, italic: false, color: [0, 0, 0] }, "quadro do levantamento");
+  return rows.join("\n");
+}
+async function areasPlace(i, x, y) {
+  Areas.placing = null;
+  const pg = Doc.pages[i], size = Math.round(clamp(Math.min(pg.w, pg.h) / 70, 7, 14) * 2) / 2;
+  const text = surveyBoardText(), st = areasState();
+  const id = await objAdd(i, { kind: "text", text, px: x, py: y, font: "sans", size, bold: false, italic: false, color: [0, 0, 0] }, "quadro do levantamento");
+  if (id) (st.boards = st.boards || []).push({ page: i, id, text });
   if (id) { setTool("select"); select(i, id); toast("Quadro inserido. Arraste para posicionar; duplo clique para editar."); }
 }
+
+function legendText(g, S) { return g.sys.label + (g.sys.short ? " (" + g.sys.short + ")" : "") + " — " + fmtLen(S.st.extra ? g.withExtra : g.len) + " m"; }
 
 /** Legenda das redes: um traço na cor de cada sistema e o nome com o comprimento. */
 async function areasPlaceLegend(i, x, y) {
@@ -6483,13 +6509,16 @@ async function areasPlaceLegend(i, x, y) {
   const pg = Doc.pages[i], size = Math.round(clamp(Math.min(pg.w, pg.h) / 75, 6, 12) * 2) / 2, gap = size * 1.7, L = size * 3.2;
   const w = clamp(Math.min(pg.w, pg.h) / 450, 1, 3);
   busy("Inserindo a legenda…", null);
+  const lg = { page: i, rows: [] };
+  (S.st.legends = S.st.legends || []).push(lg);
   try {
     await Engine.call("addObject", i, { kind: "text", text: "LEGENDA", px: x, py: y, size, bold: true, color: [0, 0, 0], layer: "Geral" });
     let yy = y + gap * 1.1;
     for (const g of S.bySys) {
       await Engine.call("addObject", i, { kind: "ink", strokes: [[[x, yy + size * 0.55], [x + L, yy + size * 0.55]]], color: g.sys.c, width: w * 1.5, layer: g.sys.layer });
-      const txt = g.sys.label + (g.sys.short ? " (" + g.sys.short + ")" : "") + " — " + fmtLen(S.st.extra ? g.withExtra : g.len) + " m";
-      await Engine.call("addObject", i, { kind: "text", text: txt, px: x + L + size * 0.6, py: yy, size, color: [0, 0, 0], layer: g.sys.layer });
+      const txt = legendText(g, S);
+      const r = await Engine.call("addObject", i, { kind: "text", text: txt, px: x + L + size * 0.6, py: yy, size, color: [0, 0, 0], layer: g.sys.layer });
+      lg.rows.push({ page: i, id: r.id, sys: g.sys.v, text: txt });
       yy += gap;
     }
   } catch (e) { toast("Não foi possível inserir a legenda: " + e.message, { kind: "warn" }); }
@@ -6516,10 +6545,68 @@ async function areasCalDone(i, a, b) {
   const t = await promptText({ title: "Calibrar a escala", label: "Comprimento real dessa medida (em metros)", value: "", okLabel: "Calibrar", text: "Ex.: 3,50" });
   const L = parseBR(String(t || "").replace(/\s*m$/i, ""));
   if (!(L > 0)) { renderPanel(); return; }
-  const mpp = L / d, denom = Math.round(mpp * 1000 / PT_MM);
-  areasState().scale = { kind: "cal", mpp, label: "≈ 1:" + denom };
+  const mpp = L / d, denom = Math.round(mpp * 1000 / PT_MM), written = areaScaleFromPage(i);
+  const before = surveySnapshot();
+  areasState().scale = { kind: "cal", mpp, label: "≈ 1:" + denom, page: i, ratio: written ? mpp / (PT_MM * written / 1000) : null };
+  await areasScaleChanged(before, `Escala calibrada: ≈ 1:${denom}.`);
+}
+
+/** Estado da escala antes de mudar (para saber o que estava na folha). */
+function surveySnapshot() { const m = []; for (let i = 0; i < Doc.count; i++) m.push(areaMpp(i)); return m; }
+
+/**
+ * Depois de calibrar ou trocar a escala: recalcula a lista e ajusta o que já está na folha —
+ * o comprimento escrito nos trajetos, a legenda, o quadro e os equipamentos colocados em escala.
+ * Textos que a pessoa editou à mão e equipamentos que ela redimensionou ficam como estão.
+ */
+async function areasScaleChanged(before, msg) {
+  const st = areasState();
   areasRescale();
-  toast(`Escala calibrada: ≈ 1:${denom}.`);
+  areasChanged();
+  const n = { items: st.items.filter((x) => x.kind === "area" || x.kind === "dist" || x.kind === "path").length, texts: 0, equip: 0, kept: 0 };
+  const changed = new Set();
+  busy("Ajustando o que está na folha…", null);
+  try {
+    const objsOf = new Map();
+    const getObjs = async (pg) => { if (!objsOf.has(pg)) objsOf.set(pg, await Engine.call("objects", pg)); return objsOf.get(pg); };
+    const fixText = async (ref, text) => {
+      if (!ref || ref.text === text) return;
+      const o = (await getObjs(ref.page)).find((x) => x.id === ref.id);
+      if (!o) return;
+      if (!o.props || o.props.text !== ref.text) { n.kept++; return; }
+      const r = await Engine.call("updateObject", ref.page, ref.id, { text });
+      ref.id = r.id; ref.text = text; n.texts++; changed.add(ref.page);
+    };
+    for (const it of st.items) if (it.kind === "path" && it.label) await fixText(it.label, pathLabelText(it));
+    const S = surveySummary();
+    for (const b of st.boards || []) await fixText(b, surveyBoardText());
+    for (const lg of st.legends || []) for (const r of lg.rows) { const g = S.bySys.find((x) => x.sys.v === r.sys); if (g) await fixText(r, legendText(g, S)); }
+    // equipamentos colocados em escala
+    for (let pg = 0; pg < Doc.count; pg++) {
+      const list = await getObjs(pg);
+      for (const o of list) {
+        const p = o.props || {};
+        if (o.kind !== "image" || !p.eq || p.mpp < 0) continue;
+        const def = equipOf(p.eq), now = areaMpp(pg), was = p.mpp || null;
+        if (!def || (now || 0) === (was || 0)) continue;
+        const r = o.rect || o.bounds, w = r[2] - r[0], h = r[3] - r[1];
+        const [w0] = equipSizeFor(def, was, p.tag !== false);
+        if (Math.abs(w - w0) / w0 > 0.04) { n.kept++; continue; }               // a pessoa mudou o tamanho: não mexe
+        const [w1] = equipSizeFor(def, now, p.tag !== false), h1 = h * w1 / w;
+        const cx = (r[0] + r[2]) / 2, cy = (r[1] + r[3]) / 2;
+        await Engine.call("updateObject", pg, o.id, { rect: [cx - w1 / 2, cy - h1 / 2, cx + w1 / 2, cy + h1 / 2], meta: { mpp: now || 0 } });
+        n.equip++; changed.add(pg);
+      }
+    }
+  } catch (e) { console.error(e); toast("Parte do que está na folha não pôde ser ajustada: " + e.message, { kind: "warn" }); }
+  finally { busyDone(); }
+  if (changed.size) await pagesChanged([...changed]);
+  const parts = [];
+  if (n.items) parts.push(`${n.items} ${n.items === 1 ? "medida recalculada" : "medidas recalculadas"}`);
+  if (n.texts) parts.push(`${n.texts} ${n.texts === 1 ? "texto da folha atualizado" : "textos da folha atualizados"}`);
+  if (n.equip) parts.push(`${n.equip} ${n.equip === 1 ? "equipamento redimensionado" : "equipamentos redimensionados"}`);
+  toast(msg + (parts.length ? " " + parts.join(", ") + "." : "") + (n.kept ? ` ${n.kept} ${n.kept === 1 ? "item editado à mão ficou" : "itens editados à mão ficaram"} como estava${n.kept === 1 ? "" : "m"}.` : ""), { ms: 8000 });
+  if (changed.size || n.items) logAction(msg + (parts.length ? " " + parts.join(", ") : ""));
   areasChanged();
 }
 
@@ -6658,8 +6745,9 @@ Tools.areas = {
     scaleSel.addEventListener("change", () => {
       const v = scaleSel.value;
       if (v === "cal") return;
+      const before = surveySnapshot();
       st.scale = v ? { kind: "scale", denom: +v } : null;
-      areasRescale(); areasChanged();
+      areasScaleChanged(before, v ? `Escala 1:${v}.` : "Escala lida da folha.");
     });
     return [
       P_.sec(null, [modes, ...surveyModePanel(i)]),
@@ -6812,7 +6900,7 @@ bus.on("words:loaded", (i) => { if (Tool === Tools.areas) { areasDraw(i); if (i 
 bus.on("view:page", () => { if (Tool === Tools.areas) renderPanel(); });
 bus.on("view:zoom", () => { if (Tool === Tools.areas) { areasDrawAll(); areasDrawDraft(); } });
 bus.on("doc:open", () => { Areas.draft = null; Areas.cal = null; Areas.placing = null; if (Tool === Tools.areas) { areasDrawAll(); renderPanel(); } });
-bus.on("doc:struct", () => { const s = Areas.byDoc.get(Tabs.active); if (s) { s.items = []; s.n = {}; } });
+bus.on("doc:struct", () => { const s = Areas.byDoc.get(Tabs.active); if (s) { s.items = []; s.n = {}; } for (const k of [...ScaleSeen.keys()]) if (k.startsWith(Tabs.active + ":")) ScaleSeen.delete(k); });
 bus.on("doc:close", () => { for (const id of [...Areas.byDoc.keys()]) if (!Tabs.list.some((t) => t.id === id)) Areas.byDoc.delete(id); });
 
 
@@ -8495,7 +8583,7 @@ const HELP = {
       li("Na seta ao lado de Salvar dá para <b>salvar por cima do original</b> e escolher se textos e marcações ficam editáveis."),
       li("<b>Arquivos .zip:</b> abrir pelo botão Abrir (ou arrastar para a janela) um .zip abre cada PDF de dentro numa aba. O editor não se cadastra no Windows para abrir .zip: o duplo clique num .zip continua com o Windows. Em <b>Salvar em .zip</b>, na seta ao lado de Salvar, o editor pergunta se vai só o arquivo da aba atual ou todas as abas; o PDF que foi alterado leva <b>_editado</b> no nome dentro do zip."),
       li("Os arquivos são abertos e alterados neste computador. Nada é enviado para a internet."),
-      li("Com o editor instalado e definido como padrão para PDF, os arquivos podem aparecer com uma folha em branco no Windows. Para mostrar o ícone da Equiper, <a href=\"ferramentas/Icone_PDF_Equiper.bat\" download>baixe este ajuste</a> e abra-o com dois cliques. Não precisa de administrador."),
+      li("Com o editor instalado e definido como padrão para PDF, os arquivos podem aparecer com uma folha em branco no Windows. Para mostrar o ícone da Equiper, <a href=\"ferramentas/Icone_PDF_Equiper.bat\" download>baixe este ajuste</a> e abra-o com dois cliques. Não precisa de administrador. O ajuste fica ligado: quando o Edge ou o Chrome atualiza o programa e tira o ícone, ele volta sozinho em até 30 minutos (ou ao entrar no Windows)."),
     ]),
     el("h3", { text: "Copiar texto do PDF" }),
     el("ul", null, [
@@ -8523,7 +8611,7 @@ const HELP = {
     el("h3", { text: "Trabalhar sobre a planta" }),
     el("ul", null, [
       li("<b>Medir</b> (tecla M) tem cinco modos. <b>Ler áreas</b>: clique em cada ambiente e o editor acha a área escrita (ex.: 40,57 m²), o nome e o pé-direito. <b>Área</b>: clique nos cantos; dá a área e o perímetro, e o <b>recorte</b> desconta pilar ou vazio. Com pé-direito, sai o volume. <b>Distância</b>: dois cliques, como uma régua. <b>Trajeto</b>: clique ao longo do tubo, eletroduto ou cabo; soma os trechos por sistema (água fria, quente, esgoto, pluvial, gás, elétrica, piscina), com acréscimo em %. Se quiser, a linha é desenhada na folha, na cor do sistema e com o comprimento escrito, e dá para inserir a legenda. <b>Contar</b>: clique em cada ponto de água, ralo ou tomada (dá para criar outros itens), ou conte quantas vezes um texto como “TUG” aparece nas folhas."),
-      li("A escala é lida da folha (“ESC.: 1/50”), escolhida na lista ou calibrada clicando numa cota conhecida. <kbd>Shift</kbd> deixa o trecho reto."),
+      li("A escala é lida da folha (“ESC.: 1/50”), escolhida na lista ou calibrada clicando numa cota conhecida. <kbd>Shift</kbd> deixa o trecho reto. Ao calibrar ou trocar a escala, tudo é refeito: as medidas da lista, o comprimento escrito nos trajetos, a legenda, o quadro e os equipamentos colocados em escala (o que você editou ou redimensionou à mão fica como está). Calibrando numa folha que tem a escala escrita, as outras folhas recebem a mesma correção, proporcional à escala de cada uma."),
       li("O resultado sai em <b>Copiar</b> (cola no Excel), <b>Excel</b> (.xlsx), <b>Relatório PDF</b> no padrão Equiper, com as folhas marcadas (na janela de impressão, escolha “Salvar como PDF”), ou <b>Inserir na folha</b>."),
       li("Em <b>Carimbos</b>, os <b>equipamentos</b> (bomba, filtro, boiler, pressurizador, quadro…) entram no tamanho real, na escala da folha, com a identificação numerada sozinha (B-01, B-02…)."),
       li("Na <b>Nuvem</b>, marque “Numerar a nuvem” para pôr o triângulo com o número da revisão; depois, <b>Inserir tabela de revisões</b> monta a tabela com data e descrição."),
