@@ -687,7 +687,7 @@ kbd { display: inline-block; min-width: 20px; padding: 1px 6px; border: 1px soli
           <div class="tb-cell wide"><small>Programa</small><b>Editor de PDF</b></div>
           <div class="tb-cell wide"><small>Empresa</small><b>Equiper Engenharia</b></div>
           <div class="tb-cell"><small>Uso</small><b>Interno</b></div>
-          <div class="tb-cell"><small>Versão</small><b>2.11</b></div>
+          <div class="tb-cell"><small>Versão</small><b>2.12</b></div>
           <div class="tb-cell"><small>Folha</small><b>01/01</b></div>
         </div>
       </div>
@@ -2227,8 +2227,8 @@ if (typeof module !== "undefined" && module.exports) module.exports = { createEn
 })();
 </script>
 <script type="module">
-const APP_VERSION = "2.11";
-const APP_BUILD = "2026-12-02 21:08";
+const APP_VERSION = "2.12";
+const APP_BUILD = "2026-12-03 07:56";
 const MUPDF_VERSION = "1.28.1";
 // ===== 00_util.js =====
 /*
@@ -5995,9 +5995,18 @@ async function areasCalDone(i, a, b) {
 
 // ------------------------------------------------------------------ ferramenta
 
+/** Garante o painel da direita aberto (a ferramenta Áreas depende dele). */
+function areasPanelOpen() { if (document.body.classList.contains("side-off") && $("sideOpen")) $("sideOpen").click(); }
+
+function areasSetMode(v) {
+  Areas.mode = v; prefs.set("areasMode", v); Areas.draft = null; ovClear("tool");
+  areasPanelOpen(); renderPanel();
+  if (v === "measure") toast(areaMpp(View.page) ? "Modo Medir: clique nos cantos do ambiente." : "Modo Medir: confira a escala no painel da direita e clique nos cantos do ambiente.");
+}
+
 Tools.areas = {
   id: "areas", label: "Somar áreas", short: "Áreas", icon: "area", key: "M", cursor: "pointer", title: "Somar áreas da planta",
-  enter() { Areas.draft = null; Areas.cal = null; areasDrawAll(); },
+  enter() { Areas.draft = null; Areas.cal = null; areasPanelOpen(); areasDrawAll(); },
   leave() { Areas.draft = null; Areas.cal = null; Areas.placing = false; ovClear("tool"); for (let i = 0; i < PV.length; i++) if (PV[i] && PV[i].near) ovSet(i, "pick", ""); },
   panel() {
     const st = areasState(), i = View.page, read = Areas.mode === "read";
@@ -6026,11 +6035,12 @@ Tools.areas = {
     });
     return [
       P_.sec(null, [
-        P_.seg([{ v: "read", label: "Ler da planta" }, { v: "measure", label: "Medir" }], Areas.mode, (v) => { Areas.mode = v; prefs.set("areasMode", v); Areas.draft = null; ovClear("tool"); renderPanel(); }),
+        P_.seg([{ v: "read", label: "Ler da planta" }, { v: "measure", label: "Medir na planta" }], Areas.mode, (v) => areasSetMode(v)),
         read
           ? P_.hint("Clique em cada ambiente: o editor acha a área escrita nele (ex.: <b>40,57 m²</b>) e o nome, e vai somando. Clique de novo para tirar.")
           : P_.hint("Clique nos cantos do ambiente. Para fechar, clique no primeiro ponto, dê duplo clique ou aperte <kbd>Enter</kbd>. <kbd>Shift</kbd> deixa o lado reto; <kbd>Backspace</kbd> volta um ponto; <kbd>Esc</kbd> cancela."),
-        read && L && !L.length ? el("p", { class: "hint warn", html: "Não encontrei áreas escritas nesta folha. Em PDFs exportados do CAD, as letras às vezes viram desenho e não dá para ler. Use <b>Medir</b>." }) : null,
+        read && L && !L.length ? el("p", { class: "hint warn", html: "Não encontrei áreas escritas nesta folha. Em PDFs exportados do CAD, as letras às vezes viram desenho e não dá para ler." }) : null,
+        read && L && !L.length ? el("div", { class: "row" }, [P_.btn("Medir na planta", "ruler", () => areasSetMode("measure"), "primary grow")]) : null,
       ]),
       read ? null : P_.sec("Escala", [
         scaleSel,
@@ -6087,7 +6097,8 @@ Tools.areas = {
         if (Areas.mode === "measure") { areasClick(i, [at.x, at.y], ev.shiftKey); return; }
         const lb = areaLabelAt(i, at.x, at.y);
         if (lb) areasToggleLabel(i, lb);
-        else if (areaLabels(i) && !areaLabels(i).length) toast("Não há áreas escritas nesta folha. Use o modo Medir.", { kind: "warn" });
+        else if (areaLabels(i) && !areaLabels(i).length) toast("Não há áreas escritas nesta folha para ler. Dá para medir clicando nos cantos do ambiente.", { kind: "warn", action: { label: "Medir agora", fn: () => areasSetMode("measure") } });
+        else toast("Não achei uma área escrita perto desse ponto. Clique em cima do número da área, ou meça clicando nos cantos.", { action: { label: "Medir agora", fn: () => areasSetMode("measure") } });
       },
     };
   },
