@@ -558,6 +558,27 @@ kbd { display: inline-block; min-width: 20px; padding: 1px 6px; border: 1px soli
 .area-total .link { margin-top: 8px; }
 .hint.warn { color: #9a5b00; background: #fff6e0; border-radius: 8px; padding: 8px 10px; }
 :root[data-theme="dark"] .hint.warn { color: #ffcf7a; background: #3a2c10; }
+
+/* configurações em duas colunas */
+.dialog.cfg-dialog { width: min(940px, 100%); }
+.cfg-grid { display: grid; grid-template-columns: 1.1fr 1fr; gap: 0 36px; }
+.cfg-col { min-width: 0; }
+.cfg .seg { margin-top: 2px; }
+.cfg-col > small.hint { margin-top: 6px; }
+@media (max-width: 820px) { .cfg-grid { grid-template-columns: 1fr; } }
+
+/* aviso de "tem mais embaixo" nas janelas que precisam de rolagem */
+.dialog { position: relative; }
+.dialog-more { display: none; position: absolute; left: 50%; transform: translateX(-50%); bottom: 74px; z-index: 2;
+  align-items: center; gap: 6px; padding: 5px 12px 5px 9px; border: 0; border-radius: 999px; cursor: pointer;
+  background: var(--text); color: var(--panel); font: 600 12.5px var(--ui); box-shadow: var(--shadow-float); }
+.dialog.more .dialog-more { display: inline-flex; }
+.dialog.more .dialog-body { -webkit-mask-image: linear-gradient(#000 calc(100% - 56px), transparent); mask-image: linear-gradient(#000 calc(100% - 56px), transparent); }
+@media (max-width: 820px) { .cfg-col + .cfg-col { margin-top: 8px; } }
+
+/* seleção de texto para copiar */
+.m-tsel { fill: #2f6fdb; fill-opacity: .32; stroke: none; }
+.m-tsel-box { fill: none; stroke: #2f6fdb; stroke-width: 1.2; stroke-dasharray: 5 3; vector-effect: non-scaling-stroke; }
 </style>
 </head>
 <body class="no-doc">
@@ -666,7 +687,7 @@ kbd { display: inline-block; min-width: 20px; padding: 1px 6px; border: 1px soli
           <div class="tb-cell wide"><small>Programa</small><b>Editor de PDF</b></div>
           <div class="tb-cell wide"><small>Empresa</small><b>Equiper Engenharia</b></div>
           <div class="tb-cell"><small>Uso</small><b>Interno</b></div>
-          <div class="tb-cell"><small>Versão</small><b>2.9</b></div>
+          <div class="tb-cell"><small>Versão</small><b>2.11</b></div>
           <div class="tb-cell"><small>Folha</small><b>01/01</b></div>
         </div>
       </div>
@@ -1059,6 +1080,9 @@ function createEngine(mupdf, options) {
   }
 
   function words(i) { const c = pageText(i); return { words: c.words, fonts: c.fonts }; }
+
+  /** Linhas de texto da página na ordem de leitura: texto e quad de cada caractere (8 números por caractere). */
+  function lines(i) { const c = pageText(i); return c.lines.map((l) => ({ t: l.t, q: l.q })); }
 
   /** Caracteres (não brancos) da página: quad e centro. Usado para apagar com precisão. */
   function pageChars(pg) {
@@ -2094,7 +2118,7 @@ function createEngine(mupdf, options) {
     version: ENGINE_VERSION,
     open, unlock, close, info, undo, redo, journal: journalState,
     renderRegion, renderObject,
-    words, searchPages, textInAreas,
+    words, lines, searchPages, textInAreas,
     objects, addObject, updateObject, deleteObjects, duplicateObject, countOurs,
     erase, replaceText, replaceAll, shiftContent,
     pageOp, merge, extract, exportDoc,
@@ -2203,8 +2227,8 @@ if (typeof module !== "undefined" && module.exports) module.exports = { createEn
 })();
 </script>
 <script type="module">
-const APP_VERSION = "2.9";
-const APP_BUILD = "2026-12-02 17:54";
+const APP_VERSION = "2.11";
+const APP_BUILD = "2026-12-02 21:08";
 const MUPDF_VERSION = "1.28.1";
 // ===== 00_util.js =====
 /*
@@ -2305,6 +2329,7 @@ const ICONS = {
   panelLeft: '<rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M9 4v16"/>',
   panelRight: '<rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M15 4v16"/>',
   cursor: '<path d="M5 3.5 11 20l2.2-6.8L20 11z"/>',
+  textsel: '<path d="M3 6h10M3 10.5h8M3 15h6"/><path d="M17.5 4v16M15 4h5M15 20h5"/>',
   eraser: '<path d="m7 20-3.6-3.6a1.5 1.5 0 0 1 0-2.1l9.3-9.3a1.5 1.5 0 0 1 2.1 0l4.7 4.7a1.5 1.5 0 0 1 0 2.1L11.5 20"/><path d="M21 20H7"/><path d="m6.5 11.5 6.5 6.5"/>',
   replace: '<path d="M11 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"/><path d="M17.6 3.6a2 2 0 0 1 2.8 2.8L12 14.8l-3.5.7.7-3.5z"/>',
   text: '<path d="M5 7V5h14v2"/><path d="M12 5v14"/><path d="M9 19h6"/>',
@@ -2382,7 +2407,7 @@ const fmtBytes = (n) => n >= 1048576 ? (n / 1048576).toFixed(1).replace(".", ","
 
 const prefs = {
   get(key, dflt) { try { const v = localStorage.getItem("eqp." + key); return v == null ? dflt : JSON.parse(v); } catch (e) { return dflt; } },
-  set(key, val) { try { localStorage.setItem("eqp." + key, JSON.stringify(val)); } catch (e) { /* sem armazenamento: segue sem lembrar */ } },
+  set(key, val) { try { if (val === null || val === undefined) localStorage.removeItem("eqp." + key); else localStorage.setItem("eqp." + key, JSON.stringify(val)); } catch (e) { /* sem armazenamento: segue sem lembrar */ } },
 };
 
 /**
@@ -2467,7 +2492,7 @@ function dialog(opt) {
     const body = el("div", { class: "dialog-body" });
     if (typeof opt.body === "string") body.innerHTML = opt.body; else if (opt.body) body.append(opt.body);
     const actions = el("div", { class: "dialog-actions" });
-    const box = el("div", { class: "dialog" + (opt.wide ? " wide" : ""), role: "dialog", "aria-modal": "true", "aria-label": opt.title }, [
+    const box = el("div", { class: "dialog" + (opt.wide ? " wide" : "") + (opt.cls ? " " + opt.cls : ""), role: "dialog", "aria-modal": "true", "aria-label": opt.title }, [
       el("div", { class: "dialog-head" }, [el("h2", { text: opt.title })]),
       opt.tabs || null, body, actions,
     ]);
@@ -2491,8 +2516,16 @@ function dialog(opt) {
     };
     document.addEventListener("keydown", onKey, true);
     scrim.addEventListener("mousedown", (e) => { if (e.target === scrim) done(null); });
+    // aviso de que há mais conteúdo embaixo (quando a janela não cabe na tela)
+    const more = el("button", { class: "dialog-more", type: "button", tabindex: "-1", onclick: () => body.scrollBy({ top: body.clientHeight * 0.8, behavior: "smooth" }) }, [ic("down", 15), el("span", { text: "Role para ver mais" })]);
+    box.insertBefore(more, actions);
+    const moreCheck = () => box.classList.toggle("more", body.scrollHeight - body.scrollTop - body.clientHeight > 6);
+    body.addEventListener("scroll", moreCheck, { passive: true });
+    window.addEventListener("resize", moreCheck);
+    new MutationObserver(moreCheck).observe(body, { childList: true, subtree: true });
     $("dialogs").append(scrim);
     hydrateIcons(box);
+    requestAnimationFrame(moreCheck);
     if (opt.onMount) opt.onMount(body, done);
     const first = body.querySelector("input:not([type=checkbox]),textarea,select");
     (first || primary || box).focus();
@@ -3050,7 +3083,7 @@ function activate(st) {
   st.objsEl = el("div", { class: "objs" });
   st.ov = svgEl("svg", { class: "ov", viewBox: `0 0 ${p.w} ${p.h}`, preserveAspectRatio: "none" });
   st.g = {};
-  for (const name of ["hits", "marks", "pick", "hover", "tool"]) { st.g[name] = svgEl("g"); st.ov.append(st.g[name]); }
+  for (const name of ["tsel", "hits", "marks", "pick", "hover", "tool"]) { st.g[name] = svgEl("g"); st.ov.append(st.g[name]); }
   st.sel = el("div", { class: "sel" });
   st.el.append(st.base, st.objsEl, st.ov, st.sel);
   st.baseRev = -1; st.detail = null;
@@ -3618,7 +3651,7 @@ bus.on("page:hide", (i) => { if (Editor && Editor.opt.page === i) Editor.cancel(
  */
 
 const Tools = {};
-const TOOL_ORDER = ["select", "|", "erase", "replace", "search", "areas", "|", "text", "note", "library", "|", "draw", "cloud", "arrow", "rect", "highlight", "|", "space", "pages"];
+const TOOL_ORDER = ["select", "textsel", "|", "erase", "replace", "search", "areas", "|", "text", "note", "library", "|", "draw", "cloud", "arrow", "rect", "highlight", "|", "space", "pages"];
 let Tool = null;
 
 function railBuild() {
@@ -4061,6 +4094,7 @@ Tools.select = {
   panel() {
     return [
       P_.sec(null, [P_.hint("Clique num texto, imagem, carimbo ou marcação que você inseriu para <b>mover</b>, mudar o <b>tamanho</b> pelos quadradinhos ou ajustar na barra que aparece. Duplo clique edita um texto.")]),
+      P_.sec("Copiar texto do PDF", [P_.hint("Arraste sobre o texto da folha para selecionar e aperte <kbd>Ctrl</kbd>+<kbd>C</kbd>. Duplo clique pega uma palavra. Para pegar uma área inteira (planta, tabela), use a ferramenta <b>Copiar</b> (<kbd>X</kbd>).")]),
       P_.sec("Navegar", [P_.hint("Arraste a folha para andar por ela. <b>Ctrl + rodinha</b> aproxima no ponto do mouse; <b>espaço + arrastar</b> anda com qualquer ferramenta.")]),
       P_.sec("Teclado", [P_.hint("<kbd>Delete</kbd> exclui · <kbd>Ctrl</kbd>+<kbd>D</kbd> duplica · setas empurram (com <kbd>Shift</kbd>, 10 vezes mais) · <kbd>Esc</kbd> solta a seleção.")]),
     ];
@@ -4070,7 +4104,7 @@ Tools.select = {
     const g = gripAt(at.page, at.x, at.y);
     if (g) { setCursor(GRIP_CURSOR[g]); return; }
     const o = at.inside ? objectAt(at.page, at.x, at.y) : null;
-    setCursor(o ? (o.ours ? "move" : "pointer") : "grab");
+    setCursor(o ? (o.ours ? "move" : "pointer") : (at.inside && tselOnText(at) ? "text" : "grab"));
   },
   down(e, at) {
     const g = gripAt(at.page, at.x, at.y);
@@ -4081,13 +4115,17 @@ Tools.select = {
       return o.ours ? moveDrag(at.page, o, at) : null;
     }
     select(null);
+    if (at.inside && tselOnText(at)) return tselDrag(at, "flow");
+    tselClear();
     return startPan(e);
   },
   dblclick(e, at) {
     const o = at.inside ? objectAt(at.page, at.x, at.y) : null;
     if (o && o.ours && (o.kind === "text" || o.kind === "note")) editTextObject(at.page, o);
+    else if (!o && at.inside) tselWord(at, e.detail >= 3);
   },
   keydown(e) {
+    if (tselKey(e)) return true;
     const o = selObj();
     if (!o) return false;
     if (e.key === "Delete" || e.key === "Backspace") { objDelete(Sel.page, [o.id]); return true; }
@@ -4098,7 +4136,7 @@ Tools.select = {
     if (arrows[e.key]) { nudge(...arrows[e.key]); return true; }
     return false;
   },
-  escape() { if (Sel) { select(null); return true; } return false; },
+  escape() { if (Sel) { select(null); return true; } return tselClear(); },
 };
 
 // ------------------------------------------------------------------ menu do botão direito
@@ -4115,6 +4153,8 @@ function contextMenu(e, at) {
     if (o.ours) items.push({ label: "Duplicar", icon: "copy", key: "Ctrl+D", onClick: () => objDuplicate(i, o.id) });
     items.push({ label: "Excluir", icon: "trash", key: "Delete", onClick: () => objDelete(i, [o.id]) });
   } else {
+    if (tselHas()) items.push({ label: "Copiar o texto selecionado", icon: "copy", key: "Ctrl+C", onClick: () => tselCopy() }, { sep: true });
+    items.push({ label: "Copiar todo o texto desta folha", icon: "textsel", onClick: () => tselCopyPage(i) }, { sep: true });
     items.push(
       { label: "Girar a folha à direita", icon: "rotR", onClick: () => pagesRotate([i], 90) },
       { label: "Girar a folha à esquerda", icon: "rotL", onClick: () => pagesRotate([i], -90) },
@@ -4594,6 +4634,281 @@ bus.on("page:show", (i) => { if (Search.hits.length) searchDraw(i); });
 bus.on("doc:pages", () => { if (Search.q.trim()) searchRunSoon(); });
 bus.on("doc:struct", () => { if (Search.q.trim()) searchRunSoon(); });
 bus.on("doc:open", () => { Search.hits = []; Search.cur = -1; Search.token++; if (Search.q.trim()) searchRunSoon(); });
+
+
+// ===== 55_textsel.js =====
+/*
+ * Selecionar texto do PDF para copiar (Ctrl+C).
+ * - Ferramenta "Copiar texto": arrastar segue o texto (como num leitor de PDF) ou, no modo
+ *   Retângulo, pega tudo o que estiver dentro da caixa (bom para plantas e tabelas: cada linha
+ *   da folha vira uma linha e as colunas são separadas por tabulação, prontas para o Excel).
+ * - Na ferramenta Selecionar, arrastar a partir de uma palavra também seleciona o texto.
+ */
+
+const TL = {
+  cache: new Map(), // página -> { rev, chars } | { rev, loading }
+  get(i) {
+    const c = this.cache.get(i);
+    if (c && c.rev === Doc.rev[i] && c.chars) return c;
+    if (!c || c.rev !== Doc.rev[i]) this.load(i);
+    return null;
+  },
+  async load(i) {
+    const rev = Doc.rev[i], ep = Doc.epoch, entry = { rev, loading: true };
+    this.cache.set(i, entry);
+    try {
+      const lines = await Engine.call("lines", i);
+      if (ep !== Doc.epoch || rev !== Doc.rev[i] || this.cache.get(i) !== entry) return null;
+      // tudo num vetor só: caractere, quad, linha; e a caixa de cada linha
+      const chars = [], boxes = [];
+      lines.forEach((l, li) => {
+        const start = chars.length;
+        let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+        for (let k = 0; k < l.t.length; k++) {
+          const q = Array.prototype.slice.call(l.q, k * 8, k * 8 + 8);
+          chars.push({ ch: l.t[k], q, l: li, cx: (q[0] + q[2] + q[4] + q[6]) / 4, cy: (q[1] + q[3] + q[5] + q[7]) / 4 });
+          const r = quadRect(q);
+          x0 = Math.min(x0, r[0]); y0 = Math.min(y0, r[1]); x1 = Math.max(x1, r[2]); y1 = Math.max(y1, r[3]);
+        }
+        boxes.push({ start, end: chars.length, r: [x0, y0, x1, y1] });
+      });
+      entry.chars = chars; entry.boxes = boxes; entry.loading = false;
+      while (this.cache.size > 6) this.cache.delete(this.cache.keys().next().value);
+      return entry;
+    } catch (e) { this.cache.delete(i); return null; }
+  },
+  clear() { this.cache.clear(); },
+};
+
+/** Seleção atual: página e marca de cada caractere escolhido. */
+const TSel = { page: -1, mask: null, rect: null, mode: prefs.get("tselMode", "flow") };
+
+function tselHas() { return TSel.page >= 0 && TSel.mask && TSel.mask.some((v) => v); }
+
+function tselClear() {
+  const had = TSel.page >= 0;
+  if (had && PV[TSel.page] && PV[TSel.page].near) ovSet(TSel.page, "tsel", "");
+  TSel.page = -1; TSel.mask = null; TSel.rect = null;
+  if (FB.mode === "text") fbHide();
+  if (Tool === Tools.textsel) renderPanel();
+  return had;
+}
+
+/** Há texto sob o ponto? (usa as palavras, que a página já carrega) */
+function tselOnText(at) {
+  TL.get(at.page);
+  return Words.at(at.page, at.x, at.y, 1.5) >= 0;
+}
+
+/** Posição de cursor (entre caracteres) mais perto do ponto: 0..n. */
+function tselCaret(c, x, y) {
+  // linha: a que contém o ponto; senão a mais próxima
+  let best = -1, bd = Infinity;
+  c.boxes.forEach((b, n) => {
+    if (b.end === b.start) return;
+    const r = b.r, dx = x < r[0] ? r[0] - x : x > r[2] ? x - r[2] : 0, dy = y < r[1] ? r[1] - y : y > r[3] ? y - r[3] : 0;
+    const d = dy * 3 + dx; // vale mais estar na altura certa
+    if (d < bd) { bd = d; best = n; }
+  });
+  if (best < 0) return 0;
+  const b = c.boxes[best];
+  let k = b.start, kd = Infinity;
+  for (let n = b.start; n < b.end; n++) {
+    const ch = c.chars[n], d = Math.hypot(ch.cx - x, ch.cy - y);
+    if (d < kd) { kd = d; k = n; }
+  }
+  // antes ou depois do caractere, pela direção da escrita
+  const q = c.chars[k].q, ux = q[2] - q[0], uy = q[3] - q[1];
+  return (x - c.chars[k].cx) * ux + (y - c.chars[k].cy) * uy > 0 ? k + 1 : k;
+}
+
+function tselSetRange(i, c, a, b) {
+  const lo = Math.min(a, b), hi = Math.max(a, b);
+  TSel.page = i; TSel.rect = null;
+  TSel.mask = new Uint8Array(c.chars.length);
+  for (let n = lo; n < hi; n++) TSel.mask[n] = 1;
+  tselDraw(i);
+}
+
+function tselSetRect(i, c, r) {
+  TSel.page = i; TSel.rect = r;
+  TSel.mask = new Uint8Array(c.chars.length);
+  c.chars.forEach((ch, n) => { if (ch.cx >= r[0] && ch.cx <= r[2] && ch.cy >= r[1] && ch.cy <= r[3]) TSel.mask[n] = 1; });
+  tselDraw(i);
+}
+
+/** Desenha a seleção: um polígono por trecho contínuo de cada linha. */
+function tselDraw(i) {
+  if (TSel.page !== i || !PV[i] || !PV[i].near) return;
+  const c = TL.get(i);
+  if (!c) return;
+  let svg = "";
+  if (TSel.rect) { const r = TSel.rect; svg += `<rect class="m-tsel-box" x="${r[0]}" y="${r[1]}" width="${r[2] - r[0]}" height="${r[3] - r[1]}"/>`; }
+  for (const b of c.boxes) {
+    let n = b.start;
+    while (n < b.end) {
+      if (!TSel.mask[n]) { n++; continue; }
+      let m = n;
+      while (m + 1 < b.end && TSel.mask[m + 1]) m++;
+      const f = c.chars[n].q, l = c.chars[m].q;
+      svg += `<polygon class="m-tsel" points="${f[0]},${f[1]} ${l[2]},${l[3]} ${l[6]},${l[7]} ${f[4]},${f[5]}"/>`;
+      n = m + 1;
+    }
+  }
+  ovSet(i, "tsel", svg);
+}
+bus.on("page:show", (i) => { if (TSel.page === i) tselDraw(i); });
+bus.on("doc:pages", (pages) => { for (const i of pages) TL.cache.delete(i); if (pages.includes(TSel.page)) tselClear(); });
+bus.on("doc:struct", () => { TL.clear(); tselClear(); });
+bus.on("doc:open", () => { TL.clear(); tselClear(); });
+bus.on("doc:close", () => { TL.clear(); tselClear(); });
+
+/** Texto da seleção. Seguindo o texto: linhas na ordem de leitura. Retângulo: linhas da folha, colunas com tabulação. */
+function tselText() {
+  const c = TL.get(TSel.page);
+  if (!c || !TSel.mask) return "";
+  const parts = [];
+  for (const b of c.boxes) {
+    let s = "", x = null;
+    for (let n = b.start; n < b.end; n++) if (TSel.mask[n]) { s += c.chars[n].ch; if (x === null) x = c.chars[n]; }
+    s = s.replace(/[  \t]+$/g, "").replace(/^[  \t]+/g, "");
+    if (s) parts.push({ s, first: x, h: Math.max(1, b.r[3] - b.r[1]), y: (b.r[1] + b.r[3]) / 2, x: b.r[0] });
+  }
+  if (!TSel.rect) return parts.map((p) => p.s).join("\n");
+  // agrupa em linhas da folha pela altura, e ordena da esquerda para a direita
+  parts.sort((a, b) => a.y - b.y);
+  const rows = [];
+  for (const p of parts) {
+    const row = rows[rows.length - 1];
+    if (row && Math.abs(p.y - row.y) < Math.min(p.h, row.h) * 0.6) row.items.push(p);
+    else rows.push({ y: p.y, h: p.h, items: [p] });
+  }
+  return rows.map((r) => r.items.sort((a, b) => a.x - b.x).map((p) => p.s).join("\t")).join("\n");
+}
+
+async function clipWrite(text) {
+  try { await navigator.clipboard.writeText(text); return true; } catch (e) { /* tenta o jeito antigo */ }
+  const ta = el("textarea", { style: { position: "fixed", left: "-9999px", top: "0" } });
+  ta.value = text; document.body.append(ta); ta.select();
+  let ok = false;
+  try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+  ta.remove();
+  return ok;
+}
+
+async function tselCopy() {
+  const t = tselText();
+  if (!t) { toast("Nada selecionado: arraste sobre o texto da folha."); return; }
+  if (await clipWrite(t)) toast(`Texto copiado (${t.length} ${t.length === 1 ? "caractere" : "caracteres"}). Cole com Ctrl+V.`);
+  else toast("Não foi possível copiar. Tente de novo.", { kind: "warn" });
+}
+
+async function tselCopyPage(i) {
+  const lines = await run(() => Engine.call("lines", i));
+  if (!lines) return;
+  const t = lines.map((l) => l.t.trim()).filter(Boolean).join("\n");
+  if (!t) { toast("Esta folha não tem texto para copiar (pode ser uma imagem escaneada)."); return; }
+  if (await clipWrite(t)) toast(`Texto da folha ${i + 1} copiado. Cole com Ctrl+V.`);
+  else toast("Não foi possível copiar. Tente de novo.", { kind: "warn" });
+}
+
+/** Barrinha "Copiar" junto da seleção. */
+function tselBar() {
+  if (!tselHas()) { if (FB.mode === "text") fbHide(); return; }
+  const i = TSel.page;
+  fbShow("text", [fbBtn({ icon: "copy", label: "Copiar", title: "Copiar (Ctrl+C)", onClick: () => tselCopy() })], () => {
+    const c = TL.get(i);
+    if (!c || !PV[i] || !PV[i].near) return null;
+    let y0 = Infinity, x0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    c.chars.forEach((ch, n) => { if (TSel.mask[n]) { const r = quadRect(ch.q); x0 = Math.min(x0, r[0]); y0 = Math.min(y0, r[1]); x1 = Math.max(x1, r[2]); y1 = Math.max(y1, r[3]); } });
+    if (TSel.rect) { x0 = TSel.rect[0]; y0 = TSel.rect[1]; x1 = TSel.rect[2]; y1 = TSel.rect[3]; }
+    const pr = PV[i].el.getBoundingClientRect(), S = View.S();
+    return { left: pr.left + x0 * S, right: pr.left + x1 * S, top: pr.top + y0 * S, bottom: pr.top + y1 * S };
+  });
+}
+
+/** Arrastar para selecionar. */
+function tselDrag(at, mode) {
+  const i = at.page, x0 = at.x, y0 = at.y;
+  tselClear();
+  let a = null;
+  const apply = (x, y) => {
+    const c = TL.get(i);
+    if (!c) return;
+    if (mode === "rect") tselSetRect(i, c, normR([x0, y0, x, y]));
+    else { if (a === null) a = tselCaret(c, x0, y0); tselSetRange(i, c, a, tselCaret(c, x, y)); }
+  };
+  return {
+    move(ev) { const p = ptOn(i, ev); apply(p[0], p[1]); },
+    up(ev, moved) {
+      if (!moved) { tselClear(); return; }
+      const p = ptOn(i, ev); apply(p[0], p[1]);
+      tselBar();
+      if (Tool === Tools.textsel) renderPanel();
+    },
+    cancel() { tselClear(); },
+  };
+}
+
+/** Duplo clique: a palavra inteira. */
+function tselWord(at) {
+  const c = TL.get(at.page);
+  if (!c) return;
+  const k = tselCaret(c, at.x, at.y), n0 = Math.min(Math.max(0, k), c.chars.length - 1);
+  const isW = (n) => n >= 0 && n < c.chars.length && !/\s/.test(c.chars[n].ch) && c.chars[n].l === c.chars[n0].l;
+  let n = isW(n0) ? n0 : isW(n0 - 1) ? n0 - 1 : -1;
+  if (n < 0) return;
+  let a = n, b = n;
+  while (isW(a - 1)) a--;
+  while (isW(b + 1)) b++;
+  tselSetRange(at.page, c, a, b + 1);
+  tselBar();
+  if (Tool === Tools.textsel) renderPanel();
+}
+
+/** Ctrl+C e Ctrl+A. */
+function tselKey(e) {
+  const ctrl = e.ctrlKey || e.metaKey, k = e.key.toLowerCase();
+  if (ctrl && k === "c" && tselHas()) { tselCopy(); return true; }
+  if (ctrl && k === "a" && Tool === Tools.textsel) {
+    const i = View.page, c = TL.get(i);
+    if (c) { tselSetRange(i, c, 0, c.chars.length); tselBar(); renderPanel(); }
+    return true;
+  }
+  return false;
+}
+
+Tools.textsel = {
+  id: "textsel", label: "Copiar texto", short: "Copiar", icon: "textsel", key: "X", cursor: "text", title: "Selecionar texto para copiar",
+  enter() { TL.get(View.page); },
+  leave() { /* a seleção continua valendo na ferramenta Selecionar */ },
+  panel() {
+    const n = tselHas() ? tselText().length : 0;
+    return [
+      P_.sec("Como selecionar", [P_.seg([{ v: "flow", label: "Seguir o texto" }, { v: "rect", label: "Retângulo" }], TSel.mode, (v) => { TSel.mode = v; prefs.set("tselMode", v); renderPanel(); }),
+        P_.hint(TSel.mode === "flow"
+          ? "Arraste do começo ao fim do trecho, como num leitor de PDF. Duplo clique pega uma palavra."
+          : "Arraste uma caixa em volta do que quer. Bom para plantas e tabelas: cada linha da folha vira uma linha, e as colunas vão separadas para colar no Excel.")]),
+      P_.sec("Copiar", [
+        P_.btn(n ? `Copiar ${n} ${n === 1 ? "caractere" : "caracteres"}` : "Copiar", "copy", () => tselCopy(), "primary", { disabled: !n }),
+        P_.btn("Copiar todo o texto desta folha", "textsel", () => tselCopyPage(View.page)),
+        P_.hint("<kbd>Ctrl</kbd>+<kbd>C</kbd> copia · <kbd>Ctrl</kbd>+<kbd>A</kbd> seleciona a folha toda · <kbd>Esc</kbd> limpa. Folhas escaneadas (imagem) não têm texto para copiar."),
+      ]),
+    ];
+  },
+  hover(e, at) {
+    if (!e || !at || !at.inside) { setCursor(""); return; }
+    TL.get(at.page);
+    setCursor(TSel.mode === "rect" ? "cross" : "text");
+  },
+  down(e, at) {
+    if (!at || !at.inside) { tselClear(); return startPan(e); }
+    return tselDrag(at, TSel.mode);
+  },
+  dblclick(e, at) { if (at && at.inside && TSel.mode === "flow") tselWord(at); },
+  keydown(e) { return tselKey(e); },
+  escape() { return tselClear(); },
+};
 
 
 // ===== 56_draw.js =====
@@ -6904,6 +7219,12 @@ const HELP = {
       li("Os arquivos são abertos e alterados neste computador. Nada é enviado para a internet."),
       li("Com o editor instalado e definido como padrão para PDF, os arquivos podem aparecer com uma folha em branco no Windows. Para mostrar o ícone da Equiper, <a href=\"ferramentas/Icone_PDF_Equiper.bat\" download>baixe este ajuste</a> e abra-o com dois cliques. Não precisa de administrador."),
     ]),
+    el("h3", { text: "Copiar texto do PDF" }),
+    el("ul", null, [
+      li("Com <b>Selecionar</b>, arraste sobre o texto da folha e aperte <kbd>Ctrl</kbd>+<kbd>C</kbd> (ou o botão <b>Copiar</b> que aparece). Duplo clique pega uma palavra."),
+      li("A ferramenta <b>Copiar</b> (<kbd>X</kbd>) também tem o modo <b>Retângulo</b>: arraste uma caixa em volta de uma área da planta ou de uma tabela. Cada linha da folha vira uma linha e as colunas vão separadas, prontas para colar no Excel."),
+      li("O botão direito na folha tem <b>Copiar todo o texto desta folha</b>. PDF escaneado (só imagem) não tem texto para copiar."),
+    ]),
     el("h3", { text: "Apagar" }),
     el("ul", null, [
       li("Em <b>Apagar</b>, clique nas palavras ou arraste uma área; depois, <b>Apagar definitivamente</b>. O conteúdo sai do arquivo: não dá para recuperar copiando ou tirando um retângulo de cima."),
@@ -6944,6 +7265,7 @@ const HELP = {
       ["Largura da folha · Folha inteira · 100%", "<kbd>Ctrl</kbd>+<kbd>0</kbd> · <kbd>Ctrl</kbd>+<kbd>9</kbd> · <kbd>Ctrl</kbd>+<kbd>1</kbd>"],
       ["Folha anterior · seguinte", "<kbd>PgUp</kbd> · <kbd>PgDn</kbd> (<kbd>Home</kbd> e <kbd>End</kbd> vão ao começo e ao fim)"],
       ["Andar pela folha", "<kbd>Espaço</kbd> + arrastar, ou o botão do meio do mouse"],
+      ["Copiar o texto selecionado", "<kbd>Ctrl</kbd>+<kbd>C</kbd>"],
       ["Excluir · Duplicar · Empurrar", "<kbd>Delete</kbd> · <kbd>Ctrl</kbd>+<kbd>D</kbd> · setas (com <kbd>Shift</kbd>, 10×)"],
       ["Terminar um texto", "<kbd>Ctrl</kbd>+<kbd>Enter</kbd> ou clicar fora; <kbd>Esc</kbd> cancela"],
       ["Voltar para Selecionar", "<kbd>Esc</kbd>"],
@@ -6997,44 +7319,40 @@ function cfgDialog() {
     suf.addEventListener("input", sufShow);
     suf.addEventListener("change", () => { Cfg.set("saveSuffix", suf.value); suf.value = Cfg.get("saveSuffix"); sufShow(); });
     sufShow();
-    const secsRow = mode === "burst" ? el("div", { class: "row cfg-sub" }, [el("span", { text: "Considerar “juntos” os que chegam com até" }), secs, el("span", { class: "unit", text: "segundos de diferença" })]) : null;
-    body.append(
+    const seg = (key, opts, onChange) => {
+      const cur = key === "theme" ? (prefs.get("theme", null) || "auto") : String(Cfg.get(key));
+      return P_.seg(opts, cur, (v) => { onChange(v); build(); });
+    };
+    const col1 = el("div", { class: "cfg-col" }, [
       el("h3", { text: "PDFs abertos pelo Windows" }),
-      el("p", { class: "hint", text: "Vale para duplo clique e “Abrir com”. O botão Abrir de dentro do editor sempre abre em aba." }),
+      el("p", { class: "hint", text: "Duplo clique ou “Abrir com”. O botão Abrir de dentro do editor sempre abre em aba." }),
       radio("launchMode", [
-        { v: "burst", label: "Juntar em abas os que chegam juntos", sub: "Os PDFs abertos de uma vez ficam numa janela, em abas. Um PDF aberto mais tarde vem numa janela nova, na sua frente." },
-        { v: "always", label: "Sempre em abas, na janela que já está aberta", sub: "A janela não vem para a frente sozinha: se ela estiver atrás de outras, o título na barra de tarefas avisa “(1 novo)”." },
-        { v: "never", label: "Sempre numa janela nova", sub: "Cada PDF aberto pelo Windows fica na sua própria janela." },
+        { v: "burst", label: "Juntar em abas os que chegam juntos", sub: "Abertos de uma vez ficam numa janela, em abas. Um PDF aberto mais tarde vem numa janela nova, na sua frente." },
+        { v: "always", label: "Sempre em abas, na janela já aberta", sub: "Se ela estiver atrás de outras, o título na barra de tarefas avisa “(1 novo)”." },
+        { v: "never", label: "Sempre numa janela nova" },
       ], (v) => { Cfg.set("launchMode", v); build(); }),
+      el("h3", { text: "Outros" }),
+      check("recents", "Lembrar os arquivos abertos recentemente", "Desligar apaga a lista da tela inicial."),
+      check("updateCheck", "Avisar quando houver versão nova", "Desligado, só procura quando você clica no botão de versão."),
+    ]);
+    if (mode === "burst") col1.querySelector(".cfg-opt").after(el("div", { class: "row cfg-sub" }, [el("span", { text: "“Juntos” = até" }), secs, el("span", { class: "unit", text: "segundos de diferença" })]));
+    const col2 = el("div", { class: "cfg-col" }, [
       el("h3", { text: "Salvar" }),
       el("label", { class: "lbl", text: "Texto acrescentado ao nome no Salvar como" }),
       suf, sufHint,
       el("label", { class: "lbl", text: "Nomes dos PDFs dentro do .zip" }),
-      radio("zipNames", [
-        { v: "changed", label: "Só os alterados levam o texto acima" },
-        { v: "all", label: "Todos levam o texto acima" },
-        { v: "none", label: "Todos com o nome original" },
-      ], (v) => Cfg.set("zipNames", v)),
+      seg("zipNames", [{ v: "changed", label: "Só os alterados" }, { v: "all", label: "Todos" }, { v: "none", label: "Nenhum" }], (v) => Cfg.set("zipNames", v)),
+      el("small", { class: "hint", text: Cfg.get("zipNames") === "changed" ? "Só os PDFs alterados levam o texto acima." : Cfg.get("zipNames") === "all" ? "Todos os PDFs levam o texto acima." : "Todos ficam com o nome original." }),
       el("h3", { text: "Tela" }),
       el("label", { class: "lbl", text: "Zoom ao abrir um PDF" }),
-      radio("openZoom", [
-        { v: "width", label: "Largura da folha" },
-        { v: "page", label: "Folha inteira", sub: "Bom para pranchas: mostra o desenho todo." },
-        { v: "100", label: "100%" },
-      ], (v) => Cfg.set("openZoom", v)),
+      seg("openZoom", [{ v: "width", label: "Largura" }, { v: "page", label: "Folha inteira" }, { v: "100", label: "100%" }], (v) => Cfg.set("openZoom", v)),
       el("label", { class: "lbl", text: "Tema" }),
-      radio("theme", [
-        { v: "auto", label: "Igual ao Windows" },
-        { v: "light", label: "Claro" },
-        { v: "dark", label: "Escuro" },
-      ], (v) => { prefs.set("theme", v === "auto" ? null : v); themeApply(); }),
-      el("h3", { text: "Outros" }),
-      check("updateCheck", "Avisar quando houver versão nova", "Desligado, o editor só procura quando você clica no botão de versão."),
-      check("recents", "Lembrar os arquivos abertos recentemente", "Desligar apaga a lista que aparece na tela inicial."),
+      seg("theme", [{ v: "auto", label: "Igual ao Windows" }, { v: "light", label: "Claro" }, { v: "dark", label: "Escuro" }], (v) => { prefs.set("theme", v === "auto" ? null : v); themeApply(); }),
+    ]);
+    body.append(
+      el("div", { class: "cfg-grid" }, [col1, col2]),
       el("p", { class: "hint cfg-foot", text: "As mudanças valem na hora e ficam guardadas neste computador, para este usuário do Windows. Limpar os dados de navegação do Edge ou do Chrome apaga as configurações." }),
     );
-    // o campo de segundos fica logo abaixo da opção a que pertence
-    if (secsRow) { const first = body.querySelector(".cfg-opt"); first.after(secsRow); }
     hydrateIcons(body);
   };
   build();
@@ -7042,6 +7360,7 @@ function cfgDialog() {
     title: "Configurações",
     body,
     wide: true,
+    cls: "cfg-dialog",
     actions: [
       { label: "Restaurar padrões", value: () => "reset" },
       { label: "Fechar", value: null, kind: "primary" },
