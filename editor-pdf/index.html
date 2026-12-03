@@ -579,6 +579,55 @@ kbd { display: inline-block; min-width: 20px; padding: 1px 6px; border: 1px soli
 /* seleção de texto para copiar */
 .m-tsel { fill: #2f6fdb; fill-opacity: .32; stroke: none; }
 .m-tsel-box { fill: none; stroke: #2f6fdb; stroke-width: 1.2; stroke-dasharray: 5 3; vector-effect: non-scaling-stroke; }
+
+/* levantamento */
+.mode-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin-bottom: 10px; }
+.mode-grid button { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 7px 2px 6px; border: 1px solid var(--line-soft); border-radius: 9px; background: var(--panel); color: var(--text-2); font: 600 11px var(--ui); cursor: pointer; }
+.mode-grid button:hover { background: var(--panel-2); }
+.mode-grid button.on { border-color: var(--red); color: var(--red); background: color-mix(in srgb, var(--red) 8%, var(--panel)); }
+.mk-dot { flex: none; width: 11px; height: 11px; border-radius: 50%; display: inline-block; }
+.mk-dot.big { width: 18px; height: 18px; align-self: center; }
+.mk-chip { flex: none; border: 1px solid var(--line-soft); background: var(--panel); border-radius: 6px; padding: 1px 6px; font: 600 11px var(--tech); color: var(--text-3); cursor: pointer; }
+.mk-chip.on { color: var(--text); border-color: var(--text-3); }
+.mk.sub .mk-v { color: var(--red); }
+.mk-sum { display: flex; align-items: center; gap: 8px; justify-content: space-between; padding: 6px 4px 2px; }
+.mk-sum span:first-of-type { flex: 1; }
+.mk-sum b { font: 700 14px var(--tech); }
+.mk-sum.soft b { font-weight: 600; font-size: 13px; color: var(--text-2); }
+.mk-sum.sys { padding-top: 8px; }
+.mk-sum.sys span:nth-child(2) { flex: 1; font-weight: 600; }
+.cat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-bottom: 8px; }
+.cat { display: flex; align-items: center; gap: 6px; padding: 6px 8px; border: 1px solid var(--line-soft); border-radius: 8px; background: var(--panel); color: var(--text); font: 500 12.5px var(--ui); text-align: left; cursor: pointer; min-width: 0; }
+.cat span:nth-child(2) { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cat b { font: 700 12px var(--tech); }
+.cat.on { border-color: var(--red); box-shadow: inset 0 0 0 1px var(--red); }
+.cat.add { color: var(--text-3); justify-content: center; }
+.m-area.poly.sub, .m-draw.fill.sub { fill: var(--red); stroke: var(--red); }
+.m-area-t.sub { fill: #b0141a; }
+.m-dist { stroke: #1f5fd1; stroke-width: 2; }
+.m-path { fill: none; stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; opacity: .85; }
+.m-pt { stroke: #fff; stroke-width: 1.5; }
+.m-pt-t { fill: #fff; font: 700 1px var(--ui); }
+/* equipamentos */
+.lib.eqs { grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.lib-item.eq { flex-direction: column; gap: 3px; height: auto; min-height: 74px; padding: 6px 4px; background: #fff; }
+.lib-item.eq img { height: 38px; width: auto; max-width: 90%; }
+.lib-item.eq small { font: 500 10.5px var(--ui); color: #333; text-align: center; line-height: 1.15; }
+/* camadas */
+.lg-btn.warn b { color: var(--red); }
+.layer-list { border: 1px solid var(--line-soft); border-radius: 10px; margin: 6px 0 10px; }
+.layer-row { display: flex; align-items: center; gap: 10px; padding: 7px 10px; border-top: 1px solid var(--line-soft); }
+.layer-row:first-child { border-top: 0; }
+.lay-eye { flex: 1; display: flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 500; }
+.lay-n { font: 600 12px var(--tech); color: var(--text-3); min-width: 24px; text-align: right; }
+.lay-cur { display: flex; align-items: center; gap: 4px; font-size: 12px; color: var(--text-3); cursor: pointer; }
+.lay-pick { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+/* lupa */
+#loupe { position: fixed; z-index: 60; width: 260px; height: 260px; border-radius: 50%; overflow: hidden; pointer-events: none; background: #fff; border: 3px solid var(--red); box-shadow: 0 10px 30px rgba(0,0,0,.35); }
+#loupe canvas { width: 100%; height: 100%; display: block; }
+#loupe .loupe-x { position: absolute; left: 50%; top: 50%; width: 22px; height: 22px; margin: -11px 0 0 -11px; background: linear-gradient(var(--red), var(--red)) center / 1.5px 100% no-repeat, linear-gradient(var(--red), var(--red)) center / 100% 1.5px no-repeat; opacity: .8; }
+#loupe small { position: absolute; left: 0; right: 0; bottom: 14px; text-align: center; font: 600 10.5px var(--ui); color: #fff; text-shadow: 0 0 3px #000, 0 0 3px #000; }
+.tb.sq.on { background: var(--red); color: #fff; }
 </style>
 </head>
 <body class="no-doc">
@@ -625,6 +674,7 @@ kbd { display: inline-block; min-width: 20px; padding: 1px 6px; border: 1px soli
     <button id="zoomOut" class="tb sq" title="Afastar (−)"><span data-ic="minus"></span></button>
     <button id="zoomVal" class="tb zoom-val" title="Opções de zoom">100%</button>
     <button id="zoomIn" class="tb sq" title="Aproximar (+)"><span data-ic="plus"></span></button>
+    <button id="loupeBtn" class="tb sq" title="Lupa (Z)" aria-pressed="false"><span data-ic="loupe"></span></button>
   </div>
   <button id="installBtn" class="tb install" hidden title="Instalar o editor neste computador"><span data-ic="install"></span><span class="tb-label">Instalar</span></button>
   <button id="themeBtn" class="tb sq" title="Tema claro ou escuro"><span data-ic="moon"></span></button>
@@ -687,7 +737,7 @@ kbd { display: inline-block; min-width: 20px; padding: 1px 6px; border: 1px soli
           <div class="tb-cell wide"><small>Programa</small><b>Editor de PDF</b></div>
           <div class="tb-cell wide"><small>Empresa</small><b>Equiper Engenharia</b></div>
           <div class="tb-cell"><small>Uso</small><b>Interno</b></div>
-          <div class="tb-cell"><small>Versão</small><b>2.12</b></div>
+          <div class="tb-cell"><small>Versão</small><b>3.0</b></div>
           <div class="tb-cell"><small>Folha</small><b>01/01</b></div>
         </div>
       </div>
@@ -701,6 +751,7 @@ kbd { display: inline-block; min-width: 20px; padding: 1px 6px; border: 1px soli
   <div class="lg-cell" id="lgPageCell" hidden><small>Folha</small><b id="lgPage">–</b></div>
   <div class="lg-cell" id="lgFormatCell" hidden><small>Formato</small><b id="lgFormat">–</b></div>
   <div class="lg-cell" id="lgZoomCell" hidden><small>Zoom</small><b id="lgZoom">100%</b></div>
+  <button class="lg-cell lg-btn" id="lgLayers" hidden title="Camadas das marcações: esconder, mostrar e escolher onde entram as novas"><small>Camada</small><b id="lgLayersN">Geral</b></button>
   <button class="lg-cell lg-btn" id="lgLog" hidden title="Ver o que foi feito nesta sessão"><small>Registro</small><b id="lgLogN">0</b></button>
   <div class="lg-cell brandcell"><b>Equiper Engenharia</b></div>
   <div class="lg-cell brandcell"><small>Uso</small><b>interno</b></div>
@@ -1130,6 +1181,7 @@ function createEngine(mupdf, options) {
    * Busca em um intervalo de páginas [from, to). Não diferencia acentos; por padrão também
    * não diferencia maiúsculas de minúsculas. Devolve os trechos encontrados.
    */
+  const WORDCH = /[\p{L}\p{N}_]/u;
   function searchPages(a) {
     need();
     const keepCase = !!a.caseSensitive;
@@ -1146,6 +1198,7 @@ function createEngine(mupdf, options) {
         const fl = ln[key] || (ln[key] = foldLine(ln.t, keepCase));
         let at = -1;
         while ((at = fl.s.indexOf(needle, at + 1)) >= 0) {
+          if (a.wholeWord && (WORDCH.test(fl.s[at - 1] || "") || WORDCH.test(fl.s[at + needle.length] || ""))) continue;
           const i0 = fl.map[at] * 8, i1 = fl.map[at + needle.length - 1] * 8, q = ln.q;
           const quad = [q[i0], q[i0 + 1], q[i1 + 2], q[i1 + 3], q[i0 + 4], q[i0 + 5], q[i1 + 6], q[i1 + 7]];
           hits.push({ page: i, quads: [quad], rect: rectOfQuad(quad) });
@@ -1472,7 +1525,7 @@ function createEngine(mupdf, options) {
     } else {
       fail("Tipo de objeto desconhecido.");
     }
-    writeMark(an, { k: s.kind });
+    writeMark(an, s.layer ? { k: s.kind, layer: s.layer } : { k: s.kind });
     an.update();
     return an;
   }
@@ -1526,12 +1579,13 @@ function createEngine(mupdf, options) {
         an = pg.createAnnotation("Stamp");
         const list = buildImage(img, s.w, s.h);
         setCustom(pg, an, [s.x, s.y, s.x + s.w, s.y + s.h], list);
-        writeMark(an, { k: "image", name: s.name || "" });
+        writeMark(an, Object.assign({ k: "image", name: s.name || "" }, s.layer ? { layer: s.layer } : {}));
         applyCustom(pg, an, list);
         img.destroy();
       } else if (s.kind === "stamp") {
         an = pg.createAnnotation("Stamp");
         const props = { k: "stamp", text: String(s.text || ""), sub: s.sub ? String(s.sub) : "", color: s.color || [0.84, 0.1, 0.12] };
+        if (s.layer) props.layer = s.layer;
         const b = buildStamp(props);
         const scale = s.h ? s.h / b.h : (s.scale || 1);
         setCustom(pg, an, [s.x, s.y, s.x + b.w * scale, s.y + b.h * scale], b.list);
@@ -1645,6 +1699,11 @@ function createEngine(mupdf, options) {
         if (patch.opacity != null) an.setOpacity(patch.opacity);
         an.update();
       }
+      if (patch.layer !== undefined) {
+        const d2 = readMark(an) || data;
+        if (patch.layer) d2.layer = patch.layer; else delete d2.layer;
+        writeMark(an, d2);
+      }
       return { id, object: describe(an, 0) };
     });
   }
@@ -1692,6 +1751,7 @@ function createEngine(mupdf, options) {
         const r = src.getRect();
         an = createShape(pg, { kind: data.k, rect: [r[0] + dx, r[1] + dy, r[2] + dx, r[3] + dy], color: src.getColor(), width: src.getBorderWidth() });
       }
+      if (data.layer) { const d2 = readMark(an); if (d2 && !d2.layer) { d2.layer = data.layer; writeMark(an, d2); } }
       return { id: an.getObject().asIndirect(), object: describe(an, 0) };
     });
   }
@@ -2051,6 +2111,25 @@ function createEngine(mupdf, options) {
   // ------------------------------------------------------------------ salvar
 
   /** Incorpora ao conteúdo das páginas só os objetos criados pelo editor; o resto fica intacto. */
+  /** Tira do documento os objetos do editor que estão nas camadas indicadas. */
+  function dropLayers(doc, layers) {
+    const set = new Set(layers);
+    let n = 0;
+    for (let i = 0; i < doc.countPages(); i++) {
+      const po = doc.findPage(i), an = po.get("Annots");
+      if (!an || !an.isArray() || an.length === 0) continue;
+      const keep = doc.newArray();
+      for (let j = 0; j < an.length; j++) {
+        const o = an.get(j), mk = o.get(MARK);
+        let lay = null;
+        if (mk && mk.isString()) { try { lay = JSON.parse(mk.asString()).layer || "Geral"; } catch (e) { lay = null; } }
+        if (lay && set.has(lay)) n++; else keep.push(o);
+      }
+      po.put("Annots", keep);
+    }
+    return n;
+  }
+
   function bakeOurs(doc) {
     const n = doc.countPages(), restore = [];
     let ours = 0;
@@ -2098,7 +2177,8 @@ function createEngine(mupdf, options) {
     let copy;
     try { copy = new mupdf.PDFDocument(rawBuf.asUint8Array().slice()); } finally { rawBuf.destroy(); }
     try {
-      let baked = 0;
+      let baked = 0, dropped = 0;
+      if (a.dropLayers && a.dropLayers.length) dropped = dropLayers(copy, a.dropLayers);
       if (a.flatten !== false) baked = bakeOurs(copy);
       if (a.cleanMeta) {
         for (const k of ["Title", "Author", "Subject", "Keywords", "Creator", "Producer"]) { try { copy.setMetaData("info:" + k, ""); } catch (e) { /* segue */ } }
@@ -2108,7 +2188,7 @@ function createEngine(mupdf, options) {
       const buf = copy.saveToBuffer("garbage=deduplicate,compress");
       const bytes = buf.asUint8Array().slice();
       buf.destroy();
-      return { bytes, baked, pages: copy.countPages() };
+      return { bytes, baked, dropped, pages: copy.countPages() };
     } finally { copy.destroy(); }
   }
 
@@ -2227,8 +2307,8 @@ if (typeof module !== "undefined" && module.exports) module.exports = { createEn
 })();
 </script>
 <script type="module">
-const APP_VERSION = "2.12";
-const APP_BUILD = "2026-12-03 07:56";
+const APP_VERSION = "3.0";
+const APP_BUILD = "2026-12-03 08:15";
 const MUPDF_VERSION = "1.28.1";
 // ===== 00_util.js =====
 /*
@@ -2329,6 +2409,8 @@ const ICONS = {
   panelLeft: '<rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M9 4v16"/>',
   panelRight: '<rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M15 4v16"/>',
   cursor: '<path d="M5 3.5 11 20l2.2-6.8L20 11z"/>',
+  compare: '<rect x="3" y="3" width="11" height="14" rx="1.5"/><rect x="10" y="7" width="11" height="14" rx="1.5" stroke-dasharray="3 2"/>',
+  loupe: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.6-4.6M10.5 8v5M8 10.5h5"/>',
   textsel: '<path d="M3 6h10M3 10.5h8M3 15h6"/><path d="M17.5 4v16M15 4h5M15 20h5"/>',
   eraser: '<path d="m7 20-3.6-3.6a1.5 1.5 0 0 1 0-2.1l9.3-9.3a1.5 1.5 0 0 1 2.1 0l4.7 4.7a1.5 1.5 0 0 1 0 2.1L11.5 20"/><path d="M21 20H7"/><path d="m6.5 11.5 6.5 6.5"/>',
   replace: '<path d="M11 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"/><path d="M17.6 3.6a2 2 0 0 1 2.8 2.8L12 14.8l-3.5.7.7-3.5z"/>',
@@ -3501,6 +3583,7 @@ function objectAt(i, x, y) {
   const t = 5 / View.S();
   for (let n = st.objList.length - 1; n >= 0; n--) {
     const o = st.objList[n], b = o.bounds;
+    if (Layers.hidden.size && layerHidden(o)) continue;
     if (x < b[0] - t || x > b[2] + t || y < b[1] - t || y > b[3] + t) continue;
     if (o.kind === "arrow" && o.line) { if (distToSeg(x, y, o.line[0], o.line[1]) <= Math.max(t, (o.props.width || 1) * 0.8)) return o; continue; }
     if (o.strokes && o.strokes.length) {
@@ -3651,7 +3734,7 @@ bus.on("page:hide", (i) => { if (Editor && Editor.opt.page === i) Editor.cancel(
  */
 
 const Tools = {};
-const TOOL_ORDER = ["select", "textsel", "|", "erase", "replace", "search", "areas", "|", "text", "note", "library", "|", "draw", "cloud", "arrow", "rect", "highlight", "|", "space", "pages"];
+const TOOL_ORDER = ["select", "textsel", "|", "erase", "replace", "search", "areas", "compare", "|", "text", "note", "library", "|", "draw", "cloud", "arrow", "rect", "highlight", "|", "space", "pages"];
 let Tool = null;
 
 function railBuild() {
@@ -3860,6 +3943,7 @@ async function objDuplicate(i, id) {
 }
 /** Insere um objeto novo; devolve o id. */
 async function objAdd(i, spec, label) {
+  if (!spec.layer && Layers.cur && Layers.cur !== "Geral") spec = Object.assign({}, spec, { layer: Layers.cur });
   const r = await run(() => Engine.call("addObject", i, spec));
   if (!r) return 0;
   await pagesChanged([i]);
@@ -4151,6 +4235,7 @@ function contextMenu(e, at) {
     select(i, o.id);
     if (o.ours && (o.kind === "text" || o.kind === "note")) items.push({ label: "Editar o texto", icon: "edit", onClick: () => editTextObject(i, o) });
     if (o.ours) items.push({ label: "Duplicar", icon: "copy", key: "Ctrl+D", onClick: () => objDuplicate(i, o.id) });
+    if (o.ours) items.push({ label: "Camada: " + layerOf(o) + "…", icon: "pages", onClick: () => layerMove(i, o) });
     items.push({ label: "Excluir", icon: "trash", key: "Delete", onClick: () => objDelete(i, [o.id]) });
   } else {
     if (tselHas()) items.push({ label: "Copiar o texto selecionado", icon: "copy", key: "Ctrl+C", onClick: () => tselCopy() }, { sep: true });
@@ -5042,10 +5127,7 @@ function strokePanel(key, hint) {
   ];
 }
 
-Tools.cloud = Object.assign({
-  id: "cloud", label: "Nuvem de revisão", short: "Nuvem", icon: "cloud", key: "C", cursor: "cross",
-  panel() { return strokePanel("cloud", "Arraste em volta do que foi revisado. Um clique solto põe uma nuvem de tamanho padrão."); },
-}, boxTool("cloud"));
+// a nuvem de revisão (com número de revisão) fica em 59_equip_rev.js
 
 Tools.rect = Object.assign({
   id: "rect", label: "Retângulo", icon: "rect", key: "Q", cursor: "cross",
@@ -5233,7 +5315,8 @@ function stampAspect(text, sub) {
 }
 
 /** Tamanho padrão (pt) do item escolhido na página. */
-function libSize(item, pg) {
+function libSize(item, pg, i) {
+  if (item.type === "equip") return equipSize(item, pg, i);
   if (item.type === "image") {
     let w = Math.min(150, pg.w * 0.3), h = w * item.h / item.w;
     if (h > pg.h * 0.25) { h = pg.h * 0.25; w = h * item.w / item.h; }
@@ -5295,11 +5378,14 @@ async function libPlace(i, rect) {
   const item = Lib.pick;
   if (!item) return;
   let id;
-  if (item.type === "image") {
+  if (item.type === "equip") {
+    id = await equipPlace(i, rect, item);
+  } else if (item.type === "image") {
     id = await objAdd(i, { kind: "image", data: item.bytes.slice(), x: rect[0], y: rect[1], w: rect[2] - rect[0], h: rect[3] - rect[1], name: item.name }, item.name ? "imagem “" + item.name + "”" : "imagem");
   } else {
     id = await objAdd(i, { kind: "stamp", text: item.text, sub: stampSub(), color: item.color, x: rect[0], y: rect[1], h: rect[3] - rect[1] }, "carimbo " + item.text);
   }
+  if (id && item.type === "equip") { renderPanel(); return; }
   if (id) { setTool("select"); select(i, id); }
 }
 
@@ -5324,7 +5410,7 @@ function libTile(item, custom) {
 }
 
 Tools.library = {
-  id: "library", label: "Carimbos e assinaturas", short: "Carimbos", icon: "stamp", key: "K", cursor: "copy",
+  id: "library", label: "Carimbos, equipamentos e assinaturas", short: "Carimbos", icon: "stamp", key: "K", cursor: "copy",
   enter() { if (!Lib.loaded) libLoad(); },
   leave() { ovClear("tool"); },
   panel() {
@@ -5341,6 +5427,7 @@ Tools.library = {
       P_.sec(null, [P_.hint(Lib.pick
         ? "Agora clique na folha para colocar. Arraste para escolher o tamanho."
         : "Escolha um item e clique na folha. Depois dá para mover e mudar o tamanho.")]),
+      equipPanelSection(),
       P_.sec("Assinaturas e imagens", [
         el("div", { class: "lib" }, [...images.map((x) => libTile(x, true)), add]),
         P_.check("Tirar o fundo branco ao adicionar", Lib.clearWhite, (v) => { Lib.clearWhite = v; prefs.set("clearWhite", v); }, "Bom para assinatura escaneada ou fotografada em papel branco."),
@@ -5360,7 +5447,7 @@ Tools.library = {
   hover(e, at) {
     ovClear("tool");
     if (!e || !at || !at.inside || !Lib.pick) { setCursor(Lib.pick ? "copy" : ""); return; }
-    const pg = Doc.pages[at.page], [w, h] = libSize(Lib.pick, pg);
+    const pg = Doc.pages[at.page], [w, h] = libSize(Lib.pick, pg, at.page);
     const x = clamp(at.x - w / 2, 0, Math.max(0, pg.w - w)), y = clamp(at.y - h / 2, 0, Math.max(0, pg.h - h));
     ovSet(at.page, "tool", svgRect([x, y, x + w, y + h], "m-draw fill"));
     setCursor("copy");
@@ -5368,7 +5455,7 @@ Tools.library = {
   down(e, at) {
     if (!at.inside) return null;
     if (!Lib.pick) { toast("Escolha um carimbo ou uma imagem no painel."); return null; }
-    const i = at.page, pg = Doc.pages[i], item = Lib.pick, [w0, h0] = libSize(item, pg), ratio = w0 / h0;
+    const i = at.page, pg = Doc.pages[i], item = Lib.pick, [w0, h0] = libSize(item, pg, i), ratio = w0 / h0;
     const x0 = at.x, y0 = at.y;
     let r = null;
     return {
@@ -5399,6 +5486,207 @@ $("imageInput").addEventListener("change", async (e) => {
   e.target.value = "";
   if (f) await libImport(f);
 });
+
+
+// ===== 59_equip_rev.js =====
+/*
+ * Carimbos de equipamento (em escala, com identificação "B-01") e nuvem de revisão numerada.
+ */
+
+/** Desenha um SVG num PNG (bytes). */
+async function svgToPng(svg, w, h) {
+  const url = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml" }));
+  try {
+    const img = new Image();
+    img.src = url;
+    await img.decode();
+    const cv = document.createElement("canvas");
+    cv.width = Math.round(w); cv.height = Math.round(h);
+    cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height);
+    const blob = await new Promise((r) => cv.toBlob(r, "image/png"));
+    return new Uint8Array(await blob.arrayBuffer());
+  } finally { URL.revokeObjectURL(url); }
+}
+
+// ------------------------------------------------------------------ equipamentos
+
+/**
+ * Símbolos de planta. `w` e `h` = caixa do desenho (unidades do SVG); `m` = largura real em metros.
+ * `body(C)` devolve o desenho com a cor C.
+ */
+const EQUIP = [
+  { key: "bomba", name: "Bomba", tag: "B", m: 0.45, w: 100, h: 100, layer: "Hidráulica",
+    body: (C) => `<circle cx="50" cy="50" r="44" fill="#fff" stroke="${C}" stroke-width="5"/><path d="M30 24 L80 50 L30 76 Z" fill="${C}"/>` },
+  { key: "submersa", name: "Bomba submersa", tag: "BS", m: 0.35, w: 100, h: 100, layer: "Hidráulica",
+    body: (C) => `<circle cx="50" cy="50" r="44" fill="#fff" stroke="${C}" stroke-width="5"/><path d="M32 22 L76 44 L32 66 Z" fill="${C}"/><path d="M18 78 q8-7 16 0 t16 0 t16 0 t16 0" fill="none" stroke="${C}" stroke-width="4"/>` },
+  { key: "pressurizador", name: "Pressurizador", tag: "PZ", m: 0.8, w: 160, h: 100, layer: "Hidráulica",
+    body: (C) => `<rect x="4" y="6" width="152" height="88" rx="8" fill="#fff" stroke="${C}" stroke-width="5"/><circle cx="50" cy="50" r="28" fill="none" stroke="${C}" stroke-width="4"/><path d="M38 34 L68 50 L38 66 Z" fill="${C}"/><circle cx="110" cy="50" r="28" fill="none" stroke="${C}" stroke-width="4"/><path d="M98 34 L128 50 L98 66 Z" fill="${C}"/>` },
+  { key: "filtro", name: "Filtro", tag: "F", m: 0.6, w: 100, h: 100, layer: "Piscina",
+    body: (C) => `<circle cx="50" cy="50" r="44" fill="#fff" stroke="${C}" stroke-width="5"/><circle cx="50" cy="50" r="30" fill="none" stroke="${C}" stroke-width="3" stroke-dasharray="7 5"/><text x="50" y="62" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="34" text-anchor="middle" fill="${C}">F</text>` },
+  { key: "boiler", name: "Boiler", tag: "BL", m: 0.6, w: 100, h: 100, layer: "Hidráulica",
+    body: (C) => `<circle cx="50" cy="50" r="44" fill="#fff" stroke="${C}" stroke-width="5"/><circle cx="50" cy="50" r="35" fill="none" stroke="${C}" stroke-width="3"/><text x="50" y="61" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="30" text-anchor="middle" fill="${C}">BL</text>` },
+  { key: "aquecedor", name: "Aquecedor a gás", tag: "AQ", m: 0.45, w: 100, h: 100, layer: "Gás",
+    body: (C) => `<rect x="6" y="6" width="88" height="88" rx="6" fill="#fff" stroke="${C}" stroke-width="5"/><path d="M50 18 C62 34 72 44 66 62 C62 74 54 80 50 80 C40 80 32 72 32 60 C32 48 42 44 44 32 C48 40 52 42 54 48 C56 38 54 28 50 18 Z" fill="${C}"/>` },
+  { key: "solar", name: "Coletor solar", tag: "CS", m: 1.0, w: 200, h: 100, layer: "Hidráulica",
+    body: (C) => `<rect x="4" y="4" width="192" height="92" fill="#fff" stroke="${C}" stroke-width="5"/>${[1, 2, 3, 4, 5, 6, 7].map((k) => `<line x1="${4 + k * 24}" y1="4" x2="${4 + k * 24}" y2="96" stroke="${C}" stroke-width="2.5"/>`).join("")}<line x1="4" y1="50" x2="196" y2="50" stroke="${C}" stroke-width="2.5"/>` },
+  { key: "reservatorio", name: "Reservatório", tag: "RES", m: 1.2, w: 100, h: 100, layer: "Hidráulica",
+    body: (C) => `<circle cx="50" cy="50" r="45" fill="#fff" stroke="${C}" stroke-width="4"/><circle cx="50" cy="50" r="38" fill="none" stroke="${C}" stroke-width="2.5"/><path d="M22 56 q7-6 14 0 t14 0 t14 0 t14 0" fill="none" stroke="${C}" stroke-width="3"/>` },
+  { key: "quadro", name: "Quadro elétrico", tag: "QD", m: 0.6, w: 120, h: 60, layer: "Elétrica",
+    body: (C) => `<rect x="4" y="4" width="112" height="52" fill="#fff" stroke="${C}" stroke-width="5"/><path d="M4 56 L116 4 L116 56 Z" fill="${C}"/>` },
+  { key: "comando", name: "Quadro de comando", tag: "QC", m: 0.5, w: 120, h: 70, layer: "Elétrica",
+    body: (C) => `<rect x="4" y="4" width="112" height="62" fill="#fff" stroke="${C}" stroke-width="5"/><text x="60" y="47" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="30" text-anchor="middle" fill="${C}">QC</text>` },
+  { key: "vapor", name: "Gerador de vapor", tag: "GV", m: 0.5, w: 120, h: 80, layer: "Sauna",
+    body: (C) => `<rect x="4" y="4" width="112" height="72" rx="6" fill="#fff" stroke="${C}" stroke-width="5"/><path d="M38 58 c-8-10 8-14 0-26 M60 58 c-8-10 8-14 0-26 M82 58 c-8-10 8-14 0-26" fill="none" stroke="${C}" stroke-width="4"/>` },
+  { key: "registro", name: "Registro", tag: "RG", m: 0.25, w: 100, h: 60, layer: "Hidráulica",
+    body: (C) => `<path d="M6 6 L50 30 L6 54 Z M94 6 L50 30 L94 54 Z" fill="#fff" stroke="${C}" stroke-width="5" stroke-linejoin="round"/><line x1="50" y1="30" x2="50" y2="4" stroke="${C}" stroke-width="4"/>` },
+];
+const EQ = { color: prefs.get("eqColor", [0, 0, 0]), showTag: prefs.get("eqShowTag", true), tag: "", nextFor: null };
+const TAG_H = 40;
+
+function equipSvg(def, tag, color) {
+  const C = rgbHex(color || [0, 0, 0]), pad = 4, th = tag ? TAG_H : 0;
+  const W = def.w + pad * 2, H = def.h + pad * 2 + th;
+  const t = tag ? `<text x="${W / 2}" y="${def.h + pad * 2 + TAG_H * 0.78}" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="${TAG_H * 0.86}" text-anchor="middle" fill="${C}" stroke="#fff" stroke-width="5" paint-order="stroke">${xmlEsc(tag)}</text>` : "";
+  return { svg: `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><g transform="translate(${pad},${pad})">${def.body(C)}</g>${t}</svg>`, W, H };
+}
+const equipOf = (key) => EQUIP.find((e) => e.key === key);
+
+/** Próxima identificação livre para o símbolo (B-01, B-02…), olhando o que já está nas folhas carregadas. */
+function equipNextTag(def) {
+  const used = new Set();
+  for (const st of PV) if (st && st.objList) for (const o of st.objList) if (o.kind === "image" && o.props && o.props.name) used.add(o.props.name);
+  for (let n = 1; n < 1000; n++) { const t = def.tag + "-" + String(n).padStart(2, "0"); if (!used.has(t)) return t; }
+  return def.tag;
+}
+
+/** Tamanho na folha (pt): largura real ÷ escala; sem escala, um tamanho legível. Inclui a identificação. */
+function equipSize(item, pg, i) {
+  const def = equipOf(item.key), mpp = typeof areaMpp === "function" ? areaMpp(i != null ? i : View.page) : null;
+  const w = Math.max(mpp ? def.m / mpp : 34 * def.w / 100, 12 * def.w / 100);
+  const u = w / def.w, { W, H } = equipSvg(def, EQ.showTag ? "X" : "", EQ.color);
+  return [W * u, H * u];
+}
+
+async function equipPlace(i, rect, item) {
+  const def = equipOf(item.key);
+  const tag = EQ.showTag ? (EQ.tag.trim() || equipNextTag(def)) : "";
+  const { svg, W, H } = equipSvg(def, tag, EQ.color);
+  const scale = Math.min(8, Math.max(2, 900 / W));
+  let png;
+  try { png = await svgToPng(svg, W * scale, H * scale); } catch (e) { toast("Não foi possível desenhar o símbolo.", { kind: "warn" }); return 0; }
+  const w = rect[2] - rect[0], h = w * H / W;
+  const id = await objAdd(i, { kind: "image", data: png, x: rect[0], y: rect[1], w, h, name: tag || def.name, layer: def.layer }, def.name + (tag ? " " + tag : ""));
+  EQ.tag = "";
+  return id;
+}
+
+function equipTile(item) {
+  const def = equipOf(item.key), on = Lib.pick && Lib.pick.id === item.id;
+  const { svg } = equipSvg(def, "", EQ.color);
+  const t = el("div", { class: "lib-item eq" + (on ? " on" : ""), role: "button", tabindex: "0", title: def.name + (def.m ? ` (${fmt2(def.m)} m)` : "") }, [
+    el("img", { src: "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg), alt: def.name }), el("small", { text: def.name }),
+  ]);
+  t.addEventListener("click", () => { Lib.pick = on ? null : item; EQ.tag = ""; renderPanel(); });
+  t.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); t.click(); } });
+  return t;
+}
+
+function equipPanelSection() {
+  const pick = Lib.pick && Lib.pick.type === "equip" ? equipOf(Lib.pick.key) : null;
+  const mpp = typeof areaMpp === "function" ? areaMpp(View.page) : null;
+  const tag = el("input", { class: "field", type: "text", maxlength: "16", "aria-label": "Identificação", placeholder: pick ? equipNextTag(pick) : "B-01" });
+  tag.value = EQ.tag;
+  tag.addEventListener("input", () => { EQ.tag = tag.value; });
+  return P_.sec("Equipamentos (em escala)", [
+    el("div", { class: "lib eqs" }, EQUIP.map((d) => equipTile({ id: "eq-" + d.key, type: "equip", key: d.key }))),
+    P_.hint(mpp ? `Tamanho real na escala da folha (${areaScaleLabel(View.page)}). Arraste ao colocar para mudar o tamanho.` : "Sem escala na folha: o símbolo entra num tamanho padrão. Escolha a escala na ferramenta Medir para ficar em escala."),
+    P_.check("Escrever a identificação embaixo", EQ.showTag, (v) => { EQ.showTag = v; prefs.set("eqShowTag", v); renderPanel(); }),
+    EQ.showTag ? el("div", { class: "row" }, [el("span", { class: "unit", text: "Identificação" }), tag]) : null,
+    EQ.showTag ? P_.hint("Em branco, o editor numera sozinho (B-01, B-02…).") : null,
+    P_.swatches(PALETTE, EQ.color, (c) => { EQ.color = c; prefs.set("eqColor", c); renderPanel(); }),
+  ]);
+}
+
+// ------------------------------------------------------------------ nuvem de revisão numerada
+
+const Rev = { byDoc: new Map(), on: prefs.get("revOn", false), placing: false };
+function revState() {
+  let s = Rev.byDoc.get(Tabs.active);
+  if (!s) { s = { n: 1, desc: "", list: [] }; Rev.byDoc.set(Tabs.active, s); }
+  return s;
+}
+
+/** Triângulo com o número da revisão, colado no canto da nuvem. */
+async function revTag(i, rect, color) {
+  const s = revState(), n = s.n;
+  const C = rgbHex(color);
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="120" height="108" viewBox="0 0 120 108"><path d="M60 6 L114 102 L6 102 Z" fill="#fff" stroke="${C}" stroke-width="8" stroke-linejoin="round"/><text x="60" y="88" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="${String(n).length > 1 ? 40 : 50}" text-anchor="middle" fill="${C}">${n}</text></svg>`;
+  const png = await svgToPng(svg, 360, 324);
+  const pg = Doc.pages[i], w = clamp(Math.min(pg.w, pg.h) / 45, 12, 30), h = w * 0.9;
+  const x = clamp(rect[2] - w * 0.5, 0, pg.w - w), y = clamp(rect[1] - h * 0.6, 0, pg.h - h);
+  await Engine.call("addObject", i, { kind: "image", data: png, x, y, w, h, name: "Revisão " + n, layer: "Revisões" });
+  if (!s.list.some((r) => r.n === n)) s.list.push({ n, desc: s.desc.trim(), date: new Date().toLocaleDateString("pt-BR"), pages: [i + 1] });
+  else { const r = s.list.find((x) => x.n === n); if (!r.pages.includes(i + 1)) r.pages.push(i + 1); if (s.desc.trim()) r.desc = s.desc.trim(); }
+}
+
+async function revPlaceTable(i, x, y) {
+  Rev.placing = false;
+  const s = revState();
+  if (!s.list.length) { toast("Nenhuma revisão marcada ainda."); return; }
+  const pg = Doc.pages[i], size = Math.round(clamp(Math.min(pg.w, pg.h) / 80, 6, 12) * 2) / 2;
+  const rows = ["TABELA DE REVISÕES", "REV.   DATA          DESCRIÇÃO"].concat(s.list.slice().sort((a, b) => a.n - b.n).map((r) => `${String(r.n).padEnd(6)} ${r.date}    ${r.desc || "—"}`));
+  const id = await objAdd(i, { kind: "text", text: rows.join("\n"), px: x, py: y, font: "mono", size, color: [0, 0, 0], layer: "Revisões" }, "tabela de revisões");
+  if (id) toast("Tabela de revisões inserida. Duplo clique (com Selecionar) para editar.");
+}
+
+Tools.cloud = {
+  id: "cloud", label: "Nuvem de revisão", short: "Nuvem", icon: "cloud", key: "C", cursor: "cross",
+  panel() {
+    const s = revState();
+    const desc = el("input", { class: "field", type: "text", maxlength: "80", placeholder: "O que mudou (vai para a tabela)", "aria-label": "Descrição da revisão" });
+    desc.value = s.desc;
+    desc.addEventListener("input", () => { s.desc = desc.value; });
+    return strokePanel("cloud", "Arraste em volta do que foi revisado. Um clique solto põe uma nuvem de tamanho padrão.").concat([
+      P_.sec("Revisão", [
+        P_.check("Numerar a nuvem (triângulo com o nº da revisão)", Rev.on, (v) => { Rev.on = v; prefs.set("revOn", v); renderPanel(); }),
+        Rev.on ? P_.num(s.n, { min: 0, max: 99, step: 1, unit: "nº da revisão", label: "Número da revisão", onChange: (v) => { s.n = v; renderPanel(); } }) : null,
+        Rev.on ? desc : null,
+        s.list.length ? el("div", { class: "mklist" }, s.list.slice().sort((a, b) => a.n - b.n).map((r) => el("div", { class: "mk" }, [
+          el("span", { class: "mk-p", text: "R" + r.n }), el("span", { class: "mk-t", text: r.desc || "(sem descrição)" }), el("span", { class: "mk-v", text: r.date }),
+          el("button", { class: "mk-x", title: "Tirar da tabela", onclick: () => { s.list.splice(s.list.indexOf(r), 1); renderPanel(); } }, [ic("x", 16)]),
+        ]))) : null,
+        el("div", { class: "row" }, [P_.btn("Inserir tabela de revisões", "text", () => { Rev.placing = true; toast("Clique na folha onde a tabela deve ficar."); setCursor("copy"); }, "grow", { disabled: !s.list.length })]),
+      ]),
+    ]);
+  },
+  hover(e, at) { setCursor(at && at.inside ? (Rev.placing ? "copy" : "cross") : ""); },
+  down(e, at) {
+    if (!at.inside) return null;
+    const i = at.page;
+    if (Rev.placing) return { up: (ev, moved) => { if (!moved) revPlaceTable(i, at.x, at.y); } };
+    return areaDrag(i, at, "m-draw", async (r, start) => {
+      const st = Style.cloud;
+      if (!r) {
+        const pg = Doc.pages[i], w = 110, h = 64;
+        r = [clamp(start[0] - w / 2, 0, pg.w - w), clamp(start[1] - h / 2, 0, pg.h - h), 0, 0];
+        r[2] = r[0] + w; r[3] = r[1] + h;
+      }
+      if (!Rev.on) { objAdd(i, { kind: "cloud", rect: r, color: st.color, width: st.width }, "nuvem de revisão"); return; }
+      const ok = await run(async () => {
+        await Engine.call("addObject", i, { kind: "cloud", rect: r, color: st.color, width: st.width, layer: "Revisões" });
+        await revTag(i, r, st.color);
+        return true;
+      });
+      if (!ok) return;
+      await pagesChanged([i]);
+      logAction(`Nuvem da revisão ${revState().n} na folha ${i + 1}`);
+      renderPanel();
+    });
+  },
+  escape() { if (Rev.placing) { Rev.placing = false; return true; } return false; },
+};
+
+bus.on("doc:close", () => { for (const id of [...Rev.byDoc.keys()]) if (!Tabs.list.some((t) => t.id === id)) Rev.byDoc.delete(id); });
 
 
 // ===== 60_space_pages.js =====
@@ -5745,31 +6033,75 @@ bus.on("view:page", (i) => thumbsMarkCur(i));
 
 // ===== 64_areas.js =====
 /*
- * Áreas: somar as áreas dos ambientes de uma planta.
- *   - "Ler da planta": clique no ambiente; o editor acha a área escrita nele (ex.: "40,57 m²") e o nome.
- *   - "Medir": clique nos cantos do ambiente; a área sai pela escala (lida da folha, escolhida ou calibrada).
- * A lista fica por aba (cada PDF tem a sua) e não altera o arquivo, a não ser que se insira o quadro na folha.
+ * Levantamento sobre a planta (ferramenta "Medir", tecla M).
+ *   - Ler áreas:  clique no ambiente; o editor acha a área escrita (ex.: "40,57 m²"), o nome e o pé-direito.
+ *   - Área:       clique nos cantos; dá área e perímetro. "Recorte" desconta (pilar, vazio). Com pé-direito, dá o volume.
+ *   - Distância:  dois cliques (régua).
+ *   - Trajeto:    vários cliques; soma os trechos (tubo, eletroduto, cabo), por sistema, com acréscimo em %.
+ *                 Pode desenhar a linha na folha, na cor do sistema, com o comprimento escrito.
+ *   - Contar:     clique em cada símbolo (ponto de água, ralo, tomada…); ou conte um texto (ex.: "TUG") nas folhas.
+ * A escala é lida da folha ("ESC.: 1/50"), escolhida na lista ou calibrada numa cota.
+ * A lista fica por aba e não altera o arquivo, a não ser que se insira algo na folha.
  */
 
 const Areas = {
-  byDoc: new Map(),             // id da aba → { items: [], scale: { kind, denom | mpp, label } | null }
+  byDoc: new Map(),             // id da aba → estado (veja areasState)
   seq: 1,
   mode: prefs.get("areasMode", "read"),
-  draft: null,                  // medição em andamento: { page, pts: [[x,y]], cur: [x,y] }
+  draft: null,                  // em andamento: { page, pts: [[x,y]], cur: [x,y] }
   cal: null,                    // calibração em andamento: { page, a, b }
-  placing: false,               // próximo clique insere o quadro na folha
-  hoverLabel: null,
+  placing: null,                // próximo clique insere algo na folha: "table" | "legend"
+  sub: false,                   // próxima área é recorte
+  sys: prefs.get("surveySys", "af"),
+  drawPath: prefs.get("surveyDraw", true),
+  pathLabel: prefs.get("surveyPathLabel", true),
+  cat: prefs.get("surveyCat", "pa"),
 };
 const PT_MM = 25.4 / 72;
 const SCALES = [20, 25, 50, 75, 100, 125, 200, 250, 500, 1000];
 
+/** Sistemas de rede: cor da linha e camada onde ela entra. */
+const SYSTEMS = [
+  { v: "af", label: "Água fria", short: "AF", c: [0.1, 0.4, 0.86], layer: "Hidráulica" },
+  { v: "aq", label: "Água quente", short: "AQ", c: [0.84, 0.1, 0.12], layer: "Hidráulica" },
+  { v: "es", label: "Esgoto", short: "ES", c: [0.5, 0.3, 0.12], layer: "Esgoto e pluvial" },
+  { v: "ap", label: "Água pluvial", short: "AP", c: [0.07, 0.53, 0.26], layer: "Esgoto e pluvial" },
+  { v: "gas", label: "Gás", short: "GÁS", c: [0.88, 0.58, 0], layer: "Gás" },
+  { v: "ele", label: "Elétrica", short: "ELE", c: [0.55, 0.2, 0.7], layer: "Elétrica" },
+  { v: "pis", label: "Piscina", short: "PIS", c: [0, 0.6, 0.72], layer: "Piscina" },
+  { v: "out", label: "Outro", short: "", c: [0.3, 0.3, 0.3], layer: "Geral" },
+];
+const sysOf = (v) => SYSTEMS.find((s) => s.v === v) || SYSTEMS[SYSTEMS.length - 1];
+
+const COUNT_CATS_DEFAULT = [
+  { id: "pa", name: "Ponto de água", c: [0.1, 0.4, 0.86] },
+  { id: "ralo", name: "Ralo", c: [0.5, 0.3, 0.12] },
+  { id: "tom", name: "Tomada", c: [0.55, 0.2, 0.7] },
+  { id: "int", name: "Interruptor", c: [0.07, 0.53, 0.26] },
+  { id: "lum", name: "Luminária", c: [0.88, 0.58, 0] },
+];
+const CAT_COLORS = [[0.84, 0.1, 0.12], [0, 0.6, 0.72], [0.3, 0.3, 0.3], [0.93, 0.35, 0.6], [0.45, 0.55, 0.1]];
+function countCats() { return COUNT_CATS_DEFAULT.concat(prefs.get("countCats", [])); }
+const catOf = (id) => countCats().find((c) => c.id === id) || { id, name: "?", c: [0.3, 0.3, 0.3] };
+
+const MODES = [
+  { v: "read", label: "Ler áreas", icon: "search", title: "Clicar nas áreas escritas na planta" },
+  { v: "area", label: "Área", icon: "area", title: "Clicar nos cantos do ambiente" },
+  { v: "dist", label: "Distância", icon: "ruler", title: "Dois cliques: régua" },
+  { v: "path", label: "Trajeto", icon: "pen", title: "Tubo, eletroduto, cabo: soma os trechos" },
+  { v: "count", label: "Contar", icon: "plus", title: "Pontos, ralos, tomadas…" },
+];
+if (Areas.mode === "measure") Areas.mode = "area";
+if (!MODES.some((m) => m.v === Areas.mode)) Areas.mode = "read";
+
 function areasState() {
   let s = Areas.byDoc.get(Tabs.active);
-  if (!s) { s = { items: [], scale: null, measures: 0 }; Areas.byDoc.set(Tabs.active, s); }
+  if (!s) { s = { items: [], scale: null, measures: 0, n: {}, extra: prefs.get("surveyExtra", 0), pd: null }; Areas.byDoc.set(Tabs.active, s); }
   return s;
 }
-const fmtArea = (v) => v.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const fmtLen = (v) => v.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const fmt2 = (v) => v.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const fmtArea = fmt2, fmtLen = fmt2;
+const rgbHex = (c) => "#" + c.map((v) => Math.round(clamp(v, 0, 1) * 255).toString(16).padStart(2, "0")).join("");
 
 // ------------------------------------------------------------------ ler as áreas escritas na planta
 
@@ -5784,7 +6116,7 @@ function parseBR(t) {
 }
 const UNIT_RE = /^(m²|m2|m\^2|m㎡|㎡)$/i;
 
-/** Rótulos de área da página: [{ value, quad, rect, name, nameRect }]. Guardado junto das palavras. */
+/** Rótulos de área da página: [{ value, quad, rect, name, nameRect, pd }]. Guardado junto das palavras. */
 function areaLabels(i) {
   const c = Words.get(i);
   if (!c) return null;
@@ -5807,11 +6139,11 @@ function areaLabels(i) {
     let rect = quadRect(W[n].q);
     for (let k = n + 1; k <= last; k++) rect = join(rect, quadRect(W[k].q));
     for (let k = n; k <= last; k++) used.add(k);
-    out.push({ value, rect, quad: rectQuad(rect), n, name: "", nameRect: null });
+    out.push({ value, rect, quad: rectQuad(rect), n, name: "", nameRect: null, pd: null });
   }
-  // nome do ambiente: as linhas de texto logo acima do número (até duas), na mesma coluna
   for (const lb of out) {
     const h = lb.rect[3] - lb.rect[1], cx = (lb.rect[0] + lb.rect[2]) / 2, half = Math.max(lb.rect[2] - lb.rect[0], h * 6);
+    // nome do ambiente: as linhas de texto logo acima do número (até duas), na mesma coluna
     const lines = new Map();
     W.forEach((w, k) => {
       if (used.has(k)) return;
@@ -5840,6 +6172,17 @@ function areaLabels(i) {
     if (pick.length) {
       lb.name = pick.map((x) => x.text).join(" ").replace(/\s+/g, " ").trim();
       lb.nameRect = pick.reduce((a, x) => (a ? join(a, x.r) : x.r), null);
+    }
+    // pé-direito: "PD= 2,60m" logo abaixo
+    for (let k = 0; k < W.length; k++) {
+      const w = W[k];
+      if (!/^P\.?D\.?/i.test(w.t)) continue;
+      const r = quadRect(w.q);
+      if (r[1] < lb.rect[1] || r[1] - lb.rect[3] > h * 3.5 || Math.abs((r[0] + r[2]) / 2 - cx) > half) continue;
+      let txt = w.t;
+      for (let j = k + 1; j < Math.min(W.length, k + 3) && W[j].l === w.l; j++) txt += " " + W[j].t;
+      const mm = /(\d+[.,]\d+)/.exec(txt);
+      if (mm) { const v = parseBR(mm[1]); if (v > 0.5 && v < 30) { lb.pd = v; break; } }
     }
   }
   c.areaLabels = out;
@@ -5871,7 +6214,6 @@ function areaScaleFromPage(i) {
   for (let n = 0; n < W.length; n++) {
     const m = /^1[:/](\d{1,4})$/.exec(W[n].t);
     if (!m) continue;
-    // precisa de "ESC" por perto (na mesma linha ou logo antes)
     const near = W.slice(Math.max(0, n - 3), n).some((w) => /^esc/i.test(w.t)) || W.some((w) => w.l === W[n].l && /^esc/i.test(w.t));
     if (near) return +m[1];
   }
@@ -5897,44 +6239,202 @@ function polyArea(pts) {
   for (let k = 0, j = pts.length - 1; k < pts.length; j = k++) a += (pts[j][0] + pts[k][0]) * (pts[j][1] - pts[k][1]);
   return Math.abs(a / 2);
 }
+function polyLen(pts, closed) {
+  let L = 0;
+  for (let k = 1; k < pts.length; k++) L += Math.hypot(pts[k][0] - pts[k - 1][0], pts[k][1] - pts[k - 1][1]);
+  if (closed && pts.length > 2) L += Math.hypot(pts[0][0] - pts[pts.length - 1][0], pts[0][1] - pts[pts.length - 1][1]);
+  return L;
+}
 function polyCentroid(pts) {
   let x = 0, y = 0;
   for (const p of pts) { x += p[0]; y += p[1]; }
   return [x / pts.length, y / pts.length];
 }
 
+/** Recalcula os valores medidos com a escala atual (depois de escolher ou calibrar). */
+function areasRescale() {
+  for (const it of areasState().items) {
+    const mpp = areaMpp(it.page);
+    if (!mpp) continue;
+    if (it.kind === "area") { it.value = polyArea(it.pts) * mpp * mpp; it.perim = polyLen(it.pts, true) * mpp; it.mpp = mpp; }
+    else if (it.kind === "dist" || it.kind === "path") { it.value = polyLen(it.pts) * mpp; it.mpp = mpp; }
+  }
+}
+
 // ------------------------------------------------------------------ lista
+
+function nextName(st, key, base) { st.n[key] = (st.n[key] || 0) + 1; return base + " " + st.n[key]; }
 
 function areasToggleLabel(i, lb) {
   const st = areasState();
   const k = st.items.findIndex((it) => it.kind === "read" && it.page === i && Math.abs(it.rect[0] - lb.rect[0]) < 0.5 && Math.abs(it.rect[1] - lb.rect[1]) < 0.5);
   if (k >= 0) st.items.splice(k, 1);
-  else st.items.push({ id: Areas.seq++, kind: "read", page: i, name: lb.name || "Ambiente", value: lb.value, rect: lb.rect, nameRect: lb.nameRect });
+  else st.items.push({ id: Areas.seq++, kind: "read", page: i, name: lb.name || "Ambiente", value: lb.value, rect: lb.rect, nameRect: lb.nameRect, pd: lb.pd });
   areasChanged();
 }
-function areasAddMeasure(i, pts) {
-  const mpp = areaMpp(i);
-  if (!mpp) { toast("Escolha a escala da folha (ou calibre) antes de medir.", { kind: "warn" }); return; }
+function needScale(i) {
+  if (areaMpp(i)) return true;
+  toast("Escolha a escala da folha (ou calibre numa cota) no painel antes de medir.", { kind: "warn", ms: 6000 });
+  areasPanelOpen();
+  return false;
+}
+function areasAddArea(i, pts) {
+  if (!needScale(i)) return;
+  const mpp = areaMpp(i), st = areasState(), sub = Areas.sub;
+  st.items.push({ id: Areas.seq++, kind: "area", page: i, name: nextName(st, sub ? "sub" : "area", sub ? "Recorte" : "Medição"), sub, pts, mpp, value: polyArea(pts) * mpp * mpp, perim: polyLen(pts, true) * mpp, pd: null });
+  areasChanged();
+}
+function areasAddDist(i, pts) {
+  if (!needScale(i)) return;
+  const mpp = areaMpp(i), st = areasState();
+  st.items.push({ id: Areas.seq++, kind: "dist", page: i, name: nextName(st, "dist", "Distância"), pts, mpp, value: polyLen(pts) * mpp });
+  areasChanged();
+}
+async function areasAddPath(i, pts) {
+  if (!needScale(i)) return;
+  const mpp = areaMpp(i), st = areasState(), sys = sysOf(Areas.sys);
+  const it = { id: Areas.seq++, kind: "path", page: i, sys: sys.v, name: nextName(st, "path-" + sys.v, sys.label), pts, mpp, value: polyLen(pts) * mpp, objs: [] };
+  st.items.push(it);
+  areasChanged();
+  if (Areas.drawPath) await areasDrawPathOnSheet(it);
+}
+
+/** Desenha o trajeto na folha, na cor do sistema, e escreve o comprimento perto do maior trecho. */
+async function areasDrawPathOnSheet(it) {
+  const sys = sysOf(it.sys), pg = Doc.pages[it.page];
+  const w = clamp(Math.min(pg.w, pg.h) / 450, 1, 3);
+  const r = await run(() => Engine.call("addObject", it.page, { kind: "ink", strokes: [it.pts], color: sys.c, width: w, layer: sys.layer }));
+  if (r) it.objs.push({ page: it.page, id: r.id });
+  if (Areas.pathLabel) {
+    let best = 1, bl = -1;
+    for (let k = 1; k < it.pts.length; k++) { const L = Math.hypot(it.pts[k][0] - it.pts[k - 1][0], it.pts[k][1] - it.pts[k - 1][1]); if (L > bl) { bl = L; best = k; } }
+    const a = it.pts[best - 1], b = it.pts[best];
+    let ang = Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI;
+    if (ang > 90) ang -= 180; else if (ang < -90) ang += 180;
+    const size = Math.round(clamp(Math.min(pg.w, pg.h) / 90, 5, 12) * 2) / 2;
+    const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2;
+    const off = size * 0.4, nx = Math.sin(ang * Math.PI / 180) * off, ny = -Math.cos(ang * Math.PI / 180) * off;
+    const txt = (sys.short ? sys.short + " " : "") + fmtLen(it.value) + " m";
+    const t = await run(() => Engine.call("addObject", it.page, { kind: "text", text: txt, px: mx + nx, py: my + ny, size, color: sys.c, bold: true, anchor: "bl", angle: -ang, layer: sys.layer }));
+    if (t) it.objs.push({ page: it.page, id: t.id });
+  }
+  await pagesChanged([it.page]);
+  logAction(`Trajeto ${sys.label} desenhado na folha ${it.page + 1}`);
+}
+
+function areasCountClick(i, p) {
+  const st = areasState(), tol = 7 / View.S();
+  const k = st.items.findIndex((it) => it.kind === "pt" && it.page === i && it.cat === Areas.cat && Math.hypot(it.p[0] - p[0], it.p[1] - p[1]) < tol);
+  if (k >= 0) st.items.splice(k, 1);
+  else st.items.push({ id: Areas.seq++, kind: "pt", page: i, cat: Areas.cat, p });
+  areasChanged();
+}
+
+async function areasCountText(q, whole) {
+  q = String(q || "").trim();
+  if (!q) return;
+  const r = await run(() => Engine.call("searchPages", { query: q, from: 0, to: Doc.pages.length, wholeWord: whole }));
+  if (!r) return;
   const st = areasState();
-  st.measures = (st.measures || 0) + 1;
-  st.items.push({ id: Areas.seq++, kind: "measure", page: i, name: "Medição " + st.measures, value: polyArea(pts) * mpp * mpp, pts, mpp });
+  st.items = st.items.filter((it) => !(it.kind === "tcount" && it.text.toLowerCase() === q.toLowerCase()));
+  st.items.push({ id: Areas.seq++, kind: "tcount", text: q, whole, hits: r.hits, value: r.hits.length, pages: [...new Set(r.hits.map((h) => h.page + 1))] });
+  areasChanged();
+  toast(r.hits.length ? `“${q}” aparece ${r.hits.length} ${r.hits.length === 1 ? "vez" : "vezes"}.` : `“${q}” não aparece no texto deste PDF.`);
+}
+
+async function areasRemove(it) {
+  const st = areasState();
+  st.items.splice(st.items.indexOf(it), 1);
+  if (it.objs && it.objs.length) {
+    const page = it.objs[0].page;
+    await run(() => Engine.call("deleteObjects", page, it.objs.map((o) => o.id)));
+    await pagesChanged([page]);
+  }
   areasChanged();
 }
-function areasTotal() { return areasState().items.reduce((a, it) => a + it.value, 0); }
+
+/** Resumo do levantamento, usado na lista, no copiar, no Excel, no relatório e no quadro da folha. */
+function surveySummary() {
+  const st = areasState(), items = st.items, multi = new Set(items.filter((x) => x.page != null).map((x) => x.page)).size > 1;
+  const fol = (it) => (multi && it.page != null ? "F" + (it.page + 1) : "");
+  const pdOf = (it) => it.pd || st.pd || null;
+  const areas = items.filter((x) => x.kind === "read" || x.kind === "area");
+  const areaTotal = areas.reduce((a, x) => a + (x.sub ? -x.value : x.value), 0);
+  const volRows = areas.filter((x) => pdOf(x));
+  const volTotal = volRows.reduce((a, x) => a + (x.sub ? -1 : 1) * x.value * pdOf(x), 0);
+  const dists = items.filter((x) => x.kind === "dist");
+  const paths = items.filter((x) => x.kind === "path");
+  const bySys = SYSTEMS.map((s) => {
+    const list = paths.filter((p) => p.sys === s.v), len = list.reduce((a, p) => a + p.value, 0);
+    return { sys: s, list, len, withExtra: len * (1 + (st.extra || 0) / 100) };
+  }).filter((g) => g.list.length);
+  const pts = items.filter((x) => x.kind === "pt");
+  const byCat = countCats().map((c) => ({ cat: c, n: pts.filter((p) => p.cat === c.id).length, pages: [...new Set(pts.filter((p) => p.cat === c.id).map((p) => p.page + 1))] })).filter((g) => g.n);
+  const texts = items.filter((x) => x.kind === "tcount");
+  return { st, multi, fol, pdOf, areas, areaTotal, volRows, volTotal, dists, bySys, byCat, texts, empty: !items.length };
+}
+
+/** Tabelas do levantamento: [{ title, head, rows: [[...]], total }]. Números ficam como número (para o Excel). */
+function surveyTables() {
+  const S = surveySummary(), T = [];
+  if (S.areas.length) {
+    const anyPerim = S.areas.some((x) => x.perim), anyVol = S.volRows.length > 0;
+    const head = ["Ambiente", "Área (m²)"].concat(anyPerim ? ["Perímetro (m)"] : [], anyVol ? ["Pé-direito (m)", "Volume (m³)"] : []);
+    const rows = S.areas.map((x) => {
+      const sg = x.sub ? -1 : 1, pd = S.pdOf(x);
+      return [x.name + (S.fol(x) ? " (" + S.fol(x) + ")" : ""), sg * x.value].concat(anyPerim ? [x.perim || ""] : [], anyVol ? [pd || "", pd ? sg * x.value * pd : ""] : []);
+    });
+    const total = ["TOTAL", S.areaTotal].concat(anyPerim ? [""] : [], anyVol ? ["", S.volTotal] : []);
+    T.push({ title: "Áreas", head, rows, total });
+  }
+  if (S.dists.length) T.push({ title: "Distâncias", head: ["Medida", "Comprimento (m)"], rows: S.dists.map((x) => [x.name + (S.fol(x) ? " (" + S.fol(x) + ")" : ""), x.value]) });
+  if (S.bySys.length) {
+    const ex = S.st.extra || 0;
+    T.push({
+      title: "Redes (trajetos)", head: ["Sistema", "Trechos", "Comprimento (m)"].concat(ex ? [`Com +${ex}% (m)`] : []),
+      rows: S.bySys.map((g) => [g.sys.label, g.list.length, g.len].concat(ex ? [g.withExtra] : [])),
+    });
+  }
+  if (S.byCat.length) T.push({ title: "Contagem", head: ["Item", "Quantidade"].concat(S.multi ? ["Folhas"] : []), rows: S.byCat.map((g) => [g.cat.name, g.n].concat(S.multi ? [g.pages.join(", ")] : [])) });
+  if (S.texts.length) T.push({ title: "Textos contados", head: ["Texto", "Vezes", "Folhas"], rows: S.texts.map((x) => [x.text, x.value, x.pages.join(", ")]) });
+  return T;
+}
+const cellTxt = (v) => (typeof v === "number" ? (Number.isInteger(v) ? String(v) : fmt2(v)) : String(v));
+
+function areasText() {
+  return surveyTables().map((t) => [t.title.toUpperCase(), t.head.join("\t"), ...t.rows.map((r) => r.map(cellTxt).join("\t")), t.total ? t.total.map(cellTxt).join("\t") : null].filter(Boolean).join("\n")).join("\n\n");
+}
+function areasTotal() { return surveySummary().areaTotal; }
 
 function areasDraw(i) {
   if (!PV[i] || !PV[i].near) return;
   if (Tool !== Tools.areas) { ovSet(i, "pick", ""); return; }
+  const S = 1 / View.S(), fs = 11 * S;
   let html = "";
+  const label = (x, y, t, cls, color) => `<text class="m-area-t${cls ? " " + cls : ""}" x="${x}" y="${y}" font-size="${fs}" text-anchor="middle"${color ? ` style="fill:${color}"` : ""}>${escapeHtml(t)}</text>`;
+  const catN = {};
   for (const it of areasState().items) {
+    if (it.kind === "tcount") { for (const h of it.hits) if (h.page === i) html += svgRect(h.rect, "m-hit"); continue; }
     if (it.page !== i) continue;
     if (it.kind === "read") {
       html += svgRect(it.rect, "m-area");
       if (it.nameRect) html += svgRect(it.nameRect, "m-area soft");
-    } else {
-      html += `<polygon class="m-area poly" points="${it.pts.map((p) => p.join(",")).join(" ")}"/>`;
-      const c = polyCentroid(it.pts), fs = 11 / View.S();
-      html += `<text class="m-area-t" x="${c[0]}" y="${c[1]}" font-size="${fs}" text-anchor="middle">${fmtArea(it.value)} m²</text>`;
+    } else if (it.kind === "area") {
+      html += `<polygon class="m-area poly${it.sub ? " sub" : ""}" points="${it.pts.map((p) => p.join(",")).join(" ")}"/>`;
+      const c = polyCentroid(it.pts);
+      html += label(c[0], c[1], (it.sub ? "− " : "") + fmtArea(it.value) + " m²", it.sub ? "sub" : "");
+    } else if (it.kind === "dist") {
+      const [a, b] = it.pts;
+      html += `<line class="m-dist" x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}"/>` + [a, b].map((p) => `<circle class="m-vtx" cx="${p[0]}" cy="${p[1]}" r="${3 * S}"/>`).join("");
+      html += label((a[0] + b[0]) / 2, (a[1] + b[1]) / 2 - 4 * S, fmtLen(it.value) + " m", "seg");
+    } else if (it.kind === "path") {
+      const col = rgbHex(sysOf(it.sys).c), last = it.pts[it.pts.length - 1];
+      html += `<polyline class="m-path" style="stroke:${col}" points="${it.pts.map((p) => p.join(",")).join(" ")}"/>`;
+      html += label(last[0] + 6 * S, last[1] - 6 * S, fmtLen(it.value) + " m", "", col);
+    } else if (it.kind === "pt") {
+      catN[it.cat] = (catN[it.cat] || 0) + 1;
+      const col = rgbHex(catOf(it.cat).c);
+      html += `<circle class="m-pt" style="fill:${col}" cx="${it.p[0]}" cy="${it.p[1]}" r="${7 * S}"/><text class="m-pt-t" x="${it.p[0]}" y="${it.p[1] + 3.4 * S}" font-size="${9.5 * S}" text-anchor="middle">${catN[it.cat]}</text>`;
     }
   }
   ovSet(i, "pick", html);
@@ -5942,30 +6442,61 @@ function areasDraw(i) {
 function areasDrawAll() { for (let i = 0; i < PV.length; i++) if (PV[i] && PV[i].near) areasDraw(i); }
 function areasChanged() { areasDrawAll(); if (Tool === Tools.areas) renderPanel(); }
 
-function areasText(withTotal) {
-  const st = areasState(), multi = new Set(st.items.map((it) => it.page)).size > 1;
-  const lines = st.items.map((it) => `${it.name}${multi ? " (folha " + (it.page + 1) + ")" : ""}\t${fmtArea(it.value)} m²`);
-  if (withTotal) lines.push(`TOTAL\t${fmtArea(areasTotal())} m²`);
-  return lines.join("\n");
-}
 async function areasCopy() {
-  try { await navigator.clipboard.writeText(areasText(true)); toast("Lista copiada. Cole no Excel, no e-mail ou no WhatsApp."); }
-  catch (e) { toast("Não foi possível copiar.", { kind: "warn" }); }
+  if (await clipWrite(areasText())) toast("Levantamento copiado. Cole no Excel, no e-mail ou no WhatsApp.");
+  else toast("Não foi possível copiar.", { kind: "warn" });
 }
 async function areasRename(it) {
-  const t = await promptText({ title: "Nome do ambiente", label: "Nome", value: it.name, okLabel: "Salvar" });
+  const t = await promptText({ title: "Nome", label: "Nome", value: it.name, okLabel: "Salvar" });
   if (t == null || !t.trim()) return;
   it.name = t.trim();
   renderPanel();
 }
+async function areasSetPd(it) {
+  const t = await promptText({ title: it ? "Pé-direito de " + it.name : "Pé-direito padrão", label: "Pé-direito (m), para o volume", value: it ? (it.pd ? fmt2(it.pd) : "") : (areasState().pd ? fmt2(areasState().pd) : ""), okLabel: "Aplicar", text: "Ex.: 2,60. Deixe vazio para tirar." });
+  if (t == null) return;
+  const v = parseBR(String(t).replace(/\s*m$/i, ""));
+  if (it) it.pd = v > 0 ? v : null; else areasState().pd = v > 0 ? v : null;
+  renderPanel();
+}
+
+/** Quadro de texto na folha com o resumo. */
 async function areasPlace(i, x, y) {
-  Areas.placing = false;
+  Areas.placing = null;
   const pg = Doc.pages[i], size = Math.round(clamp(Math.min(pg.w, pg.h) / 70, 7, 14) * 2) / 2;
-  const st = areasState();
-  const rows = st.items.map((it) => `${it.name}: ${fmtArea(it.value)} m²`);
-  rows.push(`ÁREA TOTAL: ${fmtArea(areasTotal())} m²`);
-  const id = await objAdd(i, { kind: "text", text: rows.join("\n"), px: x, py: y, font: "sans", size, bold: false, italic: false, color: [0, 0, 0] }, "quadro de áreas");
+  const S = surveySummary(), rows = [];
+  for (const it of S.areas) rows.push(`${it.name}: ${it.sub ? "− " : ""}${fmtArea(it.value)} m²${S.pdOf(it) ? ` (V = ${fmt2(it.value * S.pdOf(it))} m³)` : ""}`);
+  if (S.areas.length) rows.push(`ÁREA TOTAL: ${fmtArea(S.areaTotal)} m²` + (S.volRows.length ? ` · VOLUME: ${fmt2(S.volTotal)} m³` : ""));
+  for (const it of S.dists) rows.push(`${it.name}: ${fmtLen(it.value)} m`);
+  for (const g of S.bySys) rows.push(`${g.sys.label}: ${fmtLen(g.len)} m` + (S.st.extra ? ` (+${S.st.extra}% = ${fmtLen(g.withExtra)} m)` : ""));
+  for (const g of S.byCat) rows.push(`${g.cat.name}: ${g.n}`);
+  for (const t of S.texts) rows.push(`“${t.text}”: ${t.value}`);
+  const id = await objAdd(i, { kind: "text", text: rows.join("\n"), px: x, py: y, font: "sans", size, bold: false, italic: false, color: [0, 0, 0] }, "quadro do levantamento");
   if (id) { setTool("select"); select(i, id); toast("Quadro inserido. Arraste para posicionar; duplo clique para editar."); }
+}
+
+/** Legenda das redes: um traço na cor de cada sistema e o nome com o comprimento. */
+async function areasPlaceLegend(i, x, y) {
+  Areas.placing = null;
+  const S = surveySummary();
+  if (!S.bySys.length) return;
+  const pg = Doc.pages[i], size = Math.round(clamp(Math.min(pg.w, pg.h) / 75, 6, 12) * 2) / 2, gap = size * 1.7, L = size * 3.2;
+  const w = clamp(Math.min(pg.w, pg.h) / 450, 1, 3);
+  busy("Inserindo a legenda…", null);
+  try {
+    await Engine.call("addObject", i, { kind: "text", text: "LEGENDA", px: x, py: y, size, bold: true, color: [0, 0, 0], layer: "Geral" });
+    let yy = y + gap * 1.1;
+    for (const g of S.bySys) {
+      await Engine.call("addObject", i, { kind: "ink", strokes: [[[x, yy + size * 0.55], [x + L, yy + size * 0.55]]], color: g.sys.c, width: w * 1.5, layer: g.sys.layer });
+      const txt = g.sys.label + (g.sys.short ? " (" + g.sys.short + ")" : "") + " — " + fmtLen(S.st.extra ? g.withExtra : g.len) + " m";
+      await Engine.call("addObject", i, { kind: "text", text: txt, px: x + L + size * 0.6, py: yy, size, color: [0, 0, 0], layer: g.sys.layer });
+      yy += gap;
+    }
+  } catch (e) { toast("Não foi possível inserir a legenda: " + e.message, { kind: "warn" }); }
+  finally { busyDone(); }
+  await pagesChanged([i]);
+  logAction("Legenda das redes inserida na folha " + (i + 1));
+  toast("Legenda inserida.");
 }
 
 // ------------------------------------------------------------------ calibrar
@@ -5987,37 +6518,136 @@ async function areasCalDone(i, a, b) {
   if (!(L > 0)) { renderPanel(); return; }
   const mpp = L / d, denom = Math.round(mpp * 1000 / PT_MM);
   areasState().scale = { kind: "cal", mpp, label: "≈ 1:" + denom };
-  // medições já feitas passam a usar a escala nova
-  for (const it of areasState().items) if (it.kind === "measure") { it.value = polyArea(it.pts) * mpp * mpp; it.mpp = mpp; }
+  areasRescale();
   toast(`Escala calibrada: ≈ 1:${denom}.`);
   areasChanged();
 }
 
 // ------------------------------------------------------------------ ferramenta
 
-/** Garante o painel da direita aberto (a ferramenta Áreas depende dele). */
+/** Garante o painel da direita aberto (a ferramenta depende dele). */
 function areasPanelOpen() { if (document.body.classList.contains("side-off") && $("sideOpen")) $("sideOpen").click(); }
 
 function areasSetMode(v) {
+  if (v === "measure") v = "area";
   Areas.mode = v; prefs.set("areasMode", v); Areas.draft = null; ovClear("tool");
   areasPanelOpen(); renderPanel();
-  if (v === "measure") toast(areaMpp(View.page) ? "Modo Medir: clique nos cantos do ambiente." : "Modo Medir: confira a escala no painel da direita e clique nos cantos do ambiente.");
+  if (v === "area") toast(areaMpp(View.page) ? "Clique nos cantos do ambiente." : "Confira a escala no painel da direita e clique nos cantos do ambiente.");
+}
+
+/** Linha de item na lista. */
+function mkRow(it, opts) {
+  const tag = it.page != null ? el("span", { class: "mk-p", text: "F" + (it.page + 1) }) : null;
+  return el("div", { class: "mk" + (opts.sub ? " sub" : "") }, [
+    opts.dot ? el("span", { class: "mk-dot", style: { background: opts.dot } }) : tag,
+    el("button", { class: "mk-t", title: opts.rename === false ? "" : "Clique para mudar o nome", text: opts.name || it.name, onclick: opts.rename === false ? null : () => areasRename(it) }),
+    opts.extra || null,
+    el("span", { class: "mk-v", text: opts.value }),
+    el("button", { class: "mk-x", title: opts.delTitle || "Tirar da lista", onclick: opts.onDel || (() => areasRemove(it)) }, [ic("x", 16)]),
+  ]);
+}
+
+function surveyPanelList() {
+  const S = surveySummary(), out = [];
+  if (S.areas.length) {
+    const rows = S.areas.map((it) => {
+      const pd = S.pdOf(it);
+      const chip = el("button", { class: "mk-chip" + (it.pd ? " on" : ""), title: "Pé-direito para o volume", text: pd ? "PD " + fmt2(pd) : "PD", onclick: () => areasSetPd(it) });
+      return mkRow(it, { value: (it.sub ? "− " : "") + fmtArea(it.value), extra: chip, sub: it.sub });
+    });
+    const perim = S.areas.filter((x) => x.perim && !x.sub).reduce((a, x) => a + x.perim, 0);
+    out.push(P_.sec("Áreas", [el("div", { class: "mklist" }, rows),
+      el("div", { class: "mk-sum" }, [el("span", { text: "Total" }), el("b", { text: fmtArea(S.areaTotal) + " m²" })]),
+      perim ? el("div", { class: "mk-sum soft" }, [el("span", { text: "Perímetro (medidos)" }), el("b", { text: fmtLen(perim) + " m" })]) : null,
+      S.volRows.length ? el("div", { class: "mk-sum soft" }, [el("span", { text: "Volume" }), el("b", { text: fmt2(S.volTotal) + " m³" })]) : null,
+      el("button", { class: "link", text: S.st.pd ? `Pé-direito padrão: ${fmt2(S.st.pd)} m` : "Pé-direito padrão para o volume…", onclick: () => areasSetPd(null) }),
+    ], S.areas.length));
+  }
+  if (S.dists.length) out.push(P_.sec("Distâncias", [el("div", { class: "mklist" }, S.dists.map((it) => mkRow(it, { value: fmtLen(it.value) + " m" })))], S.dists.length));
+  if (S.bySys.length) {
+    const kids = [];
+    for (const g of S.bySys) {
+      kids.push(el("div", { class: "mk-sum sys" }, [el("span", { class: "mk-dot", style: { background: rgbHex(g.sys.c) } }), el("span", { text: g.sys.label }), el("b", { text: fmtLen(g.len) + " m" + (S.st.extra ? ` → ${fmtLen(g.withExtra)} m` : "") })]));
+      kids.push(el("div", { class: "mklist" }, g.list.map((it) => mkRow(it, { value: fmtLen(it.value) + " m", delTitle: it.objs && it.objs.length ? "Tirar da lista e apagar a linha da folha" : "Tirar da lista" }))));
+    }
+    const ex = P_.num(S.st.extra || 0, { min: 0, max: 100, step: 1, unit: "% de acréscimo (perdas, subidas e descidas)", label: "Acréscimo", onChange: (v) => { S.st.extra = v; prefs.set("surveyExtra", v); renderPanel(); } });
+    kids.push(ex);
+    kids.push(el("div", { class: "row" }, [P_.btn("Inserir legenda na folha", "text", () => { Areas.placing = "legend"; toast("Clique na folha onde a legenda deve ficar."); setCursor("copy"); }, "grow")]));
+    out.push(P_.sec("Redes", kids, S.bySys.reduce((a, g) => a + g.list.length, 0)));
+  }
+  if (S.byCat.length) out.push(P_.sec("Contagem", [el("div", { class: "mklist" }, S.byCat.map((g) => mkRow({ name: g.cat.name }, {
+    dot: rgbHex(g.cat.c), value: String(g.n), rename: false, delTitle: "Zerar esta contagem",
+    onDel: () => { const st = areasState(); st.items = st.items.filter((x) => !(x.kind === "pt" && x.cat === g.cat.id)); areasChanged(); },
+  })))], S.byCat.reduce((a, g) => a + g.n, 0)));
+  if (S.texts.length) out.push(P_.sec("Textos contados", [el("div", { class: "mklist" }, S.texts.map((it) => mkRow(it, { name: "“" + it.text + "”" + (it.pages.length ? " · F" + it.pages.join(", F") : ""), rename: false, value: String(it.value) })))]));
+  return out;
+}
+
+function surveyModePanel(i) {
+  const st = areasState(), mode = Areas.mode;
+  if (mode === "read") {
+    const L = areaLabels(i);
+    return [
+      P_.hint("Clique em cada ambiente: o editor acha a área escrita nele (ex.: <b>40,57 m²</b>), o nome e o pé-direito, e vai somando. Clique de novo para tirar."),
+      L && !L.length ? el("p", { class: "hint warn", html: "Não encontrei áreas escritas nesta folha. Em PDFs exportados do CAD, as letras às vezes viram desenho e não dá para ler." }) : null,
+      L && !L.length ? el("div", { class: "row" }, [P_.btn("Medir na planta", "area", () => areasSetMode("area"), "primary grow")]) : null,
+    ];
+  }
+  if (mode === "area") return [
+    P_.seg([{ v: false, label: "Somar" }, { v: true, label: "Recorte (descontar)" }], Areas.sub, (v) => { Areas.sub = v; renderPanel(); }),
+    P_.hint("Clique nos cantos do ambiente. Para fechar, clique no primeiro ponto, dê duplo clique ou aperte <kbd>Enter</kbd>. <kbd>Shift</kbd> deixa o lado reto; <kbd>Backspace</kbd> volta um ponto. O <b>recorte</b> desconta da soma (pilar, shaft, vazio)."),
+  ];
+  if (mode === "dist") return [P_.hint("Clique no começo e no fim (ou arraste). A medida aparece enquanto você move o mouse. <kbd>Shift</kbd> deixa reto.")];
+  if (mode === "path") {
+    const sel = el("select", { class: "field", "aria-label": "Sistema" }, SYSTEMS.map((s) => el("option", { value: s.v, text: s.label })));
+    sel.value = Areas.sys;
+    sel.addEventListener("change", () => { Areas.sys = sel.value; prefs.set("surveySys", sel.value); renderPanel(); });
+    const sw = el("span", { class: "mk-dot big", style: { background: rgbHex(sysOf(Areas.sys).c) } });
+    return [
+      el("div", { class: "row" }, [sw, sel]),
+      P_.check("Desenhar a linha na folha", Areas.drawPath, (v) => { Areas.drawPath = v; prefs.set("surveyDraw", v); renderPanel(); }, `Na cor do sistema, na camada “${sysOf(Areas.sys).layer}”.`),
+      Areas.drawPath ? P_.check("Escrever o comprimento junto da linha", Areas.pathLabel, (v) => { Areas.pathLabel = v; prefs.set("surveyPathLabel", v); }) : null,
+      P_.hint("Clique ao longo do caminho do tubo, eletroduto ou cabo. Termine com duplo clique ou <kbd>Enter</kbd>. <kbd>Shift</kbd> deixa o trecho reto; <kbd>Backspace</kbd> volta um ponto."),
+    ];
+  }
+  // contar
+  const cats = countCats();
+  const grid = el("div", { class: "cat-grid" }, cats.map((c) => {
+    const n = st.items.filter((x) => x.kind === "pt" && x.cat === c.id).length;
+    return el("button", { class: "cat" + (c.id === Areas.cat ? " on" : ""), onclick: () => { Areas.cat = c.id; prefs.set("surveyCat", c.id); renderPanel(); } }, [
+      el("span", { class: "mk-dot", style: { background: rgbHex(c.c) } }), el("span", { text: c.name }), n ? el("b", { text: String(n) }) : null]);
+  }).concat([el("button", { class: "cat add", onclick: areasNewCat }, [ic("plus", 14), el("span", { text: "Outro item" })])]));
+  const q = el("input", { class: "field", type: "text", placeholder: "Ex.: TUG, RG, AF 25", "aria-label": "Texto para contar" });
+  let whole = prefs.get("surveyWhole", true);
+  q.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); areasCountText(q.value, whole); } });
+  return [
+    grid,
+    P_.hint("Escolha o item e clique em cada símbolo na planta. Clicar de novo no mesmo ponto tira."),
+    el("div", { class: "sec-title", style: { marginTop: "12px" } }, ["Contar um texto em todas as folhas"]),
+    el("div", { class: "row" }, [q, P_.btn("Contar", "search", () => areasCountText(q.value, whole))]),
+    P_.check("Só a palavra inteira", whole, (v) => { whole = v; prefs.set("surveyWhole", v); }, "Assim “RG” não conta dentro de “RGB”."),
+  ];
+}
+
+async function areasNewCat() {
+  const t = await promptText({ title: "Novo item para contar", label: "Nome", value: "", okLabel: "Adicionar", text: "Ex.: Ponto de gás, Luminária de piscina" });
+  if (!t || !t.trim()) return;
+  const list = prefs.get("countCats", []);
+  const id = "u" + Date.now().toString(36);
+  list.push({ id, name: t.trim(), c: CAT_COLORS[list.length % CAT_COLORS.length] });
+  prefs.set("countCats", list);
+  Areas.cat = id; prefs.set("surveyCat", id);
+  renderPanel();
 }
 
 Tools.areas = {
-  id: "areas", label: "Somar áreas", short: "Áreas", icon: "area", key: "M", cursor: "pointer", title: "Somar áreas da planta",
+  id: "areas", label: "Medir e contar", short: "Medir", icon: "area", key: "M", cursor: "pointer", title: "Medir e contar na planta",
   enter() { Areas.draft = null; Areas.cal = null; areasPanelOpen(); areasDrawAll(); },
-  leave() { Areas.draft = null; Areas.cal = null; Areas.placing = false; ovClear("tool"); for (let i = 0; i < PV.length; i++) if (PV[i] && PV[i].near) ovSet(i, "pick", ""); },
+  leave() { Areas.draft = null; Areas.cal = null; Areas.placing = null; ovClear("tool"); for (let i = 0; i < PV.length; i++) if (PV[i] && PV[i].near) ovSet(i, "pick", ""); },
   panel() {
-    const st = areasState(), i = View.page, read = Areas.mode === "read";
-    const L = read ? areaLabels(i) : null;
-    const multi = new Set(st.items.map((it) => it.page)).size > 1;
-    const list = el("div", { class: "mklist" }, st.items.map((it) => el("div", { class: "mk" }, [
-      el("span", { class: "mk-p", text: "F" + (it.page + 1) }),
-      el("button", { class: "mk-t", title: "Clique para mudar o nome", text: it.name, onclick: () => areasRename(it) }),
-      el("span", { class: "mk-v", text: fmtArea(it.value) }),
-      el("button", { class: "mk-x", title: "Tirar da soma", onclick: () => { st.items.splice(st.items.indexOf(it), 1); areasChanged(); } }, [ic("x", 16)]),
-    ])));
+    const st = areasState(), i = View.page, S = surveySummary();
+    const modes = el("div", { class: "mode-grid" }, MODES.map((m) => el("button", { class: m.v === Areas.mode ? "on" : "", title: m.title, onclick: () => areasSetMode(m.v) }, [ic(m.icon, 18), el("span", { text: m.label })])));
+    const usesScale = Areas.mode !== "read" && Areas.mode !== "count";
     const sc = areaScaleLabel(i);
     const scaleSel = el("select", { class: "field", "aria-label": "Escala" }, [
       el("option", { value: "", text: areaScaleFromPage(i) ? "Lida da folha (1:" + areaScaleFromPage(i) + ")" : "Escolha…" }),
@@ -6029,33 +6659,29 @@ Tools.areas = {
       const v = scaleSel.value;
       if (v === "cal") return;
       st.scale = v ? { kind: "scale", denom: +v } : null;
-      const mpp = areaMpp(i);
-      if (mpp) for (const it of st.items) if (it.kind === "measure") { it.value = polyArea(it.pts) * mpp * mpp; it.mpp = mpp; }
-      areasChanged();
+      areasRescale(); areasChanged();
     });
     return [
-      P_.sec(null, [
-        P_.seg([{ v: "read", label: "Ler da planta" }, { v: "measure", label: "Medir na planta" }], Areas.mode, (v) => areasSetMode(v)),
-        read
-          ? P_.hint("Clique em cada ambiente: o editor acha a área escrita nele (ex.: <b>40,57 m²</b>) e o nome, e vai somando. Clique de novo para tirar.")
-          : P_.hint("Clique nos cantos do ambiente. Para fechar, clique no primeiro ponto, dê duplo clique ou aperte <kbd>Enter</kbd>. <kbd>Shift</kbd> deixa o lado reto; <kbd>Backspace</kbd> volta um ponto; <kbd>Esc</kbd> cancela."),
-        read && L && !L.length ? el("p", { class: "hint warn", html: "Não encontrei áreas escritas nesta folha. Em PDFs exportados do CAD, as letras às vezes viram desenho e não dá para ler." }) : null,
-        read && L && !L.length ? el("div", { class: "row" }, [P_.btn("Medir na planta", "ruler", () => areasSetMode("measure"), "primary grow")]) : null,
-      ]),
-      read ? null : P_.sec("Escala", [
+      P_.sec(null, [modes, ...surveyModePanel(i)]),
+      usesScale ? P_.sec("Escala", [
         scaleSel,
         el("div", { class: "row" }, [P_.btn(Areas.cal ? "Clique nos 2 pontos…" : "Calibrar com uma medida", "ruler", areasCalibrate, "grow")]),
-        P_.hint(sc ? "Usando " + sc + "." : "Sem escala: escolha acima ou calibre."),
-      ]),
-      P_.sec("Ambientes", [st.items.length ? list : P_.hint("Nenhum ainda.")], st.items.length || ""),
+        P_.hint(sc ? "Usando " + sc + "." : "Sem escala: escolha acima ou calibre numa cota."),
+      ]) : null,
+      ...surveyPanelList(),
+      S.empty ? P_.sec(null, [P_.hint("Nada medido ainda.")]) : null,
       el("div", { class: "sticky-apply area-total" }, [
-        el("div", { class: "at-row" }, [el("span", { text: "Total" }), el("b", { text: fmtArea(areasTotal()) + " m²" })]),
+        el("div", { class: "at-row" }, [el("span", { text: "Área total" }), el("b", { text: fmtArea(S.areaTotal) + " m²" })]),
         el("div", { class: "row" }, [
-          P_.btn("Copiar", "copy", areasCopy, "grow", { disabled: !st.items.length, title: "Copiar a lista com o total" }),
-          P_.btn("Inserir na folha", "text", () => { Areas.placing = true; toast("Clique na folha onde o quadro deve ficar."); setCursor("copy"); }, "grow", { disabled: !st.items.length }),
+          P_.btn("Copiar", "copy", areasCopy, "grow", { disabled: S.empty, title: "Copiar o levantamento (cola no Excel)" }),
+          P_.btn("Excel", "save", surveyXlsx, "grow", { disabled: S.empty, title: "Salvar uma planilha do Excel (.xlsx)" }),
         ]),
-        st.items.length ? el("button", { class: "link", text: "Limpar a lista", onclick: () => { st.items = []; st.measures = 0; areasChanged(); } }) : null,
-        multi ? P_.hint("A soma inclui ambientes de mais de uma folha.") : null,
+        el("div", { class: "row" }, [
+          P_.btn("Relatório PDF", "pages", surveyReport, "grow", { disabled: S.empty, title: "Relatório no padrão Equiper, com as folhas marcadas, para anexar ao orçamento" }),
+          P_.btn("Inserir na folha", "text", () => { Areas.placing = "table"; toast("Clique na folha onde o quadro deve ficar."); setCursor("copy"); }, "grow", { disabled: S.empty }),
+        ]),
+        !S.empty ? el("button", { class: "link", text: "Limpar a lista", onclick: async () => { if (await confirmDialog("Limpar o levantamento?", "A lista desta aba fica vazia. As linhas já desenhadas na folha continuam lá.", "Limpar")) { st.items = []; st.n = {}; areasChanged(); } } }) : null,
+        S.multi ? P_.hint("O levantamento inclui mais de uma folha.") : null,
       ]),
     ];
   },
@@ -6069,12 +6695,13 @@ Tools.areas = {
       if (Areas.cal.a && Areas.cal.page === i) ovSet(i, "tool", `<line class="m-draw" x1="${Areas.cal.a[0]}" y1="${Areas.cal.a[1]}" x2="${at.x}" y2="${at.y}"/>`);
       return;
     }
-    if (Areas.mode === "measure") {
+    if (Areas.mode === "area" || Areas.mode === "dist" || Areas.mode === "path") {
       setCursor("cross");
       const d = Areas.draft;
       if (d && d.page === i) { d.cur = areasSnap(d, [at.x, at.y], e.shiftKey); areasDrawDraft(); }
       return;
     }
+    if (Areas.mode === "count") { setCursor("cross"); return; }
     ovClear("hover");
     const lb = areaLabelAt(i, at.x, at.y);
     if (lb) {
@@ -6084,38 +6711,52 @@ Tools.areas = {
   },
   down(e, at) {
     if (!at.inside) return null;
-    const i = at.page;
+    const i = at.page, x0 = at.x, y0 = at.y;
     return {
+      move(ev) {
+        // distância também pode ser arrastada
+        if (Areas.mode !== "dist" || Areas.placing || Areas.cal) return;
+        const p = ptOn(i, ev);
+        Areas.draft = { page: i, pts: [[x0, y0]], cur: areasSnap({ pts: [[x0, y0]] }, p, ev.shiftKey), drag: true };
+        areasDrawDraft();
+      },
       up: (ev, moved) => {
+        if (moved && Areas.mode === "dist" && Areas.draft && Areas.draft.drag) {
+          const d = Areas.draft; Areas.draft = null; ovClear("tool");
+          if (Math.hypot(d.cur[0] - x0, d.cur[1] - y0) > 2) areasAddDist(i, [[x0, y0], d.cur]);
+          return;
+        }
         if (moved) return;
-        if (Areas.placing) { areasPlace(i, at.x, at.y); return; }
+        if (Areas.placing === "table") { areasPlace(i, at.x, at.y); return; }
+        if (Areas.placing === "legend") { areasPlaceLegend(i, at.x, at.y); return; }
         if (Areas.cal) {
           if (!Areas.cal.a || Areas.cal.page !== i) { Areas.cal = { page: i, a: [at.x, at.y], b: null }; return; }
           areasCalDone(i, Areas.cal.a, [at.x, at.y]);
           return;
         }
-        if (Areas.mode === "measure") { areasClick(i, [at.x, at.y], ev.shiftKey); return; }
+        if (Areas.mode === "area" || Areas.mode === "dist" || Areas.mode === "path") { areasClick(i, [at.x, at.y], ev.shiftKey); return; }
+        if (Areas.mode === "count") { areasCountClick(i, [at.x, at.y]); return; }
         const lb = areaLabelAt(i, at.x, at.y);
         if (lb) areasToggleLabel(i, lb);
-        else if (areaLabels(i) && !areaLabels(i).length) toast("Não há áreas escritas nesta folha para ler. Dá para medir clicando nos cantos do ambiente.", { kind: "warn", action: { label: "Medir agora", fn: () => areasSetMode("measure") } });
-        else toast("Não achei uma área escrita perto desse ponto. Clique em cima do número da área, ou meça clicando nos cantos.", { action: { label: "Medir agora", fn: () => areasSetMode("measure") } });
+        else if (areaLabels(i) && !areaLabels(i).length) toast("Não há áreas escritas nesta folha para ler. Dá para medir clicando nos cantos do ambiente.", { kind: "warn", action: { label: "Medir agora", fn: () => areasSetMode("area") } });
+        else toast("Não achei uma área escrita perto desse ponto. Clique em cima do número da área, ou meça clicando nos cantos.", { action: { label: "Medir agora", fn: () => areasSetMode("area") } });
       },
     };
   },
-  dblclick() { if (Areas.mode === "measure" && Areas.draft) areasFinish(); },
+  dblclick() { if (Areas.draft && (Areas.mode === "area" || Areas.mode === "path")) areasFinish(); },
   keydown(e) {
-    if (Areas.mode !== "measure" || !Areas.draft) return false;
+    if (!Areas.draft) return false;
     if (e.key === "Enter") { areasFinish(); return true; }
     if (e.key === "Backspace") { Areas.draft.pts.pop(); if (!Areas.draft.pts.length) Areas.draft = null; areasDrawDraft(); return true; }
     return false;
   },
   escape() {
-    if (Areas.draft || Areas.cal || Areas.placing) { Areas.draft = null; Areas.cal = null; Areas.placing = false; ovClear("tool"); renderPanel(); return true; }
+    if (Areas.draft || Areas.cal || Areas.placing) { Areas.draft = null; Areas.cal = null; Areas.placing = null; ovClear("tool"); renderPanel(); return true; }
     return false;
   },
 };
 
-/** Shift: lado reto (horizontal ou vertical) a partir do último ponto. */
+/** Shift: trecho reto (horizontal ou vertical) a partir do último ponto. */
 function areasSnap(d, p, shift) {
   const last = d.pts[d.pts.length - 1];
   if (!shift || !last) return p;
@@ -6123,37 +6764,45 @@ function areasSnap(d, p, shift) {
 }
 function areasClick(i, p, shift) {
   let d = Areas.draft;
-  if (!d || d.page !== i) { d = Areas.draft = { page: i, pts: [], cur: p }; }
+  if (!d || d.page !== i || d.drag) { d = Areas.draft = { page: i, pts: [], cur: p }; }
   p = areasSnap(d, p, shift);
-  // clicar perto do primeiro ponto fecha
-  if (d.pts.length >= 3 && Math.hypot(p[0] - d.pts[0][0], p[1] - d.pts[0][1]) < 8 / View.S()) { areasFinish(); return; }
+  if (Areas.mode === "area" && d.pts.length >= 3 && Math.hypot(p[0] - d.pts[0][0], p[1] - d.pts[0][1]) < 8 / View.S()) { areasFinish(); return; }
   const last = d.pts[d.pts.length - 1];
   if (last && Math.hypot(p[0] - last[0], p[1] - last[1]) < 0.5) return;          // clique repetido (duplo clique)
   d.pts.push(p); d.cur = p;
+  if (Areas.mode === "dist" && d.pts.length === 2) { areasFinish(); return; }
   areasDrawDraft();
 }
 function areasFinish() {
   const d = Areas.draft;
   Areas.draft = null;
   ovClear("tool");
-  if (!d || d.pts.length < 3) { if (d) toast("Marque pelo menos 3 cantos."); return; }
-  areasAddMeasure(d.page, d.pts);
+  if (!d) return;
+  if (Areas.mode === "area") { if (d.pts.length < 3) { toast("Marque pelo menos 3 cantos."); return; } areasAddArea(d.page, d.pts); }
+  else if (Areas.mode === "dist") { if (d.pts.length === 2) areasAddDist(d.page, d.pts); }
+  else if (Areas.mode === "path") { if (d.pts.length < 2) { toast("Marque pelo menos 2 pontos."); return; } areasAddPath(d.page, d.pts); }
 }
 function areasDrawDraft() {
   const d = Areas.draft;
   ovClear("tool");
   if (!d) return;
   const pts = d.pts.concat(d.cur ? [d.cur] : []);
-  let html = `<polygon class="m-draw fill" points="${pts.map((p) => p.join(",")).join(" ")}"/>`;
-  const r = 4 / View.S();
-  for (const p of d.pts) html += `<circle class="m-vtx" cx="${p[0]}" cy="${p[1]}" r="${r}"/>`;
+  const isArea = Areas.mode === "area", S = 1 / View.S();
+  const col = Areas.mode === "path" ? rgbHex(sysOf(Areas.sys).c) : null;
+  let html = isArea ? `<polygon class="m-draw fill${Areas.sub ? " sub" : ""}" points="${pts.map((p) => p.join(",")).join(" ")}"/>`
+    : `<polyline class="m-draw" ${col ? `style="stroke:${col};stroke-dasharray:none"` : ""} points="${pts.map((p) => p.join(",")).join(" ")}"/>`;
+  for (const p of d.pts) html += `<circle class="m-vtx" cx="${p[0]}" cy="${p[1]}" r="${4 * S}"/>`;
   const mpp = areaMpp(d.page);
   if (mpp && pts.length >= 2) {
-    const c = polyCentroid(pts), fs = 11 / View.S();
-    const a = pts.length >= 3 ? fmtArea(polyArea(pts) * mpp * mpp) + " m²" : "";
-    const last = d.pts[d.pts.length - 1], seg = last && d.cur ? fmtLen(Math.hypot(d.cur[0] - last[0], d.cur[1] - last[1]) * mpp) + " m" : "";
-    if (a) html += `<text class="m-area-t" x="${c[0]}" y="${c[1]}" font-size="${fs}" text-anchor="middle">${a}</text>`;
-    if (seg && d.cur) html += `<text class="m-area-t seg" x="${d.cur[0] + 8 / View.S()}" y="${d.cur[1] - 8 / View.S()}" font-size="${fs}">${seg}</text>`;
+    const fs = 11 * S, last = d.pts[d.pts.length - 1];
+    const seg = last && d.cur ? Math.hypot(d.cur[0] - last[0], d.cur[1] - last[1]) * mpp : 0;
+    let t = fmtLen(seg) + " m";
+    if (Areas.mode === "path" && pts.length > 2) t = fmtLen(seg) + " m · total " + fmtLen(polyLen(pts) * mpp) + " m";
+    if (d.cur) html += `<text class="m-area-t seg" x="${d.cur[0] + 8 * S}" y="${d.cur[1] - 8 * S}" font-size="${fs}">${t}</text>`;
+    if (isArea && pts.length >= 3) {
+      const c = polyCentroid(pts);
+      html += `<text class="m-area-t" x="${c[0]}" y="${c[1]}" font-size="${fs}" text-anchor="middle">${fmtArea(polyArea(pts) * mpp * mpp)} m²</text>`;
+    }
   }
   ovSet(d.page, "tool", html);
 }
@@ -6162,9 +6811,553 @@ bus.on("page:show", (i) => { if (Tool === Tools.areas) areasDraw(i); });
 bus.on("words:loaded", (i) => { if (Tool === Tools.areas) { areasDraw(i); if (i === View.page) renderPanel(); } });
 bus.on("view:page", () => { if (Tool === Tools.areas) renderPanel(); });
 bus.on("view:zoom", () => { if (Tool === Tools.areas) { areasDrawAll(); areasDrawDraft(); } });
-bus.on("doc:open", () => { Areas.draft = null; Areas.cal = null; Areas.placing = false; if (Tool === Tools.areas) { areasDrawAll(); renderPanel(); } });
-bus.on("doc:struct", () => { const s = Areas.byDoc.get(Tabs.active); if (s) { s.items = []; s.measures = 0; } });
+bus.on("doc:open", () => { Areas.draft = null; Areas.cal = null; Areas.placing = null; if (Tool === Tools.areas) { areasDrawAll(); renderPanel(); } });
+bus.on("doc:struct", () => { const s = Areas.byDoc.get(Tabs.active); if (s) { s.items = []; s.n = {}; } });
 bus.on("doc:close", () => { for (const id of [...Areas.byDoc.keys()]) if (!Tabs.list.some((t) => t.id === id)) Areas.byDoc.delete(id); });
+
+
+// ===== 65_survey_export.js =====
+/*
+ * Saídas do levantamento: planilha do Excel (.xlsx) e relatório para imprimir/salvar em PDF,
+ * no padrão Equiper, com as folhas marcadas.
+ */
+
+const XLSX_TYPES = [{ description: "Planilha do Excel", accept: { "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": [".xlsx"] } }];
+const xmlEsc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+
+function surveyMeta() {
+  const i = View.page;
+  return {
+    doc: Doc.name,
+    date: new Date().toLocaleDateString("pt-BR"),
+    scale: areaScaleLabel(i) || "sem escala",
+  };
+}
+
+/** Planilha .xlsx mínima (uma aba), com números de verdade e duas casas decimais. */
+async function surveyXlsxBytes() {
+  const T = surveyTables(), m = surveyMeta();
+  const col = (n) => String.fromCharCode(65 + n);
+  let r = 0;
+  const rows = [];
+  const row = (cells) => {
+    r++;
+    rows.push(`<row r="${r}">` + cells.map((c, n) => {
+      if (c == null || c === "") return "";
+      const ref = col(n) + r, v = c.v !== undefined ? c.v : c, s = c.s || 0;
+      if (typeof v === "number") return `<c r="${ref}" s="${s || (Number.isInteger(v) ? 6 : 2)}"><v>${Math.round(v * 1e4) / 1e4}</v></c>`;
+      if (v === "") return "";
+      return `<c r="${ref}" t="inlineStr" s="${s}"><is><t xml:space="preserve">${xmlEsc(v)}</t></is></c>`;
+    }).join("") + "</row>");
+  };
+  row([{ v: "Levantamento — " + m.doc, s: 4 }]);
+  row([{ v: `Data: ${m.date}  ·  Escala: ${m.scale}`, s: 0 }]);
+  for (const t of T) {
+    row([]);
+    row([{ v: t.title, s: 1 }]);
+    row(t.head.map((h) => ({ v: h, s: 5 })));
+    for (const rr of t.rows) row(rr);
+    if (t.total) row(t.total.map((v) => (typeof v === "number" ? { v, s: 3 } : { v, s: 1 })));
+  }
+  const sheet = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><cols><col min="1" max="1" width="38" customWidth="1"/><col min="2" max="6" width="17" customWidth="1"/></cols><sheetData>${rows.join("")}</sheetData></worksheet>`;
+  const styles = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+<fonts count="4"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="14"/><color rgb="FFD71A1F"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font></fonts>
+<fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF2B2B2B"/><bgColor indexed="64"/></patternFill></fill></fills>
+<borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders>
+<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>
+<cellXfs count="7"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="4" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="4" fontId="1" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1"/><xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="0" fontId="3" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/><xf numFmtId="1" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs>
+<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>
+</styleSheet>`;
+  const enc = (s) => new TextEncoder().encode(s);
+  const files = [
+    { name: "[Content_Types].xml", data: enc(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>`) },
+    { name: "_rels/.rels", data: enc(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`) },
+    { name: "xl/workbook.xml", data: enc(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Levantamento" sheetId="1" r:id="rId1"/></sheets></workbook>`) },
+    { name: "xl/_rels/workbook.xml.rels", data: enc(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`) },
+    { name: "xl/worksheets/sheet1.xml", data: enc(sheet) },
+    { name: "xl/styles.xml", data: enc(styles) },
+  ];
+  return zipWrite(files);
+}
+
+async function surveyXlsx() {
+  let bytes;
+  try { bytes = await surveyXlsxBytes(); } catch (e) { toast("Não foi possível montar a planilha: " + e.message, { kind: "warn" }); return; }
+  const h = await saveBytesAs(bytes, "Levantamento_" + baseName() + ".xlsx", XLSX_TYPES);
+  if (h) { toast("Planilha salva: " + h.name); logAction("Levantamento salvo em " + h.name); }
+}
+
+// ------------------------------------------------------------------ relatório
+
+/** Imagem da folha com as marcações do levantamento (JPEG em data URL). */
+async function surveyPageImage(i) {
+  const pg = Doc.pages[i];
+  let k = 2000 / Math.max(pg.w, pg.h);
+  if (pg.w * pg.h * k * k > 5e6) k = Math.sqrt(5e6 / (pg.w * pg.h));
+  const r = await Engine.call("renderRegion", { page: i, k, x: 0, y: 0, w: pg.w * k, h: pg.h * k, annots: true });
+  const cv = document.createElement("canvas");
+  cv.width = r.w; cv.height = r.h;
+  const g = cv.getContext("2d");
+  g.putImageData(new ImageData(r.pixels, r.w, r.h), 0, 0);
+  g.save(); g.scale(k, k);
+  const u = 1 / k, items = areasState().items, catN = {};
+  const font = (px, bold) => { g.font = `${bold ? "700 " : ""}${px * u}px Arial, Helvetica, sans-serif`; };
+  const tag = (x, y, t, color) => {
+    font(15, true); g.textAlign = "center"; g.textBaseline = "middle";
+    g.lineWidth = 4 * u; g.strokeStyle = "#fff"; g.lineJoin = "round"; g.strokeText(t, x, y);
+    g.fillStyle = color; g.fillText(t, x, y);
+  };
+  const poly = (pts, close) => { g.beginPath(); pts.forEach((p, n) => (n ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]))); if (close) g.closePath(); };
+  for (const it of items) {
+    if (it.kind === "tcount") { g.fillStyle = "rgba(255,200,0,.45)"; for (const h of it.hits) if (h.page === i) g.fillRect(h.rect[0], h.rect[1], h.rect[2] - h.rect[0], h.rect[3] - h.rect[1]); continue; }
+    if (it.page !== i) continue;
+    if (it.kind === "read") {
+      g.fillStyle = "rgba(18,161,80,.25)"; g.strokeStyle = "#0c7a3c"; g.lineWidth = 2 * u;
+      g.fillRect(it.rect[0], it.rect[1], it.rect[2] - it.rect[0], it.rect[3] - it.rect[1]); g.strokeRect(it.rect[0], it.rect[1], it.rect[2] - it.rect[0], it.rect[3] - it.rect[1]);
+    } else if (it.kind === "area") {
+      poly(it.pts, true);
+      g.fillStyle = it.sub ? "rgba(215,26,31,.18)" : "rgba(18,161,80,.18)"; g.fill();
+      g.strokeStyle = it.sub ? "#d71a1f" : "#0c7a3c"; g.lineWidth = 2.5 * u; g.stroke();
+      const c = polyCentroid(it.pts);
+      tag(c[0], c[1], (it.sub ? "− " : "") + fmtArea(it.value) + " m²", it.sub ? "#b0141a" : "#0a5f2f");
+    } else if (it.kind === "dist") {
+      poly(it.pts); g.strokeStyle = "#1f5fd1"; g.lineWidth = 2.5 * u; g.stroke();
+      const [a, b] = it.pts; tag((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, fmtLen(it.value) + " m", "#1f5fd1");
+    } else if (it.kind === "path") {
+      const col = rgbHex(sysOf(it.sys).c);
+      poly(it.pts); g.strokeStyle = col; g.lineWidth = 3 * u; g.stroke();
+      const last = it.pts[it.pts.length - 1]; tag(last[0] + 14 * u, last[1] - 12 * u, fmtLen(it.value) + " m", col);
+    } else if (it.kind === "pt") {
+      catN[it.cat] = (catN[it.cat] || 0) + 1;
+      g.beginPath(); g.arc(it.p[0], it.p[1], 9 * u, 0, Math.PI * 2); g.fillStyle = rgbHex(catOf(it.cat).c); g.fill();
+      g.lineWidth = 2 * u; g.strokeStyle = "#fff"; g.stroke();
+      font(11, true); g.fillStyle = "#fff"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(String(catN[it.cat]), it.p[0], it.p[1] + 0.5 * u);
+    }
+  }
+  g.restore();
+  return { src: cv.toDataURL("image/jpeg", 0.86), landscape: pg.w > pg.h };
+}
+
+async function surveyReportHtml() {
+  const T = surveyTables(), m = surveyMeta(), S = surveySummary();
+  const pages = [...new Set(S.st.items.flatMap((it) => (it.kind === "tcount" ? it.hits.map((h) => h.page) : [it.page])))].filter((p) => p != null).sort((a, b) => a - b);
+  const imgs = [];
+  for (const p of pages.slice(0, 12)) imgs.push({ page: p, ...(await surveyPageImage(p)) });
+  const logo = new URL("brand/logo.jpg", location.href).href;
+  const cell = (v) => `<td class="${typeof v === "number" ? "n" : ""}">${xmlEsc(cellTxt(v))}</td>`;
+  const tables = T.map((t) => `
+    <section><h2><span>${xmlEsc(t.title)}</span></h2>
+    <table><thead><tr>${t.head.map((h, n) => `<th class="${n ? "n" : ""}">${xmlEsc(h)}</th>`).join("")}</tr></thead>
+    <tbody>${t.rows.map((r) => `<tr>${r.map(cell).join("")}</tr>`).join("")}</tbody>
+    ${t.total ? `<tfoot><tr>${t.total.map(cell).join("")}</tr></tfoot>` : ""}</table></section>`).join("");
+  const cards = [];
+  if (S.areas.length) cards.push(["Área total", fmtArea(S.areaTotal) + " m²", true]);
+  if (S.volRows.length) cards.push(["Volume", fmt2(S.volTotal) + " m³"]);
+  for (const g of S.bySys) cards.push([g.sys.label, fmtLen(S.st.extra ? g.withExtra : g.len) + " m"]);
+  for (const g of S.byCat.slice(0, 4)) cards.push([g.cat.name, String(g.n)]);
+  return `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Levantamento - ${xmlEsc(m.doc.replace(/\.pdf$/i, ""))}</title>
+<style>
+@page { size: A4; margin: 12mm 12mm 18mm; }
+* { box-sizing: border-box; }
+body { margin: 0; font: 10pt/1.35 Helvetica, Arial, sans-serif; color: #1d1d1d; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+header { display: flex; align-items: center; gap: 16px; padding-bottom: 8px; border-bottom: 2.5px solid #d71a1f; }
+header img { height: 34px; }
+header .t { flex: 1; text-align: center; }
+header h1 { margin: 0; font-size: 15pt; letter-spacing: .04em; }
+header p { margin: 2px 0 0; color: #555; }
+.meta { display: flex; gap: 0; margin: 10px 0 12px; border: 1px solid #ddd; }
+.meta div { flex: 1; padding: 6px 10px; border-left: 1px solid #ddd; }
+.meta div:first-child { border-left: 0; flex: 2; }
+.meta b { display: block; font-size: 7.5pt; color: #d71a1f; letter-spacing: .03em; }
+.cards { display: flex; gap: 6px; margin: 0 0 12px; flex-wrap: wrap; }
+.card { flex: 1; min-width: 110px; background: #2b2b2b; color: #fff; padding: 7px 10px; }
+.card.hi { background: #d71a1f; }
+.card small { display: block; font-size: 7.5pt; opacity: .85; }
+.card b { font-size: 12.5pt; }
+section { margin: 0 0 12px; break-inside: avoid; }
+h2 { margin: 0 0 4px; font-size: 9pt; }
+h2 span { display: inline-block; background: #d71a1f; color: #fff; padding: 2px 8px; }
+table { width: 100%; border-collapse: collapse; }
+th { background: #2b2b2b; color: #fff; font-weight: 700; text-align: left; padding: 4px 8px; font-size: 8.5pt; }
+td { padding: 3.5px 8px; border-bottom: 1px solid #e4e4e4; }
+tbody tr:nth-child(even) td { background: #f5f5f5; }
+.n { text-align: right; font-variant-numeric: tabular-nums; }
+tfoot td { font-weight: 700; background: #e9e9e9; border-top: 2px solid #d71a1f; }
+.sheet { break-before: page; }
+.sheet h3 { margin: 0 0 6px; font-size: 10pt; }
+.sheet img { width: 100%; border: 1px solid #ccc; }
+footer { position: fixed; bottom: 0; left: 0; right: 0; display: flex; justify-content: space-between; border-top: 1.5px solid #d71a1f; padding-top: 3px; font-size: 7.5pt; color: #555; }
+</style></head><body>
+<header><img src="${logo}" alt="Equiper"><div class="t"><h1>LEVANTAMENTO</h1><p>${xmlEsc(m.doc)}</p></div><div style="width:90px"></div></header>
+<div class="meta"><div><b>ARQUIVO</b>${xmlEsc(m.doc)}</div><div><b>DATA</b>${m.date}</div><div><b>ESCALA</b>${xmlEsc(m.scale)}</div></div>
+${cards.length ? `<div class="cards">${cards.map((c) => `<div class="card${c[2] ? " hi" : ""}"><small>${xmlEsc(c[0])}</small><b>${xmlEsc(c[1])}</b></div>`).join("")}</div>` : ""}
+${tables}
+${imgs.map((im) => `<div class="sheet"><h3>Folha ${im.page + 1}</h3><img src="${im.src}" alt="Folha ${im.page + 1}"></div>`).join("")}
+<footer><span>Equiper Engenharia</span><span>Levantamento gerado pelo Editor de PDF</span></footer>
+</body></html>`;
+}
+
+/** Abre o relatório para imprimir; no Windows, escolha "Salvar como PDF" (ou "Microsoft Print to PDF"). */
+async function surveyReport() {
+  busy("Montando o relatório…", null);
+  let html;
+  try { html = await surveyReportHtml(); }
+  catch (e) { busyDone(); toast("Não foi possível montar o relatório: " + e.message, { kind: "warn" }); return; }
+  busyDone();
+  const old = document.getElementById("printFrame");
+  if (old) old.remove();
+  const fr = el("iframe", { id: "printFrame", title: "Relatório", style: { position: "fixed", right: "0", bottom: "0", width: "0", height: "0", border: "0" } });
+  document.body.append(fr);
+  fr.srcdoc = html;
+  await new Promise((res) => fr.addEventListener("load", res, { once: true }));
+  const imgs = [...fr.contentDocument.images];
+  await Promise.all(imgs.map((im) => (im.complete ? null : new Promise((r) => { im.onload = im.onerror = r; }))));
+  toast("Na janela de impressão, escolha “Salvar como PDF” para guardar o relatório.", { ms: 7000 });
+  fr.contentWindow.focus();
+  fr.contentWindow.print();
+  logAction("Relatório do levantamento aberto para imprimir");
+}
+
+
+// ===== 66_layers.js =====
+/*
+ * Camadas das marcações: cada objeto do editor fica numa camada (Geral, Hidráulica, Elétrica…).
+ * Dá para esconder uma camada na tela e, ao salvar, deixar de fora o que está escondido
+ * (por exemplo, mandar ao cliente só a parte de hidráulica).
+ */
+
+const DEFAULT_LAYERS = ["Geral", "Hidráulica", "Esgoto e pluvial", "Gás", "Elétrica", "Piscina", "Sauna", "Revisões"];
+const Layers = { hidden: new Set(), cur: prefs.get("layerCur", "Geral") };
+
+const layerOf = (d) => (d && d.ours ? ((d.props && d.props.layer) || "Geral") : null);
+function layerHidden(d) { const l = layerOf(d); return !!l && Layers.hidden.has(l); }
+function layerNames(extra) {
+  const set = new Set(DEFAULT_LAYERS.concat(prefs.get("layersCustom", [])));
+  for (const st of PV) if (st && st.objList) for (const o of st.objList) { const l = layerOf(o); if (l) set.add(l); }
+  for (const l of extra || []) set.add(l);
+  return [...set];
+}
+
+/** Mostra/esconde na tela os objetos conforme as camadas. */
+function layersApply() {
+  for (const st of PV) {
+    if (!st || !st.near) continue;
+    for (const o of st.objs.values()) o.canvas.hidden = layerHidden(o.d);
+  }
+  if (Sel) { const o = selObj(); if (o && layerHidden(o)) select(null); }
+  layersChip();
+}
+bus.on("objects:loaded", (i) => { const st = PV[i]; if (st && Layers.hidden.size) for (const o of st.objs.values()) o.canvas.hidden = layerHidden(o.d); });
+
+function layersChip() {
+  const b = $("lgLayers");
+  if (!b) return;
+  b.hidden = !Doc.open;
+  $("lgLayersN").textContent = Layers.hidden.size ? `${Layers.cur} · ${Layers.hidden.size} oculta${Layers.hidden.size > 1 ? "s" : ""}` : Layers.cur;
+  b.classList.toggle("warn", Layers.hidden.size > 0);
+}
+
+/** Conta os objetos do editor por camada, em todas as folhas. */
+async function layersCount() {
+  const count = new Map();
+  for (let i = 0; i < Doc.count; i++) {
+    let list = PV[i] && PV[i].near && Doc.rev[i] === PV[i].baseRev ? PV[i].objList : null;
+    if (!list) { try { list = await Engine.call("objects", i); } catch (e) { list = []; } }
+    for (const o of list) { const l = layerOf(o); if (l) count.set(l, (count.get(l) || 0) + 1); }
+  }
+  return count;
+}
+
+async function layersDialog() {
+  const count = await run(layersCount);
+  if (!count) return;
+  const body = el("div", { class: "help layers" });
+  const build = () => {
+    body.textContent = "";
+    const names = layerNames([...count.keys()]);
+    body.append(
+      el("p", { class: "hint", text: "Desmarque o olho para esconder uma camada. Ao salvar com camadas escondidas, o editor pergunta se elas ficam de fora do arquivo." }),
+      el("div", { class: "layer-list" }, names.map((n) => {
+        const eye = el("input", { type: "checkbox", title: "Mostrar" });
+        eye.checked = !Layers.hidden.has(n);
+        eye.addEventListener("change", () => { if (eye.checked) Layers.hidden.delete(n); else Layers.hidden.add(n); layersApply(); });
+        const cur = el("input", { type: "radio", name: "layerCur", title: "Novas marcações entram nesta camada" });
+        cur.checked = Layers.cur === n;
+        cur.addEventListener("change", () => { Layers.cur = n; prefs.set("layerCur", n); layersChip(); });
+        return el("div", { class: "layer-row" }, [
+          el("label", { class: "lay-eye" }, [eye, el("span", { text: n })]),
+          el("span", { class: "lay-n", text: count.get(n) ? String(count.get(n)) : "" }),
+          el("label", { class: "lay-cur" }, [cur, el("span", { text: "atual" })]),
+        ]);
+      })),
+      el("div", { class: "row" }, [
+        P_.btn("Nova camada", "plus", async () => {
+          const t = await promptText({ title: "Nova camada", label: "Nome", value: "", okLabel: "Criar", text: "Ex.: Ar-condicionado, Cliente" });
+          if (!t || !t.trim()) return;
+          const list = prefs.get("layersCustom", []);
+          if (!list.includes(t.trim())) { list.push(t.trim()); prefs.set("layersCustom", list); }
+          Layers.cur = t.trim(); prefs.set("layerCur", Layers.cur); layersChip(); build();
+        }),
+        P_.btn("Mostrar todas", "check", () => { Layers.hidden.clear(); layersApply(); build(); }),
+      ]),
+      el("p", { class: "hint", html: "A camada <b>atual</b> recebe as próximas marcações (textos, desenhos, setas…). Trajetos de rede, equipamentos e revisões vão sozinhos para a camada do sistema. Para trocar a camada de uma marcação, clique nela com o botão direito." }),
+    );
+  };
+  build();
+  await dialog({ title: "Camadas", body, actions: [{ label: "Fechar", value: null, kind: "primary" }] });
+}
+
+async function layerMove(i, o) {
+  const names = layerNames();
+  const body = el("div", { class: "help" }, [el("p", { text: "Mover esta marcação para a camada:" })]);
+  const v = await dialog({
+    title: "Camada", body,
+    actions: [{ label: "Cancelar", value: null }],
+    onMount: (b, done) => {
+      b.append(el("div", { class: "lay-pick" }, names.map((n) => el("button", { class: "btn" + (layerOf(o) === n ? " primary" : ""), text: n, onclick: () => done(n) }))));
+    },
+  });
+  if (!v || v === layerOf(o)) return;
+  const r = await run(() => Engine.call("updateObject", i, o.id, { layer: v === "Geral" ? "" : v }));
+  if (!r) return;
+  await pagesChanged([i]);
+  logAction(`Marcação movida para a camada ${v}`);
+  if (Layers.hidden.has(v)) toast(`A camada ${v} está escondida: a marcação sumiu da tela.`);
+}
+
+/** Antes de salvar: se há camadas escondidas com marcações, pergunta se ficam de fora. Devolve a lista ou null (cancelado). */
+async function layersForSave() {
+  if (!Layers.hidden.size) return [];
+  const count = await layersCount();
+  const hid = [...Layers.hidden].filter((l) => count.get(l));
+  if (!hid.length) return [];
+  const n = hid.reduce((a, l) => a + count.get(l), 0);
+  const v = await dialog({
+    title: "Camadas escondidas",
+    body: el("div", { class: "help" }, [
+      el("p", { html: `Estão escondidas: <b>${hid.map(escapeHtml).join(", ")}</b> (${n} ${n === 1 ? "marcação" : "marcações"}).` }),
+      el("p", { text: "Salvar o arquivo sem elas (bom para mandar só uma parte ao cliente) ou com tudo?" }),
+    ]),
+    actions: [{ label: "Cancelar", value: null }, { label: "Salvar com tudo", value: "all" }, { label: "Salvar sem as escondidas", value: "drop", kind: "primary" }],
+  });
+  if (!v) return null;
+  return v === "drop" ? hid : [];
+}
+
+bus.on("doc:open", layersChip);
+bus.on("doc:close", layersChip);
+
+
+// ===== 67_compare.js =====
+/*
+ * Comparar duas versões de uma planta: sobrepõe a versão nova na antiga e gera um PDF novo (numa aba)
+ * em que o que saiu fica vermelho, o que entrou fica verde e o que não mudou fica cinza.
+ * O editor tenta alinhar sozinho as duas folhas (quando uma veio deslocada).
+ */
+
+const Cmp = { oldId: null, newId: null, all: false, align: prefs.get("cmpAlign", true) };
+
+function cmpTabs() {
+  return Tabs.list.map((t) => ({ id: t.id, name: t.id === Tabs.active ? Doc.name : t.state.name, pages: t.id === Tabs.active ? Doc.pages : t.state.pages }));
+}
+
+/** Folha em tons de "escuro" (0 = branco, 255 = preto), no tamanho em pixels pedido. */
+async function cmpDark(tabId, page, k, pg) {
+  const r = await Engine.callOn(tabId, "renderRegion", { page, k, x: 0, y: 0, w: pg.w * k, h: pg.h * k });
+  const px = r.pixels, n = r.w * r.h, d = new Uint8Array(n);
+  for (let j = 0, q = 0; j < n; j++, q += 4) d[j] = 255 - ((px[q] * 77 + px[q + 1] * 151 + px[q + 2] * 28) >> 8);
+  return { d, w: r.w, h: r.h };
+}
+
+/** Reduz pegando o mais escuro de cada bloco (assim linhas finas não somem). */
+function cmpShrink(img, f) {
+  const w = Math.max(1, Math.floor(img.w / f)), h = Math.max(1, Math.floor(img.h / f)), out = new Uint8Array(w * h);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    let m = 0;
+    for (let yy = y * f; yy < y * f + f; yy++) { const row = yy * img.w; for (let xx = x * f; xx < x * f + f; xx++) { const v = img.d[row + xx]; if (v > m) m = v; } }
+    out[y * w + x] = m;
+  }
+  return { d: out, w, h };
+}
+function cmpScore(a, b, dx, dy) {
+  let s = 0;
+  const w = a.w, h = a.h;
+  for (let y = Math.max(0, -dy); y < Math.min(h, b.h - dy); y++) {
+    const ra = y * w, rb = (y + dy) * b.w;
+    for (let x = Math.max(0, -dx); x < Math.min(w, b.w - dx); x++) { const va = a.d[ra + x]; if (va > 60) { const vb = b.d[rb + x + dx]; if (vb > 60) s += va * vb; } }
+  }
+  return s;
+}
+/** Deslocamento (em pixels da imagem cheia) que melhor encaixa a antiga sobre a nova. */
+function cmpAlign(nw, od) {
+  const f1 = Math.max(1, Math.round(Math.max(nw.w, nw.h) / 260));
+  const a1 = cmpShrink(nw, f1), b1 = cmpShrink(od, f1), R = Math.round(Math.max(a1.w, a1.h) * 0.06);
+  const base = cmpScore(a1, b1, 0, 0);
+  let best = [0, 0], bs = base;
+  for (let dy = -R; dy <= R; dy++) for (let dx = -R; dx <= R; dx++) { const s = cmpScore(a1, b1, dx, dy); if (s > bs) { bs = s; best = [dx, dy]; } }
+  const f2 = Math.max(1, Math.round(Math.max(nw.w, nw.h) / 1000));
+  const a2 = cmpShrink(nw, f2), b2 = cmpShrink(od, f2), c = [Math.round(best[0] * f1 / f2), Math.round(best[1] * f1 / f2)], r2 = Math.ceil(f1 / f2) + 1;
+  let best2 = c, bs2 = -1;
+  for (let dy = c[1] - r2; dy <= c[1] + r2; dy++) for (let dx = c[0] - r2; dx <= c[0] + r2; dx++) { const s = cmpScore(a2, b2, dx, dy); if (s > bs2) { bs2 = s; best2 = [dx, dy]; } }
+  const base2 = cmpScore(a2, b2, 0, 0);
+  if (bs2 <= base2 * 1.03) return [0, 0];                       // não melhora de verdade: fica como está
+  return [best2[0] * f2, best2[1] * f2];
+}
+/** Engrossa 1 pixel (máximo 3×3), para não acusar diferença por meio pixel de deslocamento. */
+function cmpDilate(img) {
+  const { w, h, d } = img, t = new Uint8Array(w * h), o = new Uint8Array(w * h);
+  for (let y = 0; y < h; y++) { const r = y * w; for (let x = 0; x < w; x++) { let m = d[r + x]; if (x > 0 && d[r + x - 1] > m) m = d[r + x - 1]; if (x < w - 1 && d[r + x + 1] > m) m = d[r + x + 1]; t[r + x] = m; } }
+  for (let y = 0; y < h; y++) { const r = y * w; for (let x = 0; x < w; x++) { let m = t[r + x]; if (y > 0 && t[r - w + x] > m) m = t[r - w + x]; if (y < h - 1 && t[r + w + x] > m) m = t[r + w + x]; o[r + x] = m; } }
+  return { d: o, w, h };
+}
+
+/** Monta a imagem comparada de uma folha. Devolve JPEG (bytes), tamanho e quanto mudou. */
+async function cmpPage(newTab, newPage, oldTab, oldPage, pageW, pageH, oldPg) {
+  let k = 3600 / Math.max(pageW, pageH);
+  if (pageW * pageH * k * k > 11e6) k = Math.sqrt(11e6 / (pageW * pageH));
+  const nw = await cmpDark(newTab, newPage, k, { w: pageW, h: pageH }), od = await cmpDark(oldTab, oldPage, k, oldPg);
+  const [dx, dy] = Cmp.align ? cmpAlign(nw, od) : [0, 0];
+  const nwD = cmpDilate(nw), odD = cmpDilate(od);
+  const W = nw.w, H = nw.h, T = 70;
+  const cv = document.createElement("canvas");
+  cv.width = W; cv.height = H;
+  const g = cv.getContext("2d"), im = g.createImageData(W, H), out = im.data;
+  let added = 0, removed = 0;
+  for (let y = 0; y < H; y++) {
+    const oy = y + dy, inY = oy >= 0 && oy < od.h;
+    for (let x = 0; x < W; x++) {
+      const j = y * W + x, q = j * 4, ox = x + dx, inside = inY && ox >= 0 && ox < od.w, oj = oy * od.w + ox;
+      const dn = nw.d[j], dO = inside ? od.d[oj] : 0, dOd = inside ? odD.d[oj] : 0, dnd = nwD.d[j];
+      let R, G, B;
+      if (dn > T && dOd <= T) { const a = dn / 255; R = 255 - a * 255; G = 255 - a * 115; B = 255 - a * 200; added++; }          // entrou: verde
+      else if (dO > T && dnd <= T) { const a = dO / 255; R = 255 - a * 40; G = 255 - a * 225; B = 255 - a * 220; removed++; }    // saiu: vermelho
+      else { const v = 255 - Math.max(dn, dO) * 0.5; R = G = B = v; }                                                             // igual: cinza
+      out[q] = R; out[q + 1] = G; out[q + 2] = B; out[q + 3] = 255;
+    }
+  }
+  g.putImageData(im, 0, 0);
+  // legenda no canto
+  const fs = Math.max(14, Math.round(W / 95)), pad = fs * 0.7;
+  g.font = `600 ${fs}px Arial, Helvetica, sans-serif`;
+  const items = [["#d71a1f", "Saiu (só na antiga)"], ["#008c3c", "Entrou (só na nova)"], ["#9a9a9a", "Igual"]];
+  const tw = items.reduce((a, it) => a + g.measureText(it[1]).width + fs * 2.2, 0) + pad;
+  g.fillStyle = "rgba(255,255,255,.94)"; g.strokeStyle = "#333"; g.lineWidth = Math.max(1, fs / 12);
+  g.fillRect(pad, pad, tw, fs * 2); g.strokeRect(pad, pad, tw, fs * 2);
+  let x = pad * 2;
+  for (const [c, t] of items) { g.fillStyle = c; g.fillRect(x, pad + fs * 0.5, fs, fs); x += fs * 1.4; g.fillStyle = "#111"; g.fillText(t, x, pad + fs * 1.36); x += g.measureText(t).width + fs * 0.8; }
+  const blob = await new Promise((r) => cv.toBlob(r, "image/jpeg", 0.9));
+  return { jpeg: new Uint8Array(await blob.arrayBuffer()), w: W, h: H, added, removed, shift: [dx / k, dy / k] };
+}
+
+/** PDF simples com uma imagem JPEG por página. */
+function jpegPdf(pages) {
+  const enc = new TextEncoder(), parts = [], offs = [];
+  let len = 0;
+  const put = (x) => { const b = typeof x === "string" ? enc.encode(x) : x; parts.push(b); len += b.length; };
+  const obj = (n, body, stream) => {
+    offs[n] = len;
+    put(`${n} 0 obj\n${body}\n`);
+    if (stream) { put("stream\n"); put(stream); put("\nendstream\n"); }
+    put("endobj\n");
+  };
+  put("%PDF-1.4\n%\xE2\xE3\xCF\xD3\n");
+  const N = pages.length, kids = pages.map((_, k) => `${3 + k * 3} 0 R`).join(" ");
+  obj(1, "<< /Type /Catalog /Pages 2 0 R >>");
+  obj(2, `<< /Type /Pages /Kids [${kids}] /Count ${N} >>`);
+  pages.forEach((p, k) => {
+    const pn = 3 + k * 3, cn = pn + 1, inum = pn + 2, w = +p.pw.toFixed(3), h = +p.ph.toFixed(3);
+    const content = enc.encode(`q ${w} 0 0 ${h} 0 0 cm /Im0 Do Q`);
+    obj(pn, `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${w} ${h}] /Resources << /XObject << /Im0 ${inum} 0 R >> >> /Contents ${cn} 0 R >>`);
+    obj(cn, `<< /Length ${content.length} >>`, content);
+    obj(inum, `<< /Type /XObject /Subtype /Image /Width ${p.w} /Height ${p.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${p.jpeg.length} >>`, p.jpeg);
+  });
+  const total = 3 + N * 3, xref = len;
+  let x = `xref\n0 ${total}\n0000000000 65535 f \n`;
+  for (let n = 1; n < total; n++) x += String(offs[n]).padStart(10, "0") + " 00000 n \n";
+  put(x + `trailer\n<< /Size ${total} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`);
+  const out = new Uint8Array(len);
+  let o = 0;
+  for (const b of parts) { out.set(b, o); o += b.length; }
+  return out;
+}
+
+async function cmpRun() {
+  const tabs = cmpTabs(), nw = tabs.find((t) => t.id === Cmp.newId), od = tabs.find((t) => t.id === Cmp.oldId);
+  if (!nw || !od || nw.id === od.id) { toast("Escolha duas versões diferentes.", { kind: "warn" }); return; }
+  const pairs = [];
+  if (Cmp.all) { for (let i = 0; i < Math.min(nw.pages.length, od.pages.length); i++) pairs.push([i, i]); }
+  else pairs.push([clamp(Cmp.newPage || 0, 0, nw.pages.length - 1), clamp(Cmp.oldPage || 0, 0, od.pages.length - 1)]);
+  const out = [];
+  let added = 0, removed = 0, shifted = false;
+  try {
+    for (let k = 0; k < pairs.length; k++) {
+      busy(pairs.length > 1 ? `Comparando… folha ${k + 1} de ${pairs.length}` : "Comparando as duas versões…", pairs.length > 1 ? k / pairs.length : null);
+      await new Promise((r) => setTimeout(r, 30));
+      const [pn, po] = pairs[k], pg = nw.pages[pn];
+      const r = await cmpPage(nw.id, pn, od.id, po, pg.w, pg.h, od.pages[po]);
+      out.push({ jpeg: r.jpeg, w: r.w, h: r.h, pw: pg.w, ph: pg.h });
+      added += r.added; removed += r.removed;
+      if (Math.hypot(r.shift[0], r.shift[1]) > 0.5) shifted = true;
+    }
+  } catch (e) {
+    console.error(e);
+    busyDone();
+    toast("Não foi possível comparar: " + (e.message || e), { kind: "warn", ms: 8000 });
+    return;
+  }
+  busyDone();
+  const bytes = jpegPdf(out);
+  const name = `Comparação - ${nw.name.replace(/\.pdf$/i, "")} x ${od.name.replace(/\.pdf$/i, "")}.pdf`;
+  const ok = await openPdfBytes(bytes, name, null);
+  if (!ok) return;
+  logAction(`Comparação: ${nw.name} × ${od.name}`);
+  toast(!added && !removed ? "Não achei diferença entre as duas versões." : `Comparação pronta: em vermelho o que saiu, em verde o que entrou.${shifted ? " As folhas estavam deslocadas e foram alinhadas." : ""}`, { ms: 7000 });
+}
+
+Tools.compare = {
+  id: "compare", label: "Comparar versões", short: "Comparar", icon: "compare", cursor: "",
+  enter() {
+    const tabs = cmpTabs();
+    if (!tabs.some((t) => t.id === Cmp.newId)) Cmp.newId = Tabs.active;
+    if (!tabs.some((t) => t.id === Cmp.oldId) || Cmp.oldId === Cmp.newId) { const o = tabs.find((t) => t.id !== Cmp.newId); Cmp.oldId = o ? o.id : null; }
+    Cmp.newPage = View.page; Cmp.oldPage = View.page;
+  },
+  panel() {
+    const tabs = cmpTabs();
+    const sel = (val, on) => {
+      const s = el("select", { class: "field" }, tabs.map((t) => el("option", { value: String(t.id), text: t.name })));
+      s.value = String(val);
+      s.addEventListener("change", () => { on(+s.value); renderPanel(); });
+      return s;
+    };
+    const nw = tabs.find((t) => t.id === Cmp.newId), od = tabs.find((t) => t.id === Cmp.oldId);
+    const few = tabs.length < 2;
+    return [
+      P_.sec(null, [P_.hint("Sobrepõe duas versões da mesma planta e gera um PDF novo, numa aba: <b style='color:#d71a1f'>vermelho</b> é o que saiu, <b style='color:#008c3c'>verde</b> é o que entrou e cinza é o que ficou igual.")]),
+      few ? P_.sec(null, [el("p", { class: "hint warn", text: "Abra também a outra versão do arquivo (as duas ficam em abas)." }), P_.btn("Abrir a outra versão…", "open", pickAndOpen, "primary full")]) : null,
+      !few ? P_.sec("Versão nova", [sel(Cmp.newId, (v) => { Cmp.newId = v; }),
+        !Cmp.all && nw ? P_.num((Cmp.newPage || 0) + 1, { min: 1, max: nw.pages.length, label: "Folha da nova", unit: `folha (de ${nw.pages.length})`, onChange: (v) => { Cmp.newPage = v - 1; } }) : null]) : null,
+      !few ? P_.sec("Versão antiga", [sel(Cmp.oldId, (v) => { Cmp.oldId = v; }),
+        !Cmp.all && od ? P_.num((Cmp.oldPage || 0) + 1, { min: 1, max: od.pages.length, label: "Folha da antiga", unit: `folha (de ${od.pages.length})`, onChange: (v) => { Cmp.oldPage = v - 1; } }) : null]) : null,
+      !few ? P_.sec(null, [
+        P_.check("Comparar todas as folhas (1 com 1, 2 com 2…)", Cmp.all, (v) => { Cmp.all = v; renderPanel(); }),
+        P_.check("Alinhar sozinho se uma versão vier deslocada", Cmp.align, (v) => { Cmp.align = v; prefs.set("cmpAlign", v); }),
+        P_.btn("Comparar", "compare", cmpRun, "primary full", { disabled: Cmp.oldId == null || Cmp.oldId === Cmp.newId }),
+        P_.hint("Funciona melhor com PDFs exportados do mesmo projeto (mesmo tamanho de folha). Marcações feitas no editor não entram na comparação."),
+      ]) : null,
+    ];
+  },
+  hover(e, at) { setCursor(""); },
+  down(e, at) { return startPan(e); },
+};
+bus.on("doc:open", () => { if (Tool === Tools.compare) { Tools.compare.enter(); renderPanel(); } });
+bus.on("doc:close", () => { if (Tool === Tools.compare) { Tools.compare.enter(); renderPanel(); } });
 
 
 // ===== 68_zip.js =====
@@ -6293,6 +7486,75 @@ async function zipWrite(files) {
   end.setUint32(12, cdSize, true); end.setUint32(16, offset, true);
   return new Uint8Array(await new Blob([...parts, ...central, new Uint8Array(end.buffer)]).arrayBuffer());
 }
+
+
+// ===== 69_loupe.js =====
+/*
+ * Lupa: um círculo que acompanha o mouse e mostra a folha 4× maior, desenhada na hora com nitidez
+ * (bom para conferir uma cota ou um texto pequeno sem mudar o zoom). Tecla Z ou botão na barra de cima.
+ */
+
+const Loupe = { on: false, el: null, cv: null, busy: false, next: null, last: null, size: 260, mag: 4 };
+
+function loupeBuild() {
+  if (Loupe.el) return;
+  Loupe.cv = el("canvas");
+  Loupe.el = el("div", { id: "loupe", hidden: true }, [Loupe.cv, el("span", { class: "loupe-x" }), el("small", { text: "Lupa · Z desliga" })]);
+  document.body.append(Loupe.el);
+}
+
+function loupeToggle(force) {
+  loupeBuild();
+  Loupe.on = force != null ? force : !Loupe.on;
+  $("loupeBtn").classList.toggle("on", Loupe.on);
+  $("loupeBtn").setAttribute("aria-pressed", String(Loupe.on));
+  if (!Loupe.on) { Loupe.el.hidden = true; return; }
+  toast("Lupa ligada: passe o mouse sobre a folha. Z desliga.");
+  if (Loupe.last) loupeMove(Loupe.last);
+}
+
+function loupeMove(e) {
+  Loupe.last = { clientX: e.clientX, clientY: e.clientY };
+  if (!Loupe.on || !Doc.open) return;
+  const v = $("viewer").getBoundingClientRect();
+  if (e.clientX < v.left || e.clientX > v.right || e.clientY < v.top || e.clientY > v.bottom) { Loupe.el.hidden = true; return; }
+  const at = pageAt(e.clientX, e.clientY);
+  if (!at.inside) { Loupe.el.hidden = true; return; }
+  const sz = Loupe.size;
+  // fica acima e à direita do cursor, sem sair da tela
+  let left = e.clientX + 24, top = e.clientY - sz - 24;
+  if (left + sz > window.innerWidth - 8) left = e.clientX - sz - 24;
+  if (top < 8) top = e.clientY + 24;
+  Loupe.el.style.left = left + "px"; Loupe.el.style.top = top + "px";
+  Loupe.el.hidden = false;
+  loupeAsk(at);
+}
+
+function loupeAsk(at) {
+  Loupe.next = at;
+  if (Loupe.busy) return;
+  Loupe.busy = true;
+  requestAnimationFrame(async () => {
+    try {
+      while (Loupe.next) {
+        const a = Loupe.next;
+        Loupe.next = null;
+        const dpr = window.devicePixelRatio || 1, px = Math.round(Loupe.size * dpr), k = View.S() * Loupe.mag * dpr;
+        const r = await Engine.call("renderRegion", { page: a.page, k, x: a.x * k - px / 2, y: a.y * k - px / 2, w: px, h: px, annots: true });
+        if (!Loupe.on) break;
+        const cv = Loupe.cv;
+        if (cv.width !== r.w || cv.height !== r.h) { cv.width = r.w; cv.height = r.h; }
+        cv.getContext("2d").putImageData(new ImageData(r.pixels, r.w, r.h), 0, 0);
+      }
+    } catch (e) { /* fora da folha: ignora */ }
+    Loupe.busy = false;
+  });
+}
+
+document.addEventListener("pointermove", (e) => { if (Loupe.on) loupeMove(e); }, { passive: true });
+$("viewer").addEventListener("scroll", () => { if (Loupe.on && Loupe.last) loupeMove(Loupe.last); }, { passive: true });
+bus.on("view:zoom", () => { if (Loupe.on && Loupe.last) loupeMove(Loupe.last); });
+bus.on("doc:close", () => { if (!Doc.open && Loupe.on) loupeToggle(false); });
 
 
 // ===== 70_file.js =====
@@ -6500,9 +7762,11 @@ function editedName() { const b = baseName(), suf = cfgSuffix(); return (!suf ||
 
 async function buildOutput() {
   commitEditor();
+  const drop = await layersForSave();
+  if (drop === null) return null;
   busy("Preparando o PDF…", null);
   try {
-    return await Engine.call("exportDoc", { flatten: !SaveOpt.keepEditable, cleanMeta: SaveOpt.cleanMeta });
+    return await Engine.call("exportDoc", { flatten: !SaveOpt.keepEditable, cleanMeta: SaveOpt.cleanMeta, dropLayers: drop });
   } finally { busyDone(); }
 }
 
@@ -6527,11 +7791,11 @@ async function saveBytesAs(bytes, name, types) {
   const zip = types === ZIP_TYPES;
   if (FS.save) {
     let h = null;
-    try { h = await window.showSaveFilePicker({ suggestedName: name, types: types || PDF_TYPES, id: zip ? "eqp-salvar-zip" : "eqp-salvar" }); }
+    try { h = await window.showSaveFilePicker({ suggestedName: name, types: types || PDF_TYPES, id: zip ? "eqp-salvar-zip" : types && types !== PDF_TYPES ? "eqp-salvar-outro" : "eqp-salvar" }); }
     catch (e) { if (e && e.name === "AbortError") return null; h = null; }
     if (h) return (await writeHandle(h, bytes)) ? h : null;
   }
-  downloadBytes(bytes, name, zip ? "application/zip" : undefined);
+  downloadBytes(bytes, name, Object.keys((types || PDF_TYPES)[0].accept)[0]);
   return { name, download: true };
 }
 
@@ -6560,13 +7824,15 @@ async function saveZip() {
     if (!v) return false;
     if (v === "all") tabs = Tabs.list.slice();
   }
+  const drop = await layersForSave();
+  if (drop === null) return false;
   const files = [], used = new Set();
   let baked = 0, zip = null;
   try {
     for (let k = 0; k < tabs.length; k++) {
       const t = tabs[k], st = t.id === Tabs.active ? Doc : t.state;
       busy(tabs.length > 1 ? `Preparando o .zip… ${k + 1} de ${tabs.length}` : "Preparando o .zip…", tabs.length > 1 ? k / tabs.length : null);
-      const out = await Engine.callOn(t.id, "exportDoc", { flatten: !SaveOpt.keepEditable, cleanMeta: SaveOpt.cleanMeta });
+      const out = await Engine.callOn(t.id, "exportDoc", { flatten: !SaveOpt.keepEditable, cleanMeta: SaveOpt.cleanMeta, dropLayers: drop });
       baked += out.baked || 0;
       let base = st.name.replace(/\.pdf$/i, "");
       const suf = cfgSuffix(), zn = Cfg.get("zipNames");
@@ -6602,7 +7868,8 @@ async function saveZip() {
 function markSaved(name, out) {
   Doc.savedChangeId = Doc.changeId;
   updateChrome(); saveLabel();
-  const extra = out.baked && !SaveOpt.keepEditable ? ` (${out.baked} ${out.baked === 1 ? "objeto incorporado" : "objetos incorporados"} à folha)` : "";
+  let extra = out.baked && !SaveOpt.keepEditable ? ` (${out.baked} ${out.baked === 1 ? "objeto incorporado" : "objetos incorporados"} à folha)` : "";
+  if (out.dropped) extra += ` — sem ${out.dropped} ${out.dropped === 1 ? "marcação escondida" : "marcações escondidas"}`;
   logAction(`Salvo ${name}${extra}`);
   toast(`Salvo: ${name}`);
 }
@@ -7253,11 +8520,16 @@ const HELP = {
       li("Com <b>Selecionar</b>, mova, mude o tamanho pelos quadradinhos, troque a cor ou exclua. Duplo clique edita um texto."),
       li("Ao salvar, o que foi inserido passa a fazer parte da folha."),
     ]),
-    el("h3", { text: "Somar áreas de uma planta" }),
+    el("h3", { text: "Trabalhar sobre a planta" }),
     el("ul", null, [
-      li("Em <b>Áreas</b>, modo <b>Ler da planta</b>: clique em cada ambiente; o editor acha a área escrita (ex.: 40,57 m²) e o nome, e mostra o total. Clique de novo para tirar da soma."),
-      li("Modo <b>Medir</b>: clique nos cantos do ambiente (Shift deixa o lado reto). A escala é lida da folha (“ESC.: 1/50”), escolhida na lista ou calibrada clicando numa cota conhecida. Serve também quando as letras do PDF viraram desenho e não dá para ler."),
-      li("<b>Copiar</b> leva a lista com o total (cola no Excel ou no WhatsApp); <b>Inserir na folha</b> põe o quadro de áreas no PDF."),
+      li("<b>Medir</b> (tecla M) tem cinco modos. <b>Ler áreas</b>: clique em cada ambiente e o editor acha a área escrita (ex.: 40,57 m²), o nome e o pé-direito. <b>Área</b>: clique nos cantos; dá a área e o perímetro, e o <b>recorte</b> desconta pilar ou vazio. Com pé-direito, sai o volume. <b>Distância</b>: dois cliques, como uma régua. <b>Trajeto</b>: clique ao longo do tubo, eletroduto ou cabo; soma os trechos por sistema (água fria, quente, esgoto, pluvial, gás, elétrica, piscina), com acréscimo em %. Se quiser, a linha é desenhada na folha, na cor do sistema e com o comprimento escrito, e dá para inserir a legenda. <b>Contar</b>: clique em cada ponto de água, ralo ou tomada (dá para criar outros itens), ou conte quantas vezes um texto como “TUG” aparece nas folhas."),
+      li("A escala é lida da folha (“ESC.: 1/50”), escolhida na lista ou calibrada clicando numa cota conhecida. <kbd>Shift</kbd> deixa o trecho reto."),
+      li("O resultado sai em <b>Copiar</b> (cola no Excel), <b>Excel</b> (.xlsx), <b>Relatório PDF</b> no padrão Equiper, com as folhas marcadas (na janela de impressão, escolha “Salvar como PDF”), ou <b>Inserir na folha</b>."),
+      li("Em <b>Carimbos</b>, os <b>equipamentos</b> (bomba, filtro, boiler, pressurizador, quadro…) entram no tamanho real, na escala da folha, com a identificação numerada sozinha (B-01, B-02…)."),
+      li("Na <b>Nuvem</b>, marque “Numerar a nuvem” para pôr o triângulo com o número da revisão; depois, <b>Inserir tabela de revisões</b> monta a tabela com data e descrição."),
+      li("<b>Camadas</b> (na barra de baixo): cada marcação fica numa camada (Geral, Hidráulica, Elétrica…). Esconda uma camada para ver só o que interessa. Ao salvar com camadas escondidas, o editor pergunta se elas ficam de fora, o que é bom para mandar ao cliente só uma parte. O botão direito numa marcação troca a camada."),
+      li("<b>Comparar</b>: abra as duas versões da planta (em abas) e o editor gera um PDF novo, em vermelho o que saiu, em verde o que entrou e em cinza o que ficou igual. Se uma versão veio deslocada, ele alinha sozinho."),
+      li("<b>Lupa</b> (tecla <kbd>Z</kbd> ou o botão ao lado do zoom): mostra a folha 4× maior em volta do mouse, para conferir uma cota sem mudar o zoom."),
     ]),
     el("h3", { text: "Linhas em branco e folhas" }),
     el("ul", null, [
@@ -7277,6 +8549,7 @@ const HELP = {
       ["Folha anterior · seguinte", "<kbd>PgUp</kbd> · <kbd>PgDn</kbd> (<kbd>Home</kbd> e <kbd>End</kbd> vão ao começo e ao fim)"],
       ["Andar pela folha", "<kbd>Espaço</kbd> + arrastar, ou o botão do meio do mouse"],
       ["Copiar o texto selecionado", "<kbd>Ctrl</kbd>+<kbd>C</kbd>"],
+      ["Lupa liga/desliga", "<kbd>Z</kbd>"],
       ["Excluir · Duplicar · Empurrar", "<kbd>Delete</kbd> · <kbd>Ctrl</kbd>+<kbd>D</kbd> · setas (com <kbd>Shift</kbd>, 10×)"],
       ["Terminar um texto", "<kbd>Ctrl</kbd>+<kbd>Enter</kbd> ou clicar fora; <kbd>Esc</kbd> cancela"],
       ["Voltar para Selecionar", "<kbd>Esc</kbd>"],
@@ -7454,6 +8727,7 @@ function keysInit() {
       return;
     }
     if (Tool && Tool.keydown && Tool.keydown(e)) { e.preventDefault(); return; }
+    if (!ctrl && !e.altKey && lower === "z") { e.preventDefault(); loupeToggle(); return; }
     if (k === "PageDown") { e.preventDefault(); goToPage(View.page + 1); return; }
     if (k === "PageUp") { e.preventDefault(); goToPage(View.page - 1); return; }
     if (k === "Home" && !ctrl) { e.preventDefault(); goToPage(0); return; }
@@ -7509,6 +8783,8 @@ async function boot() {
   $("installBtn").addEventListener("click", pwaInstall);
   $("homeInstall").addEventListener("click", pwaInstall);
   $("lgLog").addEventListener("click", logDialog);
+  $("lgLayers").addEventListener("click", layersDialog);
+  $("loupeBtn").addEventListener("click", () => loupeToggle());
   $("thumbsClose").addEventListener("click", () => thumbsShow(false));
   $("thumbsOpen").addEventListener("click", () => thumbsShow(true));
   $("sideClose").addEventListener("click", () => sideShow(false));
@@ -7550,7 +8826,7 @@ bus.on("doc:open", () => {
 bus.on("doc:close", () => { setTool("select"); recentsRender(); });
 
 // gancho para os testes automáticos (só com ?teste no endereço)
-if (/[?&]teste\b/.test(location.search)) window.EQP = { openFile, openHandle, Cfg, cfgDialog, Areas, areasState, saveZip, zipReadPdfs, Win, Launch, Tabs, Doc, View, get PV() { return PV; }, setTool, Engine, Erase, Search, Words, Sel: () => Sel, selObj, saveAs, buildOutput, historyStep, eraseApply, eraseToggleWords, Thumbs, Lib, get Tool() { return Tool; } };
+if (/[?&]teste\b/.test(location.search)) window.EQP = { openFile, openHandle, Cfg, cfgDialog, Areas, areasState, Layers, layersApply, Rev, EQ, openPdfBytes, surveyXlsxBytes, surveyReportHtml, surveyTables, areasText, saveZip, zipReadPdfs, Win, Launch, Tabs, Doc, View, get PV() { return PV; }, setTool, Engine, Erase, Search, Words, Sel: () => Sel, selObj, saveAs, buildOutput, historyStep, eraseApply, eraseToggleWords, Thumbs, Lib, get Tool() { return Tool; } };
 
 boot();
 
