@@ -10,7 +10,9 @@ const STATIC = path.join(ROOT, "static");
 const DIST = path.join(ROOT, "dist");
 const MUPDF = path.join(ROOT, "node_modules", "mupdf");
 
-const VERSION = "2.0";
+const VERSION = "3.3";
+// carimbo da montagem (horário de Brasília): é por ele que o programa sabe que há versão nova
+const BUILD = new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 16).replace("T", " ");
 const MUPDF_VERSION = JSON.parse(fs.readFileSync(path.join(MUPDF, "package.json"), "utf8")).version;
 const read = (p) => fs.readFileSync(p, "utf8");
 const safeScript = (s) => s.replace(/<\/script/gi, "<\\/script");
@@ -33,8 +35,10 @@ put("/*__CSS__*/", css);
 put("__ENGINE__", safeScript(engine));
 put("/*__APP__*/", safeScript(app));
 put("__VERSION__", VERSION);
+put("__BUILD__", BUILD);
 put("__MUPDF_VERSION__", MUPDF_VERSION);
 fs.writeFileSync(path.join(DIST, "index.html"), html);
+fs.writeFileSync(path.join(DIST, "version.json"), JSON.stringify({ version: VERSION, build: BUILD, mupdf: MUPDF_VERSION }) + "\n");
 
 // 2) arquivos estáticos
 const copyDir = (from, to) => {

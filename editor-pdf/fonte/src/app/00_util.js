@@ -2,7 +2,27 @@
  * Utilidades da interface: DOM, ícones, diálogos, menus, avisos e armazenamento local.
  */
 
+window.__eqpStarted = true;   // o vigia da página (no HTML) usa isto para saber que o programa começou
+
+/**
+ * Arquivos entregues pelo sistema ("Abrir com", duplo clique num PDF). O navegador entrega logo que a página
+ * carrega, então a escuta é ligada aqui, antes de tudo; quem abre os arquivos decide depois (ver 75_windows.js).
+ */
+const Launch = { pending: [], listeners: [], seen: false };
+if ("launchQueue" in window) {
+  try {
+    window.launchQueue.setConsumer((params) => {
+      Launch.seen = true;
+      const files = [...((params && params.files) || [])];
+      if (files.length) Launch.pending.push(...files);
+      for (const fn of Launch.listeners.slice()) fn();
+    });
+  } catch (e) { /* navegador sem o recurso */ }
+}
+function launchTake() { const l = Launch.pending; Launch.pending = []; return l; }
+
 const $ = (id) => document.getElementById(id);
+const escapeHtml = (t) => String(t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const $$ = (sel, root) => Array.from((root || document).querySelectorAll(sel));
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const ptToMm = (pt) => pt * 25.4 / 72;
@@ -51,6 +71,7 @@ const bus = {
 
 const ICONS = {
   open: '<path d="M3 7.5a2 2 0 0 1 2-2h3.6a2 2 0 0 1 1.5.7l.8 1a2 2 0 0 0 1.5.7H19a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+  zip: '<path d="M6 3h8l4 4v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v4h4"/><path d="M10 9h1.5M11.5 11H13M10 13h1.5M11.5 15H13M10 17h3"/>',
   save: '<path d="M12 4v11"/><path d="m7.5 10.5 4.5 4.5 4.5-4.5"/><path d="M5 20h14"/>',
   undo: '<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>',
   redo: '<path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/>',
@@ -59,6 +80,9 @@ const ICONS = {
   fit: '<path d="M4 9V6a2 2 0 0 1 2-2h3M15 4h3a2 2 0 0 1 2 2v3M20 15v3a2 2 0 0 1-2 2h-3M9 20H6a2 2 0 0 1-2-2v-3"/>',
   sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>',
   moon: '<path d="M20 14.5A8 8 0 0 1 9.5 4a7 7 0 1 0 10.5 10.5z"/>',
+  area: '<path d="M4 6l7-2 9 4-2 11-12 1z"/><circle cx="4" cy="6" r="1.3"/><circle cx="11" cy="4" r="1.3"/><circle cx="20" cy="8" r="1.3"/><circle cx="18" cy="19" r="1.3"/><circle cx="6" cy="20" r="1.3"/>',
+  ruler: '<path d="M3 15.5 15.5 3l5.5 5.5L8.5 21z"/><path d="M7 12l2 2M10 9l1.5 1.5M13 6l2 2"/>',
+  gear: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
   help: '<circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 1 1 3.6 2.3c-.8.5-1.2 1-1.2 1.9"/><path d="M12 17h.01"/>',
   install: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8"/><path d="M12 7v6"/><path d="m9.5 10.5 2.5 2.5 2.5-2.5"/>',
   chevDown: '<path d="m6 9 6 6 6-6"/>',
@@ -72,6 +96,9 @@ const ICONS = {
   panelLeft: '<rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M9 4v16"/>',
   panelRight: '<rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M15 4v16"/>',
   cursor: '<path d="M5 3.5 11 20l2.2-6.8L20 11z"/>',
+  compare: '<rect x="3" y="3" width="11" height="14" rx="1.5"/><rect x="10" y="7" width="11" height="14" rx="1.5" stroke-dasharray="3 2"/>',
+  loupe: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.6-4.6M10.5 8v5M8 10.5h5"/>',
+  textsel: '<path d="M3 6h10M3 10.5h8M3 15h6"/><path d="M17.5 4v16M15 4h5M15 20h5"/>',
   eraser: '<path d="m7 20-3.6-3.6a1.5 1.5 0 0 1 0-2.1l9.3-9.3a1.5 1.5 0 0 1 2.1 0l4.7 4.7a1.5 1.5 0 0 1 0 2.1L11.5 20"/><path d="M21 20H7"/><path d="m6.5 11.5 6.5 6.5"/>',
   replace: '<path d="M11 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"/><path d="M17.6 3.6a2 2 0 0 1 2.8 2.8L12 14.8l-3.5.7.7-3.5z"/>',
   text: '<path d="M5 7V5h14v2"/><path d="M12 5v14"/><path d="M9 19h6"/>',
@@ -79,6 +106,8 @@ const ICONS = {
   cloud: '<path d="M6.5 8.5a3 3 0 0 1 5.5-1.2 3 3 0 0 1 5.5 1.2 2.8 2.8 0 0 1 1 5 3 3 0 0 1-4 4 3 3 0 0 1-5.5 0 3 3 0 0 1-3.5-4 2.8 2.8 0 0 1 1-5z"/>',
   arrow: '<path d="M5 19 18.5 5.5"/><path d="M9.5 5H19v9.5"/>',
   rect: '<rect x="4" y="6" width="16" height="12" rx="2"/>',
+  refresh: '<path d="M20 11a8 8 0 0 0-14.6-4.5L4 8"/><path d="M4 3v5h5"/><path d="M4 13a8 8 0 0 0 14.6 4.5L20 16"/><path d="M20 21v-5h-5"/>',
+  pen: '<path d="M4 20c2.5 0 3.5-1.6 4.6-3.6C10 13.8 11.4 12 14 12c1.8 0 2.6 1.2 2.6 2.4 0 1.6-1.3 2.6-2.8 2.6"/><path d="m15.5 4.5 4 4L13 15l-4.5.5.5-4.5z"/>',
   highlight: '<path d="m9 11-5.5 5.5V20H7l5.5-5.5"/><path d="m9 11 6.3-6.3a1.5 1.5 0 0 1 2.1 0l1.9 1.9a1.5 1.5 0 0 1 0 2.1L13 15z"/><path d="M14 20h6"/>',
   stamp: '<path d="M9 5a3 3 0 0 1 6 0c0 1.8-1 2.4-1 4.2V12h3.5a2 2 0 0 1 2 2v2.5h-15V14a2 2 0 0 1 2-2H10V9.2C10 7.4 9 6.8 9 5z"/><path d="M5 20.5h14"/>',
   image: '<rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="8.5" cy="10" r="1.6"/><path d="m21 15-4.8-4.8L7 19"/>',
@@ -147,8 +176,31 @@ const fmtBytes = (n) => n >= 1048576 ? (n / 1048576).toFixed(1).replace(".", ","
 
 const prefs = {
   get(key, dflt) { try { const v = localStorage.getItem("eqp." + key); return v == null ? dflt : JSON.parse(v); } catch (e) { return dflt; } },
-  set(key, val) { try { localStorage.setItem("eqp." + key, JSON.stringify(val)); } catch (e) { /* sem armazenamento: segue sem lembrar */ } },
+  set(key, val) { try { if (val === null || val === undefined) localStorage.removeItem("eqp." + key); else localStorage.setItem("eqp." + key, JSON.stringify(val)); } catch (e) { /* sem armazenamento: segue sem lembrar */ } },
 };
+
+/**
+ * Configurações do programa: ficam guardadas neste computador (no perfil do navegador de quem usa)
+ * e valem para todas as janelas do editor. Tela em Configurações (botão de engrenagem).
+ */
+const CFG_DEFAULTS = {
+  launchMode: "burst",     // PDFs abertos pelo Windows: "burst" (juntos viram abas) | "always" (sempre em abas) | "never" (sempre janela nova)
+  burstSec: 6,             // tempo que define "chegaram juntos"
+  saveSuffix: "_editado",  // acrescentado ao nome no Salvar como
+  zipNames: "changed",     // nomes dentro do .zip: "changed" (só os alterados levam o sufixo) | "all" | "none"
+  openZoom: "width",       // zoom ao abrir: "width" | "page" | "100"
+  updateCheck: true,       // procurar versão nova sozinho
+  recents: true,           // lembrar os arquivos abertos
+  iconKeep: false,         // ao atualizar, chamar o ajuste do ícone dos PDFs no Windows (equiper-icone:)
+};
+const Cfg = {
+  get(k) { const v = prefs.get("cfg." + k, CFG_DEFAULTS[k]); return v == null ? CFG_DEFAULTS[k] : v; },
+  set(k, v) { prefs.set("cfg." + k, v); if (typeof bus !== "undefined") bus.emit("cfg", k); },
+  reset() { for (const k of Object.keys(CFG_DEFAULTS)) { try { localStorage.removeItem("eqp.cfg." + k); } catch (e) { /* idem */ } } prefs.set("theme", null); if (typeof bus !== "undefined") bus.emit("cfg", "*"); },
+};
+/** Sufixo do nome ao salvar, limpo de caracteres que o Windows não aceita. */
+function cfgSuffix() { return String(Cfg.get("saveSuffix") || "").replace(/[\\/:*?"<>|]/g, "").slice(0, 40); }
+const reEsc = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 /** Banco local (IndexedDB) para os carimbos/imagens guardados e os arquivos recentes. */
 const idb = {
@@ -210,7 +262,7 @@ function dialog(opt) {
     const body = el("div", { class: "dialog-body" });
     if (typeof opt.body === "string") body.innerHTML = opt.body; else if (opt.body) body.append(opt.body);
     const actions = el("div", { class: "dialog-actions" });
-    const box = el("div", { class: "dialog" + (opt.wide ? " wide" : ""), role: "dialog", "aria-modal": "true", "aria-label": opt.title }, [
+    const box = el("div", { class: "dialog" + (opt.wide ? " wide" : "") + (opt.cls ? " " + opt.cls : ""), role: "dialog", "aria-modal": "true", "aria-label": opt.title }, [
       el("div", { class: "dialog-head" }, [el("h2", { text: opt.title })]),
       opt.tabs || null, body, actions,
     ]);
@@ -234,8 +286,16 @@ function dialog(opt) {
     };
     document.addEventListener("keydown", onKey, true);
     scrim.addEventListener("mousedown", (e) => { if (e.target === scrim) done(null); });
+    // aviso de que há mais conteúdo embaixo (quando a janela não cabe na tela)
+    const more = el("button", { class: "dialog-more", type: "button", tabindex: "-1", onclick: () => body.scrollBy({ top: body.clientHeight * 0.8, behavior: "smooth" }) }, [ic("down", 15), el("span", { text: "Role para ver mais" })]);
+    box.insertBefore(more, actions);
+    const moreCheck = () => box.classList.toggle("more", body.scrollHeight - body.scrollTop - body.clientHeight > 6);
+    body.addEventListener("scroll", moreCheck, { passive: true });
+    window.addEventListener("resize", moreCheck);
+    new MutationObserver(moreCheck).observe(body, { childList: true, subtree: true });
     $("dialogs").append(scrim);
     hydrateIcons(box);
+    requestAnimationFrame(moreCheck);
     if (opt.onMount) opt.onMount(body, done);
     const first = body.querySelector("input:not([type=checkbox]),textarea,select");
     (first || primary || box).focus();

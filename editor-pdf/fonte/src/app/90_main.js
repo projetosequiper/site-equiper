@@ -22,7 +22,7 @@ const TILES = [
   { icon: "eraser", t: "Apagar de verdade", d: "Palavras ou áreas saem do arquivo, não ficam só cobertas.", tool: "erase" },
   { icon: "replace", t: "Trocar um texto", d: "Clique na palavra e digite. Letra, tamanho e cor são copiados.", tool: "replace" },
   { icon: "sign", t: "Assinar e carimbar", d: "Assinaturas, carimbos e imagens guardados para reusar.", tool: "library" },
-  { icon: "cloud", t: "Revisar o desenho", d: "Nuvem de revisão, seta, retângulo, marca-texto e nota.", tool: "cloud" },
+  { icon: "cloud", t: "Revisar o desenho", d: "Desenho à mão, nuvem de revisão, seta, retângulo e nota.", tool: "draw" },
   { icon: "space", t: "Linhas em branco", d: "Abra espaço ou tire uma faixa, e o resto acompanha.", tool: "space" },
   { icon: "pages", t: "Organizar folhas", d: "Girar, excluir, mudar a ordem, juntar e extrair.", tool: "pages" },
 ];
@@ -61,10 +61,21 @@ const HELP = {
   uso: () => [
     el("h3", { text: "Abrir e salvar" }),
     el("ul", null, [
-      li("Abra pelo botão <b>Abrir</b>, arrastando o PDF para a janela ou, com o programa instalado, por <b>Abrir com</b> no Windows."),
+      li("Abra pelo botão <b>Abrir</b>, arrastando o PDF para a janela ou, com o programa instalado, por <b>Abrir com</b> no Windows. Dá para escolher vários de uma vez: cada PDF abre na sua <b>aba</b>, na barra de cima."),
+      li("Selecionando vários PDFs no Windows e mandando abrir, cada um chega numa janela e elas se juntam sozinhas numa só, em abas (as outras se fecham em um instante). Um PDF aberto pelo Windows mais tarde, com o editor já parado em outro arquivo, abre numa janela nova."),
+      li("Em <b>Configurações</b> (engrenagem na barra de cima) dá para escolher se os PDFs abertos pelo Windows vão sempre para abas, só quando chegam juntos (e com quanto tempo de diferença) ou sempre para janela nova; o texto acrescentado ao nome ao salvar; o zoom ao abrir; o tema; e outros. Fica guardado neste computador."),
+      li("Clique numa aba para trocar de arquivo; cada uma guarda o seu zoom, a página e o desfazer. O <b>×</b> (ou o botão do meio do mouse) fecha a aba; o botão direito dá a opção de fechar as outras."),
       li("<b>Salvar como…</b> cria uma cópia com <b>_editado</b> no nome. Depois disso, <kbd>Ctrl</kbd>+<kbd>S</kbd> grava de novo na mesma cópia."),
       li("Na seta ao lado de Salvar dá para <b>salvar por cima do original</b> e escolher se textos e marcações ficam editáveis."),
+      li("<b>Arquivos .zip:</b> abrir pelo botão Abrir (ou arrastar para a janela) um .zip abre cada PDF de dentro numa aba. O editor não se cadastra no Windows para abrir .zip: o duplo clique num .zip continua com o Windows. Em <b>Salvar em .zip</b>, na seta ao lado de Salvar, o editor pergunta se vai só o arquivo da aba atual ou todas as abas; o PDF que foi alterado leva <b>_editado</b> no nome dentro do zip."),
       li("Os arquivos são abertos e alterados neste computador. Nada é enviado para a internet."),
+      li("Com o editor instalado e definido como padrão para PDF, os arquivos podem aparecer com uma folha em branco no Windows. Para mostrar o ícone da Equiper, <a href=\"ferramentas/Icone_PDF_Equiper.bat\" download>baixe este ajuste</a> e abra-o com dois cliques. Não precisa de administrador. O ajuste fica ligado: quando o Edge ou o Chrome atualiza o programa e tira o ícone, ele volta sozinho em até 10 minutos (ou ao entrar no Windows). Para voltar na hora, ligue em <b>Configurações › Outros</b> a opção “Manter o ícone da Equiper nos PDFs ao atualizar”: o clique em Atualizar já chama o ajuste."),
+    ]),
+    el("h3", { text: "Copiar texto do PDF" }),
+    el("ul", null, [
+      li("Com <b>Selecionar</b>, arraste sobre o texto da folha e aperte <kbd>Ctrl</kbd>+<kbd>C</kbd> (ou o botão <b>Copiar</b> que aparece). Duplo clique pega uma palavra."),
+      li("A ferramenta <b>Copiar</b> (<kbd>X</kbd>) também tem o modo <b>Retângulo</b>: arraste uma caixa em volta de uma área da planta ou de uma tabela. Cada linha da folha vira uma linha e as colunas vão separadas, prontas para colar no Excel."),
+      li("O botão direito na folha tem <b>Copiar todo o texto desta folha</b>. PDF escaneado (só imagem) não tem texto para copiar."),
     ]),
     el("h3", { text: "Apagar" }),
     el("ul", null, [
@@ -78,10 +89,21 @@ const HELP = {
     ]),
     el("h3", { text: "Inserir e revisar" }),
     el("ul", null, [
-      li("<b>Texto</b> e <b>Nota</b>: clique e digite. <b>Nuvem</b>, <b>Seta</b>, <b>Retângulo</b> e <b>Marca-texto</b>: arraste."),
+      li("<b>Texto</b> e <b>Nota</b>: clique e digite. <b>Desenhar</b>: segure e desenhe à mão livre, com cor e espessura à escolha (<kbd>Shift</kbd> faz linha reta). <b>Nuvem</b>, <b>Seta</b>, <b>Retângulo</b> e <b>Marca-texto</b>: arraste."),
       li("<b>Carimbos</b> guarda assinaturas (PNG ou JPG; o fundo branco pode sair sozinho) e carimbos de texto com nome e data."),
       li("Com <b>Selecionar</b>, mova, mude o tamanho pelos quadradinhos, troque a cor ou exclua. Duplo clique edita um texto."),
       li("Ao salvar, o que foi inserido passa a fazer parte da folha."),
+    ]),
+    el("h3", { text: "Trabalhar sobre a planta" }),
+    el("ul", null, [
+      li("<b>Medir</b> (tecla M) tem cinco modos. <b>Ler áreas</b>: clique em cada ambiente e o editor acha a área escrita (ex.: 40,57 m²), o nome e o pé-direito. <b>Área</b>: clique nos cantos; dá a área e o perímetro, e o <b>recorte</b> desconta pilar ou vazio. Com pé-direito, sai o volume. <b>Distância</b>: dois cliques, como uma régua. <b>Trajeto</b>: clique ao longo do tubo, eletroduto ou cabo; soma os trechos por sistema (água fria, quente, esgoto, pluvial, gás, elétrica, piscina), com acréscimo em %. Se quiser, a linha é desenhada na folha, na cor do sistema e com o comprimento escrito, e dá para inserir a legenda. <b>Contar</b>: clique em cada ponto de água, ralo ou tomada (dá para criar outros itens), ou conte quantas vezes um texto como “TUG” aparece nas folhas."),
+      li("A escala é lida da folha (“ESC.: 1/50”), escolhida na lista ou calibrada clicando numa cota conhecida. <kbd>Shift</kbd> deixa o trecho reto. Ao calibrar ou trocar a escala, tudo é refeito: as medidas da lista, o comprimento escrito nos trajetos, a legenda, o quadro e os equipamentos colocados em escala (o que você editou ou redimensionou à mão fica como está). Calibrando numa folha que tem a escala escrita, as outras folhas recebem a mesma correção, proporcional à escala de cada uma."),
+      li("O resultado sai em <b>Copiar</b> (cola no Excel), <b>Excel</b> (.xlsx), <b>Relatório PDF</b> no padrão Equiper, com as folhas marcadas (na janela de impressão, escolha “Salvar como PDF”), ou <b>Inserir na folha</b>."),
+      li("Em <b>Carimbos</b>, os <b>equipamentos</b> (bomba, filtro, boiler, pressurizador, quadro…) entram no tamanho real, na escala da folha, com a identificação numerada sozinha (B-01, B-02…)."),
+      li("Na <b>Nuvem</b>, marque “Numerar a nuvem” para pôr o triângulo com o número da revisão; depois, <b>Inserir tabela de revisões</b> monta a tabela com data e descrição."),
+      li("<b>Camadas</b> (na barra de baixo): cada marcação fica numa camada (Geral, Hidráulica, Elétrica…). Esconda uma camada para ver só o que interessa. Ao salvar com camadas escondidas, o editor pergunta se elas ficam de fora, o que é bom para mandar ao cliente só uma parte. O botão direito numa marcação troca a camada."),
+      li("<b>Comparar</b>: abra as duas versões da planta (em abas) e o editor gera um PDF novo, em vermelho o que saiu, em verde o que entrou e em cinza o que ficou igual. Se uma versão veio deslocada, ele alinha sozinho."),
+      li("<b>Lupa</b> (tecla <kbd>Z</kbd> ou o botão ao lado do zoom): mostra a folha 4× maior em volta do mouse, para conferir uma cota sem mudar o zoom."),
     ]),
     el("h3", { text: "Linhas em branco e folhas" }),
     el("ul", null, [
@@ -100,9 +122,12 @@ const HELP = {
       ["Largura da folha · Folha inteira · 100%", "<kbd>Ctrl</kbd>+<kbd>0</kbd> · <kbd>Ctrl</kbd>+<kbd>9</kbd> · <kbd>Ctrl</kbd>+<kbd>1</kbd>"],
       ["Folha anterior · seguinte", "<kbd>PgUp</kbd> · <kbd>PgDn</kbd> (<kbd>Home</kbd> e <kbd>End</kbd> vão ao começo e ao fim)"],
       ["Andar pela folha", "<kbd>Espaço</kbd> + arrastar, ou o botão do meio do mouse"],
+      ["Copiar o texto selecionado", "<kbd>Ctrl</kbd>+<kbd>C</kbd>"],
+      ["Lupa liga/desliga", "<kbd>Z</kbd>"],
       ["Excluir · Duplicar · Empurrar", "<kbd>Delete</kbd> · <kbd>Ctrl</kbd>+<kbd>D</kbd> · setas (com <kbd>Shift</kbd>, 10×)"],
       ["Terminar um texto", "<kbd>Ctrl</kbd>+<kbd>Enter</kbd> ou clicar fora; <kbd>Esc</kbd> cancela"],
       ["Voltar para Selecionar", "<kbd>Esc</kbd>"],
+      ["Trocar de aba", "<kbd>Ctrl</kbd>+<kbd>Tab</kbd> · <kbd>Ctrl</kbd>+<kbd>PgDn</kbd> / <kbd>PgUp</kbd>"],
       ["Ajuda", "<kbd>F1</kbd>"],
     ];
     const tools = TOOL_ORDER.filter((id) => id !== "|" && Tools[id].key && Tools[id].key.length === 1)
@@ -116,7 +141,7 @@ const HELP = {
       el("div", { class: "tb-cell wide" }, [el("small", { text: "Programa" }), el("b", { text: "Editor de PDF" })]),
       el("div", { class: "tb-cell wide" }, [el("small", { text: "Empresa" }), el("b", { text: "Equiper Engenharia" })]),
       el("div", { class: "tb-cell" }, [el("small", { text: "Uso" }), el("b", { text: "Interno" })]),
-      el("div", { class: "tb-cell" }, [el("small", { text: "Versão" }), el("b", { text: APP_VERSION })]),
+      el("div", { class: "tb-cell" }, [el("small", { text: "Versão" }), el("b", { text: APP_VERSION + " · " + fmtBuild(APP_BUILD) })]),
       el("div", { class: "tb-cell" }, [el("small", { text: "Motor" }), el("b", { text: "MuPDF " + MUPDF_VERSION })]),
     ]),
     el("p", { html: "<b>Programa para uso interno da Equiper Engenharia.</b>" }),
@@ -124,6 +149,92 @@ const HELP = {
     el("p", { html: "Usa o <b>MuPDF</b> (Artifex Software), sob a licença AGPL-3.0. O código-fonte deste editor acompanha o programa, na pasta <b>fonte</b> do endereço onde ele está publicado. Letras Figtree e Barlow, sob a licença SIL Open Font." }),
   ],
 };
+
+// ------------------------------------------------------------------ configurações
+
+function cfgDialog() {
+  const body = el("div", { class: "help cfg" });
+  const radio = (key, opts, onChange) => {
+    const name = "cfg-" + key, cur = key === "theme" ? (prefs.get("theme", null) || "auto") : String(Cfg.get(key));
+    return el("div", { class: "cfg-opts", role: "radiogroup" }, opts.map((o) => {
+      const r = el("input", { type: "radio", name, value: o.v });
+      r.checked = cur === o.v;
+      r.addEventListener("change", () => { if (r.checked) onChange(o.v); });
+      return el("label", { class: "cfg-opt" }, [r, el("span", null, [el("b", { text: o.label }), o.sub ? el("small", { text: o.sub }) : null])]);
+    }));
+  };
+  const check = (key, label, sub) => P_.check(label, Cfg.get(key), (v) => Cfg.set(key, v), sub);
+  const build = () => {
+    body.textContent = "";
+    const mode = Cfg.get("launchMode");
+    const secs = el("input", { class: "field num", type: "number", min: "2", max: "600", step: "1", "aria-label": "Segundos" });
+    secs.value = String(Cfg.get("burstSec"));
+    secs.addEventListener("change", () => { const v = clamp(Math.round(+secs.value || 6), 2, 600); secs.value = String(v); Cfg.set("burstSec", v); });
+    const suf = el("input", { class: "field", type: "text", maxlength: "40", placeholder: "(nada)", "aria-label": "Texto acrescentado ao nome" });
+    suf.value = Cfg.get("saveSuffix");
+    const sufHint = el("small", { class: "hint" });
+    const sufShow = () => { const x = String(suf.value).replace(/[\\/:*?"<>|]/g, ""); sufHint.textContent = "Exemplo: PEDIDO_010980.pdf vira PEDIDO_010980" + x + ".pdf" + (x ? "" : " (mesmo nome: o Windows pergunta antes de substituir)"); };
+    suf.addEventListener("input", sufShow);
+    suf.addEventListener("change", () => { Cfg.set("saveSuffix", suf.value); suf.value = Cfg.get("saveSuffix"); sufShow(); });
+    sufShow();
+    const seg = (key, opts, onChange) => {
+      const cur = key === "theme" ? (prefs.get("theme", null) || "auto") : String(Cfg.get(key));
+      return P_.seg(opts, cur, (v) => { onChange(v); build(); });
+    };
+    const col1 = el("div", { class: "cfg-col" }, [
+      el("h3", { text: "PDFs abertos pelo Windows" }),
+      el("p", { class: "hint", text: "Duplo clique ou “Abrir com”. O botão Abrir de dentro do editor sempre abre em aba." }),
+      radio("launchMode", [
+        { v: "burst", label: "Juntar em abas os que chegam juntos", sub: "Abertos de uma vez ficam numa janela, em abas. Um PDF aberto mais tarde vem numa janela nova, na sua frente." },
+        { v: "always", label: "Sempre em abas, na janela já aberta", sub: "Se ela estiver atrás de outras, o título na barra de tarefas avisa “(1 novo)”." },
+        { v: "never", label: "Sempre numa janela nova" },
+      ], (v) => { Cfg.set("launchMode", v); build(); }),
+      el("h3", { text: "Outros" }),
+      check("recents", "Lembrar os arquivos abertos recentemente", "Desligar apaga a lista da tela inicial."),
+      check("updateCheck", "Avisar quando houver versão nova", "Desligado, só procura quando você clica no botão de versão."),
+      P_.check("Manter o ícone da Equiper nos PDFs ao atualizar", Cfg.get("iconKeep"), (v) => { Cfg.set("iconKeep", v); if (v) iconHelperRun(); build(); },
+        "O clique em Atualizar também chama o ajuste do ícone. Precisa do ajuste instalado neste computador."),
+      Cfg.get("iconKeep") ? el("p", { class: "hint", html: "Na primeira vez o navegador pergunta se pode abrir um aplicativo do Windows: marque <b>Sempre permitir</b> e clique em <b>Abrir</b>. <a href=\"ferramentas/Icone_PDF_Equiper.bat\" download>Baixar o ajuste do ícone</a> · <a href=\"#\" data-icon-now>Reaplicar agora</a>" }) : null,
+    ]);
+    if (mode === "burst") col1.querySelector(".cfg-opt").after(el("div", { class: "row cfg-sub" }, [el("span", { text: "“Juntos” = até" }), secs, el("span", { class: "unit", text: "segundos de diferença" })]));
+    const col2 = el("div", { class: "cfg-col" }, [
+      el("h3", { text: "Salvar" }),
+      el("label", { class: "lbl", text: "Texto acrescentado ao nome no Salvar como" }),
+      suf, sufHint,
+      el("label", { class: "lbl", text: "Nomes dos PDFs dentro do .zip" }),
+      seg("zipNames", [{ v: "changed", label: "Só os alterados" }, { v: "all", label: "Todos" }, { v: "none", label: "Nenhum" }], (v) => Cfg.set("zipNames", v)),
+      el("small", { class: "hint", text: Cfg.get("zipNames") === "changed" ? "Só os PDFs alterados levam o texto acima." : Cfg.get("zipNames") === "all" ? "Todos os PDFs levam o texto acima." : "Todos ficam com o nome original." }),
+      el("h3", { text: "Tela" }),
+      el("label", { class: "lbl", text: "Zoom ao abrir um PDF" }),
+      seg("openZoom", [{ v: "width", label: "Largura" }, { v: "page", label: "Folha inteira" }, { v: "100", label: "100%" }], (v) => Cfg.set("openZoom", v)),
+      el("label", { class: "lbl", text: "Tema" }),
+      seg("theme", [{ v: "auto", label: "Igual ao Windows" }, { v: "light", label: "Claro" }, { v: "dark", label: "Escuro" }], (v) => { prefs.set("theme", v === "auto" ? null : v); themeApply(); }),
+    ]);
+    body.append(
+      el("div", { class: "cfg-grid" }, [col1, col2]),
+      el("p", { class: "hint cfg-foot", text: "As mudanças valem na hora e ficam guardadas neste computador, para este usuário do Windows. Limpar os dados de navegação do Edge ou do Chrome apaga as configurações." }),
+    );
+    const now = body.querySelector("[data-icon-now]");
+    if (now) now.addEventListener("click", (e) => { e.preventDefault(); iconHelperRun(); toast("Ajuste do ícone chamado. Se nada aconteceu, baixe e rode o ajuste de novo."); });
+    hydrateIcons(body);
+  };
+  build();
+  dialog({
+    title: "Configurações",
+    body,
+    wide: true,
+    cls: "cfg-dialog",
+    actions: [
+      { label: "Restaurar padrões", value: () => "reset" },
+      { label: "Fechar", value: null, kind: "primary" },
+    ],
+  }).then(async (v) => {
+    if (v !== "reset") return;
+    if (await confirmDialog("Restaurar os padrões?", "Todas as configurações desta tela voltam ao que vinha de fábrica.", "Restaurar")) {
+      Cfg.reset(); themeApply(); toast("Configurações restauradas."); cfgDialog();
+    } else cfgDialog();
+  });
+}
 
 function logDialog() {
   const list = el("ul", { class: "loglist" }, sessionLog.map((x) => el("li", null, [
@@ -174,6 +285,8 @@ function keysInit() {
     if (k === "F1") { e.preventDefault(); helpDialog(); return; }
     if (ctrl && lower === "o") { e.preventDefault(); pickAndOpen(); return; }
     if (!Doc.open) return;
+    if (ctrl && k === "Tab") { e.preventDefault(); tabStep(e.shiftKey ? -1 : 1); return; }
+    if (ctrl && (k === "PageDown" || k === "PageUp")) { e.preventDefault(); tabStep(k === "PageDown" ? 1 : -1); return; }
     if (ctrl && lower === "s") { e.preventDefault(); if (e.shiftKey) saveAs(); else save(); return; }
     if (ctrl && lower === "f") { e.preventDefault(); setTool("search", { showPanel: true }); if (document.body.classList.contains("side-off")) sideShow(true); return; }
     if (inField(e)) return;
@@ -193,6 +306,7 @@ function keysInit() {
       return;
     }
     if (Tool && Tool.keydown && Tool.keydown(e)) { e.preventDefault(); return; }
+    if (!ctrl && !e.altKey && lower === "z") { e.preventDefault(); loupeToggle(); return; }
     if (k === "PageDown") { e.preventDefault(); goToPage(View.page + 1); return; }
     if (k === "PageUp") { e.preventDefault(); goToPage(View.page - 1); return; }
     if (k === "Home" && !ctrl) { e.preventDefault(); goToPage(0); return; }
@@ -225,7 +339,6 @@ async function boot() {
   keysInit();
   dndInit();
   pwaInit();
-  launchInit(bootReady);
   homeBuild();
   saveLabel();
   updateChrome();
@@ -244,16 +357,24 @@ async function boot() {
   $("zoomVal").addEventListener("click", zoomMenu);
   $("themeBtn").addEventListener("click", themeToggle);
   $("helpBtn").addEventListener("click", () => helpDialog());
+  $("cfgBtn").addEventListener("click", cfgDialog);
   $("brand").addEventListener("click", () => helpDialog("sobre"));
   $("installBtn").addEventListener("click", pwaInstall);
   $("homeInstall").addEventListener("click", pwaInstall);
   $("lgLog").addEventListener("click", logDialog);
+  $("lgLayers").addEventListener("click", layersDialog);
+  $("loupeBtn").addEventListener("click", () => loupeToggle());
   $("thumbsClose").addEventListener("click", () => thumbsShow(false));
   $("thumbsOpen").addEventListener("click", () => thumbsShow(true));
   $("sideClose").addEventListener("click", () => sideShow(false));
   $("sideOpen").addEventListener("click", () => sideShow(true));
 
   setTool("select");
+  // Vários PDFs abertos de uma vez pelo Windows chegam cada um numa janela: uma delas junta todos em abas.
+  if ((await winStart()) === "closed") return;
+  Launch.listeners.push(launchPump);
+  launchPump();
+
   recentsLoad();
   libLoad();
 
@@ -272,6 +393,7 @@ async function boot() {
   $("boot").remove();
   setStatus("Pronto. Abra um PDF para começar.");
   bootResolve();
+  pwaWatch();
 }
 
 bus.on("doc:open", () => {
@@ -283,6 +405,6 @@ bus.on("doc:open", () => {
 bus.on("doc:close", () => { setTool("select"); recentsRender(); });
 
 // gancho para os testes automáticos (só com ?teste no endereço)
-if (/[?&]teste\b/.test(location.search)) window.EQP = { openFile, Doc, View, get PV() { return PV; }, setTool, Engine, Erase, Search, Words, Sel: () => Sel, selObj, saveAs, buildOutput, historyStep, eraseApply, eraseToggleWords, Thumbs, Lib, get Tool() { return Tool; } };
+if (/[?&]teste\b/.test(location.search)) window.EQP = { openFile, openHandle, Cfg, cfgDialog, Areas, areasState, Layers, layersApply, Rev, EQ, openPdfBytes, surveyXlsxBytes, surveyReportHtml, surveyTables, areasText, saveZip, zipReadPdfs, Win, Launch, Tabs, Doc, View, get PV() { return PV; }, setTool, Engine, Erase, Search, Words, Sel: () => Sel, selObj, saveAs, buildOutput, historyStep, eraseApply, eraseToggleWords, Thumbs, Lib, get Tool() { return Tool; } };
 
 boot();

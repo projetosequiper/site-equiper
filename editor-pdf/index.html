@@ -737,7 +737,7 @@ kbd { display: inline-block; min-width: 20px; padding: 1px 6px; border: 1px soli
           <div class="tb-cell wide"><small>Programa</small><b>Editor de PDF</b></div>
           <div class="tb-cell wide"><small>Empresa</small><b>Equiper Engenharia</b></div>
           <div class="tb-cell"><small>Uso</small><b>Interno</b></div>
-          <div class="tb-cell"><small>Versão</small><b>3.2</b></div>
+          <div class="tb-cell"><small>Versão</small><b>3.3</b></div>
           <div class="tb-cell"><small>Folha</small><b>01/01</b></div>
         </div>
       </div>
@@ -2308,8 +2308,8 @@ if (typeof module !== "undefined" && module.exports) module.exports = { createEn
 })();
 </script>
 <script type="module">
-const APP_VERSION = "3.2";
-const APP_BUILD = "2026-12-03 09:01";
+const APP_VERSION = "3.3";
+const APP_BUILD = "2026-12-03 16:10";
 const MUPDF_VERSION = "1.28.1";
 // ===== 00_util.js =====
 /*
@@ -2505,6 +2505,7 @@ const CFG_DEFAULTS = {
   openZoom: "width",       // zoom ao abrir: "width" | "page" | "100"
   updateCheck: true,       // procurar versão nova sozinho
   recents: true,           // lembrar os arquivos abertos
+  iconKeep: false,         // ao atualizar, chamar o ajuste do ícone dos PDFs no Windows (equiper-icone:)
 };
 const Cfg = {
   get(k) { const v = prefs.get("cfg." + k, CFG_DEFAULTS[k]); return v == null ? CFG_DEFAULTS[k] : v; },
@@ -8429,8 +8430,27 @@ async function pwaAskUpdate(manual) {
   else if (r) prefs.set("updateLater", r.build);
 }
 
+/**
+ * Chama o ajuste do ícone dos PDFs instalado pelo Icone_PDF_Equiper.bat (endereço equiper-icone:).
+ * Precisa de um clique (o navegador só abre programas do Windows a partir de um clique) e, na primeira vez,
+ * o navegador pergunta se pode abrir: marcando "Sempre permitir", nas próximas vezes não pergunta mais.
+ * O ajuste fica de olho por alguns minutos e põe o ícone de volta assim que o navegador o tirar.
+ */
+function iconHelperRun() {
+  try {
+    const a = document.createElement("a");
+    a.href = "equiper-icone:reaplicar";
+    a.style.display = "none";
+    document.body.append(a);
+    a.click();
+    a.remove();
+    return true;
+  } catch (e) { return false; }
+}
+
 /** Baixa de novo o programa (página, ícones, motor se mudou) e reabre. */
 async function pwaUpdate() {
+  if (Cfg.get("iconKeep")) iconHelperRun();
   if (Doc.dirty && !(await confirmDialog("Atualizar agora?", "As alterações não salvas do PDF aberto serão perdidas.", "Atualizar mesmo assim", true))) return;
   busy("Atualizando o editor…", null);
   try {
@@ -8583,7 +8603,7 @@ const HELP = {
       li("Na seta ao lado de Salvar dá para <b>salvar por cima do original</b> e escolher se textos e marcações ficam editáveis."),
       li("<b>Arquivos .zip:</b> abrir pelo botão Abrir (ou arrastar para a janela) um .zip abre cada PDF de dentro numa aba. O editor não se cadastra no Windows para abrir .zip: o duplo clique num .zip continua com o Windows. Em <b>Salvar em .zip</b>, na seta ao lado de Salvar, o editor pergunta se vai só o arquivo da aba atual ou todas as abas; o PDF que foi alterado leva <b>_editado</b> no nome dentro do zip."),
       li("Os arquivos são abertos e alterados neste computador. Nada é enviado para a internet."),
-      li("Com o editor instalado e definido como padrão para PDF, os arquivos podem aparecer com uma folha em branco no Windows. Para mostrar o ícone da Equiper, <a href=\"ferramentas/Icone_PDF_Equiper.bat\" download>baixe este ajuste</a> e abra-o com dois cliques. Não precisa de administrador. O ajuste fica ligado: quando o Edge ou o Chrome atualiza o programa e tira o ícone, ele volta sozinho em até 30 minutos (ou ao entrar no Windows)."),
+      li("Com o editor instalado e definido como padrão para PDF, os arquivos podem aparecer com uma folha em branco no Windows. Para mostrar o ícone da Equiper, <a href=\"ferramentas/Icone_PDF_Equiper.bat\" download>baixe este ajuste</a> e abra-o com dois cliques. Não precisa de administrador. O ajuste fica ligado: quando o Edge ou o Chrome atualiza o programa e tira o ícone, ele volta sozinho em até 10 minutos (ou ao entrar no Windows). Para voltar na hora, ligue em <b>Configurações › Outros</b> a opção “Manter o ícone da Equiper nos PDFs ao atualizar”: o clique em Atualizar já chama o ajuste."),
     ]),
     el("h3", { text: "Copiar texto do PDF" }),
     el("ul", null, [
@@ -8706,6 +8726,9 @@ function cfgDialog() {
       el("h3", { text: "Outros" }),
       check("recents", "Lembrar os arquivos abertos recentemente", "Desligar apaga a lista da tela inicial."),
       check("updateCheck", "Avisar quando houver versão nova", "Desligado, só procura quando você clica no botão de versão."),
+      P_.check("Manter o ícone da Equiper nos PDFs ao atualizar", Cfg.get("iconKeep"), (v) => { Cfg.set("iconKeep", v); if (v) iconHelperRun(); build(); },
+        "O clique em Atualizar também chama o ajuste do ícone. Precisa do ajuste instalado neste computador."),
+      Cfg.get("iconKeep") ? el("p", { class: "hint", html: "Na primeira vez o navegador pergunta se pode abrir um aplicativo do Windows: marque <b>Sempre permitir</b> e clique em <b>Abrir</b>. <a href=\"ferramentas/Icone_PDF_Equiper.bat\" download>Baixar o ajuste do ícone</a> · <a href=\"#\" data-icon-now>Reaplicar agora</a>" }) : null,
     ]);
     if (mode === "burst") col1.querySelector(".cfg-opt").after(el("div", { class: "row cfg-sub" }, [el("span", { text: "“Juntos” = até" }), secs, el("span", { class: "unit", text: "segundos de diferença" })]));
     const col2 = el("div", { class: "cfg-col" }, [
@@ -8725,6 +8748,8 @@ function cfgDialog() {
       el("div", { class: "cfg-grid" }, [col1, col2]),
       el("p", { class: "hint cfg-foot", text: "As mudanças valem na hora e ficam guardadas neste computador, para este usuário do Windows. Limpar os dados de navegação do Edge ou do Chrome apaga as configurações." }),
     );
+    const now = body.querySelector("[data-icon-now]");
+    if (now) now.addEventListener("click", (e) => { e.preventDefault(); iconHelperRun(); toast("Ajuste do ícone chamado. Se nada aconteceu, baixe e rode o ajuste de novo."); });
     hydrateIcons(body);
   };
   build();
