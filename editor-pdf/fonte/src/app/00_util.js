@@ -96,6 +96,7 @@ const ICONS = {
   panelLeft: '<rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M9 4v16"/>',
   panelRight: '<rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M15 4v16"/>',
   cursor: '<path d="M5 3.5 11 20l2.2-6.8L20 11z"/>',
+  target: '<circle cx="12" cy="12" r="7"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/>',
   compare: '<rect x="3" y="3" width="11" height="14" rx="1.5"/><rect x="10" y="7" width="11" height="14" rx="1.5" stroke-dasharray="3 2"/>',
   loupe: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.6-4.6M10.5 8v5M8 10.5h5"/>',
   textsel: '<path d="M3 6h10M3 10.5h8M3 15h6"/><path d="M17.5 4v16M15 4h5M15 20h5"/>',

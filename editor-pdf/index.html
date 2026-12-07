@@ -632,6 +632,21 @@ kbd { display: inline-block; min-width: 20px; padding: 1px 6px; border: 1px soli
 .tab.dragging { opacity: .45; }
 .tab-ghost { position: fixed; z-index: 90; pointer-events: none; display: flex; align-items: center; gap: 7px; max-width: 320px; padding: 7px 12px; border-radius: 9px; background: var(--panel); color: var(--text); border: 1px solid var(--line); box-shadow: var(--shadow-float); font: 600 12.5px var(--ui); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tab-ghost.out { background: var(--red); color: #fff; border-color: var(--red); }
+/* alinhar versões para comparar */
+#aligner { position: fixed; inset: 0; z-index: 80; display: flex; flex-direction: column; background: var(--bg); }
+.al-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 8px 12px; background: var(--panel); border-bottom: 1px solid var(--line); }
+.al-bar > b { font: 700 14px var(--ui); margin-right: 6px; }
+.al-bar .grow { flex: 1; }
+.al-leg { display: flex; align-items: center; gap: 6px; font: 500 12px var(--ui); color: var(--text-2); flex-wrap: wrap; }
+.al-leg i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; margin-left: 8px; }
+.al-leg i.g { background: #00963c; } .al-leg i.r { background: #dc1e23; } .al-leg i.k { background: #222; }
+.al-f { display: flex; align-items: center; gap: 4px; font: 500 12.5px var(--ui); color: var(--text-2); }
+.al-f .field { width: 74px; padding: 4px 6px; }
+.al-stage { position: relative; flex: 1; overflow: hidden; }
+.al-cv { position: absolute; inset: 0; width: 100%; height: 100%; cursor: move; touch-action: none; }
+.al-hint { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); max-width: min(760px, 92%); padding: 8px 14px; border-radius: 10px; background: rgba(20,20,20,.86); color: #fff; font: 500 12.5px/1.4 var(--ui); text-align: center; pointer-events: none; }
+.al-hint b { color: #fff; }
+.al-info { position: absolute; right: 12px; top: 10px; padding: 4px 9px; border-radius: 7px; background: rgba(255,255,255,.9); color: #333; font: 600 11.5px var(--tech); pointer-events: none; }
 </style>
 </head>
 <body class="no-doc">
@@ -741,7 +756,7 @@ kbd { display: inline-block; min-width: 20px; padding: 1px 6px; border: 1px soli
           <div class="tb-cell wide"><small>Programa</small><b>Editor de PDF</b></div>
           <div class="tb-cell wide"><small>Empresa</small><b>Equiper Engenharia</b></div>
           <div class="tb-cell"><small>Uso</small><b>Interno</b></div>
-          <div class="tb-cell"><small>Versão</small><b>3.4</b></div>
+          <div class="tb-cell"><small>Versão</small><b>3.5</b></div>
           <div class="tb-cell"><small>Folha</small><b>01/01</b></div>
         </div>
       </div>
@@ -2312,8 +2327,8 @@ if (typeof module !== "undefined" && module.exports) module.exports = { createEn
 })();
 </script>
 <script type="module">
-const APP_VERSION = "3.4";
-const APP_BUILD = "2026-12-07 08:33";
+const APP_VERSION = "3.5";
+const APP_BUILD = "2026-12-07 10:17";
 const MUPDF_VERSION = "1.28.1";
 // ===== 00_util.js =====
 /*
@@ -2414,6 +2429,7 @@ const ICONS = {
   panelLeft: '<rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M9 4v16"/>',
   panelRight: '<rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M15 4v16"/>',
   cursor: '<path d="M5 3.5 11 20l2.2-6.8L20 11z"/>',
+  target: '<circle cx="12" cy="12" r="7"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/>',
   compare: '<rect x="3" y="3" width="11" height="14" rx="1.5"/><rect x="10" y="7" width="11" height="14" rx="1.5" stroke-dasharray="3 2"/>',
   loupe: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.6-4.6M10.5 8v5M8 10.5h5"/>',
   textsel: '<path d="M3 6h10M3 10.5h8M3 15h6"/><path d="M17.5 4v16M15 4h5M15 20h5"/>',
@@ -7317,10 +7333,13 @@ function cmpDilate(img) {
 async function cmpPage(newTab, newPage, oldTab, oldPage, pageW, pageH, oldPg) {
   let k = 3600 / Math.max(pageW, pageH);
   if (pageW * pageH * k * k > 11e6) k = Math.sqrt(11e6 / (pageW * pageH));
-  const nw = await cmpDark(newTab, newPage, k, { w: pageW, h: pageH }), od = await cmpDark(oldTab, oldPage, k, oldPg);
-  const [dx, dy] = Cmp.align ? cmpAlign(nw, od) : [0, 0];
+  const nw = await cmpDark(newTab, newPage, k, { w: pageW, h: pageH });
+  let od = await cmpDark(oldTab, oldPage, k, oldPg), dx = 0, dy = 0;
+  const T = cmpManual();
+  if (T) od = cmpWarp(od, T, k, nw.w, nw.h);                     // alinhamento feito à mão
+  else if (Cmp.align) [dx, dy] = cmpAlign(nw, od);
   const nwD = cmpDilate(nw), odD = cmpDilate(od);
-  const W = nw.w, H = nw.h, T = 70;
+  const W = nw.w, H = nw.h, TH = 70;
   const cv = document.createElement("canvas");
   cv.width = W; cv.height = H;
   const g = cv.getContext("2d"), im = g.createImageData(W, H), out = im.data;
@@ -7331,8 +7350,8 @@ async function cmpPage(newTab, newPage, oldTab, oldPage, pageW, pageH, oldPg) {
       const j = y * W + x, q = j * 4, ox = x + dx, inside = inY && ox >= 0 && ox < od.w, oj = oy * od.w + ox;
       const dn = nw.d[j], dO = inside ? od.d[oj] : 0, dOd = inside ? odD.d[oj] : 0, dnd = nwD.d[j];
       let R, G, B;
-      if (dn > T && dOd <= T) { const a = dn / 255; R = 255 - a * 255; G = 255 - a * 115; B = 255 - a * 200; added++; }          // entrou: verde
-      else if (dO > T && dnd <= T) { const a = dO / 255; R = 255 - a * 40; G = 255 - a * 225; B = 255 - a * 220; removed++; }    // saiu: vermelho
+      if (dn > TH && dOd <= TH) { const a = dn / 255; R = 255 - a * 255; G = 255 - a * 115; B = 255 - a * 200; added++; }          // entrou: verde
+      else if (dO > TH && dnd <= TH) { const a = dO / 255; R = 255 - a * 40; G = 255 - a * 225; B = 255 - a * 220; removed++; }    // saiu: vermelho
       else { const v = 255 - Math.max(dn, dO) * 0.5; R = G = B = v; }                                                             // igual: cinza
       out[q] = R; out[q + 1] = G; out[q + 2] = B; out[q + 3] = 255;
     }
@@ -7348,7 +7367,36 @@ async function cmpPage(newTab, newPage, oldTab, oldPage, pageW, pageH, oldPg) {
   let x = pad * 2;
   for (const [c, t] of items) { g.fillStyle = c; g.fillRect(x, pad + fs * 0.5, fs, fs); x += fs * 1.4; g.fillStyle = "#111"; g.fillText(t, x, pad + fs * 1.36); x += g.measureText(t).width + fs * 0.8; }
   const blob = await new Promise((r) => cv.toBlob(r, "image/jpeg", 0.9));
-  return { jpeg: new Uint8Array(await blob.arrayBuffer()), w: W, h: H, added, removed, shift: [dx / k, dy / k] };
+  return { jpeg: new Uint8Array(await blob.arrayBuffer()), w: W, h: H, added, removed, shift: T ? [0, 0] : [dx / k, dy / k] };
+}
+
+/**
+ * Passa a versão antiga para a "grade" da nova, com o alinhamento feito à mão.
+ * T: ponto na antiga = A · ponto na nova + b (em pontos do PDF); A = [a, c; b2, d] (escala e giro).
+ */
+function cmpWarp(od, T, k, W, H) {
+  const src = document.createElement("canvas");
+  src.width = od.w; src.height = od.h;
+  const sg = src.getContext("2d"), si = sg.createImageData(od.w, od.h);
+  for (let j = 0, q = 0; j < od.d.length; j++, q += 4) { const v = 255 - od.d[j]; si.data[q] = si.data[q + 1] = si.data[q + 2] = v; si.data[q + 3] = 255; }
+  sg.putImageData(si, 0, 0);
+  const dst = document.createElement("canvas");
+  dst.width = W; dst.height = H;
+  const g = dst.getContext("2d");
+  g.fillStyle = "#fff"; g.fillRect(0, 0, W, H);
+  const M = cmpInv(T, k);
+  g.setTransform(M[0], M[1], M[2], M[3], M[4], M[5]);
+  g.drawImage(src, 0, 0);
+  const px = g.getImageData(0, 0, W, H).data, d = new Uint8Array(W * H);
+  for (let j = 0, q = 0; j < d.length; j++, q += 4) d[j] = 255 - px[q];
+  return { d, w: W, h: H };
+}
+/** Matriz do canvas que leva pixels da antiga para pixels da nova (mesmo k nas duas). */
+function cmpInv(T, k) {
+  const [a, b, c, d] = T.A, det = a * d - b * c;
+  const ia = d / det, ib = -b / det, ic = -c / det, id = a / det;          // A⁻¹ (A = [a c; b d], formato do canvas)
+  const ex = -(ia * T.b[0] + ic * T.b[1]) * k, ey = -(ib * T.b[0] + id * T.b[1]) * k;
+  return [ia, ib, ic, id, ex, ey];
 }
 
 /** PDF simples com uma imagem JPEG por página. */
@@ -7445,6 +7493,8 @@ Tools.compare = {
         P_.check("Comparar todas as folhas (1 com 1, 2 com 2…)", Cmp.all, (v) => { Cmp.all = v; renderPanel(); }),
         P_.check("Alinhar sozinho se uma versão vier deslocada", Cmp.align, (v) => { Cmp.align = v; prefs.set("cmpAlign", v); }),
         P_.btn("Comparar", "compare", cmpRun, "primary full", { disabled: Cmp.oldId == null || Cmp.oldId === Cmp.newId }),
+        P_.btn("Alinhar à mão e comparar…", "compare", cmpAligner, "full", { disabled: Cmp.oldId == null || Cmp.oldId === Cmp.newId, title: "Mova a versão antiga sobre a nova até achar um ponto em comum" }),
+        cmpManual() ? el("p", { class: "hint", html: `Usando o alinhamento feito à mão (escala ${fmt2(tScale(cmpManual()) * 100)}%, giro ${fmt2(tAngle(cmpManual()))}°). <a href="#" data-cmp-clear>Voltar ao automático</a>` }) : null,
         P_.hint("Funciona melhor com PDFs exportados do mesmo projeto (mesmo tamanho de folha). Marcações feitas no editor não entram na comparação."),
       ]) : null,
     ];
@@ -7452,8 +7502,229 @@ Tools.compare = {
   hover(e, at) { setCursor(""); },
   down(e, at) { return startPan(e); },
 };
+document.addEventListener("click", (e) => { const a = e.target.closest && e.target.closest("[data-cmp-clear]"); if (a) { e.preventDefault(); Cmp.useManual = false; renderPanel(); } });
 bus.on("doc:open", () => { if (Tool === Tools.compare) { Tools.compare.enter(); renderPanel(); } });
 bus.on("doc:close", () => { if (Tool === Tools.compare) { Tools.compare.enter(); renderPanel(); } });
+
+
+// ===== 67_compare_align.js =====
+/*
+ * Alinhar à mão as duas versões antes de comparar.
+ * Mostra a nova em verde e a antiga em vermelho, uma sobre a outra (onde coincidem, fica escuro).
+ * Arraste a antiga (ou use as setas) até as linhas baterem; ou marque o mesmo ponto nas duas
+ * (2 pares de pontos acertam também escala e giro, para plantas exportadas diferente).
+ * Guarda: ponto na antiga = A · ponto na nova + b (pontos do PDF), A no formato do canvas [a, b, c, d].
+ */
+
+Cmp.T = Cmp.T || new Map();          // "novaAba:folha|antigaAba:folha" → alinhamento
+const cmpKey = (nId, nP, oId, oP) => `${nId}:${nP}|${oId}:${oP}`;
+function cmpManual() {
+  if (!Cmp.useManual) return null;
+  return Cmp.T.get(cmpKey(Cmp.newId, Cmp.all ? "*" : Cmp.newPage || 0, Cmp.oldId, Cmp.all ? "*" : Cmp.oldPage || 0)) || Cmp.T.get(cmpKey(Cmp.newId, Cmp.newPage || 0, Cmp.oldId, Cmp.oldPage || 0)) || null;
+}
+const T_ID = () => ({ A: [1, 0, 0, 1], b: [0, 0] });
+const tScale = (T) => Math.hypot(T.A[0], T.A[1]);
+const tAngle = (T) => Math.atan2(T.A[1], T.A[0]) * 180 / Math.PI;
+const tApply = (T, p) => [T.A[0] * p[0] + T.A[2] * p[1] + T.b[0], T.A[1] * p[0] + T.A[3] * p[1] + T.b[1]];
+function tFrom(s, deg, keepNew, keepOld) {
+  const r = deg * Math.PI / 180, a = s * Math.cos(r), b = s * Math.sin(r);
+  const A = [a, b, -b, a];
+  return { A, b: [keepOld[0] - (A[0] * keepNew[0] + A[2] * keepNew[1]), keepOld[1] - (A[1] * keepNew[0] + A[3] * keepNew[1])] };
+}
+
+/** Folha em cores para a sobreposição: escuro vira `rgb` (multiplica bem com a outra). */
+function cmpTint(img, rgb) {
+  const cv = document.createElement("canvas");
+  cv.width = img.w; cv.height = img.h;
+  const g = cv.getContext("2d"), im = g.createImageData(img.w, img.h), o = im.data;
+  for (let j = 0, q = 0; j < img.d.length; j++, q += 4) {
+    const a = Math.min(1, img.d[j] / 170);
+    o[q] = 255 - a * (255 - rgb[0]); o[q + 1] = 255 - a * (255 - rgb[1]); o[q + 2] = 255 - a * (255 - rgb[2]); o[q + 3] = 255;
+  }
+  g.putImageData(im, 0, 0);
+  return cv;
+}
+
+async function cmpAligner() {
+  const tabs = cmpTabs(), nw = tabs.find((t) => t.id === Cmp.newId), od = tabs.find((t) => t.id === Cmp.oldId);
+  if (!nw || !od || nw.id === od.id) { toast("Escolha duas versões diferentes.", { kind: "warn" }); return; }
+  const nP = clamp(Cmp.newPage || 0, 0, nw.pages.length - 1), oP = clamp(Cmp.oldPage || 0, 0, od.pages.length - 1);
+  const pgN = nw.pages[nP], pgO = od.pages[oP];
+  let kp = 2600 / Math.max(pgN.w, pgN.h);
+  if (pgN.w * pgN.h * kp * kp > 6e6) kp = Math.sqrt(6e6 / (pgN.w * pgN.h));
+  busy("Preparando as duas versões…", null);
+  let dn, dO;
+  try { dn = await cmpDark(nw.id, nP, kp, pgN); dO = await cmpDark(od.id, oP, kp, pgO); }
+  catch (e) { busyDone(); toast("Não foi possível preparar: " + e.message, { kind: "warn" }); return; }
+  busyDone();
+  const imgN = cmpTint(dn, [0, 150, 60]), imgO = cmpTint(dO, [220, 30, 35]);
+  const key = cmpKey(nw.id, nP, od.id, oP);
+  let T = Cmp.T.get(key) ? JSON.parse(JSON.stringify(Cmp.T.get(key))) : T_ID();
+
+  // ---- tela
+  const cv = el("canvas", { class: "al-cv" });
+  const scaleIn = el("input", { class: "field", type: "number", step: "0.1", min: "10", max: "1000", "aria-label": "Escala da antiga (%)" });
+  const rotIn = el("input", { class: "field", type: "number", step: "0.1", min: "-180", max: "180", "aria-label": "Giro da antiga (graus)" });
+  const info = el("span", { class: "al-info" });
+  const ptsBtn = el("button", { class: "btn" }, [ic("target", 15), el("span", { text: "Marcar pontos" })]);
+  const hint = el("div", { class: "al-hint" });
+  const root = el("div", { id: "aligner", role: "dialog", "aria-label": "Alinhar as versões" }, [
+    el("div", { class: "al-bar" }, [
+      el("b", { text: "Alinhar as versões" }),
+      el("span", { class: "al-leg" }, [el("i", { class: "g" }), "nova: " + nw.name + " (folha " + (nP + 1) + ")", el("i", { class: "r" }), "antiga: " + od.name + " (folha " + (oP + 1) + ")", el("i", { class: "k" }), "igual"]),
+      el("span", { class: "grow" }),
+      el("label", { class: "al-f" }, ["Escala", scaleIn, "%"]),
+      el("label", { class: "al-f" }, ["Giro", rotIn, "°"]),
+      ptsBtn,
+      el("button", { class: "btn", onclick: () => auto() }, [ic("compare", 15), el("span", { text: "Automático" })]),
+      el("button", { class: "btn", onclick: () => { T = T_ID(); sync(); } }, [el("span", { text: "Zerar" })]),
+      el("button", { class: "btn", onclick: () => close(false) }, [el("span", { text: "Cancelar" })]),
+      el("button", { class: "btn primary", onclick: () => close(true) }, [ic("check", 15), el("span", { text: "Comparar assim" })]),
+    ]),
+    el("div", { class: "al-stage" }, [cv, hint, info]),
+  ]);
+  document.body.append(root);
+  hydrateIcons(root);
+  const stage = root.querySelector(".al-stage");
+  const V = { z: 1, x: 0, y: 0 };                         // tela = V.z · pixel da nova + (V.x, V.y)
+  let pts = null, pair = [];                               // modo pontos: pares [nova, antiga] em pontos do PDF
+  const fit = () => {
+    const r = stage.getBoundingClientRect();
+    V.z = Math.min(r.width / dn.w, r.height / dn.h) * 0.96;
+    V.x = (r.width - dn.w * V.z) / 2; V.y = (r.height - dn.h * V.z) / 2;
+  };
+  const draw = () => {
+    const r = stage.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+    if (cv.width !== Math.round(r.width * dpr) || cv.height !== Math.round(r.height * dpr)) { cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr); }
+    const g = cv.getContext("2d");
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.globalCompositeOperation = "source-over";
+    g.fillStyle = "#f3f3f3"; g.fillRect(0, 0, cv.width, cv.height);
+    g.imageSmoothingEnabled = V.z < 2;
+    const s = V.z * dpr;
+    g.setTransform(s, 0, 0, s, V.x * dpr, V.y * dpr);
+    g.drawImage(imgN, 0, 0);
+    g.globalCompositeOperation = "multiply";
+    const M = cmpInv(T, kp);                                // antiga (px) → nova (px)
+    g.transform(M[0], M[1], M[2], M[3], M[4], M[5]);
+    g.drawImage(imgO, 0, 0);
+    g.globalCompositeOperation = "source-over";
+    // pontos marcados
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const mark = (p, col, n) => {
+      const x = p[0] * kp * V.z + V.x, y = p[1] * kp * V.z + V.y;
+      g.strokeStyle = col; g.lineWidth = 2; g.beginPath(); g.arc(x, y, 9, 0, Math.PI * 2); g.moveTo(x - 14, y); g.lineTo(x + 14, y); g.moveTo(x, y - 14); g.lineTo(x, y + 14); g.stroke();
+      g.fillStyle = col; g.font = "700 12px Arial"; g.fillText(String(n), x + 11, y - 9);
+    };
+    if (pts) pts.forEach((pr, n) => { if (pr[0]) mark(pr[0], "#008c3c", n + 1); if (pr[1]) mark(pr[1].shown, "#d71a1f", n + 1); });
+  };
+  const sync = () => {
+    scaleIn.value = (tScale(T) * 100).toFixed(1);
+    const ang = tAngle(T);
+    rotIn.value = (Math.abs(ang) < 0.005 ? 0 : ang).toFixed(2);
+    const mm = (v) => (v * 25.4 / 72).toFixed(1).replace(".", ",");
+    info.textContent = `Antiga deslocada ${mm(-T.b[0])} mm × ${mm(-T.b[1])} mm`;
+    draw();
+  };
+  const hintSet = () => {
+    if (!pts) { hint.innerHTML = "Arraste a planta <b>vermelha</b> até as linhas baterem (setas: 1 pixel; <kbd>Shift</kbd>+setas: 10). Roda do mouse: zoom; botão do meio ou <kbd>Espaço</kbd>+arrastar: andar. Onde ficou igual, as linhas ficam escuras."; return; }
+    const n = pts.length, last = pts[n - 1];
+    hint.innerHTML = !last || last[1] ? `Ponto ${n + (last && last[1] ? 1 : 0)}: clique num canto ou cruzamento da planta <b style="color:#008c3c">verde</b>.` : `Agora clique no <b>mesmo</b> ponto na planta <b style="color:#d71a1f">vermelha</b>.`;
+    if (n === 2 && pts[1][1]) hint.innerHTML = "Pronto: 2 pares de pontos acertaram posição, escala e giro. Ajuste fino arrastando, ou clique em <b>Comparar assim</b>.";
+  };
+  const viewCenterNew = () => { const r = stage.getBoundingClientRect(); return [((r.width / 2 - V.x) / V.z) / kp, ((r.height / 2 - V.y) / V.z) / kp]; };
+  const setSR = () => {
+    const s = parseFloat(String(scaleIn.value).replace(",", ".")) / 100, d = parseFloat(String(rotIn.value).replace(",", "."));
+    if (!(s > 0.05) || !isFinite(d)) return;
+    const c = viewCenterNew();
+    T = tFrom(s, d, c, tApply(T, c));
+    sync();
+  };
+  scaleIn.addEventListener("change", setSR); rotIn.addEventListener("change", setSR);
+  const auto = () => {
+    busy("Procurando o encaixe…", null);
+    setTimeout(() => {
+      try { const [dx, dy] = cmpAlign(dn, dO); T = { A: [1, 0, 0, 1], b: [dx / kp, dy / kp] }; sync(); toast(dx || dy ? "Encaixe automático aplicado. Confira e ajuste se precisar." : "O automático não achou um encaixe melhor. Ajuste à mão."); }
+      finally { busyDone(); }
+    }, 30);
+  };
+  ptsBtn.addEventListener("click", () => { pts = pts ? null : []; ptsBtn.classList.toggle("primary", !!pts); hintSet(); draw(); });
+
+  // ---- mouse e teclado
+  const toNew = (e) => { const r = stage.getBoundingClientRect(); return [((e.clientX - r.left - V.x) / V.z) / kp, ((e.clientY - r.top - V.y) / V.z) / kp]; };
+  let space = false;
+  cv.addEventListener("wheel", (e) => {
+    e.preventDefault();
+    const r = stage.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top;
+    const f = Math.exp(-e.deltaY * 0.0015), z = clamp(V.z * f, 0.05, 40);
+    V.x = mx - (mx - V.x) * z / V.z; V.y = my - (my - V.y) * z / V.z; V.z = z;
+    draw();
+  }, { passive: false });
+  cv.addEventListener("pointerdown", (e) => {
+    e.preventDefault();
+    cv.setPointerCapture(e.pointerId);
+    const panning = e.button === 1 || e.button === 2 || space;
+    const x0 = e.clientX, y0 = e.clientY, V0 = { ...V }, T0 = JSON.parse(JSON.stringify(T));
+    let moved = false;
+    const mv = (ev) => {
+      const dx = ev.clientX - x0, dy = ev.clientY - y0;
+      if (Math.hypot(dx, dy) > 3) moved = true;
+      if (panning) { V.x = V0.x + dx; V.y = V0.y + dy; draw(); return; }
+      if (pts) return;
+      // arrastar a antiga: o desenho vermelho anda junto com o mouse
+      const ux = dx / V.z / kp, uy = dy / V.z / kp;
+      T = { A: T0.A, b: [T0.b[0] - (T0.A[0] * ux + T0.A[2] * uy), T0.b[1] - (T0.A[1] * ux + T0.A[3] * uy)] };
+      sync();
+    };
+    const up = (ev) => {
+      cv.removeEventListener("pointermove", mv); cv.removeEventListener("pointerup", up);
+      if (!pts || panning || moved) return;
+      const p = toNew(ev), last = pts[pts.length - 1];
+      if (!last || last[1]) { if (pts.length === 2) pts = []; pts.push([p, null]); }
+      else {
+        last[1] = { shown: p, old: tApply(T, p) };          // onde o ponto está na antiga
+        if (pts.length === 1) { const n1 = last[0], o1 = last[1].old; T = { A: T.A, b: [o1[0] - (T.A[0] * n1[0] + T.A[2] * n1[1]), o1[1] - (T.A[1] * n1[0] + T.A[3] * n1[1])] }; }
+        else {
+          const [n1, o1] = [pts[0][0], pts[0][1].old], [n2, o2] = [pts[1][0], pts[1][1].old];
+          const vn = [n2[0] - n1[0], n2[1] - n1[1]], vo = [o2[0] - o1[0], o2[1] - o1[1]], ln = Math.hypot(vn[0], vn[1]);
+          if (ln > 1) T = tFrom(Math.hypot(vo[0], vo[1]) / ln, (Math.atan2(vo[1], vo[0]) - Math.atan2(vn[1], vn[0])) * 180 / Math.PI, n1, o1);
+        }
+        // depois de encaixar, o ponto vermelho passa a ficar sobre o verde
+        for (const pr of pts) if (pr[1]) pr[1].shown = pr[0];
+      }
+      hintSet(); sync();
+    };
+    cv.addEventListener("pointermove", mv); cv.addEventListener("pointerup", up);
+  });
+  cv.addEventListener("contextmenu", (e) => e.preventDefault());
+  const onKey = (e) => {
+    if (e.target.tagName === "INPUT") { if (e.key === "Enter") e.target.blur(); return; }
+    if (e.key === " ") { space = e.type === "keydown"; e.preventDefault(); return; }
+    if (e.type !== "keydown") return;
+    if (e.key === "Escape") { e.preventDefault(); if (pts) { pts = null; ptsBtn.classList.remove("primary"); hintSet(); draw(); } else close(false); return; }
+    const st = (e.shiftKey ? 10 : 1) / V.z / kp, mv = { ArrowLeft: [-st, 0], ArrowRight: [st, 0], ArrowUp: [0, -st], ArrowDown: [0, st] }[e.key];
+    if (mv) { e.preventDefault(); T = { A: T.A, b: [T.b[0] - (T.A[0] * mv[0] + T.A[2] * mv[1]), T.b[1] - (T.A[1] * mv[0] + T.A[3] * mv[1])] }; sync(); }
+  };
+  window.addEventListener("keydown", onKey, true); window.addEventListener("keyup", onKey, true);
+  const onResize = () => draw();
+  window.addEventListener("resize", onResize);
+  let done;
+  const finished = new Promise((r) => { done = r; });
+  function close(ok) {
+    window.removeEventListener("keydown", onKey, true); window.removeEventListener("keyup", onKey, true); window.removeEventListener("resize", onResize);
+    root.remove();
+    if (ok) {
+      Cmp.T.set(key, T);
+      if (Cmp.all) Cmp.T.set(cmpKey(nw.id, "*", od.id, "*"), T);
+      Cmp.useManual = true;
+    }
+    done(ok);
+  }
+  requestAnimationFrame(() => { fit(); hintSet(); sync(); });
+  const ok = await finished;
+  renderPanel();
+  if (ok) cmpRun();
+}
 
 
 // ===== 68_zip.js =====
@@ -8790,7 +9061,7 @@ const HELP = {
       li("Em <b>Carimbos</b>, os <b>equipamentos</b> (bomba, filtro, boiler, pressurizador, quadro…) entram no tamanho real, na escala da folha, com a identificação numerada sozinha (B-01, B-02…)."),
       li("Na <b>Nuvem</b>, marque “Numerar a nuvem” para pôr o triângulo com o número da revisão; depois, <b>Inserir tabela de revisões</b> monta a tabela com data e descrição."),
       li("<b>Camadas</b> (na barra de baixo): cada marcação fica numa camada (Geral, Hidráulica, Elétrica…). Esconda uma camada para ver só o que interessa. Ao salvar com camadas escondidas, o editor pergunta se elas ficam de fora, o que é bom para mandar ao cliente só uma parte. O botão direito numa marcação troca a camada."),
-      li("<b>Comparar</b>: abra as duas versões da planta (em abas) e o editor gera um PDF novo, em vermelho o que saiu, em verde o que entrou e em cinza o que ficou igual. Se uma versão veio deslocada, ele alinha sozinho."),
+      li("<b>Comparar</b>: abra as duas versões da planta (em abas) e o editor gera um PDF novo, em vermelho o que saiu, em verde o que entrou e em cinza o que ficou igual. Se uma versão veio deslocada, ele alinha sozinho. Quando o automático não acerta (folha exportada em outra escala, carimbo diferente, desenho girado), use <b>Alinhar à mão e comparar</b>: a nova aparece em verde e a antiga em vermelho, uma sobre a outra; arraste a vermelha (ou use as setas, com <kbd>Shift</kbd> para passos maiores) até as linhas baterem e ficarem escuras. Com <b>Marcar pontos</b>, clique num canto na verde e no mesmo canto na vermelha, duas vezes, e o editor acerta posição, escala e giro sozinho. Roda do mouse dá zoom; botão do meio ou <kbd>Espaço</kbd> + arrastar anda pela folha."),
       li("<b>Lupa</b> (tecla <kbd>Z</kbd> ou o botão ao lado do zoom): mostra a folha 4× maior em volta do mouse, para conferir uma cota sem mudar o zoom."),
     ]),
     el("h3", { text: "Linhas em branco e folhas" }),
