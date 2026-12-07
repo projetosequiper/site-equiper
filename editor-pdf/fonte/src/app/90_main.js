@@ -63,6 +63,7 @@ const HELP = {
     el("ul", null, [
       li("Abra pelo botão <b>Abrir</b>, arrastando o PDF para a janela ou, com o programa instalado, por <b>Abrir com</b> no Windows. Dá para escolher vários de uma vez: cada PDF abre na sua <b>aba</b>, na barra de cima."),
       li("Selecionando vários PDFs no Windows e mandando abrir, cada um chega numa janela e elas se juntam sozinhas numa só, em abas (as outras se fecham em um instante). Um PDF aberto pelo Windows mais tarde, com o editor já parado em outro arquivo, abre numa janela nova."),
+      li("<b>Separar uma aba numa janela:</b> arraste a aba para baixo, para fora da barra de abas, e solte (ou clique nela com o botão direito › <b>Abrir em outra janela</b>). O PDF vai com as alterações ainda não salvas; o histórico de desfazer fica para trás. Bom para pôr duas plantas lado a lado: arraste cada janela para um lado da tela (ou use <kbd>Win</kbd>+<kbd>←</kbd> e <kbd>Win</kbd>+<kbd>→</kbd>)."),
       li("Em <b>Configurações</b> (engrenagem na barra de cima) dá para escolher se os PDFs abertos pelo Windows vão sempre para abas, só quando chegam juntos (e com quanto tempo de diferença) ou sempre para janela nova; o texto acrescentado ao nome ao salvar; o zoom ao abrir; o tema; e outros. Fica guardado neste computador."),
       li("Clique numa aba para trocar de arquivo; cada uma guarda o seu zoom, a página e o desfazer. O <b>×</b> (ou o botão do meio do mouse) fecha a aba; o botão direito dá a opção de fechar as outras."),
       li("<b>Salvar como…</b> cria uma cópia com <b>_editado</b> no nome. Depois disso, <kbd>Ctrl</kbd>+<kbd>S</kbd> grava de novo na mesma cópia."),
@@ -394,6 +395,7 @@ async function boot() {
   setStatus("Pronto. Abra um PDF para começar.");
   bootResolve();
   pwaWatch();
+  splitReceive();
 }
 
 bus.on("doc:open", () => {

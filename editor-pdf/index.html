@@ -628,6 +628,10 @@ kbd { display: inline-block; min-width: 20px; padding: 1px 6px; border: 1px soli
 #loupe .loupe-x { position: absolute; left: 50%; top: 50%; width: 22px; height: 22px; margin: -11px 0 0 -11px; background: linear-gradient(var(--red), var(--red)) center / 1.5px 100% no-repeat, linear-gradient(var(--red), var(--red)) center / 100% 1.5px no-repeat; opacity: .8; }
 #loupe small { position: absolute; left: 0; right: 0; bottom: 14px; text-align: center; font: 600 10.5px var(--ui); color: #fff; text-shadow: 0 0 3px #000, 0 0 3px #000; }
 .tb.sq.on { background: var(--red); color: #fff; }
+/* arrastar aba para outra janela */
+.tab.dragging { opacity: .45; }
+.tab-ghost { position: fixed; z-index: 90; pointer-events: none; display: flex; align-items: center; gap: 7px; max-width: 320px; padding: 7px 12px; border-radius: 9px; background: var(--panel); color: var(--text); border: 1px solid var(--line); box-shadow: var(--shadow-float); font: 600 12.5px var(--ui); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tab-ghost.out { background: var(--red); color: #fff; border-color: var(--red); }
 </style>
 </head>
 <body class="no-doc">
@@ -737,7 +741,7 @@ kbd { display: inline-block; min-width: 20px; padding: 1px 6px; border: 1px soli
           <div class="tb-cell wide"><small>Programa</small><b>Editor de PDF</b></div>
           <div class="tb-cell wide"><small>Empresa</small><b>Equiper Engenharia</b></div>
           <div class="tb-cell"><small>Uso</small><b>Interno</b></div>
-          <div class="tb-cell"><small>Versão</small><b>3.3</b></div>
+          <div class="tb-cell"><small>Versão</small><b>3.4</b></div>
           <div class="tb-cell"><small>Folha</small><b>01/01</b></div>
         </div>
       </div>
@@ -2308,8 +2312,8 @@ if (typeof module !== "undefined" && module.exports) module.exports = { createEn
 })();
 </script>
 <script type="module">
-const APP_VERSION = "3.3";
-const APP_BUILD = "2026-12-03 16:10";
+const APP_VERSION = "3.4";
+const APP_BUILD = "2026-12-07 08:33";
 const MUPDF_VERSION = "1.28.1";
 // ===== 00_util.js =====
 /*
@@ -3040,12 +3044,15 @@ function tabsRender() {
       el("span", { class: "tab-n", text: st.name.replace(/\.pdf$/i, "") }), el("span", { class: "tab-dot" }), x,
     ]);
     tab.addEventListener("click", () => tabSwitch(t.id));
+    splitDragInit(tab, t.id);
     tab.addEventListener("auxclick", (e) => { if (e.button === 1) { e.preventDefault(); closeDoc(t.id); } });
     tab.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); tabSwitch(t.id); } });
     tab.addEventListener("contextmenu", (e) => {
       e.preventDefault();
       const anchor = { getBoundingClientRect: () => ({ left: e.clientX, right: e.clientX, top: e.clientY, bottom: e.clientY }) };
       showMenu(anchor, [
+        { label: "Abrir em outra janela", icon: "pages", onClick: () => splitTab(t.id) },
+        { sep: true },
         { label: "Fechar", icon: "x", onClick: () => closeDoc(t.id) },
         { label: "Fechar as outras", icon: "x", disabled: Tabs.list.length < 2, onClick: () => closeTabs(Tabs.list.filter((o) => o !== t).map((o) => o.id)) },
         { label: "Fechar todas", icon: "x", onClick: () => closeTabs(Tabs.list.map((o) => o.id)) },
@@ -8274,6 +8281,152 @@ bus.on("cfg", (k) => {
 });
 
 
+// ===== 76_split.js =====
+/*
+ * Separar uma aba numa janela nova: arraste a aba para baixo (para fora da barra de abas)
+ * ou use o botão direito › "Abrir em outra janela". Bom para pôr duas plantas lado a lado.
+ * O PDF vai com as alterações ainda não salvas (o histórico de desfazer fica para trás).
+ */
+
+const Split = {
+  db: null,
+  open() {
+    if (this.db) return this.db;
+    this.db = new Promise((resolve, reject) => {
+      const q = indexedDB.open("eqp-pdf-split", 1);
+      q.onupgradeneeded = () => { q.result.createObjectStore("items", { keyPath: "id" }); };
+      q.onsuccess = () => resolve(q.result);
+      q.onerror = () => reject(q.error);
+    });
+    this.db.catch(() => { this.db = null; });
+    return this.db;
+  },
+  async tx(mode, fn) {
+    const db = await this.open();
+    return new Promise((resolve, reject) => {
+      const t = db.transaction("items", mode), st = t.objectStore("items");
+      let out;
+      t.oncomplete = () => resolve(out);
+      t.onerror = t.onabort = () => reject(t.error || new Error("falha ao separar a aba"));
+      fn(st, (v) => { out = v; });
+    });
+  },
+  put(it) { return this.tx("readwrite", (st) => st.put(it)); },
+  take(id) { return this.tx("readwrite", (st, ret) => { const q = st.get(id); q.onsuccess = () => { if (q.result) st.delete(id); ret(q.result || null); }; }); },
+  del(id) { return this.tx("readwrite", (st) => st.delete(id)); },
+  /** Limpa sobras com mais de um dia (janela que não abriu). */
+  sweep() { return this.tx("readwrite", (st) => { const q = st.openCursor(); q.onsuccess = () => { const c = q.result; if (!c) return; if (Date.now() - (c.value.at || 0) > 864e5) c.delete(); c.continue(); }; }).catch(() => {}); },
+};
+let splitBC = null;
+try { splitBC = new BroadcastChannel("eqp-split"); } catch (e) { splitBC = null; }
+
+/** Manda a aba `id` para uma janela nova do editor. */
+async function splitTab(id) {
+  const t = tabById(id);
+  if (!t || !window.indexedDB) return;
+  commitEditor();
+  tabStash();
+  const st = t.id === Tabs.active ? Doc : t.state;
+  const key = "s" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  // a janela precisa ser aberta já, dentro do gesto do usuário (senão o navegador bloqueia)
+  const url = new URL(location.href);
+  url.hash = "";
+  url.searchParams.set("janela", key);
+  const w = window.open(url.href, "_blank");
+  if (!w) { toast("O navegador bloqueou a janela nova. Permita janelas pop-up para este site e tente de novo.", { kind: "warn", ms: 8000 }); return; }
+  busy("Abrindo em outra janela…", null);
+  try {
+    const out = await Engine.callOn(id, "exportDoc", { flatten: false, cleanMeta: false });
+    const view = t.id === Tabs.active ? { page: View.page, zoom: View.zoom } : t.view ? { page: t.view.page, zoom: t.view.zoom } : null;
+    await Split.put({
+      id: key, at: Date.now(), name: st.name, bytes: out.bytes, handle: st.handle || null, saveHandle: st.saveHandle || null,
+      saveName: st.saveName || "", zipName: st.zipName || "", dirty: st.changeId !== st.savedChangeId, view,
+    });
+  } catch (e) {
+    busyDone();
+    try { w.close(); } catch (e2) { /* nada */ }
+    toast("Não foi possível separar a aba: " + e.message, { kind: "warn" });
+    return;
+  }
+  // espera a janela nova confirmar que abriu, e só então fecha a aba aqui
+  const ok = await new Promise((resolve) => {
+    const timer = setTimeout(() => { if (splitBC) splitBC.removeEventListener("message", on); resolve(false); }, 60000);
+    const on = (ev) => { if (ev.data && ev.data.t === "split-ok" && ev.data.key === key) { clearTimeout(timer); splitBC.removeEventListener("message", on); resolve(true); } };
+    if (splitBC) splitBC.addEventListener("message", on); else { clearTimeout(timer); resolve(true); }
+  });
+  busyDone();
+  if (!ok) { Split.del(key).catch(() => {}); toast("A janela nova não respondeu. A aba continua aqui.", { kind: "warn" }); return; }
+  if (t.id === Tabs.active) Doc.savedChangeId = Doc.changeId; else t.state.savedChangeId = t.state.changeId;   // foi junto para a outra janela
+  await closeDoc(id);
+  logAction(`“${st.name}” separado em outra janela`);
+}
+
+/** Na janela nova: abre o PDF que veio da outra janela. */
+async function splitReceive() {
+  const key = new URLSearchParams(location.search).get("janela");
+  Split.sweep();
+  if (!key) return;
+  const u = new URL(location.href);
+  u.searchParams.delete("janela");
+  history.replaceState(null, "", u.href);              // recarregar não tenta abrir de novo
+  let it = null;
+  for (let n = 0; n < 40 && !it; n++) {                 // a outra janela grava logo depois de abrir esta
+    it = await Split.take(key).catch(() => null);
+    if (!it) await sleep(250);
+  }
+  if (!it) { toast("Não encontrei o arquivo que veio da outra janela.", { kind: "warn" }); return; }
+  const ok = await openPdfBytes(new Uint8Array(it.bytes), it.name, it.handle, { zip: it.zipName });
+  if (!ok) return;
+  if (splitBC) splitBC.postMessage({ t: "split-ok", key });
+  Doc.saveHandle = it.saveHandle || null;
+  Doc.saveName = it.saveName || "";
+  if (it.dirty) { Doc.changeId = Doc.savedChangeId + 1; }
+  if (it.view) { if (it.view.zoom) setZoom(it.view.zoom); if (it.view.page > 0) goToPage(it.view.page); }
+  updateChrome();
+  window.focus();
+}
+
+/** Arrastar a aba: para baixo, para fora da barra, separa numa janela nova. */
+function splitDragInit(tab, id) {
+  tab.addEventListener("pointerdown", (e) => {
+    if (e.button !== 0 || e.target.closest(".tab-x")) return;
+    const bar = $("tabs").getBoundingClientRect(), x0 = e.clientX, y0 = e.clientY;
+    let ghost = null, out = false;
+    const move = (ev) => {
+      const far = Math.hypot(ev.clientX - x0, ev.clientY - y0) > 8;
+      if (!far && !ghost) return;
+      if (!ghost) {
+        ghost = el("div", { class: "tab-ghost" }, [ic("pages", 15), el("span", { text: tab.querySelector(".tab-n").textContent })]);
+        document.body.append(ghost);
+        hydrateIcons(ghost);
+        tab.classList.add("dragging");
+      }
+      out = ev.clientY > bar.bottom + 30 || ev.clientY < 0 || ev.clientX < 0 || ev.clientX > window.innerWidth;
+      ghost.classList.toggle("out", out);
+      ghost.querySelector("span").textContent = out ? "Soltar para abrir em outra janela" : tab.querySelector(".tab-n").textContent;
+      ghost.style.left = ev.clientX + 12 + "px";
+      ghost.style.top = ev.clientY + 10 + "px";
+    };
+    const up = (ev) => {
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", up);
+      window.removeEventListener("pointercancel", up);
+      if (!ghost) return;
+      ghost.remove();
+      tab.classList.remove("dragging");
+      // não deixa o clique trocar de aba depois de arrastar
+      const eat = (c) => { c.stopImmediatePropagation(); c.preventDefault(); };
+      tab.addEventListener("click", eat, { capture: true, once: true });
+      setTimeout(() => tab.removeEventListener("click", eat, { capture: true }), 0);
+      if (out && ev.type === "pointerup") splitTab(id);
+    };
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", up);
+    window.addEventListener("pointercancel", up);
+  });
+}
+
+
 // ===== 80_pwa.js =====
 /*
  * Programa instalado: botão Instalar / Atualizar, funcionamento sem internet (service worker)
@@ -8597,6 +8750,7 @@ const HELP = {
     el("ul", null, [
       li("Abra pelo botão <b>Abrir</b>, arrastando o PDF para a janela ou, com o programa instalado, por <b>Abrir com</b> no Windows. Dá para escolher vários de uma vez: cada PDF abre na sua <b>aba</b>, na barra de cima."),
       li("Selecionando vários PDFs no Windows e mandando abrir, cada um chega numa janela e elas se juntam sozinhas numa só, em abas (as outras se fecham em um instante). Um PDF aberto pelo Windows mais tarde, com o editor já parado em outro arquivo, abre numa janela nova."),
+      li("<b>Separar uma aba numa janela:</b> arraste a aba para baixo, para fora da barra de abas, e solte (ou clique nela com o botão direito › <b>Abrir em outra janela</b>). O PDF vai com as alterações ainda não salvas; o histórico de desfazer fica para trás. Bom para pôr duas plantas lado a lado: arraste cada janela para um lado da tela (ou use <kbd>Win</kbd>+<kbd>←</kbd> e <kbd>Win</kbd>+<kbd>→</kbd>)."),
       li("Em <b>Configurações</b> (engrenagem na barra de cima) dá para escolher se os PDFs abertos pelo Windows vão sempre para abas, só quando chegam juntos (e com quanto tempo de diferença) ou sempre para janela nova; o texto acrescentado ao nome ao salvar; o zoom ao abrir; o tema; e outros. Fica guardado neste computador."),
       li("Clique numa aba para trocar de arquivo; cada uma guarda o seu zoom, a página e o desfazer. O <b>×</b> (ou o botão do meio do mouse) fecha a aba; o botão direito dá a opção de fechar as outras."),
       li("<b>Salvar como…</b> cria uma cópia com <b>_editado</b> no nome. Depois disso, <kbd>Ctrl</kbd>+<kbd>S</kbd> grava de novo na mesma cópia."),
@@ -8928,6 +9082,7 @@ async function boot() {
   setStatus("Pronto. Abra um PDF para começar.");
   bootResolve();
   pwaWatch();
+  splitReceive();
 }
 
 bus.on("doc:open", () => {
