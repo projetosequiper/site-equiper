@@ -1521,7 +1521,32 @@ function createEngine(mupdf, options) {
     return false;
   }
   function nearSeg(G, segs, px, py, tol) {
+    if (G.occ) {   // atalho: célula vazia no mapa de ocupação = nenhuma linha perto
+      const ox = Math.floor((px - G.ox) / G.oc), oy = Math.floor((py - G.oy) / G.oc);
+      if (ox < 0 || oy < 0 || ox >= G.ow || oy >= G.oh || !G.occ[oy * G.ow + ox]) return false;
+    }
     return nearIn(G.fine, G.cs, segs, px, py, tol) || (G.coarse.size > 0 && nearIn(G.coarse, G.cs2, segs, px, py, tol));
+  }
+  /** Prepara o mapa de ocupação (células >= tol) para a área [x0,y0,x1,y1]. */
+  function occNew(G, b, tol) {
+    let oc = tol;
+    const area = (b[2] - b[0] + 2) * (b[3] - b[1] + 2);
+    if (area / (oc * oc) > 40e6) oc = Math.sqrt(area / 40e6);
+    G.oc = oc; G.ox = b[0] - oc; G.oy = b[1] - oc;
+    G.ow = Math.ceil((b[2] - b[0]) / oc) + 3; G.oh = Math.ceil((b[3] - b[1]) / oc) + 3;
+    G.occW = new Uint8Array(G.ow * G.oh);
+  }
+  function occAdd(G, segs, s) {
+    const x1 = segs[4 * s], y1 = segs[4 * s + 1], x2 = segs[4 * s + 2], y2 = segs[4 * s + 3], oc = G.oc, M = G.occW, W = G.ow, H = G.oh;
+    const steps = Math.max(1, Math.ceil(Math.hypot(x2 - x1, y2 - y1) / (oc / 2)));
+    let last = -1;
+    for (let k = 0; k <= steps; k++) {
+      const cx = Math.floor((x1 + (x2 - x1) * k / steps - G.ox) / oc), cy = Math.floor((y1 + (y2 - y1) * k / steps - G.oy) / oc);
+      const key = cy * W + cx;
+      if (key === last) continue;
+      last = key;
+      for (let dy = -1; dy <= 1; dy++) { const yy = cy + dy; if (yy < 0 || yy >= H) continue; for (let dx = -1; dx <= 1; dx++) { const xx = cx + dx; if (xx >= 0 && xx < W) M[yy * W + xx] = 1; } }
+    }
   }
   /** Pontos ao longo dos segmentos, a cada `step`. */
   function samplePts(segs, idx, step) {
@@ -1541,6 +1566,25 @@ function createEngine(mupdf, options) {
     { m: [-1, 0, 0, 1], rot: 0, mir: true }, { m: [0, -1, -1, 0], rot: 90, mir: true },
     { m: [1, 0, 0, -1], rot: 180, mir: true }, { m: [0, 1, 1, 0], rot: 270, mir: true },
   ];
+
+  /** Ângulos (entre 0 e 90, sem contar 0) em que estão as linhas longas da folha, ex.: [45] numa ala girada. */
+  function pageAngles(i) {
+    need();
+    const g = pageGeom(i), segs = g.segs, n = segs.length / 4, hist = new Float64Array(90);
+    let total = 0;
+    for (let s = 0; s < n; s++) {
+      const dx = segs[4 * s + 2] - segs[4 * s], dy = segs[4 * s + 3] - segs[4 * s + 1], L = Math.hypot(dx, dy);
+      if (L < 20) continue;
+      let a = Math.atan2(dy, dx) * 180 / Math.PI; a = ((a % 90) + 90) % 90;
+      hist[Math.round(a) % 90] += L; total += L;
+    }
+    const out = [];
+    for (let a = 3; a <= 87; a++) {
+      const w = hist[a - 1] + hist[a] + hist[a + 1];
+      if (w > total * 0.04 && hist[a] >= hist[a - 1] && hist[a] >= hist[a + 1]) out.push(a);
+    }
+    return out;
+  }
 
   /**
    * Acha na folha os desenhos iguais ao que está dentro de `rect` (o exemplo), inclusive girados e espelhados.
@@ -1586,7 +1630,8 @@ function createEngine(mupdf, options) {
   function similarBegin(i, rect, opt) {
     need();
     opt = opt || {};
-    const box = normRect(rect), eps = 0.5;
+    // folga em volta da seleção: se a pessoa selecionou justo demais e cortou a borda do desenho, a borda entra mesmo assim
+    const box = normRect(rect), eps = Math.max(0.5, Math.min(3, 0.06 * Math.hypot(box[2] - box[0], box[3] - box[1])));
     const g = pageGeom(i), segs = g.segs, n = segs.length / 4;
     if (g.tooBig) return { hits: [], error: "heavy" };
     const inBox = (x, y) => x >= box[0] - eps && x <= box[2] + eps && y >= box[1] - eps && y <= box[3] + eps;
@@ -1611,7 +1656,12 @@ function createEngine(mupdf, options) {
     const tG = segGrid(tSegs, tIdx.length, Math.max(tol * 2, diag / 8));
     const allT = tIdx.map((s, k) => k);
     let step = Math.max(diag / 40, tol * 0.8), tPts = samplePts(tSegs, allT, step);
-    while (tPts.length > 2400) { step *= 1.5; tPts = samplePts(tSegs, allT, step); }
+    for (let k = 0; k < 12 && tPts.length > 2400; k++) { step *= 1.5; tPts = samplePts(tSegs, allT, step); }
+    if (tPts.length > 2400) {   // desenho com muitos pedacinhos (hachura, texto do CAD em linhas): fica com uma amostra espalhada
+      const every = Math.ceil(tPts.length / 2 / 1200), keep = [];
+      for (let k = 0; k < tPts.length / 2; k += every) keep.push(tPts[2 * k], tPts[2 * k + 1]);
+      tPts = keep;
+    }
     // ordem espalhada: um desenho diferente falha logo e a conferência para cedo
     const order = []; for (let k = 0; k < tPts.length / 2; k++) order.push(k);
     for (let k = order.length - 1; k > 0; k--) { const j = (k * 7919) % (k + 1); const t = order[k]; order[k] = order[j]; order[j] = t; }
@@ -1632,6 +1682,98 @@ function createEngine(mupdf, options) {
       const d = Math.hypot(x2 - x1, y2 - y1);
       if (!key || d > key.d) key = { d, w: Math.abs(x2 - x1), h: Math.abs(y2 - y1), cx: (x1 + x2) / 2 - cxT, cy: (y1 + y2) / 2 - cyT, sub: false };
     }
+    // ---- girados em outros ângulos (opt.angles, ex.: [45]) ----
+    // Num desenho girado o CAD costuma refazer a hachura (listras em outra direção) e quebrar o contorno em pedacinhos.
+    // Por isso, nesses ângulos compara-se o contorno; a hachura só precisa existir (se o exemplo tiver).
+    const famOf = (dx, dy) => { let a = Math.atan2(dy, dx) * 180 / Math.PI; a = ((a % 180) + 180) % 180; return Math.round(a / 3) % 60; };
+    const onBorder = (x1, y1, x2, y2) => (Math.abs(Math.abs(x1) - hw) < tol && Math.abs(Math.abs(x2) - hw) < tol && Math.sign(x1) === Math.sign(x2)) || (Math.abs(Math.abs(y1) - hh) < tol && Math.abs(Math.abs(y2) - hh) < tol && Math.sign(y1) === Math.sign(y2));
+    /** Índices (dentro de `list`) que formam hachura: 5 ou mais segmentos paralelos que não estão na borda. */
+    function hatchOf(sg, list, tx, ty, m) {
+      const fams = new Map();
+      for (const k of list) {
+        let x1 = sg[4 * k], y1 = sg[4 * k + 1], x2 = sg[4 * k + 2], y2 = sg[4 * k + 3];
+        if (Math.hypot(x2 - x1, y2 - y1) <= 2 * tol) continue;
+        if (m) {   // da folha para o espaço do exemplo
+          const a1 = x1 - tx, b1 = y1 - ty, a2 = x2 - tx, b2 = y2 - ty;
+          x1 = m[0] * a1 + m[1] * b1; y1 = m[2] * a1 + m[3] * b1; x2 = m[0] * a2 + m[1] * b2; y2 = m[2] * a2 + m[3] * b2;
+        }
+        if (onBorder(x1, y1, x2, y2)) continue;
+        const f = famOf(x2 - x1, y2 - y1), a = fams.get(f);
+        if (a) a.push(k); else fams.set(f, [k]);
+      }
+      const out = new Set();
+      for (const a of fams.values()) if (a.length >= 5) for (const k of a) out.add(k);
+      return out;
+    }
+    const angles = (opt.angles || []).map(Number).filter((a) => a > 0.5 && a < 89.5);
+    const tHatch = hatchOf(tSegs, allT);
+    /** Como é a hachura: comprimento total e quanto dela vai de borda a borda (no espaço do exemplo). */
+    function hatchStats(sg, set, tx, ty, m) {
+      let len = 0, edge = 0;
+      const nearB = (x, y) => Math.abs(Math.abs(x) - hw) < 2 * tol || Math.abs(Math.abs(y) - hh) < 2 * tol;
+      for (const k of set) {
+        let x1 = sg[4 * k], y1 = sg[4 * k + 1], x2 = sg[4 * k + 2], y2 = sg[4 * k + 3];
+        if (m) { const a1 = x1 - tx, b1 = y1 - ty, a2 = x2 - tx, b2 = y2 - ty; x1 = m[0] * a1 + m[1] * b1; y1 = m[2] * a1 + m[3] * b1; x2 = m[0] * a2 + m[1] * b2; y2 = m[2] * a2 + m[3] * b2; }
+        const L = Math.hypot(x2 - x1, y2 - y1);
+        len += L;
+        if (nearB(x1, y1) && nearB(x2, y2)) edge += L;
+      }
+      return { len, edge: len ? edge / len : 0 };
+    }
+    const tHS = hatchStats(tSegs, tHatch);
+    const oIdx = allT.filter((k) => !tHatch.has(k));
+    let oPts = samplePts(tSegs, oIdx, step);
+    if (oPts.length > 2400) { const every = Math.ceil(oPts.length / 2 / 1200), keep = []; for (let k = 0; k < oPts.length / 2; k += every) keep.push(oPts[2 * k], oPts[2 * k + 1]); oPts = keep; }
+    const oSegs = new Float64Array(oIdx.length * 4); oIdx.forEach((k, j) => { for (let c = 0; c < 4; c++) oSegs[4 * j + c] = tSegs[4 * k + c]; });
+    const oGrid = segGrid(oSegs, oIdx.length, Math.max(tol * 2, diag / 8));
+    // âncora: o ponto do contorno mais longe do centro (um canto); a conferência começa pelo ponto mais longe dela
+    let anc = 0, far = 0;
+    for (let k = 0; k < oPts.length / 2; k++) { const d = Math.hypot(oPts[2 * k], oPts[2 * k + 1]); if (d > Math.hypot(oPts[2 * anc], oPts[2 * anc + 1])) anc = k; }
+    for (let k = 0; k < oPts.length / 2; k++) { const d = Math.hypot(oPts[2 * k] - oPts[2 * anc], oPts[2 * k + 1] - oPts[2 * anc + 1]); if (d > Math.hypot(oPts[2 * far] - oPts[2 * anc], oPts[2 * far + 1] - oPts[2 * anc + 1])) far = k; }
+    const oOrder = [far]; for (let k = 0; k < oPts.length / 2; k++) if (k !== far) oOrder.push(k);
+    for (let k = oOrder.length - 1; k > 1; k--) { const j = 1 + ((k * 7919) % k); const t = oOrder[k]; oOrder[k] = oOrder[j]; oOrder[j] = t; }
+    const oMaxMiss = Math.floor(oOrder.length * (1 - (opt.min || 0.92)));
+    function forwardO(m, tx, ty) {
+      let miss = 0;
+      for (const k of oOrder) {
+        const x = oPts[2 * k], y = oPts[2 * k + 1];
+        if (!nearSeg(G, segs, m[0] * x + m[2] * y + tx, m[1] * x + m[3] * y + ty, tol)) { if (++miss > oMaxMiss) return -1; }
+      }
+      return 1 - miss / oOrder.length;
+    }
+    /** Como backward, mas tira a hachura de dentro (qualquer direção) e exige hachura se o exemplo tiver. */
+    function backwardO(m, tx, ty, r) {
+      const seen = new Set(), idx = [], cs = G.cs;
+      const ax = Math.floor(r[0] / cs), bx = Math.floor(r[2] / cs), ay = Math.floor(r[1] / cs), by = Math.floor(r[3] / cs);
+      const inR = (x, y) => { const dx = x - tx, dy = y - ty; return Math.abs(m[0] * dx + m[1] * dy) <= inX && Math.abs(m[2] * dx + m[3] * dy) <= inY; };
+      // a hachura vai de borda a borda: para achá-la, vale o quadro inteiro (com folga)
+      const inF = (x, y) => { const dx = x - tx, dy = y - ty; return Math.abs(m[0] * dx + m[1] * dy) <= hw + tol && Math.abs(m[2] * dx + m[3] * dy) <= hh + tol; };
+      const idxF = [];
+      for (let gx = ax; gx <= bx; gx++) for (let gy = ay; gy <= by; gy++) {
+        const a = G.fine.get(gx * 65536 + gy);
+        if (a) for (const s of a) if (!seen.has(s)) {
+          seen.add(s);
+          const x1 = segs[4 * s], y1 = segs[4 * s + 1], x2 = segs[4 * s + 2], y2 = segs[4 * s + 3];
+          if (inF(x1, y1) && inF(x2, y2)) { idxF.push(s); if (inR(x1, y1) && inR(x2, y2)) idx.push(s); }
+        }
+      }
+      const h = hatchOf(segs, idxF, tx, ty, m);
+      if (tHatch.size && !h.size) return 0;   // o exemplo é hachurado e este não
+      if (!tHatch.size && h.size) return 0;   // este é hachurado e o exemplo não
+      if (h.size) {   // hachura parecida: quantidade perto da do exemplo e listras de borda a borda (não uma grelha qualquer)
+        const hs = hatchStats(segs, h, tx, ty, m);
+        if (hs.len < tHS.len * 0.5 || hs.len > tHS.len * 2) return 0;
+        if (tHS.edge > 0.6 && hs.edge < Math.min(0.7, tHS.edge * 0.8)) return 0;
+      }
+      const pts = samplePts(segs, idx.filter((s) => !h.has(s)), step);
+      if (!pts.length) return 1;
+      let hit = 0;
+      for (let k = 0; k < pts.length; k += 2) {
+        const dx = pts[k] - tx, dy = pts[k + 1] - ty;
+        if (nearSeg(oGrid, oSegs, m[0] * dx + m[1] * dy, m[2] * dx + m[3] * dy, tol)) hit++;
+      }
+      return hit / (pts.length / 2);
+    }
     const unitOf = key.sub ? (k) => g.subs[k].b : (s) => [Math.min(segs[4 * s], segs[4 * s + 2]), Math.min(segs[4 * s + 1], segs[4 * s + 3]), Math.max(segs[4 * s], segs[4 * s + 2]), Math.max(segs[4 * s + 1], segs[4 * s + 3])];
     const nUnits = key.sub ? g.subs.length : n;
 
@@ -1646,10 +1788,13 @@ function createEngine(mupdf, options) {
     }
     /** O que está desenhado inteiro ali dentro também tem de estar no exemplo (senão um desenho maior "contém" o exemplo).
      *  Linhas longas (grade grossa) nunca cabem inteiras no quadro, por isso basta a grade fina. */
+    // margem para dentro: o que encosta na borda do desenho (fio, eletroduto, a tomada de cima numa tomada dupla) não conta como traço a mais
+    const inX = Math.max(0, hw - Math.min(2 * tol, hw * 0.25)), inY = Math.max(0, hh - Math.min(2 * tol, hh * 0.25));
     function backward(m, tx, ty, r) {
       const seen = new Set(), idx = [], cs = G.cs;
       const ax = Math.floor(r[0] / cs), bx = Math.floor(r[2] / cs), ay = Math.floor(r[1] / cs), by = Math.floor(r[3] / cs);
-      const inR = (x, y) => x >= r[0] && x <= r[2] && y >= r[1] && y <= r[3];
+      // dentro do exemplo (girado junto), um pouco para dentro da borda: o que só encosta na borda é de um desenho vizinho
+      const inR = (x, y) => { const dx = x - tx, dy = y - ty; return Math.abs(m[0] * dx + m[1] * dy) <= inX && Math.abs(m[2] * dx + m[3] * dy) <= inY; };
       for (let gx = ax; gx <= bx; gx++) for (let gy = ay; gy <= by; gy++) {
         const a = G.fine.get(gx * 65536 + gy);
         if (a) for (const s of a) if (!seen.has(s)) {
@@ -1658,7 +1803,7 @@ function createEngine(mupdf, options) {
         }
       }
       const pts = samplePts(segs, idx, step);
-      if (!pts.length) return 0;
+      if (!pts.length) return 1;   // nada a mais lá dentro
       let hit = 0;
       for (let k = 0; k < pts.length; k += 2) {
         const dx = pts[k] - tx, dy = pts[k + 1] - ty;
@@ -1686,8 +1831,12 @@ function createEngine(mupdf, options) {
 
     // as etapas, em pedaços pequenos (cada `yield` é um ponto onde a procura pode parar); o valor é o andamento (0..1)
     function* work() {
-      // 1) grade da folha (até 20% do andamento)
-      for (let s = 0; s < n; s++) { gridAdd(G, segs, s); if ((s & 2047) === 2047) yield 0.2 * s / n; }
+      // 1) grade da folha e mapa de ocupação (até 20% do andamento)
+      const pb = [Infinity, Infinity, -Infinity, -Infinity];
+      for (let s = 0; s < 4 * n; s += 2) { const x = segs[s], y = segs[s + 1]; if (x < pb[0]) pb[0] = x; if (x > pb[2]) pb[2] = x; if (y < pb[1]) pb[1] = y; if (y > pb[3]) pb[3] = y; }
+      occNew(G, pb, tol);
+      for (let s = 0; s < n; s++) { gridAdd(G, segs, s); occAdd(G, segs, s); if ((s & 2047) === 2047) yield 0.2 * s / n; }
+      G.occ = G.occW;   // só vale depois de pronto
       // 2) lugares possíveis: onde há uma peça do tamanho da peça-chave, em algum dos 8 jeitos (até 25%)
       const cand = [], tried = new Set();
       for (let k = 0; k < nUnits; k++) {
@@ -1704,16 +1853,43 @@ function createEngine(mupdf, options) {
         }
         if ((k & 4095) === 4095) yield 0.2 + 0.05 * k / nUnits;
       }
+      // 2b) ângulos escolhidos: cada ponta de segmento da folha pode ser o canto (âncora) do desenho girado
+      if (angles.length && oPts.length) {
+        const rots = [];
+        for (const a of angles) for (let q = 0; q < 4; q++) for (const mir of [false, true]) {
+          const th = (a + 90 * q) * Math.PI / 180, c = Math.cos(th), sn = Math.sin(th);
+          rots.push({ m: mir ? [-c, -sn, -sn, c] : [c, sn, -sn, c], rot: Math.round(a + 90 * q) % 360, mir });
+        }
+        const ax0 = oPts[2 * anc], ay0 = oPts[2 * anc + 1];
+        const seenE = new Set();
+        for (let s2 = 0; s2 < n; s2++) {
+          for (const e of [0, 2]) {
+            const ex = segs[4 * s2 + e], ey = segs[4 * s2 + e + 1];
+            const ek = Math.round(ex / tol) * 1e6 + Math.round(ey / tol);
+            if (seenE.has(ek)) continue;
+            seenE.add(ek);
+            for (const o of rots) {
+              const m = o.m, tx = ex - (m[0] * ax0 + m[2] * ay0), ty = ey - (m[1] * ax0 + m[3] * ay0);
+              const f = forwardO(m, tx, ty);
+              if (f < 0) continue;
+              const ehw = Math.abs(m[0]) * hw + Math.abs(m[2]) * hh, ehh = Math.abs(m[1]) * hw + Math.abs(m[3]) * hh;
+              const b = backwardO(m, tx, ty, [tx - ehw - tol, ty - ehh - tol, tx + ehw + tol, ty + ehh + tol]);
+              if (b >= (opt.back || 0.95)) addFound({ x: tx, y: ty, rect: [tx - ehw, ty - ehh, tx + ehw, ty + ehh], quad: [[-hw, -hh], [hw, -hh], [hw, hh], [-hw, hh]].map(([x, y]) => [m[0] * x + m[2] * y + tx, m[1] * x + m[3] * y + ty]), rot: o.rot, mirror: o.mir, score: Math.round((f + b) * 50) / 100 });
+            }
+          }
+          if ((s2 & 255) === 255) yield 0.25 + 0.5 * s2 / n;
+        }
+      }
       // 3) conferir cada lugar (até 100%)
       for (let c = 0; c < cand.length && found.length <= 5000; c++) {
-        const { o, tx, ty } = cand[c], m = o.m, swap = m[0] === 0;
+        const { o, tx, ty } = cand[c], m = o.m;
         const f = forward(m, tx, ty);
         if (f >= 0) {
-          const ehw = swap ? hh : hw, ehh = swap ? hw : hh;
+          const ehw = Math.abs(m[0]) * hw + Math.abs(m[2]) * hh, ehh = Math.abs(m[1]) * hw + Math.abs(m[3]) * hh;
           const b = backward(m, tx, ty, [tx - ehw - tol, ty - ehh - tol, tx + ehw + tol, ty + ehh + tol]);
           if (b >= (opt.back || 0.95)) addFound({ x: tx, y: ty, rect: [tx - ehw, ty - ehh, tx + ehw, ty + ehh], rot: o.rot, mirror: o.mir, score: Math.round((f + b) * 50) / 100 });
         }
-        if ((c & 7) === 7) yield 0.25 + 0.75 * c / cand.length;
+        if ((c & 7) === 7) yield (angles.length ? 0.75 + 0.25 * c / cand.length : 0.25 + 0.75 * c / cand.length);
       }
     }
     simJobs.clear();   // uma procura por vez
@@ -1728,7 +1904,7 @@ function createEngine(mupdf, options) {
     version: ENGINE_VERSION,
     open, unlock, close, info, undo, redo, journal: journalState,
     renderRegion, renderObject,
-    words, lines, searchPages, textInAreas, findSimilar, similarBegin, similarStep, similarEnd,
+    words, lines, searchPages, textInAreas, findSimilar, similarBegin, similarStep, similarEnd, pageAngles,
     objects, addObject, updateObject, deleteObjects, duplicateObject, countOurs,
     erase, replaceText, replaceAll, shiftContent,
     pageOp, merge, extract, exportDoc,

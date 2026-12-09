@@ -548,6 +548,61 @@ section("achar desenhos iguais");
   E.close();
 }
 
+section("achar iguais girados em outro ângulo e encostados");
+{
+  const NL = String.fromCharCode(10);
+  const K = 8 * 0.5523;
+  const sym = [
+    `18 10 m 18 ${10 + K} ${10 + K} 18 10 18 c ${10 - K} 18 2 ${10 + K} 2 10 c 2 ${10 - K} ${10 - K} 2 10 2 c ${10 + K} 2 18 ${10 - K} 18 10 c S`,
+    "18 10 m 26 4 l S", "6 16 m 10 16 l 8 13 l h S",
+  ].join(NL);
+  // caixa hachurada 16x16 feita de pedacinhos (como o CAD exporta) e hachura a 45°
+  const box = (hatchDir) => {
+    const out = [];
+    const edge = (x1, y1, x2, y2) => { const n = 40; for (let k = 0; k < n; k++) out.push(`${x1 + (x2 - x1) * k / n} ${y1 + (y2 - y1) * k / n} m ${x1 + (x2 - x1) * (k + 1) / n} ${y1 + (y2 - y1) * (k + 1) / n} l S`); };
+    edge(0, 0, 16, 0); edge(16, 0, 16, 16); edge(16, 16, 0, 16); edge(0, 16, 0, 0);
+    for (let d = 2; d < 32; d += 2) {   // listras paralelas a uma diagonal, cortadas no quadrado
+      const pts = [];
+      for (const [x, y] of hatchDir ? [[d, 0], [0, d], [d - 16, 16], [16, d - 16]] : [[16 - d, 0], [16, d], [32 - d, 16], [0, d - 16]]) if (x >= 0 && x <= 16 && y >= 0 && y <= 16) pts.push([x, y]);
+      if (pts.length >= 2) out.push(`${pts[0][0]} ${pts[0][1]} m ${pts[1][0]} ${pts[1][1]} l S`);
+    }
+    return out.join(NL);
+  };
+  const at = (m, body) => `q ${m.join(" ")} cm${NL}${body}${NL}Q`;
+  const R = (deg, x, y) => { const t = deg * Math.PI / 180; return [Math.cos(t), Math.sin(t), -Math.sin(t), Math.cos(t), x, y]; };
+  const walls = [];
+  for (let k = 0; k < 12; k++) { const t = 30 * Math.PI / 180, x = 400 + k * 30, y = 60; walls.push(`${x} ${y} m ${x + 300 * Math.cos(t)} ${y + 300 * Math.sin(t)} l S`); }
+  const content = [
+    "0.5 w", ...walls,
+    at([1, 0, 0, 1, 60, 500], sym), at([1, 0, 0, 1, 60, 440], sym),
+    at(R(30, 200, 480), sym), at(R(120, 300, 480), sym), at([-Math.cos(Math.PI / 6), -Math.sin(Math.PI / 6), -Math.sin(Math.PI / 6), Math.cos(Math.PI / 6), 200, 380], sym)   /* espelhado e girado 30° */,
+    at(R(45, 100, 300), sym),                         // 45°: não deve contar quando só procura 30°
+    at([1, 0, 0, 1, 60, 200], sym), at([1, 0, 0, 1, 70, 184], sym),   // dois encostados (o de baixo toca no de cima)
+    at([1, 0, 0, 1, 600, 500], box(true)), at([1, 0, 0, 1, 650, 500], box(true)),
+    at(R(45, 700, 380), box(false)),                  // caixa girada 45°, com a hachura refeita na outra direção
+  ].join(NL);
+  const doc = new mupdf.PDFDocument();
+  const pg = doc.addPage([0, 0, 842, 595], 0, doc.newDictionary(), content);
+  doc.insertPage(-1, pg);
+  const bytes = doc.saveToBuffer("").asUint8Array().slice();
+  doc.destroy();
+  E.open(bytes, "girados.pdf");
+  const pa = E.pageAngles(0);
+  ok(pa.includes(60), "acha as paredes a 30° (60° na tela, que tem y para baixo)", pa);
+  const ex = [58, 75 - 4, 89, 98];   // o símbolo em (60,500): tela y = 595-518..595-500
+  const reto = E.findSimilar(0, ex);
+  const gir = E.findSimilar(0, ex, { angles: [60] });
+  const sy = (h) => [Math.round(h.x), Math.round(595 - h.y), h.rot];
+  ok(reto.hits.length === 4, "sem ângulos: os 2 retos e os 2 encostados", reto.hits.map(sy));
+  ok(gir.hits.length === 7, "com 30°: também os girados 30°, 120° e o espelhado", gir.hits.map(sy));
+  ok(!gir.hits.some((h) => Math.abs(h.x - 100) < 20 && Math.abs(595 - h.y - 310) < 20), "o de 45° fica de fora", gir.hits.map(sy));
+  const t0 = Date.now();
+  const cx = E.findSimilar(0, [598, 595 - 518, 618, 595 - 498], { angles: [45] });
+  ok(cx.hits.length === 3, "caixa hachurada feita de pedacinhos: as 2 retas e a girada 45° com hachura refeita", cx.hits.map(sy));
+  ok(Date.now() - t0 < 5000, "rápido", Date.now() - t0);
+  E.close();
+}
+
 console.log(`\n${failN ? "FALHOU" : "OK"}: ${pass} passaram, ${failN} falharam`);
 if (failN) { for (const f of failures) console.log(" -", f); }
 const relevant = warnings.filter((w) => !/unknown search option|dropping unprocessed/.test(w));

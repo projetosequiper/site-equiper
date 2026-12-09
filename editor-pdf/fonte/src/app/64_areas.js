@@ -23,6 +23,9 @@ const Areas = {
   drawPath: prefs.get("surveyDraw", true),
   pathLabel: prefs.get("surveyPathLabel", true),
   cat: prefs.get("surveyCat", "pa"),
+  simRot: prefs.get("simRot", false),          // Achar iguais: também nos ângulos abaixo
+  simAngles: prefs.get("simAngles", "45"),
+  simSeen: null,                // ângulos das paredes da folha aberta (sugestão)
   similar: null,                // Contar › Achar iguais: { step: "box" } | { step: "review", page, hits, on: [bool] }
 };
 const PT_MM = 25.4 / 72;
@@ -334,6 +337,26 @@ function similarStart() {
   Areas.similar = { step: "box" };
   ovClear("tool"); areasDrawAll(); renderPanel(); setCursor("cross");
   toast("Arraste um retângulo em volta de um desenho de exemplo.");
+  similarSuggestAngles(View.page);
+}
+/** Ângulos dos desenhos girados: texto como "45" ou "30, 60" → [45] ou [30, 60] (só entre 1 e 89). */
+function parseAngles(t) {
+  const out = [];
+  for (const p of String(t || "").split(/[^0-9.,]+/)) {
+    const v = parseFloat(p.replace(",", "."));
+    if (isFinite(v)) { const a = ((v % 90) + 90) % 90; if (a >= 1 && a <= 89 && !out.some((b) => Math.abs(b - a) < 0.5)) out.push(Math.round(a * 10) / 10); }
+  }
+  return out;
+}
+/** Olha as paredes da folha e, se houver alas giradas, sugere os ângulos (sem mudar o que a pessoa já escreveu). */
+async function similarSuggestAngles(i) {
+  try {
+    const a = await Engine.call("pageAngles", i);
+    if (!Areas.similar || Areas.similar.step !== "box") return;
+    Areas.simSeen = a;
+    if (a.length && !prefs.get("simAnglesTyped", false)) { Areas.simAngles = a.join(", "); Areas.simRot = true; }
+    if (Tool === Tools.areas) renderPanel();
+  } catch (e) { /* sem sugestão */ }
 }
 function similarCancel() {
   if (!Areas.similar) return false;
@@ -366,7 +389,8 @@ async function similarFind(i, rect) {
   let stop = false;
   const onStop = () => { stop = true; busy("Interrompendo a procura…", null); };
   busy("Lendo a folha…", null, onStop);
-  const b = await run(() => Engine.call("similarBegin", i, rect, {}));
+  const angles = Areas.simRot ? parseAngles(Areas.simAngles) : [];
+  const b = await run(() => Engine.call("similarBegin", i, rect, { angles }));
   if (!b) { busyDone(); return; }
   if (stop && b.job) { await run(() => Engine.call("similarEnd", b.job)); busyDone(); toast("Procura interrompida."); Areas.similar = { step: "box" }; renderPanel(); return; }
   if (b.error) {
@@ -450,7 +474,23 @@ function similarPanel() {
   ];
   if (S.step === "box") return [
     el("div", { class: "sec-title", style: { marginTop: "12px" } }, ["Achar desenhos iguais nesta folha"]),
-    P_.hint("Arraste um retângulo em volta de <b>um</b> desenho de exemplo, bem justo, sem pegar texto ao lado. O editor acha os iguais nesta folha, também girados e espelhados."),
+    P_.hint("Arraste um retângulo em volta de <b>um</b> desenho de exemplo, bem justo, sem pegar texto ao lado. O editor acha os iguais nesta folha, também em pé, de cabeça para baixo e espelhados."),
+    P_.check("Também desenhos girados em outro ângulo", Areas.simRot, (v) => { Areas.simRot = v; prefs.set("simRot", v); renderPanel(); },
+      "Para plantas com alas inclinadas. A procura fica mais demorada."),
+    Areas.simRot ? el("div", { class: "row" }, [
+      el("span", { text: "Ângulos:" }),
+      (() => {
+        const f = el("input", { class: "field", type: "text", placeholder: "Ex.: 45 ou 30, 60", "aria-label": "Ângulos dos desenhos girados" });
+        f.value = Areas.simAngles;
+        f.addEventListener("change", () => { Areas.simAngles = f.value; prefs.set("simAngles", f.value); prefs.set("simAnglesTyped", true); renderPanel(); });
+        return f;
+      })(),
+      el("span", { class: "unit", text: "graus" }),
+    ]) : null,
+    Areas.simRot ? P_.hint(parseAngles(Areas.simAngles).length
+      ? "Procura em " + parseAngles(Areas.simAngles).map((a) => a + "°").join(", ") + " (e nas voltas de 90° de cada um)."
+      : "Escreva pelo menos um ângulo entre 1 e 89 graus.") : null,
+    Areas.simSeen && Areas.simSeen.length ? P_.hint("Nesta folha há paredes em " + Areas.simSeen.map((a) => a + "°").join(", ") + ".") : null,
     el("div", { class: "row" }, [P_.btn("Cancelar", "", similarCancel, "grow")]),
   ];
   const n = S.on.filter(Boolean).length;
