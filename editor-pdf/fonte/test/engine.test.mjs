@@ -492,6 +492,51 @@ section("camadas e contagem de texto");
   ok(E.searchPages({ query: "Linha", from: 0, to: 1, wholeWord: true }).hits.length === w1, "palavra inteira acha a palavra");
 }
 
+// ------------------------------------------------------------------ Contar › Achar iguais
+section("achar desenhos iguais");
+{
+  // símbolo: círculo (curvas) com um "rabo" e um triângulo dentro, desenhado em coordenadas locais
+  const K = 8 * 0.5523;
+  const sym = (extra) => [
+    `18 10 m 18 ${10 + K} ${10 + K} 18 10 18 c ${10 - K} 18 2 ${10 + K} 2 10 c 2 ${10 - K} ${10 - K} 2 10 2 c ${10 + K} 2 18 ${10 - K} 18 10 c S`,
+    "18 10 m 26 4 l S", "6 16 m 10 16 l 8 13 l h S", extra || "",
+  ].join("\n");
+  const at = (m, body) => `q ${m.join(" ")} cm\n${body}\nQ`;
+  const content = [
+    "0.5 w",
+    at([1, 0, 0, 1, 100, 100], sym()), at([1, 0, 0, 1, 300, 100], sym()), at([1, 0, 0, 1, 500, 100], sym()),
+    at([0, 1, -1, 0, 130, 280], sym()),           // girado 90°
+    at([-1, 0, 0, 1, 330, 300], sym()),           // espelhado
+    at([-1, 0, 0, -1, 530, 320], sym()),          // girado 180°
+    at([1, 0, 0, 1, 700, 100], sym()), "650 105 m 800 105 l S",   // com um tubo passando por cima
+    // não devem contar:
+    at([1, 0, 0, 1, 100, 450], sym().split("\n").slice(0, 1).join("\n")),   // só o círculo
+    at([1, 0, 0, 1, 300, 450], sym("4 10 m 16 10 l S")),                    // o símbolo com um traço a mais dentro
+    at([1.5, 0, 0, 1.5, 500, 450], sym()),                                   // em outra escala
+  ].join("\n");
+  const doc = new mupdf.PDFDocument();
+  const pg = doc.addPage([0, 0, 842, 595], 0, doc.newDictionary(), content);
+  doc.insertPage(-1, pg);
+  const bytes = doc.saveToBuffer("").asUint8Array().slice();
+  doc.destroy();
+  const r0 = E.open(bytes, "simbolos.pdf");
+  ok(r0.count === 1, "planta de símbolos aberta");
+  // o exemplo: o primeiro símbolo (PDF y para cima → tela y para baixo: y 102..118 vira 477..493)
+  const t0 = Date.now();
+  const r = E.findSimilar(0, [97, 470, 130, 497]);
+  const ms = Date.now() - t0;
+  const c = r.hits.map((h) => [Math.round(h.x), Math.round(595 - h.y)]);
+  ok(r.hits.length === 7, "acha os 7 iguais (3 retos, girado, espelhado, 180°, com tubo)", c);
+  const has = (x, y) => r.hits.some((h) => Math.abs(h.x - x) < 2 && Math.abs(595 - h.y - y) < 2);
+  ok(has(114, 110) && has(314, 110) && has(514, 110) && has(714, 110), "os retos e o com tubo", c);
+  ok(has(120, 294) && has(316, 310) && has(516, 310), "o girado 90°, o espelhado e o girado 180°", c);
+  ok(!has(110, 460) && !has(314, 460), "não conta só o círculo nem o símbolo com traço a mais", c);
+  ok(r.hits.find((h) => Math.abs(595 - h.y - 310) < 2 && h.x < 320).mirror === true, "marca o espelhado");
+  ok(ms < 3000, "rápido", ms);
+  ok(E.findSimilar(0, [700, 10, 760, 40]).error === "empty", "retângulo vazio avisa");
+  E.close();
+}
+
 console.log(`\n${failN ? "FALHOU" : "OK"}: ${pass} passaram, ${failN} falharam`);
 if (failN) { for (const f of failures) console.log(" -", f); }
 const relevant = warnings.filter((w) => !/unknown search option|dropping unprocessed/.test(w));

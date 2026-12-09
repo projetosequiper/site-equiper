@@ -259,6 +259,8 @@ svg.ov * { vector-effect: non-scaling-stroke; }
 .m-hover { fill: var(--red); fill-opacity: .16; stroke: none; }
 .m-hover.blue { fill: var(--grip); }
 .m-pick { fill: var(--grip); fill-opacity: .2; stroke: var(--grip); stroke-width: 1.5; }
+.m-sim { fill: #1aa34a; fill-opacity: .18; stroke: #1aa34a; stroke-width: 2; }
+.m-sim.off { fill: #fff; fill-opacity: .5; stroke: #d0201c; stroke-dasharray: 4 3; stroke-width: 2; }
 .m-band { fill: var(--grip); fill-opacity: .16; stroke: var(--grip); stroke-width: 1.5; }
 .m-band.del { fill: var(--red); stroke: var(--red); }
 .m-line { stroke: var(--grip); stroke-width: 1.5; stroke-dasharray: 6 4; fill: none; }
@@ -756,7 +758,7 @@ kbd { display: inline-block; min-width: 20px; padding: 1px 6px; border: 1px soli
           <div class="tb-cell wide"><small>Programa</small><b>Editor de PDF</b></div>
           <div class="tb-cell wide"><small>Empresa</small><b>Equiper Engenharia</b></div>
           <div class="tb-cell"><small>Uso</small><b>Interno</b></div>
-          <div class="tb-cell"><small>Versão</small><b>3.6</b></div>
+          <div class="tb-cell"><small>Versão</small><b>3.7</b></div>
           <div class="tb-cell"><small>Folha</small><b>01/01</b></div>
         </div>
       </div>
@@ -894,12 +896,12 @@ function createEngine(mupdf, options) {
     openPages.clear();
     if (changed === "all") {
       for (const l of listCache.values()) { try { l.destroy(); } catch (e) { /* idem */ } }
-      listCache.clear(); wordCache.clear(); apChecked.clear();
+      listCache.clear(); wordCache.clear(); apChecked.clear(); geomCache.clear();
     } else if (changed) {
       for (const i of changed) {
         const l = listCache.get(i);
         if (l) { try { l.destroy(); } catch (e) { /* idem */ } listCache.delete(i); }
-        wordCache.delete(i); apChecked.delete(i);
+        wordCache.delete(i); apChecked.delete(i); geomCache.delete(i);
       }
     }
   }
@@ -2212,13 +2214,246 @@ function createEngine(mupdf, options) {
     } finally { copy.destroy(); }
   }
 
+  // ------------------------------------------------------------------ desenhos iguais (Contar › Achar iguais)
+
+  const geomCache = new Map();   // índice -> { segs: Float64Array [x1,y1,x2,y2,…], subs: [{ b:[x0,y0,x1,y1], s0, s1 }] }
+  const GEOM_MAX = 3000000;      // segmentos por folha (acima disso a folha é pesada demais para procurar)
+
+  /** Linhas do conteúdo da folha (traços e preenchimentos); curvas viram pequenos segmentos. */
+  function pageGeom(i) {
+    let g = geomCache.get(i);
+    if (g) return g;
+    const segs = [], subs = [];
+    let cur = null, cx = 0, cy = 0, sx = 0, sy = 0, tooBig = false;
+    const endSub = () => { if (cur) { cur.s1 = segs.length / 4; if (cur.s1 > cur.s0) subs.push(cur); cur = null; } };
+    const startSub = (x, y) => { endSub(); cur = { b: [x, y, x, y], s0: segs.length / 4, s1: 0 }; };
+    const seg = (x1, y1, x2, y2) => {
+      if (x1 === x2 && y1 === y2) return;
+      if (segs.length >= GEOM_MAX * 4) { tooBig = true; return; }
+      if (!cur) startSub(x1, y1);
+      segs.push(x1, y1, x2, y2);
+      const b = cur.b;
+      if (x2 < b[0]) b[0] = x2; if (x2 > b[2]) b[2] = x2; if (y2 < b[1]) b[1] = y2; if (y2 > b[3]) b[3] = y2;
+    };
+    function addPath(path, m) {
+      const tp = (x, y) => [x * m[0] + y * m[2] + m[4], x * m[1] + y * m[3] + m[5]];
+      cur = null;
+      path.walk({
+        moveTo(x, y) { [x, y] = tp(x, y); startSub(x, y); cx = sx = x; cy = sy = y; },
+        lineTo(x, y) { [x, y] = tp(x, y); seg(cx, cy, x, y); cx = x; cy = y; },
+        curveTo(x1, y1, x2, y2, x3, y3) {
+          [x1, y1] = tp(x1, y1); [x2, y2] = tp(x2, y2); [x3, y3] = tp(x3, y3);
+          const len = Math.hypot(x1 - cx, y1 - cy) + Math.hypot(x2 - x1, y2 - y1) + Math.hypot(x3 - x2, y3 - y2);
+          const n = Math.max(4, Math.min(32, Math.ceil(len / 2)));
+          let px = cx, py = cy;
+          for (let k = 1; k <= n; k++) {
+            const t = k / n, u = 1 - t;
+            const x = u * u * u * cx + 3 * u * u * t * x1 + 3 * u * t * t * x2 + t * t * t * x3;
+            const y = u * u * u * cy + 3 * u * u * t * y1 + 3 * u * t * t * y2 + t * t * t * y3;
+            seg(px, py, x, y); px = x; py = y;
+          }
+          cx = x3; cy = y3;
+        },
+        closePath() { seg(cx, cy, sx, sy); cx = sx; cy = sy; },
+      });
+      endSub();
+    }
+    const dev = new mupdf.Device({
+      fillPath(path, evenOdd, ctm) { addPath(path, ctm); },
+      strokePath(path, stroke, ctm) { addPath(path, ctm); },
+    });
+    try { getList(i).run(dev, IDENT); dev.close(); } finally { dev.destroy(); }
+    g = { segs: Float64Array.from(segs), subs, tooBig };
+    geomCache.set(i, g);
+    while (geomCache.size > 2) geomCache.delete(geomCache.keys().next().value);
+    return g;
+  }
+
+  /** Grade de busca: célula → índices dos segmentos que passam por ela. */
+  function segGrid(segs, n, cs) {
+    const grid = new Map();
+    const add = (k, s) => { const a = grid.get(k); if (a) { if (a[a.length - 1] !== s) a.push(s); } else grid.set(k, [s]); };
+    for (let s = 0; s < n; s++) {
+      const x1 = segs[4 * s], y1 = segs[4 * s + 1], x2 = segs[4 * s + 2], y2 = segs[4 * s + 3];
+      const steps = Math.max(1, Math.ceil(Math.hypot(x2 - x1, y2 - y1) / (cs / 2)));
+      for (let k = 0; k <= steps; k++) {
+        const x = x1 + (x2 - x1) * k / steps, y = y1 + (y2 - y1) * k / steps;
+        add(Math.floor(x / cs) * 65536 + Math.floor(y / cs), s);
+      }
+    }
+    return grid;
+  }
+  function distSeg(px, py, segs, s) {
+    const x1 = segs[4 * s], y1 = segs[4 * s + 1], dx = segs[4 * s + 2] - x1, dy = segs[4 * s + 3] - y1;
+    const l2 = dx * dx + dy * dy;
+    let t = l2 ? ((px - x1) * dx + (py - y1) * dy) / l2 : 0;
+    t = t < 0 ? 0 : t > 1 ? 1 : t;
+    return Math.hypot(px - x1 - t * dx, py - y1 - t * dy);
+  }
+  function nearSeg(grid, segs, cs, px, py, tol) {
+    const ax = Math.floor((px - tol) / cs), bx = Math.floor((px + tol) / cs);
+    const ay = Math.floor((py - tol) / cs), by = Math.floor((py + tol) / cs);
+    for (let gx = ax; gx <= bx; gx++) for (let gy = ay; gy <= by; gy++) {
+      const a = grid.get(gx * 65536 + gy);
+      if (a) for (const s of a) if (distSeg(px, py, segs, s) <= tol) return true;
+    }
+    return false;
+  }
+  /** Pontos ao longo dos segmentos, a cada `step`. */
+  function samplePts(segs, idx, step) {
+    const out = [];
+    for (const s of idx) {
+      const x1 = segs[4 * s], y1 = segs[4 * s + 1], x2 = segs[4 * s + 2], y2 = segs[4 * s + 3];
+      const n = Math.max(1, Math.round(Math.hypot(x2 - x1, y2 - y1) / step));
+      for (let k = 0; k <= n; k++) out.push(x1 + (x2 - x1) * k / n, y1 + (y2 - y1) * k / n);
+    }
+    return out;
+  }
+
+  // os 8 jeitos de colocar um desenho: 4 giros, com e sem espelho. [a,b,c,d]: (x,y) → (a·x + c·y, b·x + d·y)
+  const ORIENT = [
+    { m: [1, 0, 0, 1], rot: 0, mir: false }, { m: [0, 1, -1, 0], rot: 90, mir: false },
+    { m: [-1, 0, 0, -1], rot: 180, mir: false }, { m: [0, -1, 1, 0], rot: 270, mir: false },
+    { m: [-1, 0, 0, 1], rot: 0, mir: true }, { m: [0, -1, -1, 0], rot: 90, mir: true },
+    { m: [1, 0, 0, -1], rot: 180, mir: true }, { m: [0, 1, 1, 0], rot: 270, mir: true },
+  ];
+
+  /**
+   * Acha na folha os desenhos iguais ao que está dentro de `rect` (o exemplo), inclusive girados e espelhados.
+   * Compara a forma das linhas (não a imagem). O próprio exemplo também volta na lista.
+   * Devolve { hits: [{ x, y, rect, rot, mirror, score }], template, error? } — error: "empty" | "small" | "big" | "heavy".
+   * Com opt.maxMs, se a conta indicar que vai passar desse tempo, para cedo e devolve { slow: true, estimateMs }.
+   */
+  function findSimilar(i, rect, opt) {
+    need();
+    opt = opt || {};
+    const started = Date.now();
+    const box = normRect(rect), eps = 0.5;
+    const g = pageGeom(i), segs = g.segs, n = segs.length / 4;
+    if (g.tooBig) return { hits: [], error: "heavy" };
+    const inBox = (x, y) => x >= box[0] - eps && x <= box[2] + eps && y >= box[1] - eps && y <= box[3] + eps;
+    const tIdx = [];
+    for (let s = 0; s < n; s++) if (inBox(segs[4 * s], segs[4 * s + 1]) && inBox(segs[4 * s + 2], segs[4 * s + 3])) tIdx.push(s);
+    if (!tIdx.length) return { hits: [], error: "empty" };
+    if (tIdx.length > 20000) return { hits: [], error: "big" };
+    const tb = [Infinity, Infinity, -Infinity, -Infinity];
+    for (const s of tIdx) for (const k of [0, 2]) {
+      const x = segs[4 * s + k], y = segs[4 * s + k + 1];
+      if (x < tb[0]) tb[0] = x; if (x > tb[2]) tb[2] = x; if (y < tb[1]) tb[1] = y; if (y > tb[3]) tb[3] = y;
+    }
+    const cxT = (tb[0] + tb[2]) / 2, cyT = (tb[1] + tb[3]) / 2, hw = (tb[2] - tb[0]) / 2, hh = (tb[3] - tb[1]) / 2;
+    const diag = Math.hypot(2 * hw, 2 * hh);
+    if (diag < 1) return { hits: [], error: "small" };
+    const tol = Math.max(0.4, diag * (opt.tol || 0.025));
+    const cs = Math.max(tol * 2, diag / 4);
+    const grid = segGrid(segs, n, cs);
+
+    // o exemplo, em coordenadas relativas ao centro dele
+    const tSegs = new Float64Array(tIdx.length * 4);
+    tIdx.forEach((s, k) => { tSegs[4 * k] = segs[4 * s] - cxT; tSegs[4 * k + 1] = segs[4 * s + 1] - cyT; tSegs[4 * k + 2] = segs[4 * s + 2] - cxT; tSegs[4 * k + 3] = segs[4 * s + 3] - cyT; });
+    const tCs = Math.max(tol * 2, diag / 8);
+    const tGrid = segGrid(tSegs, tIdx.length, tCs);
+    const allT = tIdx.map((s, k) => k);
+    let step = Math.max(diag / 40, tol * 0.8), tPts = samplePts(tSegs, allT, step);
+    while (tPts.length > 2400) { step *= 1.5; tPts = samplePts(tSegs, allT, step); }
+    // ordem espalhada: um desenho diferente falha logo e a conferência para cedo
+    const order = []; for (let k = 0; k < tPts.length / 2; k++) order.push(k);
+    for (let k = order.length - 1; k > 0; k--) { const j = (k * 7919) % (k + 1); const t = order[k]; order[k] = order[j]; order[j] = t; }
+
+    // peça-chave: o trecho (subcaminho) inteiro dentro do exemplo com a maior diagonal; sem nenhum, o maior segmento
+    const tSet = new Set(tIdx);
+    let key = null;
+    for (const sp of g.subs) {
+      let all = true;
+      for (let s = sp.s0; s < sp.s1 && all; s++) if (!tSet.has(s)) all = false;
+      if (!all) continue;
+      const w = sp.b[2] - sp.b[0], h = sp.b[3] - sp.b[1], d = Math.hypot(w, h) + (w > tol && h > tol ? diag : 0);
+      if (!key || d > key.d) key = { d, w, h, cx: (sp.b[0] + sp.b[2]) / 2 - cxT, cy: (sp.b[1] + sp.b[3]) / 2 - cyT, sub: true };
+    }
+    if (!key) for (const s of tIdx) {
+      const x1 = segs[4 * s], y1 = segs[4 * s + 1], x2 = segs[4 * s + 2], y2 = segs[4 * s + 3];
+      const d = Math.hypot(x2 - x1, y2 - y1);
+      if (!key || d > key.d) key = { d, w: Math.abs(x2 - x1), h: Math.abs(y2 - y1), cx: (x1 + x2) / 2 - cxT, cy: (y1 + y2) / 2 - cyT, sub: false };
+    }
+    const unitOf = key.sub ? (k) => g.subs[k].b : (s) => [Math.min(segs[4 * s], segs[4 * s + 2]), Math.min(segs[4 * s + 1], segs[4 * s + 3]), Math.max(segs[4 * s], segs[4 * s + 2]), Math.max(segs[4 * s + 1], segs[4 * s + 3])];
+    const nUnits = key.sub ? g.subs.length : n;
+
+    const maxMiss = Math.floor(order.length * (1 - (opt.min || 0.92)));
+    function forward(m, tx, ty) {
+      let miss = 0;
+      for (const k of order) {
+        const x = tPts[2 * k], y = tPts[2 * k + 1];
+        if (!nearSeg(grid, segs, cs, m[0] * x + m[2] * y + tx, m[1] * x + m[3] * y + ty, tol)) { if (++miss > maxMiss) return -1; }
+      }
+      return 1 - miss / order.length;
+    }
+    /** O que está desenhado inteiro ali dentro também tem de estar no exemplo (senão um desenho maior "contém" o exemplo). */
+    function backward(m, tx, ty, r) {
+      const seen = new Set(), idx = [];
+      const ax = Math.floor(r[0] / cs), bx = Math.floor(r[2] / cs), ay = Math.floor(r[1] / cs), by = Math.floor(r[3] / cs);
+      const inR = (x, y) => x >= r[0] && x <= r[2] && y >= r[1] && y <= r[3];
+      for (let gx = ax; gx <= bx; gx++) for (let gy = ay; gy <= by; gy++) {
+        const a = grid.get(gx * 65536 + gy);
+        if (a) for (const s of a) if (!seen.has(s)) {
+          seen.add(s);
+          if (inR(segs[4 * s], segs[4 * s + 1]) && inR(segs[4 * s + 2], segs[4 * s + 3])) idx.push(s);
+        }
+      }
+      const pts = samplePts(segs, idx, step);
+      if (!pts.length) return 0;
+      let hit = 0;
+      for (let k = 0; k < pts.length; k += 2) {
+        const dx = pts[k] - tx, dy = pts[k + 1] - ty;
+        // a inversa de uma matriz ortogonal é a transposta
+        if (nearSeg(tGrid, tSegs, tCs, m[0] * dx + m[1] * dy, m[2] * dx + m[3] * dy, tol)) hit++;
+      }
+      return hit / (pts.length / 2);
+    }
+
+    // 1) lugares possíveis: onde há uma peça do tamanho da peça-chave (em algum dos 8 jeitos)
+    const cand = [], tried = new Set();
+    for (let k = 0; k < nUnits; k++) {
+      const u = unitOf(k);
+      const uw = u[2] - u[0], uh = u[3] - u[1], ucx = (u[0] + u[2]) / 2, ucy = (u[1] + u[3]) / 2;
+      for (const o of ORIENT) {
+        const m = o.m, swap = m[0] === 0;
+        if (Math.abs(uw - (swap ? key.h : key.w)) > tol || Math.abs(uh - (swap ? key.w : key.h)) > tol) continue;
+        const tx = ucx - (m[0] * key.cx + m[2] * key.cy), ty = ucy - (m[1] * key.cx + m[3] * key.cy);
+        const tk = Math.round(tx / tol) + ":" + Math.round(ty / tol) + ":" + o.rot + (o.mir ? "m" : "");
+        if (tried.has(tk)) continue;
+        tried.add(tk);
+        cand.push({ o, tx, ty });
+      }
+    }
+    // 2) conferir cada lugar; se for demorar mais que opt.maxMs, para e devolve a estimativa (a tela pergunta antes)
+    const found = [], t0 = Date.now();
+    for (let c = 0; c < cand.length && found.length <= 5000; c++) {
+      if (opt.maxMs && c === 300 && cand.length > 600) {
+        const est = (Date.now() - t0) / 300 * cand.length + (Date.now() - started);
+        if (est > opt.maxMs) return { hits: [], slow: true, estimateMs: Math.round(est), places: cand.length };
+      }
+      const { o, tx, ty } = cand[c], m = o.m, swap = m[0] === 0;
+      const f = forward(m, tx, ty);
+      if (f < 0) continue;
+      const ehw = swap ? hh : hw, ehh = swap ? hw : hh;
+      const b = backward(m, tx, ty, [tx - ehw - tol, ty - ehh - tol, tx + ehw + tol, ty + ehh + tol]);
+      if (b < (opt.back || 0.95)) continue;
+      found.push({ x: tx, y: ty, rect: [tx - ehw, ty - ehh, tx + ehw, ty + ehh], rot: o.rot, mirror: o.mir, score: Math.round((f + b) * 50) / 100 });
+    }
+    found.sort((a, b) => b.score - a.score);
+    const hits = [];
+    for (const h of found) if (!hits.some((k) => Math.hypot(k.x - h.x, k.y - h.y) < diag * 0.3)) hits.push(h);
+    hits.sort((a, b) => (Math.abs(a.y - b.y) > diag ? a.y - b.y : a.x - b.x));
+    return { hits, template: tb };
+  }
+
   // ------------------------------------------------------------------ interface
 
   return {
     version: ENGINE_VERSION,
     open, unlock, close, info, undo, redo, journal: journalState,
     renderRegion, renderObject,
-    words, lines, searchPages, textInAreas,
+    words, lines, searchPages, textInAreas, findSimilar,
     objects, addObject, updateObject, deleteObjects, duplicateObject, countOurs,
     erase, replaceText, replaceAll, shiftContent,
     pageOp, merge, extract, exportDoc,
@@ -2327,8 +2562,8 @@ if (typeof module !== "undefined" && module.exports) module.exports = { createEn
 })();
 </script>
 <script type="module">
-const APP_VERSION = "3.6";
-const APP_BUILD = "2026-12-08 23:15";
+const APP_VERSION = "3.7";
+const APP_BUILD = "2026-12-09 18:47";
 const MUPDF_VERSION = "1.28.1";
 // ===== 00_util.js =====
 /*
@@ -6070,7 +6305,8 @@ bus.on("view:page", (i) => thumbsMarkCur(i));
  *   - Distância:  dois cliques (régua).
  *   - Trajeto:    vários cliques; soma os trechos (tubo, eletroduto, cabo), por sistema, com acréscimo em %.
  *                 Pode desenhar a linha na folha, na cor do sistema, com o comprimento escrito.
- *   - Contar:     clique em cada símbolo (ponto de água, ralo, tomada…); ou conte um texto (ex.: "TUG") nas folhas.
+ *   - Contar:     clique em cada símbolo (ponto de água, ralo, tomada…); ou conte um texto (ex.: "TUG") nas folhas;
+ *                 ou "Achar iguais": um retângulo em volta de um desenho de exemplo acha os iguais na folha.
  * A escala é lida da folha ("ESC.: 1/50"), escolhida na lista ou calibrada numa cota.
  * A lista fica por aba e não altera o arquivo, a não ser que se insira algo na folha.
  */
@@ -6087,6 +6323,7 @@ const Areas = {
   drawPath: prefs.get("surveyDraw", true),
   pathLabel: prefs.get("surveyPathLabel", true),
   cat: prefs.get("surveyCat", "pa"),
+  similar: null,                // Contar › Achar iguais: { step: "box" } | { step: "review", page, hits, on: [bool] }
 };
 const PT_MM = 25.4 / 72;
 const SCALES = [20, 25, 50, 75, 100, 125, 200, 250, 500, 1000];
@@ -6386,6 +6623,105 @@ async function areasCountText(q, whole) {
   toast(r.hits.length ? `“${q}” aparece ${r.hits.length} ${r.hits.length === 1 ? "vez" : "vezes"}.` : `“${q}” não aparece no texto deste PDF.`);
 }
 
+// ------------------------------------------------------------------ Contar › Achar iguais
+
+const SIMILAR_WARN_MS = 60000;   // acima disso, pergunta antes de procurar
+
+function similarStart() {
+  Areas.draft = null; Areas.cal = null; Areas.placing = null;
+  Areas.similar = { step: "box" };
+  ovClear("tool"); areasDrawAll(); renderPanel(); setCursor("cross");
+  toast("Arraste um retângulo em volta de um desenho de exemplo.");
+}
+function similarCancel() {
+  if (!Areas.similar) return false;
+  Areas.similar = null; ovClear("tool"); areasDrawAll(); if (Tool === Tools.areas) renderPanel();
+  return true;
+}
+async function similarFind(i, rect) {
+  if (Math.abs(rect[2] - rect[0]) < 2 || Math.abs(rect[3] - rect[1]) < 2) { toast("Arraste um retângulo em volta do desenho (não basta clicar)."); return; }
+  busy("Procurando desenhos iguais…", null);
+  let r = await run(() => Engine.call("findSimilar", i, rect, { maxMs: SIMILAR_WARN_MS }));
+  busyDone();
+  if (!r) return;
+  if (r.slow) {
+    const min = Math.max(1, Math.round(r.estimateMs / 60000));
+    const go = await confirmDialog("Vai demorar", `A folha tem muitas linhas parecidas com o exemplo. A procura deve levar cerca de ${min} ${min === 1 ? "minuto" : "minutos"}, e o editor fica parado enquanto isso. Procurar assim mesmo?`, "Procurar assim mesmo");
+    if (!go) { toast("Procura cancelada. Um exemplo com mais detalhes (não só uma linha ou um círculo) acha mais rápido."); return; }
+    busy(`Procurando desenhos iguais… (cerca de ${min} min)`, null);
+    r = await run(() => Engine.call("findSimilar", i, rect, {}));
+    busyDone();
+    if (!r) return;
+  }
+  if (r.error) {
+    const msg = {
+      empty: "Não achei linhas dentro do retângulo. Se a planta for escaneada (uma imagem), esta procura não funciona; conte clicando.",
+      small: "O desenho dentro do retângulo é pequeno demais. Dê mais zoom e arraste em volta do símbolo inteiro.",
+      big: "O retângulo pegou desenho demais. Arraste só em volta de um símbolo.",
+      heavy: "Esta folha tem linhas demais para procurar. Conte clicando.",
+    }[r.error] || "Não deu para procurar.";
+    toast(msg, { kind: "warn", ms: 7000 });
+    return;
+  }
+  // tira os que já estão contados neste item
+  const st = areasState(), d = Math.hypot(rect[2] - rect[0], rect[3] - rect[1]) / 2;
+  const already = (h) => st.items.some((it) => it.kind === "pt" && it.page === i && it.cat === Areas.cat && Math.hypot(it.p[0] - h.x, it.p[1] - h.y) < d);
+  const hits = r.hits.filter((h) => !already(h));
+  const skipped = r.hits.length - hits.length;
+  if (!hits.length) {
+    toast(skipped ? "Os desenhos iguais desta folha já estão contados neste item." : "Não achei desenhos iguais.", { ms: 6000 });
+    Areas.similar = { step: "box" }; renderPanel();
+    return;
+  }
+  Areas.similar = { step: "review", page: i, hits, on: hits.map(() => true), skipped };
+  areasDrawAll(); renderPanel();
+}
+function similarToggle(i, x, y) {
+  const S = Areas.similar;
+  if (!S || S.step !== "review" || S.page !== i) return false;
+  const pad = 3 / View.S();
+  const k = S.hits.findIndex((h) => x >= h.rect[0] - pad && x <= h.rect[2] + pad && y >= h.rect[1] - pad && y <= h.rect[3] + pad);
+  if (k < 0) return false;
+  S.on[k] = !S.on[k];
+  areasDrawAll(); renderPanel();
+  return true;
+}
+function similarConfirm() {
+  const S = Areas.similar;
+  if (!S || S.step !== "review") return;
+  const st = areasState();
+  let n = 0;
+  S.hits.forEach((h, k) => { if (S.on[k]) { st.items.push({ id: Areas.seq++, kind: "pt", page: S.page, cat: Areas.cat, p: [h.x, h.y] }); n++; } });
+  Areas.similar = null;
+  areasChanged();
+  toast(`${n} ${n === 1 ? "desenho contado" : "desenhos contados"} como “${catOf(Areas.cat).name}”.`);
+  logAction(`Contar: ${n} desenhos iguais na folha ${S.page + 1}`);
+}
+function similarDraw(i) {
+  const S = Areas.similar;
+  if (!S || S.step !== "review" || S.page !== i) return "";
+  return S.hits.map((h, k) => svgRect(h.rect, "m-sim" + (S.on[k] ? "" : " off"))).join("");
+}
+function similarPanel() {
+  const S = Areas.similar;
+  if (!S) return [
+    el("div", { class: "sec-title", style: { marginTop: "12px" } }, ["Achar desenhos iguais nesta folha"]),
+    el("div", { class: "row" }, [P_.btn("Achar iguais", "search", similarStart, "grow", { title: "Arraste em volta de um desenho de exemplo e o editor acha os iguais na folha" })]),
+  ];
+  if (S.step === "box") return [
+    el("div", { class: "sec-title", style: { marginTop: "12px" } }, ["Achar desenhos iguais nesta folha"]),
+    P_.hint("Arraste um retângulo em volta de <b>um</b> desenho de exemplo, bem justo, sem pegar texto ao lado. O editor acha os iguais nesta folha, também girados e espelhados."),
+    el("div", { class: "row" }, [P_.btn("Cancelar", "", similarCancel, "grow")]),
+  ];
+  const n = S.on.filter(Boolean).length;
+  return [
+    el("div", { class: "sec-title", style: { marginTop: "12px" } }, ["Achar desenhos iguais nesta folha"]),
+    P_.hint(`Achei <b>${S.hits.length}</b> ${S.hits.length === 1 ? "desenho igual" : "desenhos iguais"}` + (S.skipped ? ` que ainda não estavam contados neste item (outros ${S.skipped} já estavam).` : " (contando o exemplo).") + " Confira na folha: clique num quadro para tirar ou pôr de volta. Escolha acima em qual item contar."),
+    el("div", { class: "row" }, [P_.btn(`Contar ${n} como “${catOf(Areas.cat).name}”`, "check", similarConfirm, "primary grow", { disabled: !n })]),
+    el("div", { class: "row" }, [P_.btn("Cancelar", "", similarCancel, "grow")]),
+  ];
+}
+
 async function areasRemove(it) {
   const st = areasState();
   st.items.splice(st.items.indexOf(it), 1);
@@ -6481,6 +6817,7 @@ function areasDraw(i) {
       html += `<circle class="m-pt" style="fill:${col}" cx="${it.p[0]}" cy="${it.p[1]}" r="${7 * S}"/><text class="m-pt-t" x="${it.p[0]}" y="${it.p[1] + 3.4 * S}" font-size="${9.5 * S}" text-anchor="middle">${catN[it.cat]}</text>`;
     }
   }
+  html += similarDraw(i);
   ovSet(i, "pick", html);
 }
 function areasDrawAll() { for (let i = 0; i < PV.length; i++) if (PV[i] && PV[i].near) areasDraw(i); }
@@ -6642,7 +6979,7 @@ function areasPanelOpen() { if (document.body.classList.contains("side-off") && 
 
 function areasSetMode(v) {
   if (v === "measure") v = "area";
-  Areas.mode = v; prefs.set("areasMode", v); Areas.draft = null; ovClear("tool");
+  Areas.mode = v; prefs.set("areasMode", v); Areas.draft = null; Areas.similar = null; ovClear("tool"); areasDrawAll();
   areasPanelOpen(); renderPanel();
   if (v === "area") toast(areaMpp(View.page) ? "Clique nos cantos do ambiente." : "Confira a escala no painel da direita e clique nos cantos do ambiente.");
 }
@@ -6732,12 +7069,14 @@ function surveyModePanel(i) {
   const q = el("input", { class: "field", type: "text", placeholder: "Ex.: TUG, RG, AF 25", "aria-label": "Texto para contar" });
   let whole = prefs.get("surveyWhole", true);
   q.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); areasCountText(q.value, whole); } });
+  if (Areas.similar) return [grid, ...similarPanel()];
   return [
     grid,
     P_.hint("Escolha o item e clique em cada símbolo na planta. Clicar de novo no mesmo ponto tira."),
     el("div", { class: "sec-title", style: { marginTop: "12px" } }, ["Contar um texto em todas as folhas"]),
     el("div", { class: "row" }, [q, P_.btn("Contar", "search", () => areasCountText(q.value, whole))]),
     P_.check("Só a palavra inteira", whole, (v) => { whole = v; prefs.set("surveyWhole", v); }, "Assim “RG” não conta dentro de “RGB”."),
+    ...similarPanel(),
   ];
 }
 
@@ -6755,7 +7094,7 @@ async function areasNewCat() {
 Tools.areas = {
   id: "areas", label: "Medir e contar", short: "Medir", icon: "area", key: "M", cursor: "pointer", title: "Medir e contar na planta",
   enter() { Areas.draft = null; Areas.cal = null; areasPanelOpen(); areasDrawAll(); },
-  leave() { Areas.draft = null; Areas.cal = null; Areas.placing = null; ovClear("tool"); for (let i = 0; i < PV.length; i++) if (PV[i] && PV[i].near) ovSet(i, "pick", ""); },
+  leave() { Areas.draft = null; Areas.cal = null; Areas.placing = null; Areas.similar = null; ovClear("tool"); for (let i = 0; i < PV.length; i++) if (PV[i] && PV[i].near) ovSet(i, "pick", ""); },
   panel() {
     const st = areasState(), i = View.page, S = surveySummary();
     const modes = el("div", { class: "mode-grid" }, MODES.map((m) => el("button", { class: m.v === Areas.mode ? "on" : "", title: m.title, onclick: () => areasSetMode(m.v) }, [ic(m.icon, 18), el("span", { text: m.label })])));
@@ -6825,6 +7164,20 @@ Tools.areas = {
   down(e, at) {
     if (!at.inside) return null;
     const i = at.page, x0 = at.x, y0 = at.y;
+    if (Areas.mode === "count" && Areas.similar && Areas.similar.step === "box") {
+      let r = null;
+      return {
+        move(ev) {
+          const p = ptOn(i, ev);
+          r = [Math.min(x0, p[0]), Math.min(y0, p[1]), Math.max(x0, p[0]), Math.max(y0, p[1])];
+          ovSet(i, "tool", svgRect(r, "m-pick"));
+        },
+        up: () => { ovClear("tool"); similarFind(i, r || [x0, y0, x0, y0]); },
+      };
+    }
+    if (Areas.mode === "count" && Areas.similar && Areas.similar.step === "review") {
+      return { move() {}, up: (ev, moved) => { if (!moved && !similarToggle(i, x0, y0)) toast("Clique dentro de um quadro para tirar ou pôr de volta. Para terminar, use os botões do painel."); } };
+    }
     return {
       move(ev) {
         // distância também pode ser arrastada
@@ -6871,6 +7224,7 @@ Tools.areas = {
     return false;
   },
   escape() {
+    if (similarCancel()) return true;
     if (Areas.draft || Areas.cal || Areas.placing) { Areas.draft = null; Areas.cal = null; Areas.placing = null; ovClear("tool"); renderPanel(); return true; }
     return false;
   },
@@ -9063,7 +9417,7 @@ const HELP = {
     ]),
     el("h3", { text: "Trabalhar sobre a planta" }),
     el("ul", null, [
-      li("<b>Medir</b> (tecla M) tem cinco modos. <b>Ler áreas</b>: clique em cada ambiente e o editor acha a área escrita (ex.: 40,57 m²), o nome e o pé-direito. <b>Área</b>: clique nos cantos; dá a área e o perímetro, e o <b>recorte</b> desconta pilar ou vazio. Com pé-direito, sai o volume. <b>Distância</b>: dois cliques, como uma régua. <b>Trajeto</b>: clique ao longo do tubo, eletroduto ou cabo; soma os trechos por sistema (água fria, quente, esgoto, pluvial, gás, elétrica, piscina), com acréscimo em %. Se quiser, a linha é desenhada na folha, na cor do sistema e com o comprimento escrito, e dá para inserir a legenda. <b>Contar</b>: clique em cada ponto de água, ralo ou tomada (dá para criar outros itens), ou conte quantas vezes um texto como “TUG” aparece nas folhas."),
+      li("<b>Medir</b> (tecla M) tem cinco modos. <b>Ler áreas</b>: clique em cada ambiente e o editor acha a área escrita (ex.: 40,57 m²), o nome e o pé-direito. <b>Área</b>: clique nos cantos; dá a área e o perímetro, e o <b>recorte</b> desconta pilar ou vazio. Com pé-direito, sai o volume. <b>Distância</b>: dois cliques, como uma régua. <b>Trajeto</b>: clique ao longo do tubo, eletroduto ou cabo; soma os trechos por sistema (água fria, quente, esgoto, pluvial, gás, elétrica, piscina), com acréscimo em %. Se quiser, a linha é desenhada na folha, na cor do sistema e com o comprimento escrito, e dá para inserir a legenda. <b>Contar</b>: clique em cada ponto de água, ralo ou tomada (dá para criar outros itens), ou conte quantas vezes um texto como “TUG” aparece nas folhas. <b>Achar iguais</b>: arraste um retângulo em volta de um símbolo de exemplo e o editor acha os desenhos iguais na folha aberta, também girados e espelhados; confira (clique num quadro para tirar) e confirme. Funciona em plantas exportadas do CAD, não em plantas escaneadas. Se a procura for passar de 1 minuto, ele avisa antes e pergunta se é para continuar."),
       li("A escala é lida da folha (“ESC.: 1/50”), escolhida na lista ou calibrada clicando numa cota conhecida. <kbd>Shift</kbd> deixa o trecho reto. Na Área e no Trajeto, o <b>botão direito</b> do mouse termina o traço (o mesmo que duplo clique ou <kbd>Enter</kbd>). Ao calibrar ou trocar a escala, tudo é refeito: as medidas da lista, o comprimento escrito nos trajetos, a legenda, o quadro e os equipamentos colocados em escala (o que você editou ou redimensionou à mão fica como está). Calibrando numa folha que tem a escala escrita, as outras folhas recebem a mesma correção, proporcional à escala de cada uma."),
       li("O resultado sai em <b>Copiar</b> (cola no Excel), <b>Excel</b> (.xlsx), <b>Relatório PDF</b> no padrão Equiper, com as folhas marcadas (na janela de impressão, escolha “Salvar como PDF”), ou <b>Inserir na folha</b>."),
       li("Em <b>Carimbos</b>, os <b>equipamentos</b> (bomba, filtro, boiler, pressurizador, quadro…) entram no tamanho real, na escala da folha, com a identificação numerada sozinha (B-01, B-02…)."),

@@ -5,7 +5,8 @@
  *   - Distância:  dois cliques (régua).
  *   - Trajeto:    vários cliques; soma os trechos (tubo, eletroduto, cabo), por sistema, com acréscimo em %.
  *                 Pode desenhar a linha na folha, na cor do sistema, com o comprimento escrito.
- *   - Contar:     clique em cada símbolo (ponto de água, ralo, tomada…); ou conte um texto (ex.: "TUG") nas folhas.
+ *   - Contar:     clique em cada símbolo (ponto de água, ralo, tomada…); ou conte um texto (ex.: "TUG") nas folhas;
+ *                 ou "Achar iguais": um retângulo em volta de um desenho de exemplo acha os iguais na folha.
  * A escala é lida da folha ("ESC.: 1/50"), escolhida na lista ou calibrada numa cota.
  * A lista fica por aba e não altera o arquivo, a não ser que se insira algo na folha.
  */
@@ -22,6 +23,7 @@ const Areas = {
   drawPath: prefs.get("surveyDraw", true),
   pathLabel: prefs.get("surveyPathLabel", true),
   cat: prefs.get("surveyCat", "pa"),
+  similar: null,                // Contar › Achar iguais: { step: "box" } | { step: "review", page, hits, on: [bool] }
 };
 const PT_MM = 25.4 / 72;
 const SCALES = [20, 25, 50, 75, 100, 125, 200, 250, 500, 1000];
@@ -321,6 +323,105 @@ async function areasCountText(q, whole) {
   toast(r.hits.length ? `“${q}” aparece ${r.hits.length} ${r.hits.length === 1 ? "vez" : "vezes"}.` : `“${q}” não aparece no texto deste PDF.`);
 }
 
+// ------------------------------------------------------------------ Contar › Achar iguais
+
+const SIMILAR_WARN_MS = 60000;   // acima disso, pergunta antes de procurar
+
+function similarStart() {
+  Areas.draft = null; Areas.cal = null; Areas.placing = null;
+  Areas.similar = { step: "box" };
+  ovClear("tool"); areasDrawAll(); renderPanel(); setCursor("cross");
+  toast("Arraste um retângulo em volta de um desenho de exemplo.");
+}
+function similarCancel() {
+  if (!Areas.similar) return false;
+  Areas.similar = null; ovClear("tool"); areasDrawAll(); if (Tool === Tools.areas) renderPanel();
+  return true;
+}
+async function similarFind(i, rect) {
+  if (Math.abs(rect[2] - rect[0]) < 2 || Math.abs(rect[3] - rect[1]) < 2) { toast("Arraste um retângulo em volta do desenho (não basta clicar)."); return; }
+  busy("Procurando desenhos iguais…", null);
+  let r = await run(() => Engine.call("findSimilar", i, rect, { maxMs: SIMILAR_WARN_MS }));
+  busyDone();
+  if (!r) return;
+  if (r.slow) {
+    const min = Math.max(1, Math.round(r.estimateMs / 60000));
+    const go = await confirmDialog("Vai demorar", `A folha tem muitas linhas parecidas com o exemplo. A procura deve levar cerca de ${min} ${min === 1 ? "minuto" : "minutos"}, e o editor fica parado enquanto isso. Procurar assim mesmo?`, "Procurar assim mesmo");
+    if (!go) { toast("Procura cancelada. Um exemplo com mais detalhes (não só uma linha ou um círculo) acha mais rápido."); return; }
+    busy(`Procurando desenhos iguais… (cerca de ${min} min)`, null);
+    r = await run(() => Engine.call("findSimilar", i, rect, {}));
+    busyDone();
+    if (!r) return;
+  }
+  if (r.error) {
+    const msg = {
+      empty: "Não achei linhas dentro do retângulo. Se a planta for escaneada (uma imagem), esta procura não funciona; conte clicando.",
+      small: "O desenho dentro do retângulo é pequeno demais. Dê mais zoom e arraste em volta do símbolo inteiro.",
+      big: "O retângulo pegou desenho demais. Arraste só em volta de um símbolo.",
+      heavy: "Esta folha tem linhas demais para procurar. Conte clicando.",
+    }[r.error] || "Não deu para procurar.";
+    toast(msg, { kind: "warn", ms: 7000 });
+    return;
+  }
+  // tira os que já estão contados neste item
+  const st = areasState(), d = Math.hypot(rect[2] - rect[0], rect[3] - rect[1]) / 2;
+  const already = (h) => st.items.some((it) => it.kind === "pt" && it.page === i && it.cat === Areas.cat && Math.hypot(it.p[0] - h.x, it.p[1] - h.y) < d);
+  const hits = r.hits.filter((h) => !already(h));
+  const skipped = r.hits.length - hits.length;
+  if (!hits.length) {
+    toast(skipped ? "Os desenhos iguais desta folha já estão contados neste item." : "Não achei desenhos iguais.", { ms: 6000 });
+    Areas.similar = { step: "box" }; renderPanel();
+    return;
+  }
+  Areas.similar = { step: "review", page: i, hits, on: hits.map(() => true), skipped };
+  areasDrawAll(); renderPanel();
+}
+function similarToggle(i, x, y) {
+  const S = Areas.similar;
+  if (!S || S.step !== "review" || S.page !== i) return false;
+  const pad = 3 / View.S();
+  const k = S.hits.findIndex((h) => x >= h.rect[0] - pad && x <= h.rect[2] + pad && y >= h.rect[1] - pad && y <= h.rect[3] + pad);
+  if (k < 0) return false;
+  S.on[k] = !S.on[k];
+  areasDrawAll(); renderPanel();
+  return true;
+}
+function similarConfirm() {
+  const S = Areas.similar;
+  if (!S || S.step !== "review") return;
+  const st = areasState();
+  let n = 0;
+  S.hits.forEach((h, k) => { if (S.on[k]) { st.items.push({ id: Areas.seq++, kind: "pt", page: S.page, cat: Areas.cat, p: [h.x, h.y] }); n++; } });
+  Areas.similar = null;
+  areasChanged();
+  toast(`${n} ${n === 1 ? "desenho contado" : "desenhos contados"} como “${catOf(Areas.cat).name}”.`);
+  logAction(`Contar: ${n} desenhos iguais na folha ${S.page + 1}`);
+}
+function similarDraw(i) {
+  const S = Areas.similar;
+  if (!S || S.step !== "review" || S.page !== i) return "";
+  return S.hits.map((h, k) => svgRect(h.rect, "m-sim" + (S.on[k] ? "" : " off"))).join("");
+}
+function similarPanel() {
+  const S = Areas.similar;
+  if (!S) return [
+    el("div", { class: "sec-title", style: { marginTop: "12px" } }, ["Achar desenhos iguais nesta folha"]),
+    el("div", { class: "row" }, [P_.btn("Achar iguais", "search", similarStart, "grow", { title: "Arraste em volta de um desenho de exemplo e o editor acha os iguais na folha" })]),
+  ];
+  if (S.step === "box") return [
+    el("div", { class: "sec-title", style: { marginTop: "12px" } }, ["Achar desenhos iguais nesta folha"]),
+    P_.hint("Arraste um retângulo em volta de <b>um</b> desenho de exemplo, bem justo, sem pegar texto ao lado. O editor acha os iguais nesta folha, também girados e espelhados."),
+    el("div", { class: "row" }, [P_.btn("Cancelar", "", similarCancel, "grow")]),
+  ];
+  const n = S.on.filter(Boolean).length;
+  return [
+    el("div", { class: "sec-title", style: { marginTop: "12px" } }, ["Achar desenhos iguais nesta folha"]),
+    P_.hint(`Achei <b>${S.hits.length}</b> ${S.hits.length === 1 ? "desenho igual" : "desenhos iguais"}` + (S.skipped ? ` que ainda não estavam contados neste item (outros ${S.skipped} já estavam).` : " (contando o exemplo).") + " Confira na folha: clique num quadro para tirar ou pôr de volta. Escolha acima em qual item contar."),
+    el("div", { class: "row" }, [P_.btn(`Contar ${n} como “${catOf(Areas.cat).name}”`, "check", similarConfirm, "primary grow", { disabled: !n })]),
+    el("div", { class: "row" }, [P_.btn("Cancelar", "", similarCancel, "grow")]),
+  ];
+}
+
 async function areasRemove(it) {
   const st = areasState();
   st.items.splice(st.items.indexOf(it), 1);
@@ -416,6 +517,7 @@ function areasDraw(i) {
       html += `<circle class="m-pt" style="fill:${col}" cx="${it.p[0]}" cy="${it.p[1]}" r="${7 * S}"/><text class="m-pt-t" x="${it.p[0]}" y="${it.p[1] + 3.4 * S}" font-size="${9.5 * S}" text-anchor="middle">${catN[it.cat]}</text>`;
     }
   }
+  html += similarDraw(i);
   ovSet(i, "pick", html);
 }
 function areasDrawAll() { for (let i = 0; i < PV.length; i++) if (PV[i] && PV[i].near) areasDraw(i); }
@@ -577,7 +679,7 @@ function areasPanelOpen() { if (document.body.classList.contains("side-off") && 
 
 function areasSetMode(v) {
   if (v === "measure") v = "area";
-  Areas.mode = v; prefs.set("areasMode", v); Areas.draft = null; ovClear("tool");
+  Areas.mode = v; prefs.set("areasMode", v); Areas.draft = null; Areas.similar = null; ovClear("tool"); areasDrawAll();
   areasPanelOpen(); renderPanel();
   if (v === "area") toast(areaMpp(View.page) ? "Clique nos cantos do ambiente." : "Confira a escala no painel da direita e clique nos cantos do ambiente.");
 }
@@ -667,12 +769,14 @@ function surveyModePanel(i) {
   const q = el("input", { class: "field", type: "text", placeholder: "Ex.: TUG, RG, AF 25", "aria-label": "Texto para contar" });
   let whole = prefs.get("surveyWhole", true);
   q.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); areasCountText(q.value, whole); } });
+  if (Areas.similar) return [grid, ...similarPanel()];
   return [
     grid,
     P_.hint("Escolha o item e clique em cada símbolo na planta. Clicar de novo no mesmo ponto tira."),
     el("div", { class: "sec-title", style: { marginTop: "12px" } }, ["Contar um texto em todas as folhas"]),
     el("div", { class: "row" }, [q, P_.btn("Contar", "search", () => areasCountText(q.value, whole))]),
     P_.check("Só a palavra inteira", whole, (v) => { whole = v; prefs.set("surveyWhole", v); }, "Assim “RG” não conta dentro de “RGB”."),
+    ...similarPanel(),
   ];
 }
 
@@ -690,7 +794,7 @@ async function areasNewCat() {
 Tools.areas = {
   id: "areas", label: "Medir e contar", short: "Medir", icon: "area", key: "M", cursor: "pointer", title: "Medir e contar na planta",
   enter() { Areas.draft = null; Areas.cal = null; areasPanelOpen(); areasDrawAll(); },
-  leave() { Areas.draft = null; Areas.cal = null; Areas.placing = null; ovClear("tool"); for (let i = 0; i < PV.length; i++) if (PV[i] && PV[i].near) ovSet(i, "pick", ""); },
+  leave() { Areas.draft = null; Areas.cal = null; Areas.placing = null; Areas.similar = null; ovClear("tool"); for (let i = 0; i < PV.length; i++) if (PV[i] && PV[i].near) ovSet(i, "pick", ""); },
   panel() {
     const st = areasState(), i = View.page, S = surveySummary();
     const modes = el("div", { class: "mode-grid" }, MODES.map((m) => el("button", { class: m.v === Areas.mode ? "on" : "", title: m.title, onclick: () => areasSetMode(m.v) }, [ic(m.icon, 18), el("span", { text: m.label })])));
@@ -760,6 +864,20 @@ Tools.areas = {
   down(e, at) {
     if (!at.inside) return null;
     const i = at.page, x0 = at.x, y0 = at.y;
+    if (Areas.mode === "count" && Areas.similar && Areas.similar.step === "box") {
+      let r = null;
+      return {
+        move(ev) {
+          const p = ptOn(i, ev);
+          r = [Math.min(x0, p[0]), Math.min(y0, p[1]), Math.max(x0, p[0]), Math.max(y0, p[1])];
+          ovSet(i, "tool", svgRect(r, "m-pick"));
+        },
+        up: () => { ovClear("tool"); similarFind(i, r || [x0, y0, x0, y0]); },
+      };
+    }
+    if (Areas.mode === "count" && Areas.similar && Areas.similar.step === "review") {
+      return { move() {}, up: (ev, moved) => { if (!moved && !similarToggle(i, x0, y0)) toast("Clique dentro de um quadro para tirar ou pôr de volta. Para terminar, use os botões do painel."); } };
+    }
     return {
       move(ev) {
         // distância também pode ser arrastada
@@ -806,6 +924,7 @@ Tools.areas = {
     return false;
   },
   escape() {
+    if (similarCancel()) return true;
     if (Areas.draft || Areas.cal || Areas.placing) { Areas.draft = null; Areas.cal = null; Areas.placing = null; ovClear("tool"); renderPanel(); return true; }
     return false;
   },

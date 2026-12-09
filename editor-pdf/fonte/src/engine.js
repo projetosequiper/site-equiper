@@ -109,12 +109,12 @@ function createEngine(mupdf, options) {
     openPages.clear();
     if (changed === "all") {
       for (const l of listCache.values()) { try { l.destroy(); } catch (e) { /* idem */ } }
-      listCache.clear(); wordCache.clear(); apChecked.clear();
+      listCache.clear(); wordCache.clear(); apChecked.clear(); geomCache.clear();
     } else if (changed) {
       for (const i of changed) {
         const l = listCache.get(i);
         if (l) { try { l.destroy(); } catch (e) { /* idem */ } listCache.delete(i); }
-        wordCache.delete(i); apChecked.delete(i);
+        wordCache.delete(i); apChecked.delete(i); geomCache.delete(i);
       }
     }
   }
@@ -366,6 +366,9 @@ function createEngine(mupdf, options) {
 
   function words(i) { const c = pageText(i); return { words: c.words, fonts: c.fonts }; }
 
+  /** Linhas de texto da página na ordem de leitura: texto e quad de cada caractere (8 números por caractere). */
+  function lines(i) { const c = pageText(i); return c.lines.map((l) => ({ t: l.t, q: l.q })); }
+
   /** Caracteres (não brancos) da página: quad e centro. Usado para apagar com precisão. */
   function pageChars(pg) {
     const st = pg.toStructuredText("preserve-whitespace");
@@ -412,6 +415,7 @@ function createEngine(mupdf, options) {
    * Busca em um intervalo de páginas [from, to). Não diferencia acentos; por padrão também
    * não diferencia maiúsculas de minúsculas. Devolve os trechos encontrados.
    */
+  const WORDCH = /[\p{L}\p{N}_]/u;
   function searchPages(a) {
     need();
     const keepCase = !!a.caseSensitive;
@@ -428,6 +432,7 @@ function createEngine(mupdf, options) {
         const fl = ln[key] || (ln[key] = foldLine(ln.t, keepCase));
         let at = -1;
         while ((at = fl.s.indexOf(needle, at + 1)) >= 0) {
+          if (a.wholeWord && (WORDCH.test(fl.s[at - 1] || "") || WORDCH.test(fl.s[at + needle.length] || ""))) continue;
           const i0 = fl.map[at] * 8, i1 = fl.map[at + needle.length - 1] * 8, q = ln.q;
           const quad = [q[i0], q[i0 + 1], q[i1 + 2], q[i1 + 3], q[i0 + 4], q[i0 + 5], q[i1 + 6], q[i1 + 7]];
           hits.push({ page: i, quads: [quad], rect: rectOfQuad(quad) });
@@ -680,12 +685,14 @@ function createEngine(mupdf, options) {
     if (an.hasRect()) d.rect = safe(() => an.getRect(), d.bounds); else d.rect = d.bounds;
     if (type === "Line" && an.hasLine()) d.line = safe(() => an.getLine(), null);
     if (an.hasQuadPoints()) d.quads = safe(() => an.getQuadPoints(), null);
+    if (type === "Ink") d.strokes = safe(() => an.getInkList(), null);
     if (data) {
       d.props = data;
-      if (data.k === "rect" || data.k === "cloud" || data.k === "arrow" || data.k === "highlight") {
+      if (data.k === "rect" || data.k === "cloud" || data.k === "arrow" || data.k === "highlight" || data.k === "ink") {
         d.props = Object.assign({}, data, {
           color: safe(() => an.getColor(), [0, 0, 0]),
           width: an.hasBorder() ? safe(() => an.getBorderWidth(), 1) : 0,
+          opacity: safe(() => an.getOpacity(), 1),
         });
       }
     } else {
@@ -736,6 +743,14 @@ function createEngine(mupdf, options) {
       an.setColor(c); an.setInteriorColor(c);
       an.setBorderWidth(s.width != null ? s.width : 1.8);
       if (s.opacity != null) an.setOpacity(s.opacity);
+    } else if (s.kind === "ink") {
+      const strokes = (s.strokes || []).filter((st) => st && st.length);
+      if (!strokes.length) fail("Desenho vazio.");
+      an = pg.createAnnotation("Ink");
+      an.setInkList(strokes.map((st) => st.length === 1 ? [st[0], [st[0][0] + 0.01, st[0][1]]] : st));
+      an.setColor(s.color || [0.1, 0.4, 0.86]);
+      an.setBorderWidth(s.width != null ? s.width : 2);
+      if (s.opacity != null) an.setOpacity(s.opacity);
     } else if (s.kind === "highlight") {
       an = pg.createAnnotation("Highlight");
       an.setQuadPoints(s.quads);
@@ -744,7 +759,7 @@ function createEngine(mupdf, options) {
     } else {
       fail("Tipo de objeto desconhecido.");
     }
-    writeMark(an, { k: s.kind });
+    writeMark(an, s.layer ? { k: s.kind, layer: s.layer } : { k: s.kind });
     an.update();
     return an;
   }
@@ -784,7 +799,7 @@ function createEngine(mupdf, options) {
 
   function addObject(i, s) {
     need();
-    const names = { rect: "Retângulo", cloud: "Nuvem de revisão", arrow: "Seta", highlight: "Marca-texto", text: "Texto", note: "Nota", image: "Imagem", stamp: "Carimbo" };
+    const names = { ink: "Desenho", rect: "Retângulo", cloud: "Nuvem de revisão", arrow: "Seta", highlight: "Marca-texto", text: "Texto", note: "Nota", image: "Imagem", stamp: "Carimbo" };
     return op("Inserir " + (names[s.kind] || "objeto").toLowerCase(), [i], () => {
       const pg = P(i);
       let an;
@@ -798,12 +813,13 @@ function createEngine(mupdf, options) {
         an = pg.createAnnotation("Stamp");
         const list = buildImage(img, s.w, s.h);
         setCustom(pg, an, [s.x, s.y, s.x + s.w, s.y + s.h], list);
-        writeMark(an, { k: "image", name: s.name || "" });
+        writeMark(an, Object.assign({ k: "image", name: s.name || "" }, s.layer ? { layer: s.layer } : {}, s.meta || {}));
         applyCustom(pg, an, list);
         img.destroy();
       } else if (s.kind === "stamp") {
         an = pg.createAnnotation("Stamp");
         const props = { k: "stamp", text: String(s.text || ""), sub: s.sub ? String(s.sub) : "", color: s.color || [0.84, 0.1, 0.12] };
+        if (s.layer) props.layer = s.layer;
         const b = buildStamp(props);
         const scale = s.h ? s.h / b.h : (s.scale || 1);
         setCustom(pg, an, [s.x, s.y, s.x + b.w * scale, s.y + b.h * scale], b.list);
@@ -894,11 +910,34 @@ function createEngine(mupdf, options) {
         if (patch.width != null) an.setBorderWidth(patch.width);
         if (patch.opacity != null) an.setOpacity(patch.opacity);
         an.update();
+      } else if (k === "ink") {
+        let strokes = an.getInkList();
+        if (mv) strokes = strokes.map((st) => st.map((p) => [p[0] + mv[0], p[1] + mv[1]]));
+        if (patch.rect) {
+          // estica os traços do retângulo atual (dos pontos) para o novo
+          let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+          for (const st of strokes) for (const p of st) { x0 = Math.min(x0, p[0]); y0 = Math.min(y0, p[1]); x1 = Math.max(x1, p[0]); y1 = Math.max(y1, p[1]); }
+          const b = an.getBounds(), padX = (x0 - b[0]), padY = (y0 - b[1]);
+          const r = normRect(patch.rect), nx0 = r[0] + padX, ny0 = r[1] + padY, nx1 = r[2] - padX, ny1 = r[3] - padY;
+          const sx = x1 > x0 ? (nx1 - nx0) / (x1 - x0) : 1, sy = y1 > y0 ? (ny1 - ny0) / (y1 - y0) : 1;
+          strokes = strokes.map((st) => st.map((p) => [nx0 + (p[0] - x0) * sx, ny0 + (p[1] - y0) * sy]));
+        }
+        if (mv || patch.rect) { an.clearInkList(); an.setInkList(strokes); }
+        if (patch.color) an.setColor(patch.color);
+        if (patch.width != null) an.setBorderWidth(patch.width);
+        if (patch.opacity != null) an.setOpacity(patch.opacity);
+        an.update();
       } else if (k === "highlight") {
         if (mv) an.setQuadPoints(shiftQuads(an.getQuadPoints(), mv[0], mv[1]));
         if (patch.color) an.setColor(patch.color);
         if (patch.opacity != null) an.setOpacity(patch.opacity);
         an.update();
+      }
+      if (patch.meta) { const d2 = readMark(an) || data; Object.assign(d2, patch.meta); delete d2.k; writeMark(an, Object.assign({ k }, d2)); }
+      if (patch.layer !== undefined) {
+        const d2 = readMark(an) || data;
+        if (patch.layer) d2.layer = patch.layer; else delete d2.layer;
+        writeMark(an, d2);
       }
       return { id, object: describe(an, 0) };
     });
@@ -939,12 +978,15 @@ function createEngine(mupdf, options) {
       } else if (data.k === "arrow") {
         const l = src.getLine();
         an = createShape(pg, { kind: "arrow", a: [l[0][0] + dx, l[0][1] + dy], b: [l[1][0] + dx, l[1][1] + dy], color: src.getColor(), width: src.getBorderWidth() });
+      } else if (data.k === "ink") {
+        an = createShape(pg, { kind: "ink", strokes: src.getInkList().map((st) => st.map((p) => [p[0] + dx, p[1] + dy])), color: src.getColor(), width: src.getBorderWidth(), opacity: src.getOpacity() });
       } else if (data.k === "highlight") {
         an = createShape(pg, { kind: "highlight", quads: shiftQuads(src.getQuadPoints(), dx, dy), color: src.getColor() });
       } else {
         const r = src.getRect();
         an = createShape(pg, { kind: data.k, rect: [r[0] + dx, r[1] + dy, r[2] + dx, r[3] + dy], color: src.getColor(), width: src.getBorderWidth() });
       }
+      if (data.layer) { const d2 = readMark(an); if (d2 && !d2.layer) { d2.layer = data.layer; writeMark(an, d2); } }
       return { id: an.getObject().asIndirect(), object: describe(an, 0) };
     });
   }
@@ -1304,6 +1346,25 @@ function createEngine(mupdf, options) {
   // ------------------------------------------------------------------ salvar
 
   /** Incorpora ao conteúdo das páginas só os objetos criados pelo editor; o resto fica intacto. */
+  /** Tira do documento os objetos do editor que estão nas camadas indicadas. */
+  function dropLayers(doc, layers) {
+    const set = new Set(layers);
+    let n = 0;
+    for (let i = 0; i < doc.countPages(); i++) {
+      const po = doc.findPage(i), an = po.get("Annots");
+      if (!an || !an.isArray() || an.length === 0) continue;
+      const keep = doc.newArray();
+      for (let j = 0; j < an.length; j++) {
+        const o = an.get(j), mk = o.get(MARK);
+        let lay = null;
+        if (mk && mk.isString()) { try { lay = JSON.parse(mk.asString()).layer || "Geral"; } catch (e) { lay = null; } }
+        if (lay && set.has(lay)) n++; else keep.push(o);
+      }
+      po.put("Annots", keep);
+    }
+    return n;
+  }
+
   function bakeOurs(doc) {
     const n = doc.countPages(), restore = [];
     let ours = 0;
@@ -1351,7 +1412,8 @@ function createEngine(mupdf, options) {
     let copy;
     try { copy = new mupdf.PDFDocument(rawBuf.asUint8Array().slice()); } finally { rawBuf.destroy(); }
     try {
-      let baked = 0;
+      let baked = 0, dropped = 0;
+      if (a.dropLayers && a.dropLayers.length) dropped = dropLayers(copy, a.dropLayers);
       if (a.flatten !== false) baked = bakeOurs(copy);
       if (a.cleanMeta) {
         for (const k of ["Title", "Author", "Subject", "Keywords", "Creator", "Producer"]) { try { copy.setMetaData("info:" + k, ""); } catch (e) { /* segue */ } }
@@ -1361,8 +1423,241 @@ function createEngine(mupdf, options) {
       const buf = copy.saveToBuffer("garbage=deduplicate,compress");
       const bytes = buf.asUint8Array().slice();
       buf.destroy();
-      return { bytes, baked, pages: copy.countPages() };
+      return { bytes, baked, dropped, pages: copy.countPages() };
     } finally { copy.destroy(); }
+  }
+
+  // ------------------------------------------------------------------ desenhos iguais (Contar › Achar iguais)
+
+  const geomCache = new Map();   // índice -> { segs: Float64Array [x1,y1,x2,y2,…], subs: [{ b:[x0,y0,x1,y1], s0, s1 }] }
+  const GEOM_MAX = 3000000;      // segmentos por folha (acima disso a folha é pesada demais para procurar)
+
+  /** Linhas do conteúdo da folha (traços e preenchimentos); curvas viram pequenos segmentos. */
+  function pageGeom(i) {
+    let g = geomCache.get(i);
+    if (g) return g;
+    const segs = [], subs = [];
+    let cur = null, cx = 0, cy = 0, sx = 0, sy = 0, tooBig = false;
+    const endSub = () => { if (cur) { cur.s1 = segs.length / 4; if (cur.s1 > cur.s0) subs.push(cur); cur = null; } };
+    const startSub = (x, y) => { endSub(); cur = { b: [x, y, x, y], s0: segs.length / 4, s1: 0 }; };
+    const seg = (x1, y1, x2, y2) => {
+      if (x1 === x2 && y1 === y2) return;
+      if (segs.length >= GEOM_MAX * 4) { tooBig = true; return; }
+      if (!cur) startSub(x1, y1);
+      segs.push(x1, y1, x2, y2);
+      const b = cur.b;
+      if (x2 < b[0]) b[0] = x2; if (x2 > b[2]) b[2] = x2; if (y2 < b[1]) b[1] = y2; if (y2 > b[3]) b[3] = y2;
+    };
+    function addPath(path, m) {
+      const tp = (x, y) => [x * m[0] + y * m[2] + m[4], x * m[1] + y * m[3] + m[5]];
+      cur = null;
+      path.walk({
+        moveTo(x, y) { [x, y] = tp(x, y); startSub(x, y); cx = sx = x; cy = sy = y; },
+        lineTo(x, y) { [x, y] = tp(x, y); seg(cx, cy, x, y); cx = x; cy = y; },
+        curveTo(x1, y1, x2, y2, x3, y3) {
+          [x1, y1] = tp(x1, y1); [x2, y2] = tp(x2, y2); [x3, y3] = tp(x3, y3);
+          const len = Math.hypot(x1 - cx, y1 - cy) + Math.hypot(x2 - x1, y2 - y1) + Math.hypot(x3 - x2, y3 - y2);
+          const n = Math.max(4, Math.min(32, Math.ceil(len / 2)));
+          let px = cx, py = cy;
+          for (let k = 1; k <= n; k++) {
+            const t = k / n, u = 1 - t;
+            const x = u * u * u * cx + 3 * u * u * t * x1 + 3 * u * t * t * x2 + t * t * t * x3;
+            const y = u * u * u * cy + 3 * u * u * t * y1 + 3 * u * t * t * y2 + t * t * t * y3;
+            seg(px, py, x, y); px = x; py = y;
+          }
+          cx = x3; cy = y3;
+        },
+        closePath() { seg(cx, cy, sx, sy); cx = sx; cy = sy; },
+      });
+      endSub();
+    }
+    const dev = new mupdf.Device({
+      fillPath(path, evenOdd, ctm) { addPath(path, ctm); },
+      strokePath(path, stroke, ctm) { addPath(path, ctm); },
+    });
+    try { getList(i).run(dev, IDENT); dev.close(); } finally { dev.destroy(); }
+    g = { segs: Float64Array.from(segs), subs, tooBig };
+    geomCache.set(i, g);
+    while (geomCache.size > 2) geomCache.delete(geomCache.keys().next().value);
+    return g;
+  }
+
+  /** Grade de busca: célula → índices dos segmentos que passam por ela. */
+  function segGrid(segs, n, cs) {
+    const grid = new Map();
+    const add = (k, s) => { const a = grid.get(k); if (a) { if (a[a.length - 1] !== s) a.push(s); } else grid.set(k, [s]); };
+    for (let s = 0; s < n; s++) {
+      const x1 = segs[4 * s], y1 = segs[4 * s + 1], x2 = segs[4 * s + 2], y2 = segs[4 * s + 3];
+      const steps = Math.max(1, Math.ceil(Math.hypot(x2 - x1, y2 - y1) / (cs / 2)));
+      for (let k = 0; k <= steps; k++) {
+        const x = x1 + (x2 - x1) * k / steps, y = y1 + (y2 - y1) * k / steps;
+        add(Math.floor(x / cs) * 65536 + Math.floor(y / cs), s);
+      }
+    }
+    return grid;
+  }
+  function distSeg(px, py, segs, s) {
+    const x1 = segs[4 * s], y1 = segs[4 * s + 1], dx = segs[4 * s + 2] - x1, dy = segs[4 * s + 3] - y1;
+    const l2 = dx * dx + dy * dy;
+    let t = l2 ? ((px - x1) * dx + (py - y1) * dy) / l2 : 0;
+    t = t < 0 ? 0 : t > 1 ? 1 : t;
+    return Math.hypot(px - x1 - t * dx, py - y1 - t * dy);
+  }
+  function nearSeg(grid, segs, cs, px, py, tol) {
+    const ax = Math.floor((px - tol) / cs), bx = Math.floor((px + tol) / cs);
+    const ay = Math.floor((py - tol) / cs), by = Math.floor((py + tol) / cs);
+    for (let gx = ax; gx <= bx; gx++) for (let gy = ay; gy <= by; gy++) {
+      const a = grid.get(gx * 65536 + gy);
+      if (a) for (const s of a) if (distSeg(px, py, segs, s) <= tol) return true;
+    }
+    return false;
+  }
+  /** Pontos ao longo dos segmentos, a cada `step`. */
+  function samplePts(segs, idx, step) {
+    const out = [];
+    for (const s of idx) {
+      const x1 = segs[4 * s], y1 = segs[4 * s + 1], x2 = segs[4 * s + 2], y2 = segs[4 * s + 3];
+      const n = Math.max(1, Math.round(Math.hypot(x2 - x1, y2 - y1) / step));
+      for (let k = 0; k <= n; k++) out.push(x1 + (x2 - x1) * k / n, y1 + (y2 - y1) * k / n);
+    }
+    return out;
+  }
+
+  // os 8 jeitos de colocar um desenho: 4 giros, com e sem espelho. [a,b,c,d]: (x,y) → (a·x + c·y, b·x + d·y)
+  const ORIENT = [
+    { m: [1, 0, 0, 1], rot: 0, mir: false }, { m: [0, 1, -1, 0], rot: 90, mir: false },
+    { m: [-1, 0, 0, -1], rot: 180, mir: false }, { m: [0, -1, 1, 0], rot: 270, mir: false },
+    { m: [-1, 0, 0, 1], rot: 0, mir: true }, { m: [0, -1, -1, 0], rot: 90, mir: true },
+    { m: [1, 0, 0, -1], rot: 180, mir: true }, { m: [0, 1, 1, 0], rot: 270, mir: true },
+  ];
+
+  /**
+   * Acha na folha os desenhos iguais ao que está dentro de `rect` (o exemplo), inclusive girados e espelhados.
+   * Compara a forma das linhas (não a imagem). O próprio exemplo também volta na lista.
+   * Devolve { hits: [{ x, y, rect, rot, mirror, score }], template, error? } — error: "empty" | "small" | "big" | "heavy".
+   * Com opt.maxMs, se a conta indicar que vai passar desse tempo, para cedo e devolve { slow: true, estimateMs }.
+   */
+  function findSimilar(i, rect, opt) {
+    need();
+    opt = opt || {};
+    const started = Date.now();
+    const box = normRect(rect), eps = 0.5;
+    const g = pageGeom(i), segs = g.segs, n = segs.length / 4;
+    if (g.tooBig) return { hits: [], error: "heavy" };
+    const inBox = (x, y) => x >= box[0] - eps && x <= box[2] + eps && y >= box[1] - eps && y <= box[3] + eps;
+    const tIdx = [];
+    for (let s = 0; s < n; s++) if (inBox(segs[4 * s], segs[4 * s + 1]) && inBox(segs[4 * s + 2], segs[4 * s + 3])) tIdx.push(s);
+    if (!tIdx.length) return { hits: [], error: "empty" };
+    if (tIdx.length > 20000) return { hits: [], error: "big" };
+    const tb = [Infinity, Infinity, -Infinity, -Infinity];
+    for (const s of tIdx) for (const k of [0, 2]) {
+      const x = segs[4 * s + k], y = segs[4 * s + k + 1];
+      if (x < tb[0]) tb[0] = x; if (x > tb[2]) tb[2] = x; if (y < tb[1]) tb[1] = y; if (y > tb[3]) tb[3] = y;
+    }
+    const cxT = (tb[0] + tb[2]) / 2, cyT = (tb[1] + tb[3]) / 2, hw = (tb[2] - tb[0]) / 2, hh = (tb[3] - tb[1]) / 2;
+    const diag = Math.hypot(2 * hw, 2 * hh);
+    if (diag < 1) return { hits: [], error: "small" };
+    const tol = Math.max(0.4, diag * (opt.tol || 0.025));
+    const cs = Math.max(tol * 2, diag / 4);
+    const grid = segGrid(segs, n, cs);
+
+    // o exemplo, em coordenadas relativas ao centro dele
+    const tSegs = new Float64Array(tIdx.length * 4);
+    tIdx.forEach((s, k) => { tSegs[4 * k] = segs[4 * s] - cxT; tSegs[4 * k + 1] = segs[4 * s + 1] - cyT; tSegs[4 * k + 2] = segs[4 * s + 2] - cxT; tSegs[4 * k + 3] = segs[4 * s + 3] - cyT; });
+    const tCs = Math.max(tol * 2, diag / 8);
+    const tGrid = segGrid(tSegs, tIdx.length, tCs);
+    const allT = tIdx.map((s, k) => k);
+    let step = Math.max(diag / 40, tol * 0.8), tPts = samplePts(tSegs, allT, step);
+    while (tPts.length > 2400) { step *= 1.5; tPts = samplePts(tSegs, allT, step); }
+    // ordem espalhada: um desenho diferente falha logo e a conferência para cedo
+    const order = []; for (let k = 0; k < tPts.length / 2; k++) order.push(k);
+    for (let k = order.length - 1; k > 0; k--) { const j = (k * 7919) % (k + 1); const t = order[k]; order[k] = order[j]; order[j] = t; }
+
+    // peça-chave: o trecho (subcaminho) inteiro dentro do exemplo com a maior diagonal; sem nenhum, o maior segmento
+    const tSet = new Set(tIdx);
+    let key = null;
+    for (const sp of g.subs) {
+      let all = true;
+      for (let s = sp.s0; s < sp.s1 && all; s++) if (!tSet.has(s)) all = false;
+      if (!all) continue;
+      const w = sp.b[2] - sp.b[0], h = sp.b[3] - sp.b[1], d = Math.hypot(w, h) + (w > tol && h > tol ? diag : 0);
+      if (!key || d > key.d) key = { d, w, h, cx: (sp.b[0] + sp.b[2]) / 2 - cxT, cy: (sp.b[1] + sp.b[3]) / 2 - cyT, sub: true };
+    }
+    if (!key) for (const s of tIdx) {
+      const x1 = segs[4 * s], y1 = segs[4 * s + 1], x2 = segs[4 * s + 2], y2 = segs[4 * s + 3];
+      const d = Math.hypot(x2 - x1, y2 - y1);
+      if (!key || d > key.d) key = { d, w: Math.abs(x2 - x1), h: Math.abs(y2 - y1), cx: (x1 + x2) / 2 - cxT, cy: (y1 + y2) / 2 - cyT, sub: false };
+    }
+    const unitOf = key.sub ? (k) => g.subs[k].b : (s) => [Math.min(segs[4 * s], segs[4 * s + 2]), Math.min(segs[4 * s + 1], segs[4 * s + 3]), Math.max(segs[4 * s], segs[4 * s + 2]), Math.max(segs[4 * s + 1], segs[4 * s + 3])];
+    const nUnits = key.sub ? g.subs.length : n;
+
+    const maxMiss = Math.floor(order.length * (1 - (opt.min || 0.92)));
+    function forward(m, tx, ty) {
+      let miss = 0;
+      for (const k of order) {
+        const x = tPts[2 * k], y = tPts[2 * k + 1];
+        if (!nearSeg(grid, segs, cs, m[0] * x + m[2] * y + tx, m[1] * x + m[3] * y + ty, tol)) { if (++miss > maxMiss) return -1; }
+      }
+      return 1 - miss / order.length;
+    }
+    /** O que está desenhado inteiro ali dentro também tem de estar no exemplo (senão um desenho maior "contém" o exemplo). */
+    function backward(m, tx, ty, r) {
+      const seen = new Set(), idx = [];
+      const ax = Math.floor(r[0] / cs), bx = Math.floor(r[2] / cs), ay = Math.floor(r[1] / cs), by = Math.floor(r[3] / cs);
+      const inR = (x, y) => x >= r[0] && x <= r[2] && y >= r[1] && y <= r[3];
+      for (let gx = ax; gx <= bx; gx++) for (let gy = ay; gy <= by; gy++) {
+        const a = grid.get(gx * 65536 + gy);
+        if (a) for (const s of a) if (!seen.has(s)) {
+          seen.add(s);
+          if (inR(segs[4 * s], segs[4 * s + 1]) && inR(segs[4 * s + 2], segs[4 * s + 3])) idx.push(s);
+        }
+      }
+      const pts = samplePts(segs, idx, step);
+      if (!pts.length) return 0;
+      let hit = 0;
+      for (let k = 0; k < pts.length; k += 2) {
+        const dx = pts[k] - tx, dy = pts[k + 1] - ty;
+        // a inversa de uma matriz ortogonal é a transposta
+        if (nearSeg(tGrid, tSegs, tCs, m[0] * dx + m[1] * dy, m[2] * dx + m[3] * dy, tol)) hit++;
+      }
+      return hit / (pts.length / 2);
+    }
+
+    // 1) lugares possíveis: onde há uma peça do tamanho da peça-chave (em algum dos 8 jeitos)
+    const cand = [], tried = new Set();
+    for (let k = 0; k < nUnits; k++) {
+      const u = unitOf(k);
+      const uw = u[2] - u[0], uh = u[3] - u[1], ucx = (u[0] + u[2]) / 2, ucy = (u[1] + u[3]) / 2;
+      for (const o of ORIENT) {
+        const m = o.m, swap = m[0] === 0;
+        if (Math.abs(uw - (swap ? key.h : key.w)) > tol || Math.abs(uh - (swap ? key.w : key.h)) > tol) continue;
+        const tx = ucx - (m[0] * key.cx + m[2] * key.cy), ty = ucy - (m[1] * key.cx + m[3] * key.cy);
+        const tk = Math.round(tx / tol) + ":" + Math.round(ty / tol) + ":" + o.rot + (o.mir ? "m" : "");
+        if (tried.has(tk)) continue;
+        tried.add(tk);
+        cand.push({ o, tx, ty });
+      }
+    }
+    // 2) conferir cada lugar; se for demorar mais que opt.maxMs, para e devolve a estimativa (a tela pergunta antes)
+    const found = [], t0 = Date.now();
+    for (let c = 0; c < cand.length && found.length <= 5000; c++) {
+      if (opt.maxMs && c === 300 && cand.length > 600) {
+        const est = (Date.now() - t0) / 300 * cand.length + (Date.now() - started);
+        if (est > opt.maxMs) return { hits: [], slow: true, estimateMs: Math.round(est), places: cand.length };
+      }
+      const { o, tx, ty } = cand[c], m = o.m, swap = m[0] === 0;
+      const f = forward(m, tx, ty);
+      if (f < 0) continue;
+      const ehw = swap ? hh : hw, ehh = swap ? hw : hh;
+      const b = backward(m, tx, ty, [tx - ehw - tol, ty - ehh - tol, tx + ehw + tol, ty + ehh + tol]);
+      if (b < (opt.back || 0.95)) continue;
+      found.push({ x: tx, y: ty, rect: [tx - ehw, ty - ehh, tx + ehw, ty + ehh], rot: o.rot, mirror: o.mir, score: Math.round((f + b) * 50) / 100 });
+    }
+    found.sort((a, b) => b.score - a.score);
+    const hits = [];
+    for (const h of found) if (!hits.some((k) => Math.hypot(k.x - h.x, k.y - h.y) < diag * 0.3)) hits.push(h);
+    hits.sort((a, b) => (Math.abs(a.y - b.y) > diag ? a.y - b.y : a.x - b.x));
+    return { hits, template: tb };
   }
 
   // ------------------------------------------------------------------ interface
@@ -1371,7 +1666,7 @@ function createEngine(mupdf, options) {
     version: ENGINE_VERSION,
     open, unlock, close, info, undo, redo, journal: journalState,
     renderRegion, renderObject,
-    words, searchPages, textInAreas,
+    words, lines, searchPages, textInAreas, findSimilar,
     objects, addObject, updateObject, deleteObjects, duplicateObject, countOurs,
     erase, replaceText, replaceAll, shiftContent,
     pageOp, merge, extract, exportDoc,

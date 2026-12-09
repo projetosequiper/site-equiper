@@ -245,6 +245,8 @@ svg.ov * { vector-effect: non-scaling-stroke; }
 .m-hover { fill: var(--red); fill-opacity: .16; stroke: none; }
 .m-hover.blue { fill: var(--grip); }
 .m-pick { fill: var(--grip); fill-opacity: .2; stroke: var(--grip); stroke-width: 1.5; }
+.m-sim { fill: #1aa34a; fill-opacity: .18; stroke: #1aa34a; stroke-width: 2; }
+.m-sim.off { fill: #fff; fill-opacity: .5; stroke: #d0201c; stroke-dasharray: 4 3; stroke-width: 2; }
 .m-band { fill: var(--grip); fill-opacity: .16; stroke: var(--grip); stroke-width: 1.5; }
 .m-band.del { fill: var(--red); stroke: var(--red); }
 .m-line { stroke: var(--grip); stroke-width: 1.5; stroke-dasharray: 6 4; fill: none; }
