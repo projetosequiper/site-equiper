@@ -1,0 +1,285 @@
+# Editor de PDF · Equiper — documento de continuidade
+
+**Versão em uso: 3.6** (montada em 08/12/2026), publicada em `https://www.equiper.com.br/editor-pdf/`.
+Para confirmar qual versão está no ar: `https://www.equiper.com.br/editor-pdf/version.json`, ou o botão de versão na barra do programa.
+
+Este documento tem tudo para outra pessoa, ou outro Claude, continuar o Editor de PDF da Equiper de onde ele parou: o que o programa faz, como é publicado, como montar e testar, o mapa do código, as decisões já tomadas e o jeito como a equipe gosta de receber as entregas.
+
+---
+
+## 0. Para o Claude que vai continuar (comece aqui)
+
+O editor foi feito ao longo de muitas conversas em outra conta do Claude. **Você não tem essas conversas nem a memória daquela conta**: o que importa está neste documento.
+
+**Onde estão os arquivos** (use o que a pessoa tiver à mão):
+- **No repositório do site:** `projetosequiper/site-equiper`, pasta `editor-pdf/fonte/`. Tem o código (`src/`, `static/`, `build.mjs`, `package.json`), os testes (`test/`, `testes-tela/`, `testes-instalado/`) e este arquivo. A pasta `editor-pdf/` em si é a versão publicada.
+- **No computador da pessoa:** `EditorPDF_Equiper_projeto.zip`, o mesmo conteúdo, mais a cópia da versão publicada (`publicado/editor-pdf/`) e as imagens-fonte do ícone (`icone/`).
+
+**Primeiros passos:**
+1. Leia este arquivo inteiro, sobretudo as seções 2 (entregas) e 6 (decisões).
+2. `npm install && npm test && npm run build`. O resultado deve ser 152 testes do motor passando e a pasta `dist/` montada.
+3. Antes de mexer em abrir, salvar, janelas ou atualização, rode os testes de `testes-instalado/` (seção 4).
+4. Ao entregar, siga a seção 2 à risca.
+
+---
+
+## 1. O que é e o que faz
+
+Programa **para uso interno da Equiper Engenharia**. É um editor de PDF que roda no Edge ou no Chrome e é instalado como programa no Windows (PWA): tem janela própria, aparece no menu Iniciar, funciona sem internet e abre PDFs por duplo clique ou "Abrir com". Os PDFs são abertos e alterados no próprio computador: **nada é enviado para a internet**. Quem usa são engenheiros e desenhistas de projetos de instalações (hidráulica, esgoto, gás, elétrica, piscina, sauna, SPDA), quase sempre com plantas em PDF.
+
+**Edição**
+- **Apagar** palavras ou áreas de verdade: o conteúdo sai do arquivo, não fica só coberto. Tarja preta opcional.
+- **Substituir texto** clicando na palavra (copia a letra, o tamanho e a cor) e **buscar e substituir todos**.
+- **Copiar texto** (tecla X ou arrastando com Selecionar): segue o texto ou pega uma área em retângulo, com as colunas separadas por tabulação para colar no Excel. O botão direito tem "Copiar todo o texto desta folha".
+- **Inserir:** texto, nota, desenho à mão livre, nuvem de revisão (pode ser numerada, com tabela de revisões), seta, retângulo e marca-texto.
+- **Carimbos, assinaturas e imagens** numa biblioteca guardada no computador; tira o fundo branco da assinatura.
+- **Equipamentos em escala** (nos Carimbos): bomba, bomba submersa, pressurizador, filtro, boiler, aquecedor a gás, coletor solar, reservatório, quadro elétrico, quadro de comando, gerador de vapor e registro, numerados sozinhos (B-01, B-02…).
+- **Linhas em branco:** inserir espaço ou remover uma faixa, com o resto da folha acompanhando.
+- **Páginas:** girar, excluir, duplicar, reordenar arrastando as miniaturas, juntar e extrair.
+- **Camadas** das marcações (Geral, Hidráulica, Esgoto e pluvial, Gás, Elétrica, Piscina, Sauna, Revisões, e outras criadas pela pessoa): esconder e mostrar, e salvar sem as camadas escondidas.
+
+**Planta**
+- **Medir** (tecla M), com cinco modos:
+  - **Ler áreas:** lê as áreas escritas nos ambientes ("40,57 m²"), o nome e o pé-direito.
+  - **Área:** perímetro, recorte (desconta) e volume.
+  - **Distância:** funciona como régua.
+  - **Trajeto:** por sistema, com acréscimo em %, e opcionalmente desenhado na folha com o comprimento e a legenda.
+  - **Contar:** símbolos clicados, e quantas vezes um texto como "TUG" aparece.
+- **Escala do Medir:** lida da folha ("ESC.: 1/50"), escolhida na lista ou calibrada numa cota. Calibrar ou trocar a escala reajusta tudo: a lista, os textos na folha e os equipamentos.
+- **Saídas do levantamento:** Copiar, **Excel (.xlsx)**, **Relatório PDF** no padrão Equiper (pela janela de impressão) e quadro inserido na folha.
+- **Comparar versões:** gera um PDF novo em que vermelho é o que saiu, verde é o que entrou e cinza é o que ficou igual. O alinhamento é automático (deslocamento) ou **à mão**: arrastar, setas, escala, giro, ou 2 pares de pontos.
+- **Lupa** (tecla Z): mostra a folha 4× maior em volta do mouse.
+- **Pranchas grandes** (A0/A1) ficam leves, com zoom até 6400%.
+
+**Arquivos e janelas**
+- **Vários PDFs em abas**, cada aba com o seu desfazer, zoom e posição. Arrastar uma aba para baixo, para fora da barra, abre o PDF **numa janela separada** (também pelo botão direito › "Abrir em outra janela").
+- **Abrir vários pelo Windows:** os PDFs que chegam juntos entram numa janela só, em abas (seção 6).
+- **.zip:** abrir um .zip abre cada PDF de dentro numa aba; **Salvar em .zip** pergunta se vai só a aba atual ou todas.
+- **Recentes** na tela inicial.
+- **Configurações** (engrenagem): modo de abrir os PDFs do Windows e o tempo da "rajada", texto acrescentado ao nome no Salvar como (`_editado`), nomes dentro do .zip, zoom ao abrir, tema, aviso de versão nova, recentes e "Manter o ícone da Equiper nos PDFs ao atualizar". Tem o botão Restaurar padrões.
+- **Atualização:** confere a versão publicada, avisa e pergunta se é para atualizar; o botão de versão fica na barra.
+
+---
+
+## 2. Como a equipe trabalha e como entregar (importante)
+
+- **Idioma:** português do Brasil, linguagem simples, sem jargão técnico com a pessoa. Explicar o que muda para quem usa, e não como foi programado.
+- **O Claude não tem acesso de escrita ao repositório.** Quem publica é a pessoa, pelo site do GitHub.
+- **Entregar só os arquivos que mudaram**, sempre dizendo o **caminho completo** de cada um no repositório (ex.: `editor-pdf/index.html`). Nunca o projeto inteiro, a não ser numa publicação do zero.
+- **Formato que funcionou melhor:** um zip `editor-pdf_vX.Y_so_mudou.zip` com uma pasta `editor-pdf/` dentro, contendo só os arquivos alterados nas subpastas certas. A pessoa descompacta, abre o repositório **na raiz** (página inicial do `site-equiper`, não dentro de `editor-pdf`), clica em **Add file › Upload files**, arrasta **só a pasta `editor-pdf`** e confere que todos os nomes na lista começam com `editor-pdf/` antes do **Commit changes**.
+  - **Cuidado:** um `index.html` solto na raiz do repositório substitui a página principal do site da Equiper. Sempre avisar para arrastar só a pasta.
+- **A cada versão:** aumentar `VERSION` em `build.mjs`, montar, testar e entregar `editor-pdf/index.html`, `editor-pdf/version.json` e **os arquivos de `editor-pdf/fonte/` que mudaram** (exigência da licença AGPL; seção 9). Para listar o que mudou, compare o `dist/` novo com a versão anterior publicada.
+- **Depois de publicar:** a pessoa clica em **Atualizar** no editor (ou no botão de versão). O site leva um ou dois minutos para atualizar.
+- **Atualizar também o pacote de continuidade** (`EditorPDF_Equiper_projeto.zip`) e este documento quando algo importante mudar.
+- **Testar antes de entregar** e dizer com franqueza o que **não** deu para testar (o Windows de verdade não é testável aqui; seção 8).
+
+---
+
+## 3. Onde está publicado
+
+- Repositório **`projetosequiper/site-equiper`** (GitHub Pages, domínio `equiper.com.br`). O editor fica na pasta **`editor-pdf/`**; o resto do repositório é o site institucional, que não deve ser tocado.
+- A página tem `noindex` (uso interno; não deve aparecer no Google).
+- Conteúdo de `editor-pdf/`:
+  - `index.html`: o programa inteiro, com o código embutido;
+  - `version.json`;
+  - `sw.js` e `manifest.json`;
+  - os ícones;
+  - o motor `mupdf*.js/wasm`, que só muda se trocar a versão do MuPDF;
+  - `ferramentas/Icone_PDF_Equiper.bat`;
+  - `fonte/`.
+
+---
+
+## 4. Como montar e testar
+
+Precisa de Node.js. Na pasta do projeto (a `fonte/` do repositório, ou a raiz do pacote):
+
+```
+npm install          # baixa o motor MuPDF 1.28.1
+npm test             # 152 testes do motor (apagar, substituir, objetos, camadas, páginas, salvar, A0…)
+npm run build        # gera a pasta dist/ — é o conteúdo de editor-pdf/ no site
+```
+
+`VERSION` em `build.mjs` é o número que a pessoa vê; o carimbo `BUILD` (data e hora) vai para `version.json`, e é por ele que os programas instalados percebem que há versão nova.
+
+**Ver no navegador:** sirva `dist/` por HTTP (ex.: `python3 -m http.server 8765` dentro de `dist/`). Abrir o `index.html` com dois cliques **não funciona**, porque o navegador bloqueia o motor em `file://`. Com `?teste` no endereço, o editor expõe `window.EQP` para os testes.
+
+### Testes de tela (`testes-tela/`, Playwright)
+- **Ambiente:** os scripts esperam o editor em `http://localhost:8765/` e os arquivos de teste em `EQP_TMP` (padrão `/tmp/eqp-testes/`).
+- **Arquivos de teste:** copie para lá o conteúdo de `test/arquivos/` e crie o atalho `dist/__t` apontando para essa pasta.
+- **Como rodar:** `node testes-tela/t2.mjs`.
+
+| Teste | O que cobre |
+|---|---|
+| `t2` | ferramentas de ponta a ponta |
+| `t7` | desenhar |
+| `t11` | abas |
+| `t13` | abrir vários (arrastar e pedidos juntos) |
+| `t15` | abrir e salvar .zip |
+| `t16` | configurações |
+| `t17` | configurações sobrevivem à atualização |
+| `t18` | ler áreas, medir e calibrar |
+| `t21` | copiar texto |
+| `t22` | levantamento completo, Excel e relatório |
+| `t23` | equipamentos, nuvem numerada, camadas, comparar e lupa |
+| `t24` | calibração ajusta o que está na folha |
+| `t25` | opção do ícone ao atualizar |
+| `t26` | separar aba em outra janela |
+| `t27` | alinhar à mão na comparação (usa `areas/planta_antiga.pdf`) |
+| `t3`, `t4`, `t8`, `t10`, `t14` | A0 e tema escuro, sem internet, atualização, carga (mais antigos; alguns esperam versões antigas) |
+
+### Testes com o programa instalado (`testes-instalado/`): os mais importantes para "abrir vários" e janelas
+- **Como funcionam:** instalam o editor como programa num Chromium de verdade (protocolo CDP, domínio `PWA`) e disparam aberturas de arquivo como o Windows faz, **uma chamada por arquivo, quase juntas**.
+- **Ambiente:** precisam de tela (`xvfb-run -a node testes-instalado/p8.mjs`) e de `ARQ_01.pdf` … `ARQ_15.pdf` em `EQP_TMP/pwa/`. Qualquer PDF pequeno serve, copiado com esses nomes.
+
+| Teste | O que cobre |
+|---|---|
+| `p8` | programa fechado e N arquivos de uma vez: deve dar 1 janela com N abas, nenhuma travada |
+| `p9` | arquivos que chegam logo depois, devagar e mais tarde |
+| `p13` | os três modos de abertura e o tempo configurável |
+| `p16` | separar aba numa janela nova, dentro do programa instalado |
+| `p10`, `p11` | instalação no modo antigo |
+| `p12`, `p15` | ainda tentam abrir .zip pelo Windows, o que deixou de existir na 2.8; ficaram obsoletos nessa parte |
+
+**Mudanças em abrir, janelas ou atualização devem ser testadas aqui**, e não só por dedução.
+
+---
+
+## 5. Mapa do código
+
+| Arquivo | O que faz |
+|---|---|
+| `src/engine.js` | Motor: tudo o que mexe no PDF (MuPDF). Sem tela. Testado por `test/engine.test.mjs`. |
+| `src/worker.js` | Roda o motor fora da tela principal; **um motor por aba**; fila de desenho com prioridade. |
+| `src/index.template.html` | Esqueleto da página (inclui o "vigia" que recarrega se a página chegar cortada). |
+| `src/styles.css` | Visual (tema claro e escuro). |
+| `src/app/00_util.js` | Utilidades, ícones (SVG), diálogos (`dialog()` com aviso "Role para ver mais"), menus, `Cfg` e `CFG_DEFAULTS`, `prefs`; **captura dos arquivos vindos do sistema** logo no início. |
+| `src/app/10_engine.js` | Ponte com o worker (`Engine.call`, `Engine.callOn(aba, …)`); carga do motor. |
+| `src/app/20_doc.js` | Documento aberto e **abas** (abrir, trocar, fechar, estado por aba, `openPdfBytes`). |
+| `src/app/30_view.js` | Tela das folhas: desenho base, detalhe da região visível, zoom, rolagem, objetos. |
+| `src/app/40_overlay.js` | Palavras, marcas, seleção, barra flutuante, editor de texto no lugar. |
+| `src/app/50_tools.js` | Ferramentas, painel lateral (`P_`), ponteiro, Selecionar, `objAdd`, menu do botão direito. |
+| `src/app/52_erase.js` · `54_replace_search.js` · `56_draw.js` · `60_space_pages.js` | Apagar, substituir/buscar, desenho e formas, espaço e páginas. |
+| `src/app/55_textsel.js` | Copiar texto (ferramenta X e seleção na Selecionar). |
+| `src/app/58_library.js` | Carimbos, assinaturas, imagens. |
+| `src/app/59_equip_rev.js` | Equipamentos em escala (SVG → PNG) e nuvem de revisão numerada com tabela. |
+| `src/app/62_thumbs.js` | Miniaturas e reordenação. |
+| `src/app/64_areas.js` | Medir (levantamento): os 5 modos, escala, calibração e ajuste do que está na folha. |
+| `src/app/65_survey_export.js` | Excel (.xlsx escrito à mão) e relatório para imprimir. |
+| `src/app/66_layers.js` | Camadas. |
+| `src/app/67_compare.js` · `67_compare_align.js` | Comparar versões e a tela de alinhar à mão. |
+| `src/app/68_zip.js` | Ler e gravar .zip (sem biblioteca; usa a compactação do navegador). |
+| `src/app/69_loupe.js` | Lupa. |
+| `src/app/70_file.js` | Abrir (fila de aberturas), recentes, salvar, salvar em .zip, arrastar e soltar. |
+| `src/app/75_windows.js` | **Várias janelas viram uma só, em abas** (seção 6). |
+| `src/app/76_split.js` | Separar uma aba numa janela nova. |
+| `src/app/80_pwa.js` | Instalar, detectar instalado, conferir e aplicar atualização, chamar o ajuste do ícone. |
+| `src/app/90_main.js` | Início, tela inicial, tema, ajuda (texto de ajuda do programa), configurações, atalhos. |
+| `static/` | `manifest.json`, `sw.js`, ícones, logo, fontes, `ferramentas/Icone_PDF_Equiper.bat`. |
+| `build.mjs` | Junta tudo em `dist/` (inclusive a pasta `fonte/` com este documento e os testes). |
+
+**Objetos do editor:** tudo o que o editor insere é uma anotação do PDF com uma marca própria (`/EQP`, JSON com `k` = tipo, mais `layer`, `name`, `eq`/`tag`/`mpp` dos equipamentos…). Ao salvar, só essas são incorporadas à folha; as anotações de outros programas não são tocadas. Desfazer e refazer usam o diário do MuPDF. As coordenadas são sempre em pontos, na folha como exibida (origem no canto de cima à esquerda).
+
+---
+
+## 6. Decisões já tomadas (não desfazer sem motivo)
+
+**Identidade**
+- Ajuda › Sobre diz "Programa para uso interno da Equiper Engenharia"; o rodapé diz "Equiper Engenharia · uso interno".
+- O ícone do programa é a logo 3D do site, recortada. O ícone dos arquivos PDF no Windows vem de `icone/novo_src.png`.
+- Cores: preto, branco e cinza, com vermelho Equiper só como destaque.
+
+**Salvar**
+- "Salvar como…" sugere o nome com `_editado` (pedido para manter assim; configurável). Depois, Ctrl+S grava na mesma cópia. "Salvar por cima do original" existe, com confirmação.
+- **Salvar em .zip:** dentro do zip, o PDF alterado leva `_editado` no nome (configurável).
+- **O manifesto NÃO aceita `.zip` no "Abrir com"** (só PDF). Na 2.5 aceitava, e o navegador cadastra PDF e ZIP num registro só no Windows: os .zip ganharam o ícone de PDF da Equiper e passaram a abrir no editor. Abrir .zip só pelo botão Abrir ou arrastando.
+- Com camadas escondidas, salvar pergunta se elas ficam de fora do arquivo.
+
+**Configurações**
+- Ficam em `localStorage` com o prefixo `eqp.cfg.` (por computador e perfil do navegador). Atualizar o editor **não** mexe nelas. Só ficam gravadas as opções que a pessoa mudou; as outras seguem `CFG_DEFAULTS`.
+- A janela tem duas colunas e precisa caber inteira em 1366×768 (na 2.9 uma opção ficava escondida embaixo e a pessoa não achava).
+
+**Abrir vários PDFs pelo Windows: a parte mais delicada**
+- O Windows chama o programa **uma vez por arquivo**. No modo antigo do manifesto (`focus-existing`), o navegador recarregava a janela a cada chamada e **descartava pedidos**; às vezes a página chegava cortada e travava em "Preparando o editor".
+- **Solução em vigor:** `"launch_handler": { "client_mode": "navigate-new" }`. Cada pedido abre a sua janela, e em `75_windows.js` a primeira vira "coletora" (`navigator.locks`). As outras deixam o arquivo numa caixa de entrada (IndexedDB `eqp-pdf-inbox`), esperam a confirmação e se fecham; se a coletora não confirmar, a janela abre o arquivo ela mesma.
+- **Rajada:** o tempo que a coletora fica recebendo vem de Configurações (`winQuiet()`; padrão 6 s). Um PDF aberto depois disso fica numa janela nova **de propósito**: o navegador não deixa uma janela se trazer para a frente.
+- `sw.js` lê a resposta **inteira** e confere se a página termina em `</html>`.
+- **Não voltar para `focus-existing`.**
+
+**Separar aba em outra janela**
+- A janela nova é aberta **já no clique** (`window.open(?janela=<chave>)`), senão o navegador bloqueia.
+- O PDF vai por IndexedDB `eqp-pdf-split`, como `exportDoc` sem achatar, com o handle, o nome de salvar, o estado de alterado, a folha e o zoom.
+- A janela nova responde por BroadcastChannel `eqp-split`, e só então a original fecha a aba. O histórico de desfazer não vai junto.
+
+**Medir e levantamento**
+- A escala lida de cada folha fica em cache (`ScaleSeen`), porque as palavras são recarregadas a cada alteração da folha.
+- Calibrar numa folha que tem a escala escrita guarda um fator (`ratio`) que vale proporcionalmente para as outras folhas.
+- `areasScaleChanged()` reajusta textos e equipamentos na folha **só se ainda estiverem como o editor deixou**: texto editado à mão e equipamento redimensionado à mão (`mpp = -1`) ficam como estão.
+- O levantamento (a lista) e a lista de revisões ficam **só enquanto o arquivo está aberto**; para guardar, a pessoa salva o Excel ou o relatório.
+- **Relatório:** HTML no padrão Equiper, impresso por um iframe; a pessoa escolhe "Salvar como PDF".
+
+**Comparar**
+- O resultado é um PDF novo, montado à mão com JPEGs (`jpegPdf`). As marcações do editor não entram.
+- **Alinhamento à mão:** ponto na antiga = A·ponto na nova + b (pontos do PDF; A no formato do canvas [a,b,c,d]), guardado em `Cmp.T` por par de folhas. `cmpWarp` reamostra a antiga na grade da nova.
+
+**Atualização**
+- O botão Atualizar chama `pwaUpdate()`. Se `Cfg.iconKeep` estiver ligado, ela chama antes o endereço `equiper-icone:` (precisa do clique da pessoa).
+
+---
+
+## 7. Ícone da Equiper nos PDFs do Windows
+
+- O Edge/Chrome não cadastra ícone para o tipo de arquivo, só para o programa. Por isso existe `ferramentas/Icone_PDF_Equiper.bat`, que não precisa de administrador. Ele:
+  - grava o ícone em `%LOCALAPPDATA%\EquiperEditorPDF`;
+  - põe o `DefaultIcon` na chave do programa (`HKCU\Software\Classes\<ProgID>`, achada pelo `ApplicationName` "Editor de PDF … Equiper").
+- **O navegador recria essa chave quando atualiza o programa ou a si mesmo, e o ícone some.** Por isso o .bat também deixa:
+  - um `reaplicar-icone.ps1`, que só mexe se o ícone sumiu, e um `.vbs` que o roda escondido;
+  - essa verificação ligada ao entrar no Windows (`HKCU\…\Run`) e a cada 10 minutos (tarefa agendada "Equiper - icone dos PDFs");
+  - o endereço **`equiper-icone:`**, que o editor chama no clique de Atualizar (opção "Manter o ícone…" nas Configurações). Chamado por esse endereço, o script vigia por 10 minutos.
+- Renomear o .bat para terminar em `_remover.bat` desliga a verificação automática e o endereço.
+- Para trocar o ícone, gere um `.ico` novo e embuta em base64 no .bat.
+
+---
+
+## 8. O que NÃO foi testado em Windows de verdade
+
+Tudo foi desenvolvido e testado em Linux (Chromium, inclusive como programa instalado). Faltam confirmações em Windows e Edge reais:
+- `Icone_PDF_Equiper.bat`: a parte básica funciona na prática (a pessoa confirmou o ícone nos PDFs); a verificação automática e o `equiper-icone:` da 3.1 a 3.3 ainda aguardam retorno;
+- "Abrir com" de vários arquivos e as janelas extras se fechando (o mesmo mecanismo funcionou no Chromium de teste; uso real sem queixas desde a 2.4);
+- separar aba em outra janela e o alinhamento à mão, no Windows.
+
+---
+
+## 9. Licenças
+
+- O motor **MuPDF** (Artifex) é **AGPL-3.0**. Por isso o código-fonte vai junto na publicação (`editor-pdf/fonte/`) e o `LICENSE.txt` acompanha. **Sempre que o código mudar, os arquivos de `fonte/` que mudaram vão junto na entrega.**
+- As fontes Figtree e Barlow Semi Condensed têm licença SIL Open Font.
+
+---
+
+## 10. Histórico resumido
+
+| Versão | O que mudou |
+|---|---|
+| 2.x até 2.9 | ferramentas básicas, abas, várias janelas viram uma (2.4), arrastar vários (2.3), recentes entre janelas (2.7), .zip só pelo Abrir (2.8), configurações e Restaurar padrões, somar áreas |
+| 2.10 | Configurações em duas colunas; aviso de rolagem nas janelas |
+| 2.11 | copiar texto |
+| 2.12 | "Medir agora" quando a folha não tem áreas escritas |
+| 3.0 | Medir com 5 modos, Excel, relatório, equipamentos, nuvem numerada, camadas, comparar, lupa |
+| 3.1 | o ícone dos PDFs volta sozinho |
+| 3.2 | calibração ajusta tudo; cache da escala |
+| 3.3 | Atualizar já chama o ajuste do ícone (`equiper-icone:`) |
+| 3.4 | separar aba em outra janela |
+| 3.5 | alinhar à mão na comparação |
+| 3.6 | botão direito termina o traço na Área e no Trajeto do Medir (com traço começado; sem traço, abre o menu como antes) |
+
+---
+
+## 11. Ideias oferecidas e ainda não feitas
+
+- Aumentar o limite de recentes de 8 para 20, configurável (oferecido; sem resposta).
+- Arrastar uma aba de uma janela para dentro de outra (o caminho de volta do "separar aba").
+- Trajeto e área "grudando" nas linhas e cantos do desenho (hoje os pontos são só os cliques).
+- Guardar o levantamento e as revisões junto do PDF, para reabrir depois.
+- Nuvem de revisão em forma livre (clicando nos cantos ou à mão livre): perguntado em 08/12/2026; ele pediu para não fazer ainda.
+- Recortar um trecho e levar para outro lugar da folha como caixa (como imagem, ou mantendo o vetor): perguntado em 08/12/2026; não fazer ainda.

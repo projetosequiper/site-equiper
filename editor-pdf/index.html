@@ -756,7 +756,7 @@ kbd { display: inline-block; min-width: 20px; padding: 1px 6px; border: 1px soli
           <div class="tb-cell wide"><small>Programa</small><b>Editor de PDF</b></div>
           <div class="tb-cell wide"><small>Empresa</small><b>Equiper Engenharia</b></div>
           <div class="tb-cell"><small>Uso</small><b>Interno</b></div>
-          <div class="tb-cell"><small>Versão</small><b>3.5</b></div>
+          <div class="tb-cell"><small>Versão</small><b>3.6</b></div>
           <div class="tb-cell"><small>Folha</small><b>01/01</b></div>
         </div>
       </div>
@@ -2327,8 +2327,8 @@ if (typeof module !== "undefined" && module.exports) module.exports = { createEn
 })();
 </script>
 <script type="module">
-const APP_VERSION = "3.5";
-const APP_BUILD = "2026-12-07 10:17";
+const APP_VERSION = "3.6";
+const APP_BUILD = "2026-12-08 23:15";
 const MUPDF_VERSION = "1.28.1";
 // ===== 00_util.js =====
 /*
@@ -3941,6 +3941,7 @@ function pointerInit() {
   v.addEventListener("contextmenu", (e) => {
     if (!Doc.open || e.target.closest(".editor")) return;
     e.preventDefault();
+    if (Tool && Tool.rightclick && Tool.rightclick(e, pageAt(e.clientX, e.clientY))) return;
     contextMenu(e, pageAt(e.clientX, e.clientY));
   });
 }
@@ -6706,7 +6707,7 @@ function surveyModePanel(i) {
   }
   if (mode === "area") return [
     P_.seg([{ v: false, label: "Somar" }, { v: true, label: "Recorte (descontar)" }], Areas.sub, (v) => { Areas.sub = v; renderPanel(); }),
-    P_.hint("Clique nos cantos do ambiente. Para fechar, clique no primeiro ponto, dê duplo clique ou aperte <kbd>Enter</kbd>. <kbd>Shift</kbd> deixa o lado reto; <kbd>Backspace</kbd> volta um ponto. O <b>recorte</b> desconta da soma (pilar, shaft, vazio)."),
+    P_.hint("Clique nos cantos do ambiente. Para fechar, clique no primeiro ponto, clique com o <b>botão direito</b>, dê duplo clique ou aperte <kbd>Enter</kbd>. <kbd>Shift</kbd> deixa o lado reto; <kbd>Backspace</kbd> volta um ponto. O <b>recorte</b> desconta da soma (pilar, shaft, vazio)."),
   ];
   if (mode === "dist") return [P_.hint("Clique no começo e no fim (ou arraste). A medida aparece enquanto você move o mouse. <kbd>Shift</kbd> deixa reto.")];
   if (mode === "path") {
@@ -6718,7 +6719,7 @@ function surveyModePanel(i) {
       el("div", { class: "row" }, [sw, sel]),
       P_.check("Desenhar a linha na folha", Areas.drawPath, (v) => { Areas.drawPath = v; prefs.set("surveyDraw", v); renderPanel(); }, `Na cor do sistema, na camada “${sysOf(Areas.sys).layer}”.`),
       Areas.drawPath ? P_.check("Escrever o comprimento junto da linha", Areas.pathLabel, (v) => { Areas.pathLabel = v; prefs.set("surveyPathLabel", v); }) : null,
-      P_.hint("Clique ao longo do caminho do tubo, eletroduto ou cabo. Termine com duplo clique ou <kbd>Enter</kbd>. <kbd>Shift</kbd> deixa o trecho reto; <kbd>Backspace</kbd> volta um ponto."),
+      P_.hint("Clique ao longo do caminho do tubo, eletroduto ou cabo. Termine com o <b>botão direito</b>, duplo clique ou <kbd>Enter</kbd>. <kbd>Shift</kbd> deixa o trecho reto; <kbd>Backspace</kbd> volta um ponto."),
     ];
   }
   // contar
@@ -6856,6 +6857,13 @@ Tools.areas = {
     };
   },
   dblclick() { if (Areas.draft && (Areas.mode === "area" || Areas.mode === "path")) areasFinish(); },
+  /** Botão direito com um traço começado: termina o traço (em vez de abrir o menu). */
+  rightclick() {
+    if (!Areas.draft || Areas.draft.drag) return false;
+    if (Areas.mode === "area" || Areas.mode === "path") { areasFinish(); return true; }
+    if (Areas.mode === "dist") { Areas.draft = null; ovClear("tool"); return true; }
+    return false;
+  },
   keydown(e) {
     if (!Areas.draft) return false;
     if (e.key === "Enter") { areasFinish(); return true; }
@@ -9056,7 +9064,7 @@ const HELP = {
     el("h3", { text: "Trabalhar sobre a planta" }),
     el("ul", null, [
       li("<b>Medir</b> (tecla M) tem cinco modos. <b>Ler áreas</b>: clique em cada ambiente e o editor acha a área escrita (ex.: 40,57 m²), o nome e o pé-direito. <b>Área</b>: clique nos cantos; dá a área e o perímetro, e o <b>recorte</b> desconta pilar ou vazio. Com pé-direito, sai o volume. <b>Distância</b>: dois cliques, como uma régua. <b>Trajeto</b>: clique ao longo do tubo, eletroduto ou cabo; soma os trechos por sistema (água fria, quente, esgoto, pluvial, gás, elétrica, piscina), com acréscimo em %. Se quiser, a linha é desenhada na folha, na cor do sistema e com o comprimento escrito, e dá para inserir a legenda. <b>Contar</b>: clique em cada ponto de água, ralo ou tomada (dá para criar outros itens), ou conte quantas vezes um texto como “TUG” aparece nas folhas."),
-      li("A escala é lida da folha (“ESC.: 1/50”), escolhida na lista ou calibrada clicando numa cota conhecida. <kbd>Shift</kbd> deixa o trecho reto. Ao calibrar ou trocar a escala, tudo é refeito: as medidas da lista, o comprimento escrito nos trajetos, a legenda, o quadro e os equipamentos colocados em escala (o que você editou ou redimensionou à mão fica como está). Calibrando numa folha que tem a escala escrita, as outras folhas recebem a mesma correção, proporcional à escala de cada uma."),
+      li("A escala é lida da folha (“ESC.: 1/50”), escolhida na lista ou calibrada clicando numa cota conhecida. <kbd>Shift</kbd> deixa o trecho reto. Na Área e no Trajeto, o <b>botão direito</b> do mouse termina o traço (o mesmo que duplo clique ou <kbd>Enter</kbd>). Ao calibrar ou trocar a escala, tudo é refeito: as medidas da lista, o comprimento escrito nos trajetos, a legenda, o quadro e os equipamentos colocados em escala (o que você editou ou redimensionou à mão fica como está). Calibrando numa folha que tem a escala escrita, as outras folhas recebem a mesma correção, proporcional à escala de cada uma."),
       li("O resultado sai em <b>Copiar</b> (cola no Excel), <b>Excel</b> (.xlsx), <b>Relatório PDF</b> no padrão Equiper, com as folhas marcadas (na janela de impressão, escolha “Salvar como PDF”), ou <b>Inserir na folha</b>."),
       li("Em <b>Carimbos</b>, os <b>equipamentos</b> (bomba, filtro, boiler, pressurizador, quadro…) entram no tamanho real, na escala da folha, com a identificação numerada sozinha (B-01, B-02…)."),
       li("Na <b>Nuvem</b>, marque “Numerar a nuvem” para pôr o triângulo com o número da revisão; depois, <b>Inserir tabela de revisões</b> monta a tabela com data e descrição."),

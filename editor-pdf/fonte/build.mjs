@@ -10,7 +10,7 @@ const STATIC = path.join(ROOT, "static");
 const DIST = path.join(ROOT, "dist");
 const MUPDF = path.join(ROOT, "node_modules", "mupdf");
 
-const VERSION = "3.5";
+const VERSION = "3.6";
 // carimbo da montagem (horário de Brasília): é por ele que o programa sabe que há versão nova
 const BUILD = new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 16).replace("T", " ");
 const MUPDF_VERSION = JSON.parse(fs.readFileSync(path.join(MUPDF, "package.json"), "utf8")).version;
@@ -59,6 +59,9 @@ fs.copyFileSync(path.join(MUPDF, "LICENSE"), path.join(DIST, "LICENSE.txt"));
 const fonte = path.join(DIST, "fonte");
 copyDir(SRC, path.join(fonte, "src"));
 fs.copyFileSync(path.join(ROOT, "build.mjs"), path.join(fonte, "build.mjs"));
+// e o que outra pessoa (ou outro Claude) precisa para continuar: documento de continuidade, testes e arquivos fixos
+for (const f of ["LEIA-ME_CONTINUIDADE.md", "package.json", "README.md"]) if (fs.existsSync(path.join(ROOT, f))) fs.copyFileSync(path.join(ROOT, f), path.join(fonte, f));
+for (const d of ["static", "test", "testes-tela", "testes-instalado"]) if (fs.existsSync(path.join(ROOT, d))) copyDir(path.join(ROOT, d), path.join(fonte, d));
 fs.copyFileSync(path.join(ROOT, "README.md"), path.join(DIST, "README.md"));
 fs.writeFileSync(path.join(DIST, ".nojekyll"), "");
 

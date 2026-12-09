@@ -4,7 +4,7 @@
  */
 
 const Tools = {};
-const TOOL_ORDER = ["select", "|", "erase", "replace", "search", "|", "text", "note", "library", "|", "cloud", "arrow", "rect", "highlight", "|", "space", "pages"];
+const TOOL_ORDER = ["select", "textsel", "|", "erase", "replace", "search", "areas", "compare", "|", "text", "note", "library", "|", "draw", "cloud", "arrow", "rect", "highlight", "|", "space", "pages"];
 let Tool = null;
 
 function railBuild() {
@@ -186,6 +186,7 @@ function pointerInit() {
   v.addEventListener("contextmenu", (e) => {
     if (!Doc.open || e.target.closest(".editor")) return;
     e.preventDefault();
+    if (Tool && Tool.rightclick && Tool.rightclick(e, pageAt(e.clientX, e.clientY))) return;
     contextMenu(e, pageAt(e.clientX, e.clientY));
   });
 }
@@ -213,6 +214,7 @@ async function objDuplicate(i, id) {
 }
 /** Insere um objeto novo; devolve o id. */
 async function objAdd(i, spec, label) {
+  if (!spec.layer && Layers.cur && Layers.cur !== "Geral") spec = Object.assign({}, spec, { layer: Layers.cur });
   const r = await run(() => Engine.call("addObject", i, spec));
   if (!r) return 0;
   await pagesChanged([i]);
@@ -299,8 +301,8 @@ function fbForSelection(o) {
       fbBtn({ icon: "bold", cls: p.bold ? "on" : "", title: "Negrito", onClick: () => upd({ bold: !p.bold }) }),
       fbBtn({ icon: "italic", cls: p.italic ? "on" : "", title: "Itálico", onClick: () => upd({ italic: !p.italic }) }));
     nodes.push(fbSep(), fbBtn({ icon: "edit", label: "Editar", title: "Editar o texto (duplo clique)", onClick: () => editTextObject(i, o) }), ...tail);
-  } else if (o.kind === "rect" || o.kind === "cloud" || o.kind === "arrow") {
-    const key = o.kind === "arrow" ? "arrow" : o.kind === "cloud" ? "cloud" : "shape";
+  } else if (o.kind === "rect" || o.kind === "cloud" || o.kind === "arrow" || o.kind === "ink") {
+    const key = o.kind === "arrow" ? "arrow" : o.kind === "cloud" ? "cloud" : o.kind === "ink" ? "ink" : "shape";
     nodes.push(...fbSwatches(PALETTE, p.color, (c) => { Style[key].color = c; saveStyle(); upd({ color: c }); }), fbSep(),
       fbBtn({ icon: "minus", title: "Traço mais fino", onClick: () => upd({ width: Math.max(0.5, Math.round((p.width - 0.5) * 2) / 2) }) }),
       el("span", { class: "fb-num", text: fmtNum(p.width || 0) }),
@@ -383,7 +385,7 @@ function resizeDrag(i, o, h) {
   }
   const f = objFrame(o).slice(), fw = f[2] - f[0], fh = f[3] - f[1];
   const corner = h.length === 2;
-  const keep = corner && (o.kind === "image" || o.kind === "stamp" || o.kind === "text" || o.kind === "note");
+  const keep = corner && (o.kind === "image" || o.kind === "stamp" || o.kind === "text" || o.kind === "note" || o.kind === "ink");
   let nf = f;
   const cb = cv ? canvasBox(cv) : [f[0], f[1]];
   if (cv) cv.style.transformOrigin = `${(f[0] - cb[0]) * View.S()}px ${(f[1] - cb[1]) * View.S()}px`;
@@ -447,6 +449,7 @@ Tools.select = {
   panel() {
     return [
       P_.sec(null, [P_.hint("Clique num texto, imagem, carimbo ou marcação que você inseriu para <b>mover</b>, mudar o <b>tamanho</b> pelos quadradinhos ou ajustar na barra que aparece. Duplo clique edita um texto.")]),
+      P_.sec("Copiar texto do PDF", [P_.hint("Arraste sobre o texto da folha para selecionar e aperte <kbd>Ctrl</kbd>+<kbd>C</kbd>. Duplo clique pega uma palavra. Para pegar uma área inteira (planta, tabela), use a ferramenta <b>Copiar</b> (<kbd>X</kbd>).")]),
       P_.sec("Navegar", [P_.hint("Arraste a folha para andar por ela. <b>Ctrl + rodinha</b> aproxima no ponto do mouse; <b>espaço + arrastar</b> anda com qualquer ferramenta.")]),
       P_.sec("Teclado", [P_.hint("<kbd>Delete</kbd> exclui · <kbd>Ctrl</kbd>+<kbd>D</kbd> duplica · setas empurram (com <kbd>Shift</kbd>, 10 vezes mais) · <kbd>Esc</kbd> solta a seleção.")]),
     ];
@@ -456,7 +459,7 @@ Tools.select = {
     const g = gripAt(at.page, at.x, at.y);
     if (g) { setCursor(GRIP_CURSOR[g]); return; }
     const o = at.inside ? objectAt(at.page, at.x, at.y) : null;
-    setCursor(o ? (o.ours ? "move" : "pointer") : "grab");
+    setCursor(o ? (o.ours ? "move" : "pointer") : (at.inside && tselOnText(at) ? "text" : "grab"));
   },
   down(e, at) {
     const g = gripAt(at.page, at.x, at.y);
@@ -467,13 +470,17 @@ Tools.select = {
       return o.ours ? moveDrag(at.page, o, at) : null;
     }
     select(null);
+    if (at.inside && tselOnText(at)) return tselDrag(at, "flow");
+    tselClear();
     return startPan(e);
   },
   dblclick(e, at) {
     const o = at.inside ? objectAt(at.page, at.x, at.y) : null;
     if (o && o.ours && (o.kind === "text" || o.kind === "note")) editTextObject(at.page, o);
+    else if (!o && at.inside) tselWord(at, e.detail >= 3);
   },
   keydown(e) {
+    if (tselKey(e)) return true;
     const o = selObj();
     if (!o) return false;
     if (e.key === "Delete" || e.key === "Backspace") { objDelete(Sel.page, [o.id]); return true; }
@@ -484,7 +491,7 @@ Tools.select = {
     if (arrows[e.key]) { nudge(...arrows[e.key]); return true; }
     return false;
   },
-  escape() { if (Sel) { select(null); return true; } return false; },
+  escape() { if (Sel) { select(null); return true; } return tselClear(); },
 };
 
 // ------------------------------------------------------------------ menu do botão direito
@@ -499,8 +506,11 @@ function contextMenu(e, at) {
     select(i, o.id);
     if (o.ours && (o.kind === "text" || o.kind === "note")) items.push({ label: "Editar o texto", icon: "edit", onClick: () => editTextObject(i, o) });
     if (o.ours) items.push({ label: "Duplicar", icon: "copy", key: "Ctrl+D", onClick: () => objDuplicate(i, o.id) });
+    if (o.ours) items.push({ label: "Camada: " + layerOf(o) + "…", icon: "pages", onClick: () => layerMove(i, o) });
     items.push({ label: "Excluir", icon: "trash", key: "Delete", onClick: () => objDelete(i, [o.id]) });
   } else {
+    if (tselHas()) items.push({ label: "Copiar o texto selecionado", icon: "copy", key: "Ctrl+C", onClick: () => tselCopy() }, { sep: true });
+    items.push({ label: "Copiar todo o texto desta folha", icon: "textsel", onClick: () => tselCopyPage(i) }, { sep: true });
     items.push(
       { label: "Girar a folha à direita", icon: "rotR", onClick: () => pagesRotate([i], 90) },
       { label: "Girar a folha à esquerda", icon: "rotL", onClick: () => pagesRotate([i], -90) },
