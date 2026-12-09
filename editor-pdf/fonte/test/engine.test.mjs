@@ -534,6 +534,17 @@ section("achar desenhos iguais");
   ok(r.hits.find((h) => Math.abs(595 - h.y - 310) < 2 && h.x < 320).mirror === true, "marca o espelhado");
   ok(ms < 3000, "rápido", ms);
   ok(E.findSimilar(0, [700, 10, 760, 40]).error === "empty", "retângulo vazio avisa");
+  const b = E.similarBegin(0, [97, 470, 130, 497]);
+  ok(b.job && b.places > 0, "procura em pedaços: começa", b);
+  const s1 = E.similarStep(b.job, 1e6);
+  ok(s1.done && s1.progress === 1 && s1.count >= 7, "procura em pedaços: anda até o fim", s1);
+  const e1 = E.similarEnd(b.job);
+  ok(e1.hits.length === 7 && e1.partial === false, "procura em pedaços: mesmo resultado", e1.hits.length);
+  const b2 = E.similarBegin(0, [97, 470, 130, 497]);
+  const e2 = E.similarEnd(b2.job);
+  ok(e2.partial === true && e2.hits.length === 0, "interromper antes de conferir devolve o que achou até ali (nada)", e2);
+  let gone = false; try { E.similarStep(b2.job, 10); } catch (err) { gone = true; }
+  ok(gone, "procura encerrada não continua");
   E.close();
 }
 

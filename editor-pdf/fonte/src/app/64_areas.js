@@ -325,7 +325,9 @@ async function areasCountText(q, whole) {
 
 // ------------------------------------------------------------------ Contar › Achar iguais
 
-const SIMILAR_WARN_MS = 60000;   // acima disso, pergunta antes de procurar
+// depois de cada minuto procurando, pergunta se continua (os números só mudam nos testes)
+const similarAskMs = () => window.__eqpAskMs || 60000;
+const similarStepMs = () => window.__eqpStepMs || 1500;
 
 function similarStart() {
   Areas.draft = null; Areas.cal = null; Areas.placing = null;
@@ -338,42 +340,76 @@ function similarCancel() {
   Areas.similar = null; ovClear("tool"); areasDrawAll(); if (Tool === Tools.areas) renderPanel();
   return true;
 }
+const fmtMin = (ms) => { const m = Math.round(ms / 60000); return m < 1 ? "menos de 1 minuto" : m === 1 ? "cerca de 1 minuto" : `cerca de ${m} minutos`; };
+
+/** Pergunta, depois de cada minuto, se a procura continua. → { go, noAsk } */
+async function similarAskContinue(elapsed, left, pct, count) {
+  let noAsk = false;
+  const cb = el("input", { type: "checkbox" });
+  cb.addEventListener("change", () => { noAsk = cb.checked; });
+  const body = el("div", null, [
+    el("p", { text: `${(() => { const m = Math.max(1, Math.round(elapsed / 60000)); return `Faz ${m} ${m === 1 ? "minuto" : "minutos"} que estou procurando.`; })()} Conferi ${pct}% da folha e achei ${count} ${count === 1 ? "desenho igual" : "desenhos iguais"} até agora. Faltam ${fmtMin(left)}.` }),
+    el("p", { text: "Se interromper, você confere e conta os que já foram achados." }),
+    el("label", { class: "check" }, [cb, el("span", { text: "Não perguntar de novo nesta procura" })]),
+  ]);
+  const v = await dialog({
+    title: "A procura está demorando",
+    body,
+    actions: [{ label: "Interromper", value: "stop" }, { label: "Continuar procurando", value: "go", kind: "primary" }],
+  });
+  return { go: v === "go", noAsk };
+}
+
 async function similarFind(i, rect) {
   if (Math.abs(rect[2] - rect[0]) < 2 || Math.abs(rect[3] - rect[1]) < 2) { toast("Arraste um retângulo em volta do desenho (não basta clicar)."); return; }
   busy("Procurando desenhos iguais…", null);
-  let r = await run(() => Engine.call("findSimilar", i, rect, { maxMs: SIMILAR_WARN_MS }));
-  busyDone();
-  if (!r) return;
-  if (r.slow) {
-    const min = Math.max(1, Math.round(r.estimateMs / 60000));
-    const go = await confirmDialog("Vai demorar", `A folha tem muitas linhas parecidas com o exemplo. A procura deve levar cerca de ${min} ${min === 1 ? "minuto" : "minutos"}, e o editor fica parado enquanto isso. Procurar assim mesmo?`, "Procurar assim mesmo");
-    if (!go) { toast("Procura cancelada. Um exemplo com mais detalhes (não só uma linha ou um círculo) acha mais rápido."); return; }
-    busy(`Procurando desenhos iguais… (cerca de ${min} min)`, null);
-    r = await run(() => Engine.call("findSimilar", i, rect, {}));
+  const b = await run(() => Engine.call("similarBegin", i, rect, {}));
+  if (!b) { busyDone(); return; }
+  if (b.error) {
     busyDone();
-    if (!r) return;
-  }
-  if (r.error) {
     const msg = {
       empty: "Não achei linhas dentro do retângulo. Se a planta for escaneada (uma imagem), esta procura não funciona; conte clicando.",
       small: "O desenho dentro do retângulo é pequeno demais. Dê mais zoom e arraste em volta do símbolo inteiro.",
       big: "O retângulo pegou desenho demais. Arraste só em volta de um símbolo.",
       heavy: "Esta folha tem linhas demais para procurar. Conte clicando.",
-    }[r.error] || "Não deu para procurar.";
+    }[b.error] || "Não deu para procurar.";
     toast(msg, { kind: "warn", ms: 7000 });
     return;
   }
+  const t0 = Date.now();
+  let ask = true, nextAsk = t0 + similarAskMs(), s = null;
+  for (;;) {
+    s = await run(() => Engine.call("similarStep", b.job, similarStepMs()));
+    if (!s) { busyDone(); return; }
+    const pct = Math.floor(s.progress * 100);
+    busy(`Procurando desenhos iguais… ${pct}% · ${s.count} ${s.count === 1 ? "achado" : "achados"}`, s.progress);
+    if (s.done) break;
+    if (ask && Date.now() >= nextAsk) {
+      const elapsed = Date.now() - t0, left = s.progress > 0 ? elapsed / s.progress * (1 - s.progress) : elapsed * 10;
+      busyDone();
+      const r = await similarAskContinue(elapsed, left, pct, s.count);
+      if (!r.go) break;
+      if (r.noAsk) ask = false;
+      nextAsk = Date.now() + similarAskMs();
+      busy(`Procurando desenhos iguais… ${pct}% · ${s.count} ${s.count === 1 ? "achado" : "achados"}`, s.progress);
+    }
+  }
+  const r = await run(() => Engine.call("similarEnd", b.job));
+  busyDone();
+  if (!r) return;
+  const partial = r.partial ? Math.floor(s.progress * 100) : null;
   // tira os que já estão contados neste item
   const st = areasState(), d = Math.hypot(rect[2] - rect[0], rect[3] - rect[1]) / 2;
   const already = (h) => st.items.some((it) => it.kind === "pt" && it.page === i && it.cat === Areas.cat && Math.hypot(it.p[0] - h.x, it.p[1] - h.y) < d);
   const hits = r.hits.filter((h) => !already(h));
   const skipped = r.hits.length - hits.length;
   if (!hits.length) {
-    toast(skipped ? "Os desenhos iguais desta folha já estão contados neste item." : "Não achei desenhos iguais.", { ms: 6000 });
+    toast(partial != null ? `Procura interrompida em ${partial}% da folha, sem desenhos iguais novos até ali.`
+      : skipped ? "Os desenhos iguais desta folha já estão contados neste item." : "Não achei desenhos iguais.", { ms: 6000 });
     Areas.similar = { step: "box" }; renderPanel();
     return;
   }
-  Areas.similar = { step: "review", page: i, hits, on: hits.map(() => true), skipped };
+  Areas.similar = { step: "review", page: i, hits, on: hits.map(() => true), skipped, partial };
   areasDrawAll(); renderPanel();
 }
 function similarToggle(i, x, y) {
@@ -416,6 +452,7 @@ function similarPanel() {
   const n = S.on.filter(Boolean).length;
   return [
     el("div", { class: "sec-title", style: { marginTop: "12px" } }, ["Achar desenhos iguais nesta folha"]),
+    S.partial != null ? P_.hint(`<b>Procura interrompida</b> em ${S.partial}% da folha: pode haver mais iguais que não foram conferidos.`) : null,
     P_.hint(`Achei <b>${S.hits.length}</b> ${S.hits.length === 1 ? "desenho igual" : "desenhos iguais"}` + (S.skipped ? ` que ainda não estavam contados neste item (outros ${S.skipped} já estavam).` : " (contando o exemplo).") + " Confira na folha: clique num quadro para tirar ou pôr de volta. Escolha acima em qual item contar."),
     el("div", { class: "row" }, [P_.btn(`Contar ${n} como “${catOf(Areas.cat).name}”`, "check", similarConfirm, "primary grow", { disabled: !n })]),
     el("div", { class: "row" }, [P_.btn("Cancelar", "", similarCancel, "grow")]),

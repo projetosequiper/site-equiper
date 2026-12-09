@@ -1,6 +1,6 @@
 # Editor de PDF · Equiper — documento de continuidade
 
-**Versão em uso: 3.7** (montada em 09/12/2026), publicada em `https://www.equiper.com.br/editor-pdf/`.
+**Versão em uso: 3.8** (montada em 09/12/2026), publicada em `https://www.equiper.com.br/editor-pdf/`.
 Para confirmar qual versão está no ar: `https://www.equiper.com.br/editor-pdf/version.json`, ou o botão de versão na barra do programa.
 
 Este documento tem tudo para outra pessoa, ou outro Claude, continuar o Editor de PDF da Equiper de onde ele parou: o que o programa faz, como é publicado, como montar e testar, o mapa do código, as decisões já tomadas e o jeito como a equipe gosta de receber as entregas.
@@ -212,7 +212,7 @@ npm run build        # gera a pasta dist/ — é o conteúdo de editor-pdf/ no s
 - A janela nova responde por BroadcastChannel `eqp-split`, e só então a original fecha a aba. O histórico de desfazer não vai junto.
 
 **Medir e levantamento**
-- **Achar iguais** (`findSimilar` no motor, tela em `64_areas.js`): compara a forma das linhas (vetor), não a imagem. Peça-chave = maior subcaminho inteiro dentro do exemplo; candidatos = peças do mesmo tamanho nos 8 jeitos (4 giros × espelho); confere ida (≥ 92% do exemplo está lá) e volta (≥ 95% do que está inteiro dentro do quadro está no exemplo; um traço a mais reprova, um tubo que atravessa não). Pedido do Marcelo: só na folha aberta, por enquanto; **se for passar de 1 minuto, avisar e perguntar** (`opt.maxMs`, estimativa pelos 300 primeiros lugares). Não funciona em PDF escaneado. Texto do CAD exportado como linhas (fonte SHX) dentro do quadro conta como parte do desenho.
+- **Achar iguais** (`findSimilar` no motor, tela em `64_areas.js`): compara a forma das linhas (vetor), não a imagem. Peça-chave = maior subcaminho inteiro dentro do exemplo; candidatos = peças do mesmo tamanho nos 8 jeitos (4 giros × espelho); confere ida (≥ 92% do exemplo está lá) e volta (≥ 95% do que está inteiro dentro do quadro está no exemplo; um traço a mais reprova, um tubo que atravessa não). Pedido do Marcelo: só na folha aberta, por enquanto; **depois de cada minuto procurando, perguntar se continua ou interrompe**, com a caixa "Não perguntar de novo nesta procura" (vale só para aquela procura). Por isso a procura anda em pedaços: `similarBegin` / `similarStep(job, ms)` / `similarEnd(job)` (o worker atende os desenhos da tela entre um pedaço e outro); `findSimilar` faz tudo de uma vez (testes). Nos testes de tela, `window.__eqpAskMs` e `window.__eqpStepMs` encurtam o minuto e o pedaço. Não funciona em PDF escaneado. Texto do CAD exportado como linhas (fonte SHX) dentro do quadro conta como parte do desenho.
 - A escala lida de cada folha fica em cache (`ScaleSeen`), porque as palavras são recarregadas a cada alteração da folha.
 - Calibrar numa folha que tem a escala escrita guarda um fator (`ratio`) que vale proporcionalmente para as outras folhas.
 - `areasScaleChanged()` reajusta textos e equipamentos na folha **só se ainda estiverem como o editor deixou**: texto editado à mão e equipamento redimensionado à mão (`mpp = -1`) ficam como estão.
@@ -274,6 +274,7 @@ Tudo foi desenvolvido e testado em Linux (Chromium, inclusive como programa inst
 | 3.5 | alinhar à mão na comparação |
 | 3.6 | botão direito termina o traço na Área e no Trajeto do Medir (com traço começado; sem traço, abre o menu como antes) |
 | 3.7 | Contar › Achar iguais (só na folha aberta); avisa e pergunta se a procura for passar de 1 minuto |
+| 3.8 | Achar iguais: a cada minuto procurando, pergunta se continua ou interrompe ("Não perguntar de novo" vale só para aquela procura); interrompendo, confere e conta o que já achou; não para mais no limite por contar o mesmo desenho várias vezes |
 
 ---
 

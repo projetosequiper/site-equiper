@@ -1534,13 +1534,44 @@ function createEngine(mupdf, options) {
   /**
    * Acha na folha os desenhos iguais ao que está dentro de `rect` (o exemplo), inclusive girados e espelhados.
    * Compara a forma das linhas (não a imagem). O próprio exemplo também volta na lista.
-   * Devolve { hits: [{ x, y, rect, rot, mirror, score }], template, error? } — error: "empty" | "small" | "big" | "heavy".
-   * Com opt.maxMs, se a conta indicar que vai passar desse tempo, para cedo e devolve { slow: true, estimateMs }.
+   * A procura anda em pedaços, para a tela mostrar o andamento e poder perguntar se continua:
+   *   similarBegin(i, rect) → { job, places } ou { error: "empty" | "small" | "big" | "heavy" }
+   *   similarStep(job, ms)  → confere lugares por até `ms` milissegundos → { done, progress (0..1), count }
+   *   similarEnd(job)       → { hits: [{ x, y, rect, rot, mirror, score }], template, partial } (partial: foi interrompida)
+   * findSimilar(i, rect) faz tudo de uma vez.
    */
+  const simJobs = new Map();
+  let simSeq = 0;
   function findSimilar(i, rect, opt) {
+    const b = similarBegin(i, rect, opt);
+    if (b.error) return b;
+    while (!similarStep(b.job, 1e9).done) { /* até o fim */ }
+    return similarEnd(b.job);
+  }
+  function similarStep(job, ms) {
+    const J = simJobs.get(job);
+    if (!J) fail("A procura foi cancelada.");
+    const end = Date.now() + (ms || 1500);
+    while (J.c < J.cand.length && J.found.length <= 5000) {
+      J.check(J.c++);
+      if ((J.c & 15) === 0 && Date.now() > end) break;
+    }
+    const done = J.c >= J.cand.length || J.found.length > 5000;
+    return { done, progress: J.cand.length ? J.c / J.cand.length : 1, count: J.found.length };
+  }
+  function similarEnd(job) {
+    const J = simJobs.get(job);
+    if (!J) fail("A procura foi cancelada.");
+    simJobs.delete(job);
+    const found = J.found.slice().sort((a, b) => b.score - a.score), diag = J.diag;
+    const hits = [];
+    for (const h of found) if (!hits.some((k) => Math.hypot(k.x - h.x, k.y - h.y) < diag * 0.3)) hits.push(h);
+    hits.sort((a, b) => (Math.abs(a.y - b.y) > diag ? a.y - b.y : a.x - b.x));
+    return { hits, template: J.tb, partial: J.c < J.cand.length && J.found.length <= 5000 };
+  }
+  function similarBegin(i, rect, opt) {
     need();
     opt = opt || {};
-    const started = Date.now();
     const box = normRect(rect), eps = 0.5;
     const g = pageGeom(i), segs = g.segs, n = segs.length / 4;
     if (g.tooBig) return { hits: [], error: "heavy" };
@@ -1638,26 +1669,35 @@ function createEngine(mupdf, options) {
         cand.push({ o, tx, ty });
       }
     }
-    // 2) conferir cada lugar; se for demorar mais que opt.maxMs, para e devolve a estimativa (a tela pergunta antes)
-    const found = [], t0 = Date.now();
-    for (let c = 0; c < cand.length && found.length <= 5000; c++) {
-      if (opt.maxMs && c === 300 && cand.length > 600) {
-        const est = (Date.now() - t0) / 300 * cand.length + (Date.now() - started);
-        if (est > opt.maxMs) return { hits: [], slow: true, estimateMs: Math.round(est), places: cand.length };
+    // 2) a conferência de cada lugar fica para similarStep
+    // achados sem repetir: o mesmo desenho aparece em mais de um jeito (simétrico) ou por mais de uma peça; fica o de melhor nota
+    const found = [], dCell = diag * 0.3, near = new Map();
+    const addFound = (h) => {
+      const gx = Math.floor(h.x / dCell), gy = Math.floor(h.y / dCell);
+      for (let ax = gx - 1; ax <= gx + 1; ax++) for (let ay = gy - 1; ay <= gy + 1; ay++) {
+        const a = near.get(ax * 65536 + ay);
+        if (a) for (const k of a) {
+          const o = found[k];
+          if (Math.hypot(o.x - h.x, o.y - h.y) < dCell) { if (h.score > o.score) found[k] = h; return; }
+        }
       }
+      const key = gx * 65536 + gy, a = near.get(key);
+      if (a) a.push(found.length); else near.set(key, [found.length]);
+      found.push(h);
+    };
+    const check = (c) => {
       const { o, tx, ty } = cand[c], m = o.m, swap = m[0] === 0;
       const f = forward(m, tx, ty);
-      if (f < 0) continue;
+      if (f < 0) return;
       const ehw = swap ? hh : hw, ehh = swap ? hw : hh;
       const b = backward(m, tx, ty, [tx - ehw - tol, ty - ehh - tol, tx + ehw + tol, ty + ehh + tol]);
-      if (b < (opt.back || 0.95)) continue;
-      found.push({ x: tx, y: ty, rect: [tx - ehw, ty - ehh, tx + ehw, ty + ehh], rot: o.rot, mirror: o.mir, score: Math.round((f + b) * 50) / 100 });
-    }
-    found.sort((a, b) => b.score - a.score);
-    const hits = [];
-    for (const h of found) if (!hits.some((k) => Math.hypot(k.x - h.x, k.y - h.y) < diag * 0.3)) hits.push(h);
-    hits.sort((a, b) => (Math.abs(a.y - b.y) > diag ? a.y - b.y : a.x - b.x));
-    return { hits, template: tb };
+      if (b < (opt.back || 0.95)) return;
+      addFound({ x: tx, y: ty, rect: [tx - ehw, ty - ehh, tx + ehw, ty + ehh], rot: o.rot, mirror: o.mir, score: Math.round((f + b) * 50) / 100 });
+    };
+    simJobs.clear();   // uma procura por vez
+    const job = ++simSeq;
+    simJobs.set(job, { cand, c: 0, found, check, diag, tb });
+    return { job, places: cand.length };
   }
 
   // ------------------------------------------------------------------ interface
@@ -1666,7 +1706,7 @@ function createEngine(mupdf, options) {
     version: ENGINE_VERSION,
     open, unlock, close, info, undo, redo, journal: journalState,
     renderRegion, renderObject,
-    words, lines, searchPages, textInAreas, findSimilar,
+    words, lines, searchPages, textInAreas, findSimilar, similarBegin, similarStep, similarEnd,
     objects, addObject, updateObject, deleteObjects, duplicateObject, countOurs,
     erase, replaceText, replaceAll, shiftContent,
     pageOp, merge, extract, exportDoc,

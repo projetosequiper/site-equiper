@@ -758,7 +758,7 @@ kbd { display: inline-block; min-width: 20px; padding: 1px 6px; border: 1px soli
           <div class="tb-cell wide"><small>Programa</small><b>Editor de PDF</b></div>
           <div class="tb-cell wide"><small>Empresa</small><b>Equiper Engenharia</b></div>
           <div class="tb-cell"><small>Uso</small><b>Interno</b></div>
-          <div class="tb-cell"><small>Versão</small><b>3.7</b></div>
+          <div class="tb-cell"><small>Versão</small><b>3.8</b></div>
           <div class="tb-cell"><small>Folha</small><b>01/01</b></div>
         </div>
       </div>
@@ -2321,13 +2321,44 @@ function createEngine(mupdf, options) {
   /**
    * Acha na folha os desenhos iguais ao que está dentro de `rect` (o exemplo), inclusive girados e espelhados.
    * Compara a forma das linhas (não a imagem). O próprio exemplo também volta na lista.
-   * Devolve { hits: [{ x, y, rect, rot, mirror, score }], template, error? } — error: "empty" | "small" | "big" | "heavy".
-   * Com opt.maxMs, se a conta indicar que vai passar desse tempo, para cedo e devolve { slow: true, estimateMs }.
+   * A procura anda em pedaços, para a tela mostrar o andamento e poder perguntar se continua:
+   *   similarBegin(i, rect) → { job, places } ou { error: "empty" | "small" | "big" | "heavy" }
+   *   similarStep(job, ms)  → confere lugares por até `ms` milissegundos → { done, progress (0..1), count }
+   *   similarEnd(job)       → { hits: [{ x, y, rect, rot, mirror, score }], template, partial } (partial: foi interrompida)
+   * findSimilar(i, rect) faz tudo de uma vez.
    */
+  const simJobs = new Map();
+  let simSeq = 0;
   function findSimilar(i, rect, opt) {
+    const b = similarBegin(i, rect, opt);
+    if (b.error) return b;
+    while (!similarStep(b.job, 1e9).done) { /* até o fim */ }
+    return similarEnd(b.job);
+  }
+  function similarStep(job, ms) {
+    const J = simJobs.get(job);
+    if (!J) fail("A procura foi cancelada.");
+    const end = Date.now() + (ms || 1500);
+    while (J.c < J.cand.length && J.found.length <= 5000) {
+      J.check(J.c++);
+      if ((J.c & 15) === 0 && Date.now() > end) break;
+    }
+    const done = J.c >= J.cand.length || J.found.length > 5000;
+    return { done, progress: J.cand.length ? J.c / J.cand.length : 1, count: J.found.length };
+  }
+  function similarEnd(job) {
+    const J = simJobs.get(job);
+    if (!J) fail("A procura foi cancelada.");
+    simJobs.delete(job);
+    const found = J.found.slice().sort((a, b) => b.score - a.score), diag = J.diag;
+    const hits = [];
+    for (const h of found) if (!hits.some((k) => Math.hypot(k.x - h.x, k.y - h.y) < diag * 0.3)) hits.push(h);
+    hits.sort((a, b) => (Math.abs(a.y - b.y) > diag ? a.y - b.y : a.x - b.x));
+    return { hits, template: J.tb, partial: J.c < J.cand.length && J.found.length <= 5000 };
+  }
+  function similarBegin(i, rect, opt) {
     need();
     opt = opt || {};
-    const started = Date.now();
     const box = normRect(rect), eps = 0.5;
     const g = pageGeom(i), segs = g.segs, n = segs.length / 4;
     if (g.tooBig) return { hits: [], error: "heavy" };
@@ -2425,26 +2456,35 @@ function createEngine(mupdf, options) {
         cand.push({ o, tx, ty });
       }
     }
-    // 2) conferir cada lugar; se for demorar mais que opt.maxMs, para e devolve a estimativa (a tela pergunta antes)
-    const found = [], t0 = Date.now();
-    for (let c = 0; c < cand.length && found.length <= 5000; c++) {
-      if (opt.maxMs && c === 300 && cand.length > 600) {
-        const est = (Date.now() - t0) / 300 * cand.length + (Date.now() - started);
-        if (est > opt.maxMs) return { hits: [], slow: true, estimateMs: Math.round(est), places: cand.length };
+    // 2) a conferência de cada lugar fica para similarStep
+    // achados sem repetir: o mesmo desenho aparece em mais de um jeito (simétrico) ou por mais de uma peça; fica o de melhor nota
+    const found = [], dCell = diag * 0.3, near = new Map();
+    const addFound = (h) => {
+      const gx = Math.floor(h.x / dCell), gy = Math.floor(h.y / dCell);
+      for (let ax = gx - 1; ax <= gx + 1; ax++) for (let ay = gy - 1; ay <= gy + 1; ay++) {
+        const a = near.get(ax * 65536 + ay);
+        if (a) for (const k of a) {
+          const o = found[k];
+          if (Math.hypot(o.x - h.x, o.y - h.y) < dCell) { if (h.score > o.score) found[k] = h; return; }
+        }
       }
+      const key = gx * 65536 + gy, a = near.get(key);
+      if (a) a.push(found.length); else near.set(key, [found.length]);
+      found.push(h);
+    };
+    const check = (c) => {
       const { o, tx, ty } = cand[c], m = o.m, swap = m[0] === 0;
       const f = forward(m, tx, ty);
-      if (f < 0) continue;
+      if (f < 0) return;
       const ehw = swap ? hh : hw, ehh = swap ? hw : hh;
       const b = backward(m, tx, ty, [tx - ehw - tol, ty - ehh - tol, tx + ehw + tol, ty + ehh + tol]);
-      if (b < (opt.back || 0.95)) continue;
-      found.push({ x: tx, y: ty, rect: [tx - ehw, ty - ehh, tx + ehw, ty + ehh], rot: o.rot, mirror: o.mir, score: Math.round((f + b) * 50) / 100 });
-    }
-    found.sort((a, b) => b.score - a.score);
-    const hits = [];
-    for (const h of found) if (!hits.some((k) => Math.hypot(k.x - h.x, k.y - h.y) < diag * 0.3)) hits.push(h);
-    hits.sort((a, b) => (Math.abs(a.y - b.y) > diag ? a.y - b.y : a.x - b.x));
-    return { hits, template: tb };
+      if (b < (opt.back || 0.95)) return;
+      addFound({ x: tx, y: ty, rect: [tx - ehw, ty - ehh, tx + ehw, ty + ehh], rot: o.rot, mirror: o.mir, score: Math.round((f + b) * 50) / 100 });
+    };
+    simJobs.clear();   // uma procura por vez
+    const job = ++simSeq;
+    simJobs.set(job, { cand, c: 0, found, check, diag, tb });
+    return { job, places: cand.length };
   }
 
   // ------------------------------------------------------------------ interface
@@ -2453,7 +2493,7 @@ function createEngine(mupdf, options) {
     version: ENGINE_VERSION,
     open, unlock, close, info, undo, redo, journal: journalState,
     renderRegion, renderObject,
-    words, lines, searchPages, textInAreas, findSimilar,
+    words, lines, searchPages, textInAreas, findSimilar, similarBegin, similarStep, similarEnd,
     objects, addObject, updateObject, deleteObjects, duplicateObject, countOurs,
     erase, replaceText, replaceAll, shiftContent,
     pageOp, merge, extract, exportDoc,
@@ -2562,8 +2602,8 @@ if (typeof module !== "undefined" && module.exports) module.exports = { createEn
 })();
 </script>
 <script type="module">
-const APP_VERSION = "3.7";
-const APP_BUILD = "2026-12-09 18:47";
+const APP_VERSION = "3.8";
+const APP_BUILD = "2026-12-09 19:05";
 const MUPDF_VERSION = "1.28.1";
 // ===== 00_util.js =====
 /*
@@ -6625,7 +6665,9 @@ async function areasCountText(q, whole) {
 
 // ------------------------------------------------------------------ Contar › Achar iguais
 
-const SIMILAR_WARN_MS = 60000;   // acima disso, pergunta antes de procurar
+// depois de cada minuto procurando, pergunta se continua (os números só mudam nos testes)
+const similarAskMs = () => window.__eqpAskMs || 60000;
+const similarStepMs = () => window.__eqpStepMs || 1500;
 
 function similarStart() {
   Areas.draft = null; Areas.cal = null; Areas.placing = null;
@@ -6638,42 +6680,76 @@ function similarCancel() {
   Areas.similar = null; ovClear("tool"); areasDrawAll(); if (Tool === Tools.areas) renderPanel();
   return true;
 }
+const fmtMin = (ms) => { const m = Math.round(ms / 60000); return m < 1 ? "menos de 1 minuto" : m === 1 ? "cerca de 1 minuto" : `cerca de ${m} minutos`; };
+
+/** Pergunta, depois de cada minuto, se a procura continua. → { go, noAsk } */
+async function similarAskContinue(elapsed, left, pct, count) {
+  let noAsk = false;
+  const cb = el("input", { type: "checkbox" });
+  cb.addEventListener("change", () => { noAsk = cb.checked; });
+  const body = el("div", null, [
+    el("p", { text: `${(() => { const m = Math.max(1, Math.round(elapsed / 60000)); return `Faz ${m} ${m === 1 ? "minuto" : "minutos"} que estou procurando.`; })()} Conferi ${pct}% da folha e achei ${count} ${count === 1 ? "desenho igual" : "desenhos iguais"} até agora. Faltam ${fmtMin(left)}.` }),
+    el("p", { text: "Se interromper, você confere e conta os que já foram achados." }),
+    el("label", { class: "check" }, [cb, el("span", { text: "Não perguntar de novo nesta procura" })]),
+  ]);
+  const v = await dialog({
+    title: "A procura está demorando",
+    body,
+    actions: [{ label: "Interromper", value: "stop" }, { label: "Continuar procurando", value: "go", kind: "primary" }],
+  });
+  return { go: v === "go", noAsk };
+}
+
 async function similarFind(i, rect) {
   if (Math.abs(rect[2] - rect[0]) < 2 || Math.abs(rect[3] - rect[1]) < 2) { toast("Arraste um retângulo em volta do desenho (não basta clicar)."); return; }
   busy("Procurando desenhos iguais…", null);
-  let r = await run(() => Engine.call("findSimilar", i, rect, { maxMs: SIMILAR_WARN_MS }));
-  busyDone();
-  if (!r) return;
-  if (r.slow) {
-    const min = Math.max(1, Math.round(r.estimateMs / 60000));
-    const go = await confirmDialog("Vai demorar", `A folha tem muitas linhas parecidas com o exemplo. A procura deve levar cerca de ${min} ${min === 1 ? "minuto" : "minutos"}, e o editor fica parado enquanto isso. Procurar assim mesmo?`, "Procurar assim mesmo");
-    if (!go) { toast("Procura cancelada. Um exemplo com mais detalhes (não só uma linha ou um círculo) acha mais rápido."); return; }
-    busy(`Procurando desenhos iguais… (cerca de ${min} min)`, null);
-    r = await run(() => Engine.call("findSimilar", i, rect, {}));
+  const b = await run(() => Engine.call("similarBegin", i, rect, {}));
+  if (!b) { busyDone(); return; }
+  if (b.error) {
     busyDone();
-    if (!r) return;
-  }
-  if (r.error) {
     const msg = {
       empty: "Não achei linhas dentro do retângulo. Se a planta for escaneada (uma imagem), esta procura não funciona; conte clicando.",
       small: "O desenho dentro do retângulo é pequeno demais. Dê mais zoom e arraste em volta do símbolo inteiro.",
       big: "O retângulo pegou desenho demais. Arraste só em volta de um símbolo.",
       heavy: "Esta folha tem linhas demais para procurar. Conte clicando.",
-    }[r.error] || "Não deu para procurar.";
+    }[b.error] || "Não deu para procurar.";
     toast(msg, { kind: "warn", ms: 7000 });
     return;
   }
+  const t0 = Date.now();
+  let ask = true, nextAsk = t0 + similarAskMs(), s = null;
+  for (;;) {
+    s = await run(() => Engine.call("similarStep", b.job, similarStepMs()));
+    if (!s) { busyDone(); return; }
+    const pct = Math.floor(s.progress * 100);
+    busy(`Procurando desenhos iguais… ${pct}% · ${s.count} ${s.count === 1 ? "achado" : "achados"}`, s.progress);
+    if (s.done) break;
+    if (ask && Date.now() >= nextAsk) {
+      const elapsed = Date.now() - t0, left = s.progress > 0 ? elapsed / s.progress * (1 - s.progress) : elapsed * 10;
+      busyDone();
+      const r = await similarAskContinue(elapsed, left, pct, s.count);
+      if (!r.go) break;
+      if (r.noAsk) ask = false;
+      nextAsk = Date.now() + similarAskMs();
+      busy(`Procurando desenhos iguais… ${pct}% · ${s.count} ${s.count === 1 ? "achado" : "achados"}`, s.progress);
+    }
+  }
+  const r = await run(() => Engine.call("similarEnd", b.job));
+  busyDone();
+  if (!r) return;
+  const partial = r.partial ? Math.floor(s.progress * 100) : null;
   // tira os que já estão contados neste item
   const st = areasState(), d = Math.hypot(rect[2] - rect[0], rect[3] - rect[1]) / 2;
   const already = (h) => st.items.some((it) => it.kind === "pt" && it.page === i && it.cat === Areas.cat && Math.hypot(it.p[0] - h.x, it.p[1] - h.y) < d);
   const hits = r.hits.filter((h) => !already(h));
   const skipped = r.hits.length - hits.length;
   if (!hits.length) {
-    toast(skipped ? "Os desenhos iguais desta folha já estão contados neste item." : "Não achei desenhos iguais.", { ms: 6000 });
+    toast(partial != null ? `Procura interrompida em ${partial}% da folha, sem desenhos iguais novos até ali.`
+      : skipped ? "Os desenhos iguais desta folha já estão contados neste item." : "Não achei desenhos iguais.", { ms: 6000 });
     Areas.similar = { step: "box" }; renderPanel();
     return;
   }
-  Areas.similar = { step: "review", page: i, hits, on: hits.map(() => true), skipped };
+  Areas.similar = { step: "review", page: i, hits, on: hits.map(() => true), skipped, partial };
   areasDrawAll(); renderPanel();
 }
 function similarToggle(i, x, y) {
@@ -6716,6 +6792,7 @@ function similarPanel() {
   const n = S.on.filter(Boolean).length;
   return [
     el("div", { class: "sec-title", style: { marginTop: "12px" } }, ["Achar desenhos iguais nesta folha"]),
+    S.partial != null ? P_.hint(`<b>Procura interrompida</b> em ${S.partial}% da folha: pode haver mais iguais que não foram conferidos.`) : null,
     P_.hint(`Achei <b>${S.hits.length}</b> ${S.hits.length === 1 ? "desenho igual" : "desenhos iguais"}` + (S.skipped ? ` que ainda não estavam contados neste item (outros ${S.skipped} já estavam).` : " (contando o exemplo).") + " Confira na folha: clique num quadro para tirar ou pôr de volta. Escolha acima em qual item contar."),
     el("div", { class: "row" }, [P_.btn(`Contar ${n} como “${catOf(Areas.cat).name}”`, "check", similarConfirm, "primary grow", { disabled: !n })]),
     el("div", { class: "row" }, [P_.btn("Cancelar", "", similarCancel, "grow")]),
@@ -9417,7 +9494,7 @@ const HELP = {
     ]),
     el("h3", { text: "Trabalhar sobre a planta" }),
     el("ul", null, [
-      li("<b>Medir</b> (tecla M) tem cinco modos. <b>Ler áreas</b>: clique em cada ambiente e o editor acha a área escrita (ex.: 40,57 m²), o nome e o pé-direito. <b>Área</b>: clique nos cantos; dá a área e o perímetro, e o <b>recorte</b> desconta pilar ou vazio. Com pé-direito, sai o volume. <b>Distância</b>: dois cliques, como uma régua. <b>Trajeto</b>: clique ao longo do tubo, eletroduto ou cabo; soma os trechos por sistema (água fria, quente, esgoto, pluvial, gás, elétrica, piscina), com acréscimo em %. Se quiser, a linha é desenhada na folha, na cor do sistema e com o comprimento escrito, e dá para inserir a legenda. <b>Contar</b>: clique em cada ponto de água, ralo ou tomada (dá para criar outros itens), ou conte quantas vezes um texto como “TUG” aparece nas folhas. <b>Achar iguais</b>: arraste um retângulo em volta de um símbolo de exemplo e o editor acha os desenhos iguais na folha aberta, também girados e espelhados; confira (clique num quadro para tirar) e confirme. Funciona em plantas exportadas do CAD, não em plantas escaneadas. Se a procura for passar de 1 minuto, ele avisa antes e pergunta se é para continuar."),
+      li("<b>Medir</b> (tecla M) tem cinco modos. <b>Ler áreas</b>: clique em cada ambiente e o editor acha a área escrita (ex.: 40,57 m²), o nome e o pé-direito. <b>Área</b>: clique nos cantos; dá a área e o perímetro, e o <b>recorte</b> desconta pilar ou vazio. Com pé-direito, sai o volume. <b>Distância</b>: dois cliques, como uma régua. <b>Trajeto</b>: clique ao longo do tubo, eletroduto ou cabo; soma os trechos por sistema (água fria, quente, esgoto, pluvial, gás, elétrica, piscina), com acréscimo em %. Se quiser, a linha é desenhada na folha, na cor do sistema e com o comprimento escrito, e dá para inserir a legenda. <b>Contar</b>: clique em cada ponto de água, ralo ou tomada (dá para criar outros itens), ou conte quantas vezes um texto como “TUG” aparece nas folhas. <b>Achar iguais</b>: arraste um retângulo em volta de um símbolo de exemplo e o editor acha os desenhos iguais na folha aberta, também girados e espelhados; confira (clique num quadro para tirar) e confirme. Funciona em plantas exportadas do CAD, não em plantas escaneadas. Se a procura passar de 1 minuto, ele pergunta se continua ou interrompe (dá para marcar “Não perguntar de novo nesta procura”); interrompendo, você confere e conta os que já foram achados."),
       li("A escala é lida da folha (“ESC.: 1/50”), escolhida na lista ou calibrada clicando numa cota conhecida. <kbd>Shift</kbd> deixa o trecho reto. Na Área e no Trajeto, o <b>botão direito</b> do mouse termina o traço (o mesmo que duplo clique ou <kbd>Enter</kbd>). Ao calibrar ou trocar a escala, tudo é refeito: as medidas da lista, o comprimento escrito nos trajetos, a legenda, o quadro e os equipamentos colocados em escala (o que você editou ou redimensionou à mão fica como está). Calibrando numa folha que tem a escala escrita, as outras folhas recebem a mesma correção, proporcional à escala de cada uma."),
       li("O resultado sai em <b>Copiar</b> (cola no Excel), <b>Excel</b> (.xlsx), <b>Relatório PDF</b> no padrão Equiper, com as folhas marcadas (na janela de impressão, escolha “Salvar como PDF”), ou <b>Inserir na folha</b>."),
       li("Em <b>Carimbos</b>, os <b>equipamentos</b> (bomba, filtro, boiler, pressurizador, quadro…) entram no tamanho real, na escala da folha, com a identificação numerada sozinha (B-01, B-02…)."),
