@@ -359,14 +359,29 @@ function showMenu(anchor, items, alignRight) {
 }
 
 /** Cobre a área do documento com uma barra de progresso. fraction: 0..1 ou null (indeterminado). */
-function busy(msg, fraction) {
+let busyStopFn = null, busyKeyOn = false;
+/** Janela de andamento. Com `onStop`, mostra o botão "Interromper" e aceita Esc. */
+function busy(msg, fraction, onStop) {
   $("busy").hidden = false;
   $("busyMsg").textContent = msg;
+  let b = $("busyStop");
+  if (!b) {
+    b = el("button", { id: "busyStop", class: "btn", type: "button", text: "Interromper (Esc)", onclick: () => { if (busyStopFn) busyStopFn(); } });
+    $("busy").firstChild.append(b);
+  }
+  busyStopFn = onStop || null;
+  b.hidden = !onStop;
+  if (!busyKeyOn) {
+    busyKeyOn = true;
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && busyStopFn && !$("busy").hidden) { e.preventDefault(); e.stopPropagation(); busyStopFn(); }
+    }, true);
+  }
   const bar = $("busyBar").parentElement;
   if (fraction == null) { bar.classList.add("indet"); $("busyBar").style.width = ""; }
   else { bar.classList.remove("indet"); $("busyBar").style.width = Math.round(clamp(fraction, 0, 1) * 100) + "%"; }
 }
-function busyDone() { $("busy").hidden = true; }
+function busyDone() { $("busy").hidden = true; busyStopFn = null; }
 
 /** Registro do que foi feito na sessão (aparece no rodapé). */
 const sessionLog = [];

@@ -311,6 +311,8 @@ svg.ov * { vector-effect: non-scaling-stroke; }
 
 #busy { position: absolute; inset: 0; z-index: 6; display: flex; align-items: center; justify-content: center; background: color-mix(in srgb, var(--desk) 70%, transparent); }
 .busy-box { min-width: 280px; padding: 18px 20px; border-radius: var(--r-float); background: var(--panel); box-shadow: var(--shadow-float); font-weight: 550; }
+#busyStop { display: flex; margin: 14px auto 0; }
+#busyStop[hidden] { display: none; }
 .boot-bar { height: 4px; margin-top: 12px; border-radius: 4px; background: var(--panel-3); overflow: hidden; }
 .boot-bar i { display: block; height: 100%; width: 0; background: var(--red); border-radius: 4px; transition: width .2s; }
 .boot-bar.indet i { width: 35%; animation: indet 1.1s ease-in-out infinite; }

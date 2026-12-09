@@ -1482,20 +1482,28 @@ function createEngine(mupdf, options) {
     return g;
   }
 
-  /** Grade de busca: célula → índices dos segmentos que passam por ela. */
-  function segGrid(segs, n, cs) {
-    const grid = new Map();
-    const add = (k, s) => { const a = grid.get(k); if (a) { if (a[a.length - 1] !== s) a.push(s); } else grid.set(k, [s]); };
-    for (let s = 0; s < n; s++) {
-      const x1 = segs[4 * s], y1 = segs[4 * s + 1], x2 = segs[4 * s + 2], y2 = segs[4 * s + 3];
-      const steps = Math.max(1, Math.ceil(Math.hypot(x2 - x1, y2 - y1) / (cs / 2)));
-      for (let k = 0; k <= steps; k++) {
-        const x = x1 + (x2 - x1) * k / steps, y = y1 + (y2 - y1) * k / steps;
-        add(Math.floor(x / cs) * 65536 + Math.floor(y / cs), s);
-      }
+  /**
+   * Grade de busca: célula → índices dos segmentos que passam por ela.
+   * Linhas longas (paredes, malhas, hachuras) vão para uma grade de células 32× maiores: na grade fina
+   * elas ocupariam milhares de células cada uma (lento e com muita memória numa prancha A0).
+   * É montada aos poucos (gridAdd), para a procura poder parar e perguntar no meio.
+   */
+  function gridNew(cs) { return { cs, fine: new Map(), cs2: cs * 32, coarse: new Map() }; }
+  function gridAdd(G, segs, s) {
+    const x1 = segs[4 * s], y1 = segs[4 * s + 1], x2 = segs[4 * s + 2], y2 = segs[4 * s + 3];
+    const len = Math.hypot(x2 - x1, y2 - y1), long = len > 8 * G.cs;
+    const cs = long ? G.cs2 : G.cs, grid = long ? G.coarse : G.fine;
+    const steps = Math.max(1, Math.ceil(len / (cs / 2)));
+    let last = NaN;
+    for (let k = 0; k <= steps; k++) {
+      const key = Math.floor((x1 + (x2 - x1) * k / steps) / cs) * 65536 + Math.floor((y1 + (y2 - y1) * k / steps) / cs);
+      if (key === last) continue;
+      last = key;
+      const a = grid.get(key);
+      if (a) { if (a[a.length - 1] !== s) a.push(s); } else grid.set(key, [s]);
     }
-    return grid;
   }
+  function segGrid(segs, n, cs) { const G = gridNew(cs); for (let s = 0; s < n; s++) gridAdd(G, segs, s); return G; }
   function distSeg(px, py, segs, s) {
     const x1 = segs[4 * s], y1 = segs[4 * s + 1], dx = segs[4 * s + 2] - x1, dy = segs[4 * s + 3] - y1;
     const l2 = dx * dx + dy * dy;
@@ -1503,7 +1511,7 @@ function createEngine(mupdf, options) {
     t = t < 0 ? 0 : t > 1 ? 1 : t;
     return Math.hypot(px - x1 - t * dx, py - y1 - t * dy);
   }
-  function nearSeg(grid, segs, cs, px, py, tol) {
+  function nearIn(grid, cs, segs, px, py, tol) {
     const ax = Math.floor((px - tol) / cs), bx = Math.floor((px + tol) / cs);
     const ay = Math.floor((py - tol) / cs), by = Math.floor((py + tol) / cs);
     for (let gx = ax; gx <= bx; gx++) for (let gy = ay; gy <= by; gy++) {
@@ -1511,6 +1519,9 @@ function createEngine(mupdf, options) {
       if (a) for (const s of a) if (distSeg(px, py, segs, s) <= tol) return true;
     }
     return false;
+  }
+  function nearSeg(G, segs, px, py, tol) {
+    return nearIn(G.fine, G.cs, segs, px, py, tol) || (G.coarse.size > 0 && nearIn(G.coarse, G.cs2, segs, px, py, tol));
   }
   /** Pontos ao longo dos segmentos, a cada `step`. */
   function samplePts(segs, idx, step) {
@@ -1535,8 +1546,8 @@ function createEngine(mupdf, options) {
    * Acha na folha os desenhos iguais ao que está dentro de `rect` (o exemplo), inclusive girados e espelhados.
    * Compara a forma das linhas (não a imagem). O próprio exemplo também volta na lista.
    * A procura anda em pedaços, para a tela mostrar o andamento e poder perguntar se continua:
-   *   similarBegin(i, rect) → { job, places } ou { error: "empty" | "small" | "big" | "heavy" }
-   *   similarStep(job, ms)  → confere lugares por até `ms` milissegundos → { done, progress (0..1), count }
+   *   similarBegin(i, rect) → { job } ou { error: "empty" | "small" | "big" | "heavy" }
+   *   similarStep(job, ms)  → anda por até `ms` milissegundos (grade, lugares possíveis, conferência) → { done, progress (0..1), count }
    *   similarEnd(job)       → { hits: [{ x, y, rect, rot, mirror, score }], template, partial } (partial: foi interrompida)
    * findSimilar(i, rect) faz tudo de uma vez.
    */
@@ -1548,16 +1559,18 @@ function createEngine(mupdf, options) {
     while (!similarStep(b.job, 1e9).done) { /* até o fim */ }
     return similarEnd(b.job);
   }
+  /** Anda a procura por até `ms` milissegundos (todas as etapas param e voltam depois, inclusive a montagem da grade). */
   function similarStep(job, ms) {
     const J = simJobs.get(job);
     if (!J) fail("A procura foi cancelada.");
     const end = Date.now() + (ms || 1500);
-    while (J.c < J.cand.length && J.found.length <= 5000) {
-      J.check(J.c++);
-      if ((J.c & 15) === 0 && Date.now() > end) break;
+    while (!J.done) {
+      const r = J.gen.next();
+      if (r.done) { J.done = true; J.progress = 1; break; }
+      J.progress = r.value;
+      if (Date.now() > end) break;
     }
-    const done = J.c >= J.cand.length || J.found.length > 5000;
-    return { done, progress: J.cand.length ? J.c / J.cand.length : 1, count: J.found.length };
+    return { done: J.done, progress: J.progress, count: J.found.length };
   }
   function similarEnd(job) {
     const J = simJobs.get(job);
@@ -1567,8 +1580,9 @@ function createEngine(mupdf, options) {
     const hits = [];
     for (const h of found) if (!hits.some((k) => Math.hypot(k.x - h.x, k.y - h.y) < diag * 0.3)) hits.push(h);
     hits.sort((a, b) => (Math.abs(a.y - b.y) > diag ? a.y - b.y : a.x - b.x));
-    return { hits, template: J.tb, partial: J.c < J.cand.length && J.found.length <= 5000 };
+    return { hits, template: J.tb, partial: !J.done };
   }
+  /** Começa a procura: lê a folha e o exemplo (rápido) e prepara as etapas, que andam em similarStep. */
   function similarBegin(i, rect, opt) {
     need();
     opt = opt || {};
@@ -1589,14 +1603,12 @@ function createEngine(mupdf, options) {
     const diag = Math.hypot(2 * hw, 2 * hh);
     if (diag < 1) return { hits: [], error: "small" };
     const tol = Math.max(0.4, diag * (opt.tol || 0.025));
-    const cs = Math.max(tol * 2, diag / 4);
-    const grid = segGrid(segs, n, cs);
+    const G = gridNew(Math.max(tol * 2, diag / 4));
 
     // o exemplo, em coordenadas relativas ao centro dele
     const tSegs = new Float64Array(tIdx.length * 4);
     tIdx.forEach((s, k) => { tSegs[4 * k] = segs[4 * s] - cxT; tSegs[4 * k + 1] = segs[4 * s + 1] - cyT; tSegs[4 * k + 2] = segs[4 * s + 2] - cxT; tSegs[4 * k + 3] = segs[4 * s + 3] - cyT; });
-    const tCs = Math.max(tol * 2, diag / 8);
-    const tGrid = segGrid(tSegs, tIdx.length, tCs);
+    const tG = segGrid(tSegs, tIdx.length, Math.max(tol * 2, diag / 8));
     const allT = tIdx.map((s, k) => k);
     let step = Math.max(diag / 40, tol * 0.8), tPts = samplePts(tSegs, allT, step);
     while (tPts.length > 2400) { step *= 1.5; tPts = samplePts(tSegs, allT, step); }
@@ -1608,6 +1620,7 @@ function createEngine(mupdf, options) {
     const tSet = new Set(tIdx);
     let key = null;
     for (const sp of g.subs) {
+      if (sp.s0 > tIdx[tIdx.length - 1] || sp.s1 <= tIdx[0]) continue;
       let all = true;
       for (let s = sp.s0; s < sp.s1 && all; s++) if (!tSet.has(s)) all = false;
       if (!all) continue;
@@ -1627,17 +1640,18 @@ function createEngine(mupdf, options) {
       let miss = 0;
       for (const k of order) {
         const x = tPts[2 * k], y = tPts[2 * k + 1];
-        if (!nearSeg(grid, segs, cs, m[0] * x + m[2] * y + tx, m[1] * x + m[3] * y + ty, tol)) { if (++miss > maxMiss) return -1; }
+        if (!nearSeg(G, segs, m[0] * x + m[2] * y + tx, m[1] * x + m[3] * y + ty, tol)) { if (++miss > maxMiss) return -1; }
       }
       return 1 - miss / order.length;
     }
-    /** O que está desenhado inteiro ali dentro também tem de estar no exemplo (senão um desenho maior "contém" o exemplo). */
+    /** O que está desenhado inteiro ali dentro também tem de estar no exemplo (senão um desenho maior "contém" o exemplo).
+     *  Linhas longas (grade grossa) nunca cabem inteiras no quadro, por isso basta a grade fina. */
     function backward(m, tx, ty, r) {
-      const seen = new Set(), idx = [];
+      const seen = new Set(), idx = [], cs = G.cs;
       const ax = Math.floor(r[0] / cs), bx = Math.floor(r[2] / cs), ay = Math.floor(r[1] / cs), by = Math.floor(r[3] / cs);
       const inR = (x, y) => x >= r[0] && x <= r[2] && y >= r[1] && y <= r[3];
       for (let gx = ax; gx <= bx; gx++) for (let gy = ay; gy <= by; gy++) {
-        const a = grid.get(gx * 65536 + gy);
+        const a = G.fine.get(gx * 65536 + gy);
         if (a) for (const s of a) if (!seen.has(s)) {
           seen.add(s);
           if (inR(segs[4 * s], segs[4 * s + 1]) && inR(segs[4 * s + 2], segs[4 * s + 3])) idx.push(s);
@@ -1649,27 +1663,11 @@ function createEngine(mupdf, options) {
       for (let k = 0; k < pts.length; k += 2) {
         const dx = pts[k] - tx, dy = pts[k + 1] - ty;
         // a inversa de uma matriz ortogonal é a transposta
-        if (nearSeg(tGrid, tSegs, tCs, m[0] * dx + m[1] * dy, m[2] * dx + m[3] * dy, tol)) hit++;
+        if (nearSeg(tG, tSegs, m[0] * dx + m[1] * dy, m[2] * dx + m[3] * dy, tol)) hit++;
       }
       return hit / (pts.length / 2);
     }
 
-    // 1) lugares possíveis: onde há uma peça do tamanho da peça-chave (em algum dos 8 jeitos)
-    const cand = [], tried = new Set();
-    for (let k = 0; k < nUnits; k++) {
-      const u = unitOf(k);
-      const uw = u[2] - u[0], uh = u[3] - u[1], ucx = (u[0] + u[2]) / 2, ucy = (u[1] + u[3]) / 2;
-      for (const o of ORIENT) {
-        const m = o.m, swap = m[0] === 0;
-        if (Math.abs(uw - (swap ? key.h : key.w)) > tol || Math.abs(uh - (swap ? key.w : key.h)) > tol) continue;
-        const tx = ucx - (m[0] * key.cx + m[2] * key.cy), ty = ucy - (m[1] * key.cx + m[3] * key.cy);
-        const tk = Math.round(tx / tol) + ":" + Math.round(ty / tol) + ":" + o.rot + (o.mir ? "m" : "");
-        if (tried.has(tk)) continue;
-        tried.add(tk);
-        cand.push({ o, tx, ty });
-      }
-    }
-    // 2) a conferência de cada lugar fica para similarStep
     // achados sem repetir: o mesmo desenho aparece em mais de um jeito (simétrico) ou por mais de uma peça; fica o de melhor nota
     const found = [], dCell = diag * 0.3, near = new Map();
     const addFound = (h) => {
@@ -1681,23 +1679,47 @@ function createEngine(mupdf, options) {
           if (Math.hypot(o.x - h.x, o.y - h.y) < dCell) { if (h.score > o.score) found[k] = h; return; }
         }
       }
-      const key = gx * 65536 + gy, a = near.get(key);
-      if (a) a.push(found.length); else near.set(key, [found.length]);
+      const kk = gx * 65536 + gy, a = near.get(kk);
+      if (a) a.push(found.length); else near.set(kk, [found.length]);
       found.push(h);
     };
-    const check = (c) => {
-      const { o, tx, ty } = cand[c], m = o.m, swap = m[0] === 0;
-      const f = forward(m, tx, ty);
-      if (f < 0) return;
-      const ehw = swap ? hh : hw, ehh = swap ? hw : hh;
-      const b = backward(m, tx, ty, [tx - ehw - tol, ty - ehh - tol, tx + ehw + tol, ty + ehh + tol]);
-      if (b < (opt.back || 0.95)) return;
-      addFound({ x: tx, y: ty, rect: [tx - ehw, ty - ehh, tx + ehw, ty + ehh], rot: o.rot, mirror: o.mir, score: Math.round((f + b) * 50) / 100 });
-    };
+
+    // as etapas, em pedaços pequenos (cada `yield` é um ponto onde a procura pode parar); o valor é o andamento (0..1)
+    function* work() {
+      // 1) grade da folha (até 20% do andamento)
+      for (let s = 0; s < n; s++) { gridAdd(G, segs, s); if ((s & 2047) === 2047) yield 0.2 * s / n; }
+      // 2) lugares possíveis: onde há uma peça do tamanho da peça-chave, em algum dos 8 jeitos (até 25%)
+      const cand = [], tried = new Set();
+      for (let k = 0; k < nUnits; k++) {
+        const u = unitOf(k);
+        const uw = u[2] - u[0], uh = u[3] - u[1], ucx = (u[0] + u[2]) / 2, ucy = (u[1] + u[3]) / 2;
+        for (const o of ORIENT) {
+          const m = o.m, swap = m[0] === 0;
+          if (Math.abs(uw - (swap ? key.h : key.w)) > tol || Math.abs(uh - (swap ? key.w : key.h)) > tol) continue;
+          const tx = ucx - (m[0] * key.cx + m[2] * key.cy), ty = ucy - (m[1] * key.cx + m[3] * key.cy);
+          const tk = Math.round(tx / tol) + ":" + Math.round(ty / tol) + ":" + o.rot + (o.mir ? "m" : "");
+          if (tried.has(tk)) continue;
+          tried.add(tk);
+          cand.push({ o, tx, ty });
+        }
+        if ((k & 4095) === 4095) yield 0.2 + 0.05 * k / nUnits;
+      }
+      // 3) conferir cada lugar (até 100%)
+      for (let c = 0; c < cand.length && found.length <= 5000; c++) {
+        const { o, tx, ty } = cand[c], m = o.m, swap = m[0] === 0;
+        const f = forward(m, tx, ty);
+        if (f >= 0) {
+          const ehw = swap ? hh : hw, ehh = swap ? hw : hh;
+          const b = backward(m, tx, ty, [tx - ehw - tol, ty - ehh - tol, tx + ehw + tol, ty + ehh + tol]);
+          if (b >= (opt.back || 0.95)) addFound({ x: tx, y: ty, rect: [tx - ehw, ty - ehh, tx + ehw, ty + ehh], rot: o.rot, mirror: o.mir, score: Math.round((f + b) * 50) / 100 });
+        }
+        if ((c & 7) === 7) yield 0.25 + 0.75 * c / cand.length;
+      }
+    }
     simJobs.clear();   // uma procura por vez
     const job = ++simSeq;
-    simJobs.set(job, { cand, c: 0, found, check, diag, tb });
-    return { job, places: cand.length };
+    simJobs.set(job, { gen: work(), done: false, progress: 0, found, diag, tb });
+    return { job };
   }
 
   // ------------------------------------------------------------------ interface

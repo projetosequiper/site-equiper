@@ -362,9 +362,13 @@ async function similarAskContinue(elapsed, left, pct, count) {
 
 async function similarFind(i, rect) {
   if (Math.abs(rect[2] - rect[0]) < 2 || Math.abs(rect[3] - rect[1]) < 2) { toast("Arraste um retângulo em volta do desenho (não basta clicar)."); return; }
-  busy("Procurando desenhos iguais…", null);
+  // Interromper (botão ou Esc) vale em qualquer momento da procura; ela para no fim do pedaço que está andando (até 1,5 s)
+  let stop = false;
+  const onStop = () => { stop = true; busy("Interrompendo a procura…", null); };
+  busy("Lendo a folha…", null, onStop);
   const b = await run(() => Engine.call("similarBegin", i, rect, {}));
   if (!b) { busyDone(); return; }
+  if (stop && b.job) { await run(() => Engine.call("similarEnd", b.job)); busyDone(); toast("Procura interrompida."); Areas.similar = { step: "box" }; renderPanel(); return; }
   if (b.error) {
     busyDone();
     const msg = {
@@ -382,8 +386,8 @@ async function similarFind(i, rect) {
     s = await run(() => Engine.call("similarStep", b.job, similarStepMs()));
     if (!s) { busyDone(); return; }
     const pct = Math.floor(s.progress * 100);
-    busy(`Procurando desenhos iguais… ${pct}% · ${s.count} ${s.count === 1 ? "achado" : "achados"}`, s.progress);
-    if (s.done) break;
+    if (s.done || stop) break;
+    busy(`Procurando desenhos iguais… ${pct}% · ${s.count} ${s.count === 1 ? "achado" : "achados"}`, s.progress, onStop);
     if (ask && Date.now() >= nextAsk) {
       const elapsed = Date.now() - t0, left = s.progress > 0 ? elapsed / s.progress * (1 - s.progress) : elapsed * 10;
       busyDone();
@@ -391,7 +395,7 @@ async function similarFind(i, rect) {
       if (!r.go) break;
       if (r.noAsk) ask = false;
       nextAsk = Date.now() + similarAskMs();
-      busy(`Procurando desenhos iguais… ${pct}% · ${s.count} ${s.count === 1 ? "achado" : "achados"}`, s.progress);
+      busy(`Procurando desenhos iguais… ${pct}% · ${s.count} ${s.count === 1 ? "achado" : "achados"}`, s.progress, onStop);
     }
   }
   const r = await run(() => Engine.call("similarEnd", b.job));
