@@ -614,6 +614,12 @@ kbd { display: inline-block; min-width: 20px; padding: 1px 6px; border: 1px soli
 .m-pt-t { fill: #fff; font: 700 1px var(--ui); }
 /* equipamentos */
 .lib.eqs { grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.lib.mks { grid-template-columns: repeat(6, 1fr); gap: 5px; }
+.lib-item.mk { height: 40px; padding: 6px; background: #fff; }
+.lib-item.mk img { height: 24px; width: 24px; }
+.sec > .lib + .row { margin-top: 8px; }
+.sec .seg + .lib { margin-top: 8px; }
+.sec > .seg { flex-wrap: wrap; }
 .lib-item.eq { flex-direction: column; gap: 3px; height: auto; min-height: 74px; padding: 6px 4px; background: #fff; }
 .lib-item.eq img { height: 38px; width: auto; max-width: 90%; }
 .lib-item.eq small { font: 500 10.5px var(--ui); color: #333; text-align: center; line-height: 1.15; }
@@ -760,7 +766,7 @@ kbd { display: inline-block; min-width: 20px; padding: 1px 6px; border: 1px soli
           <div class="tb-cell wide"><small>Programa</small><b>Editor de PDF</b></div>
           <div class="tb-cell wide"><small>Empresa</small><b>Equiper Engenharia</b></div>
           <div class="tb-cell"><small>Uso</small><b>Interno</b></div>
-          <div class="tb-cell"><small>Versão</small><b>3.13</b></div>
+          <div class="tb-cell"><small>Versão</small><b>3.14</b></div>
           <div class="tb-cell"><small>Folha</small><b>01/01</b></div>
         </div>
       </div>
@@ -3111,8 +3117,8 @@ if (typeof module !== "undefined" && module.exports) module.exports = { createEn
 })();
 </script>
 <script type="module">
-const APP_VERSION = "3.13";
-const APP_BUILD = "2026-12-09 23:32";
+const APP_VERSION = "3.14";
+const APP_BUILD = "2026-12-10 09:43";
 const MUPDF_VERSION = "1.28.1";
 // ===== 00_util.js =====
 /*
@@ -3302,7 +3308,7 @@ const prefs = {
  * e valem para todas as janelas do editor. Tela em Configurações (botão de engrenagem).
  */
 const CFG_DEFAULTS = {
-  launchMode: "burst",     // PDFs abertos pelo Windows: "burst" (juntos viram abas) | "always" (sempre em abas) | "never" (sempre janela nova)
+  launchMode: "always",    // PDFs abertos pelo Windows: "burst" (juntos viram abas) | "always" (sempre em abas; padrão desde a 3.14, pedido do Marcelo) | "never" (sempre janela nova)
   burstSec: 6,             // tempo que define "chegaram juntos"
   saveSuffix: "_editado",  // acrescentado ao nome no Salvar como
   zipNames: "changed",     // nomes dentro do .zip: "changed" (só os alterados levam o sufixo) | "all" | "none"
@@ -3891,6 +3897,12 @@ function updateChrome() {
   for (const id of ["lgPageCell", "lgFormatCell", "lgZoomCell"]) $(id).hidden = !o;
   const novos = typeof Win !== "undefined" && Win.unseen ? `(${Win.unseen} ${Win.unseen === 1 ? "novo" : "novos"}) ` : "";
   document.title = novos + (o ? (Doc.dirty ? "• " : "") + Doc.name + " — " : "") + "Editor de PDF · Equiper";
+  // número no ícone da barra de tarefas (programa instalado): plantas que chegaram enquanto a janela estava atrás
+  const n = typeof Win !== "undefined" ? Win.unseen : 0;
+  if (n !== updateChrome.badge && "setAppBadge" in navigator) {
+    updateChrome.badge = n;
+    (n ? navigator.setAppBadge(n) : navigator.clearAppBadge()).catch(() => {});
+  }
 }
 
 
@@ -6142,6 +6154,7 @@ function stampAspect(text, sub) {
 /** Tamanho padrão (pt) do item escolhido na página. */
 function libSize(item, pg, i) {
   if (item.type === "equip") return equipSize(item, pg, i);
+  if (item.type === "mark") return markSize(pg);
   if (item.type === "image") {
     let w = Math.min(150, pg.w * 0.3), h = w * item.h / item.w;
     if (h > pg.h * 0.25) { h = pg.h * 0.25; w = h * item.w / item.h; }
@@ -6205,12 +6218,14 @@ async function libPlace(i, rect) {
   let id;
   if (item.type === "equip") {
     id = await equipPlace(i, rect, item);
+  } else if (item.type === "mark") {
+    id = await markPlace(i, rect, item);
   } else if (item.type === "image") {
     id = await objAdd(i, { kind: "image", data: item.bytes.slice(), x: rect[0], y: rect[1], w: rect[2] - rect[0], h: rect[3] - rect[1], name: item.name }, item.name ? "imagem “" + item.name + "”" : "imagem");
   } else {
     id = await objAdd(i, { kind: "stamp", text: item.text, sub: stampSub(), color: item.color, x: rect[0], y: rect[1], h: rect[3] - rect[1] }, "carimbo " + item.text);
   }
-  if (id && item.type === "equip") { renderPanel(); return; }
+  if (id && (item.type === "equip" || item.type === "mark")) { renderPanel(); return; }   // continua escolhido: dá para marcar vários seguidos
   if (id) { setTool("select"); select(i, id); }
 }
 
@@ -6252,6 +6267,7 @@ Tools.library = {
       P_.sec(null, [P_.hint(Lib.pick
         ? "Agora clique na folha para colocar. Arraste para escolher o tamanho."
         : "Escolha um item e clique na folha. Depois dá para mover e mudar o tamanho.")]),
+      markPanelSection(),
       equipPanelSection(),
       P_.sec("Assinaturas e imagens", [
         el("div", { class: "lib" }, [...images.map((x) => libTile(x, true)), add]),
@@ -6362,10 +6378,24 @@ const EQUIP = [
     body: (C) => `<rect x="4" y="4" width="112" height="62" fill="#fff" stroke="${C}" stroke-width="5"/><text x="60" y="47" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="30" text-anchor="middle" fill="${C}">QC</text>` },
   { key: "vapor", name: "Gerador de vapor", tag: "GV", m: 0.5, w: 120, h: 80, layer: "Sauna",
     body: (C) => `<rect x="4" y="4" width="112" height="72" rx="6" fill="#fff" stroke="${C}" stroke-width="5"/><path d="M38 58 c-8-10 8-14 0-26 M60 58 c-8-10 8-14 0-26 M82 58 c-8-10 8-14 0-26" fill="none" stroke="${C}" stroke-width="4"/>` },
+  { key: "motor", name: "Motor", tag: "M", m: 0.4, w: 100, h: 100, layer: "Elétrica",
+    body: (C) => `<circle cx="50" cy="50" r="44" fill="#fff" stroke="${C}" stroke-width="5"/><text x="50" y="66" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="46" text-anchor="middle" fill="${C}">M</text>` },
+  { key: "gerador", name: "Gerador", tag: "GE", m: 2.0, w: 160, h: 100, layer: "Elétrica",
+    body: (C) => `<rect x="4" y="4" width="152" height="92" rx="6" fill="#fff" stroke="${C}" stroke-width="5"/><circle cx="80" cy="50" r="30" fill="none" stroke="${C}" stroke-width="4"/><text x="80" y="62" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="32" text-anchor="middle" fill="${C}">G</text>` },
+  { key: "trafo", name: "Transformador", tag: "TR", m: 1.2, w: 140, h: 100, layer: "Elétrica",
+    body: (C) => `<rect x="4" y="4" width="132" height="92" fill="#fff" stroke="${C}" stroke-width="5"/><circle cx="56" cy="50" r="26" fill="none" stroke="${C}" stroke-width="4"/><circle cx="84" cy="50" r="26" fill="none" stroke="${C}" stroke-width="4"/>` },
+  { key: "medidor", name: "Medidor de energia", tag: "MED", m: 0.3, w: 100, h: 100, layer: "Elétrica",
+    body: (C) => `<rect x="6" y="6" width="88" height="88" fill="#fff" stroke="${C}" stroke-width="5"/><text x="50" y="64" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="30" text-anchor="middle" fill="${C}">kWh</text>` },
+  { key: "evaporadora", name: "Ar-condicionado (evaporadora)", tag: "AC", m: 0.9, w: 180, h: 60, layer: "Climatização",
+    body: (C) => `<rect x="4" y="4" width="172" height="52" rx="6" fill="#fff" stroke="${C}" stroke-width="5"/>${[1, 2, 3, 4].map((k) => `<line x1="24" y1="${10 + k * 8}" x2="156" y2="${10 + k * 8}" stroke="${C}" stroke-width="2.5"/>`).join("")}` },
+  { key: "condensadora", name: "Ar-condicionado (condensadora)", tag: "CD", m: 0.85, w: 140, h: 100, layer: "Climatização",
+    body: (C) => `<rect x="4" y="4" width="132" height="92" fill="#fff" stroke="${C}" stroke-width="5"/><circle cx="84" cy="50" r="32" fill="none" stroke="${C}" stroke-width="4"/><path d="M84 50 L84 22 M84 50 L108 64 M84 50 L60 64" stroke="${C}" stroke-width="5"/>${[1, 2, 3, 4].map((k) => `<line x1="14" y1="${8 + k * 17}" x2="40" y2="${8 + k * 17}" stroke="${C}" stroke-width="3"/>`).join("")}` },
   { key: "registro", name: "Registro", tag: "RG", m: 0.25, w: 100, h: 60, layer: "Hidráulica",
     body: (C) => `<path d="M6 6 L50 30 L6 54 Z M94 6 L50 30 L94 54 Z" fill="#fff" stroke="${C}" stroke-width="5" stroke-linejoin="round"/><line x1="50" y1="30" x2="50" y2="4" stroke="${C}" stroke-width="4"/>` },
 ];
-const EQ = { color: prefs.get("eqColor", [0, 0, 0]), showTag: prefs.get("eqShowTag", true), tag: "", nextFor: null };
+const EQ = { color: prefs.get("eqColor", [0, 0, 0]), showTag: prefs.get("eqShowTag", true), tag: "", nextFor: null, cat: prefs.get("eqCat", "") };
+/** Áreas (elétrica, hidráulica…) na ordem em que aparecem no filtro. */
+const EQUIP_CATS = ["Elétrica", "Hidráulica", "Climatização", "Gás", "Piscina", "Sauna"].filter((c) => EQUIP.some((e) => e.layer === c));
 const TAG_H = 40;
 
 function equipSvg(def, tag, color) {
@@ -6428,12 +6458,57 @@ function equipPanelSection() {
   tag.value = EQ.tag;
   tag.addEventListener("input", () => { EQ.tag = tag.value; });
   return P_.sec("Equipamentos (em escala)", [
-    el("div", { class: "lib eqs" }, EQUIP.map((d) => equipTile({ id: "eq-" + d.key, type: "equip", key: d.key }))),
+    P_.seg([{ v: "", label: "Todos" }, ...EQUIP_CATS.map((c) => ({ v: c, label: c }))], EQ.cat, (v) => { EQ.cat = v; prefs.set("eqCat", v); renderPanel(); }),
+    el("div", { class: "lib eqs" }, EQUIP.filter((d) => !EQ.cat || d.layer === EQ.cat).map((d) => equipTile({ id: "eq-" + d.key, type: "equip", key: d.key }))),
     P_.hint(mpp ? `Tamanho real na escala da folha (${areaScaleLabel(View.page)}). Arraste ao colocar para mudar o tamanho.` : "Sem escala na folha: o símbolo entra num tamanho padrão. Escolha a escala na ferramenta Medir para ficar em escala."),
     P_.check("Escrever a identificação embaixo", EQ.showTag, (v) => { EQ.showTag = v; prefs.set("eqShowTag", v); renderPanel(); }),
     EQ.showTag ? el("div", { class: "row" }, [el("span", { class: "unit", text: "Identificação" }), tag]) : null,
     EQ.showTag ? P_.hint("Em branco, o editor numera sozinho (B-01, B-02…).") : null,
     P_.swatches(PALETTE, EQ.color, (c) => { EQ.color = c; prefs.set("eqColor", c); renderPanel(); }),
+  ]);
+}
+
+// ------------------------------------------------------------------ marcas rápidas (✓ → ✕ ★ ♥ ?)
+
+/** Marcas de conferência: cada uma com a sua cor natural; uma cor escolhida no painel vale para todas. */
+const MARKS = [
+  { key: "ok", name: "Certo", c: [0.07, 0.53, 0.26], body: (C) => `<path d="M14 54 L40 80 L88 22" fill="none" stroke="${C}" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>` },
+  { key: "seta", name: "Seta", c: [0.1, 0.4, 0.86], body: (C) => `<path d="M10 40 H56 V20 L92 50 L56 80 V60 H10 Z" fill="none" stroke="${C}" stroke-width="8" stroke-linejoin="round"/>` },
+  { key: "x", name: "Errado", c: [0.84, 0.1, 0.12], body: (C) => `<path d="M20 20 L80 80 M80 20 L20 80" stroke="${C}" stroke-width="14" stroke-linecap="round"/>` },
+  { key: "estrela", name: "Estrela", c: [0.93, 0.6, 0.05], body: (C) => `<path d="M50 6 L62 38 L96 39 L69 60 L79 93 L50 74 L21 93 L31 60 L4 39 L38 38 Z" fill="${C}" stroke="${C}" stroke-width="4" stroke-linejoin="round"/>` },
+  { key: "coracao", name: "Coração", c: [0.84, 0.1, 0.12], body: (C) => `<path d="M50 88 C20 66 6 50 6 32 C6 18 17 8 30 8 C40 8 47 14 50 22 C53 14 60 8 70 8 C83 8 94 18 94 32 C94 50 80 66 50 88 Z" fill="${C}"/>` },
+  { key: "duvida", name: "Dúvida", c: [0.93, 0.47, 0.05], body: (C) => `<path d="M30 32 C30 18 40 10 52 10 C66 10 74 20 74 30 C74 44 56 46 54 62 L54 68" fill="none" stroke="${C}" stroke-width="12" stroke-linecap="round"/><circle cx="54" cy="86" r="7.5" fill="${C}"/>` },
+];
+const MK = { color: prefs.get("mkColor", null) };
+const markOf = (key) => MARKS.find((m) => m.key === key);
+function markSvg(def) {
+  const C = rgbHex(MK.color || def.c);
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100">${def.body(C)}</svg>`;
+}
+/** Tamanho padrão na folha: proporcional à folha, legível em A4 e em A0. */
+function markSize(pg) { const s = clamp(Math.min(pg.w, pg.h) / 28, 18, 60); return [s, s]; }
+async function markPlace(i, rect, item) {
+  const def = markOf(item.key);
+  let png;
+  try { png = await svgToPng(markSvg(def), 400, 400); } catch (e) { toast("Não foi possível desenhar a marca.", { kind: "warn" }); return 0; }
+  return objAdd(i, { kind: "image", data: png, x: rect[0], y: rect[1], w: rect[2] - rect[0], h: rect[3] - rect[1], name: def.name, layer: "Marcas" }, "marca " + def.name.toLowerCase());
+}
+function markPanelSection() {
+  const tiles = MARKS.map((def) => {
+    const item = { id: "mk-" + def.key, type: "mark", key: def.key }, on = Lib.pick && Lib.pick.id === item.id;
+    const t = el("div", { class: "lib-item mk" + (on ? " on" : ""), role: "button", tabindex: "0", title: def.name, "aria-label": def.name }, [
+      el("img", { src: "data:image/svg+xml;charset=utf-8," + encodeURIComponent(markSvg(def)), alt: "" }),
+    ]);
+    t.addEventListener("click", () => { Lib.pick = on ? null : item; renderPanel(); });
+    t.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); t.click(); } });
+    return t;
+  });
+  return P_.sec("Marcas", [
+    el("div", { class: "lib mks" }, tiles),
+    el("div", { class: "row" }, [
+      P_.swatches(PALETTE, MK.color, (c) => { MK.color = sameColor(c, MK.color) ? null : c; prefs.set("mkColor", MK.color); renderPanel(); }),
+    ]),
+    P_.hint(MK.color ? "Todas na cor escolhida. Clique na mesma cor de novo para voltar às cores de cada marca." : "Cada marca na sua cor. Escolha uma cor para usar em todas."),
   ]);
 }
 
@@ -9501,8 +9576,10 @@ async function winDrain() {
         if (!mine) continue;                            // a janela de origem desistiu de esperar e abriu ela mesma
         Win.last = Date.now();
         // a janela não pode se trazer para a frente: se ela não está à vista, avisa pelo título (aparece na barra de tarefas)
-        if (document.hidden || !document.hasFocus()) { Win.unseen++; updateChrome(); }
-        openFile(f, it.handle, { burst: winBurst() });
+        const away = document.hidden || !document.hasFocus();
+        if (away) { Win.unseen++; updateChrome(); }
+        // a planta que chegou vira a aba ativa (openPdfBytes já mostra a aba nova); avisa quando a pessoa voltar
+        openFile(f, it.handle, { burst: winBurst() }).then((ok) => { if (ok && away) toast(`Chegou do Windows: “${f.name}” (aba aberta).`, { ms: 6000 }); });
       }
     } while (Win.again);
   } finally { Win.draining = false; }
@@ -9548,7 +9625,10 @@ function winWaitLaunch(ms) {
  */
 async function winStart() {
   try { Win.bc = new BroadcastChannel("eqp-caixa"); } catch (e) { Win.bc = null; }
-  window.addEventListener("focus", () => { if (Win.unseen) { Win.unseen = 0; updateChrome(); } });
+  const seen = () => { if (Win.unseen && document.hasFocus()) { Win.unseen = 0; updateChrome(); } };
+  window.addEventListener("focus", seen);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) setTimeout(seen, 0); });
+  if ("clearAppBadge" in navigator) navigator.clearAppBadge().catch(() => {});   // sobra de uma janela anterior
   if (!("launchQueue" in window) || !window.indexedDB) return "normal";
   if (Cfg.get("launchMode") === "never") return "normal";        // configurado: cada PDF na sua janela
   if (await winTryCollect()) return "normal";
@@ -10040,7 +10120,7 @@ const HELP = {
     el("h3", { text: "Abrir e salvar" }),
     el("ul", null, [
       li("Abra pelo botão <b>Abrir</b>, arrastando o PDF para a janela ou, com o programa instalado, por <b>Abrir com</b> no Windows. Dá para escolher vários de uma vez: cada PDF abre na sua <b>aba</b>, na barra de cima."),
-      li("Selecionando vários PDFs no Windows e mandando abrir, cada um chega numa janela e elas se juntam sozinhas numa só, em abas (as outras se fecham em um instante). Um PDF aberto pelo Windows mais tarde, com o editor já parado em outro arquivo, abre numa janela nova."),
+      li("Selecionando vários PDFs no Windows e mandando abrir, cada um chega numa janela e elas se juntam sozinhas numa só, em abas (as outras se fecham em um instante). Um PDF aberto pelo Windows mais tarde também vira uma aba na janela já aberta, e fica como aba ativa. Se essa janela estiver atrás de outras (o navegador não deixa ela vir para a frente sozinha), o ícone do editor na barra de tarefas ganha um número e o título avisa “(1 novo)”: é só clicar nela."),
       li("<b>Separar uma aba numa janela:</b> arraste a aba para baixo, para fora da barra de abas, e solte (ou clique nela com o botão direito › <b>Abrir em outra janela</b>). O PDF vai com as alterações ainda não salvas; o histórico de desfazer fica para trás. Bom para pôr duas plantas lado a lado: arraste cada janela para um lado da tela (ou use <kbd>Win</kbd>+<kbd>←</kbd> e <kbd>Win</kbd>+<kbd>→</kbd>)."),
       li("Em <b>Configurações</b> (engrenagem na barra de cima) dá para escolher se os PDFs abertos pelo Windows vão sempre para abas, só quando chegam juntos (e com quanto tempo de diferença) ou sempre para janela nova; o texto acrescentado ao nome ao salvar; o zoom ao abrir; o tema; e outros. Fica guardado neste computador."),
       li("Clique numa aba para trocar de arquivo; cada uma guarda o seu zoom, a página e o desfazer. O <b>×</b> (ou o botão do meio do mouse) fecha a aba; o botão direito dá a opção de fechar as outras."),
@@ -10078,6 +10158,7 @@ const HELP = {
       li("<b>Medir</b> (tecla M) tem cinco modos. <b>Ler áreas</b>: clique em cada ambiente e o editor acha a área escrita (ex.: 40,57 m²), o nome e o pé-direito. <b>Área</b>: clique nos cantos; dá a área e o perímetro, e o <b>recorte</b> desconta pilar ou vazio. Com pé-direito, sai o volume. <b>Distância</b>: dois cliques, como uma régua. <b>Trajeto</b>: clique ao longo do tubo, eletroduto ou cabo; soma os trechos por sistema (água fria, quente, esgoto, pluvial, gás, elétrica, piscina), com acréscimo em %. Se quiser, a linha é desenhada na folha, na cor do sistema e com o comprimento escrito, e dá para inserir a legenda. <b>Contar</b>: clique em cada ponto de água, ralo ou tomada (dá para criar outros itens), ou conte quantas vezes um texto como “TUG” aparece nas folhas. <b>Achar iguais</b>: arraste um retângulo em volta de um símbolo de exemplo e o editor acha os desenhos iguais na folha aberta, também em pé, de cabeça para baixo e espelhados. Em plantas com alas inclinadas, marque <b>Também desenhos girados em outro ângulo</b> e escreva o ângulo (ex.: 45); o editor já sugere o ângulo das paredes da folha. Um desenho encostado no outro (tomada dupla, uma sobre a outra) conta separado. A cor também conta: um símbolo vermelho não é achado numa grelha cinza. O editor diferencia tomada baixa, média e alta (vazia, meio cheia, cheia) e com ou sem círculo em volta. Símbolos de desenho igual que mudam só pelo texto ao lado (ex.: 20A) se separam em <b>Texto junto do símbolo</b>: “Só com” ou “Só sem” o texto. Confira (clique num quadro para tirar) e confirme. Funciona em plantas exportadas do CAD, não em plantas escaneadas. Enquanto procura, o botão <b>Interromper</b> (ou <kbd>Esc</kbd>) para a procura a qualquer momento. Se a procura passar de 1 minuto, ele pergunta se continua ou interrompe (dá para marcar “Não perguntar de novo nesta procura”). Interrompendo, você confere e conta os que já foram achados."),
       li("A escala é lida da folha (“ESC.: 1/50”), escolhida na lista ou calibrada clicando numa cota conhecida. <kbd>Shift</kbd> deixa o trecho reto. Na Área e no Trajeto, o <b>botão direito</b> do mouse termina o traço (o mesmo que duplo clique ou <kbd>Enter</kbd>). Ao calibrar ou trocar a escala, tudo é refeito: as medidas da lista, o comprimento escrito nos trajetos, a legenda, o quadro e os equipamentos colocados em escala (o que você editou ou redimensionou à mão fica como está). Calibrando numa folha que tem a escala escrita, as outras folhas recebem a mesma correção, proporcional à escala de cada uma."),
       li("O resultado sai em <b>Copiar</b> (cola no Excel), <b>Excel</b> (.xlsx), <b>Relatório PDF</b> no padrão Equiper, com as folhas marcadas (na janela de impressão, escolha “Salvar como PDF”), ou <b>Inserir na folha</b>."),
+      li("Em <b>Carimbos</b>, no alto, ficam as <b>marcas</b> (certo, seta, errado, estrela, coração e dúvida): escolha uma e clique na folha quantas vezes quiser; ela continua escolhida. Cada uma vem na sua cor, ou todas na cor que você escolher. Os equipamentos têm um filtro por área (Elétrica, Hidráulica, Climatização, Gás, Piscina, Sauna)."),
       li("Em <b>Carimbos</b>, os <b>equipamentos</b> (bomba, filtro, boiler, pressurizador, quadro…) entram no tamanho real, na escala da folha, com a identificação numerada sozinha (B-01, B-02…)."),
       li("Na <b>Nuvem</b>, marque “Numerar a nuvem” para pôr o triângulo com o número da revisão; depois, <b>Inserir tabela de revisões</b> monta a tabela com data e descrição."),
       li("<b>Camadas</b> (na barra de baixo): cada marcação fica numa camada (Geral, Hidráulica, Elétrica…). Esconda uma camada para ver só o que interessa. Ao salvar com camadas escondidas, o editor pergunta se elas ficam de fora, o que é bom para mandar ao cliente só uma parte. O botão direito numa marcação troca a camada."),
@@ -10165,7 +10246,7 @@ function cfgDialog() {
       el("p", { class: "hint", text: "Duplo clique ou “Abrir com”. O botão Abrir de dentro do editor sempre abre em aba." }),
       radio("launchMode", [
         { v: "burst", label: "Juntar em abas os que chegam juntos", sub: "Abertos de uma vez ficam numa janela, em abas. Um PDF aberto mais tarde vem numa janela nova, na sua frente." },
-        { v: "always", label: "Sempre em abas, na janela já aberta", sub: "Se ela estiver atrás de outras, o título na barra de tarefas avisa “(1 novo)”." },
+        { v: "always", label: "Sempre em abas, na janela já aberta", sub: "A planta nova vira a aba ativa. Se a janela estiver atrás de outras (o navegador não deixa ela vir para a frente sozinha), o ícone na barra de tarefas ganha um número e o título avisa “(1 novo)”: clique nela." },
         { v: "never", label: "Sempre numa janela nova" },
       ], (v) => { Cfg.set("launchMode", v); build(); }),
       el("h3", { text: "Outros" }),

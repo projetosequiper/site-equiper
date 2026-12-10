@@ -600,6 +600,12 @@ kbd { display: inline-block; min-width: 20px; padding: 1px 6px; border: 1px soli
 .m-pt-t { fill: #fff; font: 700 1px var(--ui); }
 /* equipamentos */
 .lib.eqs { grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.lib.mks { grid-template-columns: repeat(6, 1fr); gap: 5px; }
+.lib-item.mk { height: 40px; padding: 6px; background: #fff; }
+.lib-item.mk img { height: 24px; width: 24px; }
+.sec > .lib + .row { margin-top: 8px; }
+.sec .seg + .lib { margin-top: 8px; }
+.sec > .seg { flex-wrap: wrap; }
 .lib-item.eq { flex-direction: column; gap: 3px; height: auto; min-height: 74px; padding: 6px 4px; background: #fff; }
 .lib-item.eq img { height: 38px; width: auto; max-width: 90%; }
 .lib-item.eq small { font: 500 10.5px var(--ui); color: #333; text-align: center; line-height: 1.15; }

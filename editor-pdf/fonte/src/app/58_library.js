@@ -44,7 +44,9 @@ function stampAspect(text, sub) {
 }
 
 /** Tamanho padrão (pt) do item escolhido na página. */
-function libSize(item, pg) {
+function libSize(item, pg, i) {
+  if (item.type === "equip") return equipSize(item, pg, i);
+  if (item.type === "mark") return markSize(pg);
   if (item.type === "image") {
     let w = Math.min(150, pg.w * 0.3), h = w * item.h / item.w;
     if (h > pg.h * 0.25) { h = pg.h * 0.25; w = h * item.w / item.h; }
@@ -106,11 +108,16 @@ async function libPlace(i, rect) {
   const item = Lib.pick;
   if (!item) return;
   let id;
-  if (item.type === "image") {
+  if (item.type === "equip") {
+    id = await equipPlace(i, rect, item);
+  } else if (item.type === "mark") {
+    id = await markPlace(i, rect, item);
+  } else if (item.type === "image") {
     id = await objAdd(i, { kind: "image", data: item.bytes.slice(), x: rect[0], y: rect[1], w: rect[2] - rect[0], h: rect[3] - rect[1], name: item.name }, item.name ? "imagem “" + item.name + "”" : "imagem");
   } else {
     id = await objAdd(i, { kind: "stamp", text: item.text, sub: stampSub(), color: item.color, x: rect[0], y: rect[1], h: rect[3] - rect[1] }, "carimbo " + item.text);
   }
+  if (id && (item.type === "equip" || item.type === "mark")) { renderPanel(); return; }   // continua escolhido: dá para marcar vários seguidos
   if (id) { setTool("select"); select(i, id); }
 }
 
@@ -135,7 +142,7 @@ function libTile(item, custom) {
 }
 
 Tools.library = {
-  id: "library", label: "Carimbos e assinaturas", short: "Carimbos", icon: "stamp", key: "K", cursor: "copy",
+  id: "library", label: "Carimbos, equipamentos e assinaturas", short: "Carimbos", icon: "stamp", key: "K", cursor: "copy",
   enter() { if (!Lib.loaded) libLoad(); },
   leave() { ovClear("tool"); },
   panel() {
@@ -152,6 +159,8 @@ Tools.library = {
       P_.sec(null, [P_.hint(Lib.pick
         ? "Agora clique na folha para colocar. Arraste para escolher o tamanho."
         : "Escolha um item e clique na folha. Depois dá para mover e mudar o tamanho.")]),
+      markPanelSection(),
+      equipPanelSection(),
       P_.sec("Assinaturas e imagens", [
         el("div", { class: "lib" }, [...images.map((x) => libTile(x, true)), add]),
         P_.check("Tirar o fundo branco ao adicionar", Lib.clearWhite, (v) => { Lib.clearWhite = v; prefs.set("clearWhite", v); }, "Bom para assinatura escaneada ou fotografada em papel branco."),
@@ -171,7 +180,7 @@ Tools.library = {
   hover(e, at) {
     ovClear("tool");
     if (!e || !at || !at.inside || !Lib.pick) { setCursor(Lib.pick ? "copy" : ""); return; }
-    const pg = Doc.pages[at.page], [w, h] = libSize(Lib.pick, pg);
+    const pg = Doc.pages[at.page], [w, h] = libSize(Lib.pick, pg, at.page);
     const x = clamp(at.x - w / 2, 0, Math.max(0, pg.w - w)), y = clamp(at.y - h / 2, 0, Math.max(0, pg.h - h));
     ovSet(at.page, "tool", svgRect([x, y, x + w, y + h], "m-draw fill"));
     setCursor("copy");
@@ -179,7 +188,7 @@ Tools.library = {
   down(e, at) {
     if (!at.inside) return null;
     if (!Lib.pick) { toast("Escolha um carimbo ou uma imagem no painel."); return null; }
-    const i = at.page, pg = Doc.pages[i], item = Lib.pick, [w0, h0] = libSize(item, pg), ratio = w0 / h0;
+    const i = at.page, pg = Doc.pages[i], item = Lib.pick, [w0, h0] = libSize(item, pg, i), ratio = w0 / h0;
     const x0 = at.x, y0 = at.y;
     let r = null;
     return {
