@@ -25,6 +25,8 @@ const Areas = {
   cat: prefs.get("surveyCat", "pa"),
   simRot: prefs.get("simRot", false),          // Achar iguais: também nos ângulos abaixo
   simAngles: prefs.get("simAngles", "45"),
+  simTextMode: "",              // Achar iguais: "" | "with" | "without" (texto junto do símbolo, ex.: 20A)
+  simText: prefs.get("simText", ""),
   simSeen: null,                // ângulos das paredes da folha aberta (sugestão)
   similar: null,                // Contar › Achar iguais: { step: "box" } | { step: "review", page, hits, on: [bool] }
 };
@@ -390,7 +392,8 @@ async function similarFind(i, rect) {
   const onStop = () => { stop = true; busy("Interrompendo a procura…", null); };
   busy("Lendo a folha…", null, onStop);
   const angles = Areas.simRot ? parseAngles(Areas.simAngles) : [];
-  const b = await run(() => Engine.call("similarBegin", i, rect, { angles }));
+  const text = Areas.simTextMode && Areas.simText.trim() ? { t: Areas.simText.trim(), mode: Areas.simTextMode } : null;
+  const b = await run(() => Engine.call("similarBegin", i, rect, { angles, text }));
   if (!b) { busyDone(); return; }
   if (stop && b.job) { await run(() => Engine.call("similarEnd", b.job)); busyDone(); toast("Procura interrompida."); Areas.similar = { step: "box" }; renderPanel(); return; }
   if (b.error) {
@@ -491,6 +494,16 @@ function similarPanel() {
       ? "Procura em " + parseAngles(Areas.simAngles).map((a) => a + "°").join(", ") + " (e nas voltas de 90° de cada um)."
       : "Escreva pelo menos um ângulo entre 1 e 89 graus.") : null,
     Areas.simSeen && Areas.simSeen.length ? P_.hint("Nesta folha há paredes em " + Areas.simSeen.map((a) => a + "°").join(", ") + ".") : null,
+    el("div", { class: "sec-title", style: { marginTop: "10px" } }, ["Texto junto do símbolo"]),
+    P_.seg([{ v: "", label: "Não olhar" }, { v: "with", label: "Só com", title: "Só os que têm este texto ao lado (ex.: 20A)" }, { v: "without", label: "Só sem", title: "Tira os que têm este texto ao lado" }],
+      Areas.simTextMode, (v) => { Areas.simTextMode = v; renderPanel(); }),
+    Areas.simTextMode ? el("div", { class: "row" }, [(() => {
+      const f = el("input", { class: "field", type: "text", placeholder: "Ex.: 20A", "aria-label": "Texto junto do símbolo" });
+      f.value = Areas.simText;
+      f.addEventListener("change", () => { Areas.simText = f.value; prefs.set("simText", f.value); });
+      return f;
+    })()]) : null,
+    Areas.simTextMode ? P_.hint("Para símbolos com o mesmo desenho que mudam só pelo texto ao lado, como a tomada 20A.") : null,
     el("div", { class: "row" }, [P_.btn("Cancelar", "", similarCancel, "grow")]),
   ];
   const n = S.on.filter(Boolean).length;

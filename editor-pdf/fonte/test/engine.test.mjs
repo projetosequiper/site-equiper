@@ -603,6 +603,50 @@ section("achar iguais girados em outro ângulo e encostados");
   E.close();
 }
 
+section("achar iguais: tomada baixa, média, alta, com círculo e com texto");
+{
+  const NL = String.fromCharCode(10);
+  // triângulo (contorno) + haste + caixinha; "fill": 0 vazio, 1 meio, 2 cheio; "circ": círculo em volta
+  const K = 7 * 0.5523;
+  const sym = (fill, circ) => [
+    "1 0 0 RG 1 0 0 rg 0.4 w",
+    fill === 2 ? "0 0 m 10 0 l 5 9 l h f" : fill === 1 ? "5 0 m 10 0 l 5 9 l h f" : "",
+    "0 0 m 10 0 l 5 9 l h S", "5 0 m 5 -4 l S", "2 -4 m 8 -4 l 8 -8 l 2 -8 l h S",
+    circ ? `12 3.5 m 12 ${3.5 + K} ${5 + K} 10.5 5 10.5 c ${5 - K} 10.5 -2 ${3.5 + K} -2 3.5 c -2 ${3.5 - K} ${5 - K} -3.5 5 -3.5 c ${5 + K} -3.5 12 ${3.5 - K} 12 3.5 c S` : "",
+  ].join(NL);
+  const at = (x, y, body) => `q 1 0 0 1 ${x} ${y} cm${NL}${body}${NL}Q`;
+  const txt = (x, y, t) => `BT /F1 6 Tf ${x} ${y} Td (${t}) Tj ET`;
+  const parts = [];
+  const kinds = [[0, false], [1, false], [2, false], [0, true], [1, true], [2, true]];
+  kinds.forEach(([f, c], k) => {
+    for (let j = 0; j < 3; j++) parts.push(at(60 + k * 80, 500 - j * 60, sym(f, c)));
+    parts.push(at(60 + k * 80, 300, sym(f, c)), txt(48 + k * 80, 298, "20A"));   // mais um de cada, com "20A" ao lado
+  });
+  const doc = new mupdf.PDFDocument();
+  const font = doc.addSimpleFont(new mupdf.Font("Helvetica"));
+  const res = doc.newDictionary(); const fd = doc.newDictionary(); fd.put("F1", font); res.put("Font", fd);
+  const pg = doc.addPage([0, 0, 600, 595], 0, res, parts.join(NL));
+  doc.insertPage(-1, pg);
+  const bytes = doc.saveToBuffer("").asUint8Array().slice();
+  doc.destroy();
+  E.open(bytes, "tomadas.pdf");
+  const names = ["baixa", "média", "alta", "baixa com círculo", "média com círculo", "alta com círculo"];
+  const col = (h) => Math.round((h.x - 65) / 80);
+  kinds.forEach(([f, c], k) => {
+    const x = 60 + k * 80, y = 595 - 509;   // tela: y para baixo
+    const ex = c ? [x - 2.6, y - 0.6, x + 12.6, y + 17.6] : [x - 0.6, y - 0.6, x + 10.6, y + 17.6];
+    const r = E.findSimilar(0, ex);
+    const cols = [...new Set(r.hits.map(col))];
+    ok(r.hits.length === 4 && cols.length === 1 && cols[0] === k, `${names[k]}: acha só as 4 iguais`, r.hits.map((h) => [Math.round(h.x), Math.round(h.y)]));
+  });
+  const ex0 = [60 - 0.6, 595 - 509 - 0.6, 70.6, 595 - 509 + 17.6];
+  const com = E.findSimilar(0, ex0, { text: { t: "20A", mode: "with" } });
+  const sem = E.findSimilar(0, ex0, { text: { t: "20a", mode: "without" } });
+  ok(com.hits.length === 1 && Math.abs(595 - com.hits[0].y - 300) < 15, "texto junto: só a de 20A", com.hits.map((h) => [Math.round(h.x), Math.round(h.y)]));
+  ok(sem.hits.length === 3, "texto junto: só as sem 20A", sem.hits.length);
+  E.close();
+}
+
 console.log(`\n${failN ? "FALHOU" : "OK"}: ${pass} passaram, ${failN} falharam`);
 if (failN) { for (const f of failures) console.log(" -", f); }
 const relevant = warnings.filter((w) => !/unknown search option|dropping unprocessed/.test(w));

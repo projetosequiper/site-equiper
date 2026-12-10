@@ -1436,7 +1436,9 @@ function createEngine(mupdf, options) {
   function pageGeom(i) {
     let g = geomCache.get(i);
     if (g) return g;
-    const segs = [], subs = [];
+    const segs = [], subs = [], fills = [], segC = [], colors = [], colorIdx = new Map();   // segC: cor de cada segmento (índice em colors)
+    const colorNo = (k) => { let n = colorIdx.get(k); if (n == null) { n = colors.length; colors.push(k); colorIdx.set(k, n); } return n; };
+    const tagColor = (s0, key) => { const n = colorNo(key); for (let k = s0 / 4; k < segs.length / 4; k++) segC[k] = n; };   // fills: { b, a (área), c (cor) } de cada preenchimento
     let cur = null, cx = 0, cy = 0, sx = 0, sy = 0, tooBig = false;
     const endSub = () => { if (cur) { cur.s1 = segs.length / 4; if (cur.s1 > cur.s0) subs.push(cur); cur = null; } };
     const startSub = (x, y) => { endSub(); cur = { b: [x, y, x, y], s0: segs.length / 4, s1: 0 }; };
@@ -1471,12 +1473,35 @@ function createEngine(mupdf, options) {
       });
       endSub();
     }
+    const colorKey = (cs, color) => {
+      try { const n = cs ? cs.getNumberOfComponents() : color.length; return n + ":" + Array.from(color).slice(0, n).map((v) => Math.round(v * 20)).join(","); } catch (e) { return "?"; }
+    };
     const dev = new mupdf.Device({
-      fillPath(path, evenOdd, ctm) { addPath(path, ctm); },
-      strokePath(path, stroke, ctm) { addPath(path, ctm); },
+      fillPath(path, evenOdd, ctm, cs, color) {
+        const s0 = segs.length;
+        addPath(path, ctm);
+        if (segs.length === s0) return;
+        tagColor(s0, colorKey(cs, color));
+        // fundo branco (máscara) não aparece no papel: não conta como preenchimento
+        try {
+          const n = cs ? cs.getNumberOfComponents() : color.length;
+          if (n === 4 ? Array.from(color).every((v) => v <= 0.05) : Array.from(color).slice(0, n).every((v) => v >= 0.95)) return;
+        } catch (e) { /* cor desconhecida: conta */ }
+        // área (fórmula do laço) e caixa do que foi preenchido
+        let a = 0;
+        const b = [Infinity, Infinity, -Infinity, -Infinity];
+        for (let k = s0; k < segs.length; k += 4) {
+          const x1 = segs[k], y1 = segs[k + 1], x2 = segs[k + 2], y2 = segs[k + 3];
+          a += x1 * y2 - x2 * y1;
+          if (x1 < b[0]) b[0] = x1; if (x1 > b[2]) b[2] = x1; if (y1 < b[1]) b[1] = y1; if (y1 > b[3]) b[3] = y1;
+          if (x2 < b[0]) b[0] = x2; if (x2 > b[2]) b[2] = x2; if (y2 < b[1]) b[1] = y2; if (y2 > b[3]) b[3] = y2;
+        }
+        fills.push({ b, a: Math.abs(a) / 2, c: colorKey(cs, color) });
+      },
+      strokePath(path, stroke, ctm, cs, color) { const s0 = segs.length; addPath(path, ctm); if (segs.length > s0) tagColor(s0, colorKey(cs, color)); },
     });
     try { getList(i).run(dev, IDENT); dev.close(); } finally { dev.destroy(); }
-    g = { segs: Float64Array.from(segs), subs, tooBig };
+    g = { segs: Float64Array.from(segs), subs, fills, segC: Int32Array.from(segC), colors, tooBig };
     geomCache.set(i, g);
     while (geomCache.size > 2) geomCache.delete(geomCache.keys().next().value);
     return g;
@@ -1548,13 +1573,21 @@ function createEngine(mupdf, options) {
       for (let dy = -1; dy <= 1; dy++) { const yy = cy + dy; if (yy < 0 || yy >= H) continue; for (let dx = -1; dx <= 1; dx++) { const xx = cx + dx; if (xx >= 0 && xx < W) M[yy * W + xx] = 1; } }
     }
   }
-  /** Pontos ao longo dos segmentos, a cada `step`. */
+  /**
+   * Pontos ao longo dos segmentos, um a cada `step` de comprimento (contando seguido de um segmento para o outro).
+   * Assim cada parte do desenho pesa pelo tamanho do traço: plantas do CAD vêm com o desenho quebrado em centenas
+   * de pedacinhos (o círculo, o preenchimento, a caixinha da tomada) e, contando por pedaço, a caixinha cheia de
+   * detalhe pesava mais que o círculo inteiro.
+   */
   function samplePts(segs, idx, step) {
     const out = [];
+    let rem = step / 2;
     for (const s of idx) {
       const x1 = segs[4 * s], y1 = segs[4 * s + 1], x2 = segs[4 * s + 2], y2 = segs[4 * s + 3];
-      const n = Math.max(1, Math.round(Math.hypot(x2 - x1, y2 - y1) / step));
-      for (let k = 0; k <= n; k++) out.push(x1 + (x2 - x1) * k / n, y1 + (y2 - y1) * k / n);
+      const L = Math.hypot(x2 - x1, y2 - y1);
+      let d = rem;
+      for (; d <= L; d += step) { const t = L ? d / L : 0; out.push(x1 + (x2 - x1) * t, y1 + (y2 - y1) * t); }
+      rem = d - L;
     }
     return out;
   }
@@ -1813,9 +1846,145 @@ function createEngine(mupdf, options) {
       return hit / (pts.length / 2);
     }
 
+    // ---- preenchimento: tomada baixa (vazia), média (meio cheia) e alta (cheia) têm o mesmo contorno ----
+    // Compara a área preenchida, por cor, do exemplo com a de cada achado.
+    const fills = g.fills || [], FG = new Map(), fcs = Math.max(tol * 4, diag / 2);
+    // só as cores do próprio desenho (um eletroduto azul que passa por cima de uma tomada vermelha não conta)
+    const tColors = new Set();
+    if (g.segC) for (const s of tIdx) tColors.add(g.colors[g.segC[s]]);
+    fills.forEach((f, k) => {
+      if ((f.b[2] - f.b[0]) + (f.b[3] - f.b[1]) > 4 * diag) return;   // preenchimentos grandes (eletroduto, parede) não entram
+      const key = Math.floor((f.b[0] + f.b[2]) / 2 / fcs) * 65536 + Math.floor((f.b[1] + f.b[3]) / 2 / fcs);
+      const a = FG.get(key); if (a) a.push(k); else FG.set(key, [k]);
+    });
+    /** Área preenchida por cor, dos preenchimentos com o centro dentro do quadro (girado junto) e não maiores que ele. */
+    function fillSig(m, tx, ty) {
+      const sig = new Map(), ex = Math.abs(m[0]) * hw + Math.abs(m[2]) * hh + tol, ey = Math.abs(m[1]) * hw + Math.abs(m[3]) * hh + tol;
+      for (let gx = Math.floor((tx - ex) / fcs); gx <= Math.floor((tx + ex) / fcs); gx++) for (let gy = Math.floor((ty - ey) / fcs); gy <= Math.floor((ty + ey) / fcs); gy++) {
+        const a = FG.get(gx * 65536 + gy);
+        if (a) for (const k of a) {
+          const f = fills[k];
+          if (!tColors.has(f.c)) continue;
+          // só o que está inteiro dentro do quadro (um eletroduto que passa por cima não é preenchimento do símbolo)
+          let inside = true;
+          for (const [cx2, cy2] of [[f.b[0], f.b[1]], [f.b[2], f.b[1]], [f.b[0], f.b[3]], [f.b[2], f.b[3]]]) {
+            const dx = cx2 - tx, dy = cy2 - ty;
+            if (Math.abs(m[0] * dx + m[1] * dy) > hw + 2 * tol || Math.abs(m[2] * dx + m[3] * dy) > hh + 2 * tol) { inside = false; break; }
+          }
+          if (!inside && (m[0] === 0 || m[1] === 0)) continue;   // reto: a caixa do preenchimento tem de caber
+          if (!inside) {   // girado em outro ângulo: a caixa reta do preenchimento fica maior; basta o centro estar bem dentro
+            const dx = (f.b[0] + f.b[2]) / 2 - tx, dy = (f.b[1] + f.b[3]) / 2 - ty;
+            if (Math.abs(m[0] * dx + m[1] * dy) > hw * 0.6 || Math.abs(m[2] * dx + m[3] * dy) > hh * 0.6) continue;
+          }
+          if (Math.max(f.b[2] - f.b[0], f.b[3] - f.b[1]) > 1.5 * diag + 2 * tol || f.a > 6 * hw * hh + diag * tol) continue;   // (girado, a caixa do fundo branco fica maior)
+          sig.set(f.c, (sig.get(f.c) || 0) + f.a);
+        }
+      }
+      return sig;
+    }
+    const tFill = fillSig([1, 0, 0, 1], cxT, cyT), fillEps = Math.max(tol * tol * 4, hw * hh * 4 * 0.015);
+    const fillOk = (m, tx, ty) => {
+      const s2 = fillSig(m, tx, ty);
+      for (const c of new Set([...tFill.keys(), ...s2.keys()])) {
+        const a = tFill.get(c) || 0, b = s2.get(c) || 0;
+        if (Math.abs(a - b) > 0.3 * Math.max(a, b) + fillEps) return false;
+      }
+      return true;
+    };
+
+    // ---- volta do desenho: tomada com e sem círculo em volta ----
+    // (a) Partes inteiras do exemplo que faltam: o exemplo dividido em 8×8 casas; casas com traço e quase tudo
+    //     faltando, em quantidade, = falta um pedaço (ex.: o círculo em volta de uma tomada cheia).
+    const NC = 8, cellOf = (x, y) => Math.min(NC - 1, Math.max(0, Math.floor((x + hw + tol) / (2 * hw + 2 * tol) * NC))) * NC + Math.min(NC - 1, Math.max(0, Math.floor((y + hh + tol) / (2 * hh + 2 * tol) * NC)));
+    const cellsOf = (P) => { const c = new Array(NC * NC).fill(0); for (let k = 0; k < P.length; k += 2) c[cellOf(P[k], P[k + 1])]++; return c; };
+    let cellsT = null, cellsO = null;
+    /** rotated: girado em outro ângulo, onde a hachura vem refeita; então só o contorno conta. */
+    function partsOk(m, tx, ty, rotated) {
+      if (!cellsT) { cellsT = cellsOf(tPts); cellsO = cellsOf(oPts); }
+      const P = rotated ? oPts : tPts, tCell = rotated ? cellsO : cellsT, slMin = Math.max(4, Math.ceil(P.length / 2 * 0.03));
+      const miss = new Array(NC * NC).fill(0);
+      for (let k = 0; k < P.length; k += 2) {
+        const x = P[k], y = P[k + 1];
+        if (!nearSeg(G, segs, m[0] * x + m[2] * y + tx, m[1] * x + m[3] * y + ty, tol)) miss[cellOf(x, y)]++;
+      }
+      let bad = 0;
+      for (let k = 0; k < NC * NC; k++) {
+        if (tCell[k] >= slMin && miss[k] > tCell[k] * 0.5) return false;
+        if (tCell[k] >= 2 && miss[k] >= tCell[k] * 0.6) bad++;
+      }
+      return bad < 3;
+    }
+    const SL = 16, slOf = (x, y) => ((Math.floor((Math.atan2(y, x) + Math.PI) / (2 * Math.PI) * SL) % SL) + SL) % SL;
+    // (b) Algo a mais em volta: traços que não são do exemplo, até meio desenho para fora do quadro;
+    //     se eles dão a volta (ocupam muitas fatias) e no exemplo não dão, é outro símbolo (ex.: com círculo).
+    // Os traços em volta são juntados pelas pontas (o que se encosta vira um grupo). Um círculo é um grupo só que dá a volta;
+    // pedaços soltos de eletroduto, fio e texto em volta são vários grupos pequenos. Conta-se quantas fatias o maior grupo ocupa.
+    function around(m, tx, ty, inside) {
+      const ex = 1.5 * hw + tol, ey = 1.5 * hh + tol, cs = G.cs, seen = new Set(), idx = [];
+      const R = Math.abs(m[0]) * ex + Math.abs(m[2]) * ey, Rv = Math.abs(m[1]) * ex + Math.abs(m[3]) * ey;
+      const loc = (x, y) => { const dx = x - tx, dy = y - ty; return [m[0] * dx + m[1] * dy, m[2] * dx + m[3] * dy]; };
+      for (let gx = Math.floor((tx - R) / cs); gx <= Math.floor((tx + R) / cs); gx++) for (let gy = Math.floor((ty - Rv) / cs); gy <= Math.floor((ty + Rv) / cs); gy++) {
+        const a = G.fine.get(gx * 65536 + gy);
+        if (a) for (const s of a) if (!seen.has(s)) {
+          seen.add(s);
+          const [x1, y1] = loc(segs[4 * s], segs[4 * s + 1]), [x2, y2] = loc(segs[4 * s + 2], segs[4 * s + 3]);
+          if (Math.abs(x1) > ex || Math.abs(y1) > ey || Math.abs(x2) > ex || Math.abs(y2) > ey) continue;
+          if (nearSeg(tG, tSegs, x1, y1, tol) && nearSeg(tG, tSegs, x2, y2, tol) && nearSeg(tG, tSegs, (x1 + x2) / 2, (y1 + y2) / 2, tol)) continue;   // é do próprio desenho
+          idx.push([s, x1, y1, x2, y2]);
+        }
+      }
+      if (!idx.length) return 0;
+      // grupos pelas pontas (casas do tamanho da tolerância)
+      const par = idx.map((_, k) => k), find = (k) => { while (par[k] !== k) { par[k] = par[par[k]]; k = par[k]; } return k; };
+      const ends = new Map(), key = (x, y) => Math.round(x / tol) * 100003 + Math.round(y / tol);
+      idx.forEach((e, k) => {
+        for (const [x, y] of [[e[1], e[2]], [e[3], e[4]]]) {
+          const bx = Math.round(x / tol), by = Math.round(y / tol);
+          for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) { const o = ends.get((bx + dx) * 100003 + by + dy); if (o != null) par[find(o)] = find(k); }
+          ends.set(key(x, y), k);
+        }
+      });
+      const cover = new Map();
+      idx.forEach((e, k) => {
+        const [, x1, y1, x2, y2] = e, L = Math.hypot(x2 - x1, y2 - y1), n = Math.max(1, Math.ceil(L / step));
+        for (let j = 0; j <= n; j++) {
+          const x = x1 + (x2 - x1) * j / n, y = y1 + (y2 - y1) * j / n;
+          if (inside && Math.abs(x) <= hw + tol && Math.abs(y) <= hh + tol) continue;   // girado em outro ângulo: dentro, a hachura vem refeita
+          if (nearSeg(tG, tSegs, x, y, tol)) continue;
+          const r = find(k); let b = cover.get(r); if (!b) cover.set(r, (b = new Set()));
+          b.add(slOf(x, y));
+        }
+      });
+      let best = 0;
+      for (const b of cover.values()) best = Math.max(best, b.size);
+      return best;
+    }
+    let tAround = -1;
+    let tAroundO = -1;
+    function aroundOk(m, tx, ty, rotated) {
+      if (tAround < 0) { tAround = around([1, 0, 0, 1], cxT, cyT, false); tAroundO = around([1, 0, 0, 1], cxT, cyT, true); }
+      const a = around(m, tx, ty, rotated), tA = rotated ? tAroundO : tAround;
+      return !(a >= 12 && a - tA >= 6);
+    }
+    // ---- texto junto do símbolo (ex.: "20A"): opt.text = { t, mode: "with" | "without" } ----
+    let nearWords = null;
+    if (opt.text && String(opt.text.t || "").trim()) {
+      const fold = (t) => foldLine(String(t), false).s.trim();
+      const want = fold(opt.text.t);
+      nearWords = pageText(i).words.filter((w) => fold(w.t).includes(want)).map((w) => [(w.q[0] + w.q[2] + w.q[4] + w.q[6]) / 4, (w.q[1] + w.q[3] + w.q[5] + w.q[7]) / 4]);
+    }
+    const textOk = (h) => {
+      if (!nearWords) return true;
+      const r = h.rect, k = Math.max(r[2] - r[0], r[3] - r[1]) * 0.6;
+      const has = nearWords.some(([x, y]) => x >= r[0] - k && x <= r[2] + k && y >= r[1] - k && y <= r[3] + k);
+      return opt.text.mode === "without" ? !has : has;
+    };
+    const extraOk = (m, tx, ty, rotated) => fillOk(m, tx, ty) && partsOk(m, tx, ty, rotated) && aroundOk(m, tx, ty, rotated);
+
     // achados sem repetir: o mesmo desenho aparece em mais de um jeito (simétrico) ou por mais de uma peça; fica o de melhor nota
     const found = [], dCell = diag * 0.3, near = new Map();
     const addFound = (h) => {
+      if (!textOk(h)) return;
       const gx = Math.floor(h.x / dCell), gy = Math.floor(h.y / dCell);
       for (let ax = gx - 1; ax <= gx + 1; ax++) for (let ay = gy - 1; ay <= gy + 1; ay++) {
         const a = near.get(ax * 65536 + ay);
@@ -1874,7 +2043,7 @@ function createEngine(mupdf, options) {
               if (f < 0) continue;
               const ehw = Math.abs(m[0]) * hw + Math.abs(m[2]) * hh, ehh = Math.abs(m[1]) * hw + Math.abs(m[3]) * hh;
               const b = backwardO(m, tx, ty, [tx - ehw - tol, ty - ehh - tol, tx + ehw + tol, ty + ehh + tol]);
-              if (b >= (opt.back || 0.95)) addFound({ x: tx, y: ty, rect: [tx - ehw, ty - ehh, tx + ehw, ty + ehh], quad: [[-hw, -hh], [hw, -hh], [hw, hh], [-hw, hh]].map(([x, y]) => [m[0] * x + m[2] * y + tx, m[1] * x + m[3] * y + ty]), rot: o.rot, mirror: o.mir, score: Math.round((f + b) * 50) / 100 });
+              if (b >= (opt.back || 0.95) && extraOk(m, tx, ty, true)) addFound({ x: tx, y: ty, rect: [tx - ehw, ty - ehh, tx + ehw, ty + ehh], quad: [[-hw, -hh], [hw, -hh], [hw, hh], [-hw, hh]].map(([x, y]) => [m[0] * x + m[2] * y + tx, m[1] * x + m[3] * y + ty]), rot: o.rot, mirror: o.mir, score: Math.round((f + b) * 50) / 100 });
             }
           }
           if ((s2 & 255) === 255) yield 0.25 + 0.5 * s2 / n;
@@ -1887,7 +2056,7 @@ function createEngine(mupdf, options) {
         if (f >= 0) {
           const ehw = Math.abs(m[0]) * hw + Math.abs(m[2]) * hh, ehh = Math.abs(m[1]) * hw + Math.abs(m[3]) * hh;
           const b = backward(m, tx, ty, [tx - ehw - tol, ty - ehh - tol, tx + ehw + tol, ty + ehh + tol]);
-          if (b >= (opt.back || 0.95)) addFound({ x: tx, y: ty, rect: [tx - ehw, ty - ehh, tx + ehw, ty + ehh], rot: o.rot, mirror: o.mir, score: Math.round((f + b) * 50) / 100 });
+          if (b >= (opt.back || 0.95) && extraOk(m, tx, ty)) addFound({ x: tx, y: ty, rect: [tx - ehw, ty - ehh, tx + ehw, ty + ehh], rot: o.rot, mirror: o.mir, score: Math.round((f + b) * 50) / 100 });
         }
         if ((c & 7) === 7) yield (angles.length ? 0.75 + 0.25 * c / cand.length : 0.25 + 0.75 * c / cand.length);
       }
