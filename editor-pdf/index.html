@@ -760,7 +760,7 @@ kbd { display: inline-block; min-width: 20px; padding: 1px 6px; border: 1px soli
           <div class="tb-cell wide"><small>Programa</small><b>Editor de PDF</b></div>
           <div class="tb-cell wide"><small>Empresa</small><b>Equiper Engenharia</b></div>
           <div class="tb-cell"><small>Uso</small><b>Interno</b></div>
-          <div class="tb-cell"><small>Versão</small><b>3.12</b></div>
+          <div class="tb-cell"><small>Versão</small><b>3.13</b></div>
           <div class="tb-cell"><small>Folha</small><b>01/01</b></div>
         </div>
       </div>
@@ -2461,6 +2461,65 @@ function createEngine(mupdf, options) {
     for (let s = 0; s < n; s++) if (inBox(segs[4 * s], segs[4 * s + 1]) && inBox(segs[4 * s + 2], segs[4 * s + 3])) tIdx.push(s);
     if (!tIdx.length) return { hits: [], error: "empty" };
     if (tIdx.length > 20000) return { hits: [], error: "big" };
+    // Pedaços soltos na beirada da seleção (a ponta do símbolo vizinho, numa legenda com os símbolos juntos) saem do exemplo:
+    // agrupa os traços que se encostam; grupo pequeno (< 12% do traço) que chega perto da borda da seleção não é do desenho.
+    {
+      const jt = Math.max(0.3, 0.015 * Math.hypot(box[2] - box[0], box[3] - box[1]));
+      const par = tIdx.map((_, k) => k), find = (k) => { while (par[k] !== k) { par[k] = par[par[k]]; k = par[k]; } return k; };
+      const ends = new Map();
+      tIdx.forEach((s, k) => {
+        for (const e of [0, 2]) {
+          const bx = Math.round(segs[4 * s + e] / jt), by = Math.round(segs[4 * s + e + 1] / jt);
+          for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) { const o = ends.get((bx + dx) * 1000003 + by + dy); if (o != null) par[find(o)] = find(k); }
+          ends.set(bx * 1000003 + by, k);
+        }
+      });
+      // ponta que encosta no meio de outro traço (como a haste no meio da base do triângulo) também junta
+      if (tIdx.length <= 4000) {
+        const cs = jt * 4, cells = new Map();
+        tIdx.forEach((s, k) => {
+          const x1 = segs[4 * s], y1 = segs[4 * s + 1], x2 = segs[4 * s + 2], y2 = segs[4 * s + 3];
+          const n = Math.max(1, Math.ceil(Math.hypot(x2 - x1, y2 - y1) / cs));
+          for (let j = 0; j <= n; j++) {
+            const key = Math.floor((x1 + (x2 - x1) * j / n) / cs) * 1000003 + Math.floor((y1 + (y2 - y1) * j / n) / cs);
+            const a = cells.get(key); if (!a) cells.set(key, [k]); else if (a[a.length - 1] !== k) a.push(k);
+          }
+        });
+        tIdx.forEach((s, k) => {
+          for (const e of [0, 2]) {
+            const px = segs[4 * s + e], py = segs[4 * s + e + 1], cx = Math.floor(px / cs), cy = Math.floor(py / cs);
+            for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) {
+              const a = cells.get((cx + dx) * 1000003 + cy + dy);
+              if (a) for (const o of a) if (find(o) !== find(k)) {
+                const t = tIdx[o];
+                if (distSeg(px, py, segs, t) <= jt) par[find(o)] = find(k);
+              }
+            }
+          }
+        });
+      }
+      const len = (s) => Math.hypot(segs[4 * s + 2] - segs[4 * s], segs[4 * s + 3] - segs[4 * s + 1]);
+      const ink = new Map(), gb = new Map();
+      let total = 0;
+      tIdx.forEach((s, k) => {
+        const r = find(k), L = len(s); total += L; ink.set(r, (ink.get(r) || 0) + L);
+        let b = gb.get(r); if (!b) gb.set(r, (b = [Infinity, Infinity, -Infinity, -Infinity]));
+        for (const e of [0, 2]) { const x = segs[4 * s + e], y = segs[4 * s + e + 1]; if (x < b[0]) b[0] = x; if (x > b[2]) b[2] = x; if (y < b[1]) b[1] = y; if (y > b[3]) b[3] = y; }
+      });
+      // o grupo com mais traço é o desenho; grupo pequeno fora do quadro dele (com folga) é do vizinho
+      let main = -1, mainL = -1;
+      for (const [r, L] of ink) if (L > mainL) { mainL = L; main = r; }
+      const mb = gb.get(main), f = jt * 2, drop = new Set();
+      for (const [r, L] of ink) {
+        if (r === main || L >= total * 0.12) continue;
+        const b = gb.get(r), cx = (b[0] + b[2]) / 2, cy = (b[1] + b[3]) / 2;
+        if (cx < mb[0] - f || cx > mb[2] + f || cy < mb[1] - f || cy > mb[3] + f) drop.add(r);
+      }
+      if (drop.size && drop.size < ink.size) {
+        const keep = tIdx.filter((s, k) => !drop.has(find(k)));
+        tIdx.length = 0; for (const s of keep) tIdx.push(s);
+      }
+    }
     const tb = [Infinity, Infinity, -Infinity, -Infinity];
     for (const s of tIdx) for (const k of [0, 2]) {
       const x = segs[4 * s + k], y = segs[4 * s + k + 1];
@@ -2824,7 +2883,32 @@ function createEngine(mupdf, options) {
       for (const [c, L] of tInk) if (L >= tInkAll * 0.15 && (ink.get(c) || 0) < L * 0.25) return false;
       return true;
     }
-    const extraOk = (m, tx, ty, rotated) => colorOk(m, tx, ty) && fillOk(m, tx, ty) && partsOk(m, tx, ty, rotated) && aroundOk(m, tx, ty, rotated);
+    // O desenho tem de estar em cima de traço da cor dele: pelo menos 70% dos pontos do exemplo perto de traço de uma cor do exemplo.
+    // (Sem isto, num girado, o contorno de uma tomada "desenhado" por eletrodutos azuis passava se a hachura vermelha de uma caixa
+    // vizinha entrasse no quadro.)
+    function nearColored(px, py) {
+      for (const [grid, cs] of [[G.fine, G.cs], [G.coarse, G.cs2]]) {
+        if (!grid.size) continue;
+        const ax = Math.floor((px - tol) / cs), bx = Math.floor((px + tol) / cs), ay = Math.floor((py - tol) / cs), by = Math.floor((py + tol) / cs);
+        for (let gx = ax; gx <= bx; gx++) for (let gy = ay; gy <= by; gy++) {
+          const a = grid.get(gx * 65536 + gy);
+          if (a) for (const s of a) if (colOf(segC[s]) >= 0 && distSeg(px, py, segs, s) <= tol) return true;
+        }
+      }
+      return false;
+    }
+    function colorFwdOk(m, tx, ty, rotated) {
+      if (!segC || !tInkAll) return true;
+      const P = rotated ? oPts : tPts, n = P.length / 2, every = Math.max(1, Math.floor(n / 300));
+      let tot = 0, hit = 0;
+      for (let k = 0; k < n; k += every) {
+        const x = P[2 * k], y = P[2 * k + 1];
+        tot++;
+        if (nearColored(m[0] * x + m[2] * y + tx, m[1] * x + m[3] * y + ty)) hit++;
+      }
+      return !tot || hit >= tot * 0.7;
+    }
+    const extraOk = (m, tx, ty, rotated) => colorOk(m, tx, ty) && colorFwdOk(m, tx, ty, rotated) && fillOk(m, tx, ty) && partsOk(m, tx, ty, rotated) && aroundOk(m, tx, ty, rotated);
 
     // achados sem repetir: o mesmo desenho aparece em mais de um jeito (simétrico) ou por mais de uma peça; fica o de melhor nota
     const found = [], dCell = diag * 0.3, near = new Map();
@@ -3027,8 +3111,8 @@ if (typeof module !== "undefined" && module.exports) module.exports = { createEn
 })();
 </script>
 <script type="module">
-const APP_VERSION = "3.12";
-const APP_BUILD = "2026-12-09 23:13";
+const APP_VERSION = "3.13";
+const APP_BUILD = "2026-12-09 23:32";
 const MUPDF_VERSION = "1.28.1";
 // ===== 00_util.js =====
 /*

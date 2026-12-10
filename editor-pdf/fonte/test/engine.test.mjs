@@ -623,6 +623,9 @@ section("achar iguais: tomada baixa, média, alta, com círculo e com texto");
     parts.push(at(60 + k * 80, 300, sym(f, c)), txt(48 + k * 80, 298, "20A"));   // mais um de cada, com "20A" ao lado
   });
   parts.push(at(540, 500, sym(0, false, true)), at(540, 400, sym(0, false, true)));   // o mesmo desenho em cinza: não conta
+  // o mesmo desenho em azul (como eletroduto) com listras vermelhas passando por cima: não conta
+  parts.push(at(540, 300, sym(0, false, true).replace("0.7 0.7 0.7 RG 0.7 0.7 0.7 rg", "0 0 1 RG 0 0 1 rg")),
+    "1 0 0 RG 0.4 w", ...[0, 3, 6, 9, 12].map((d) => `${536 + d} 290 m ${546 + d} 312 l S`));
   const doc = new mupdf.PDFDocument();
   const font = doc.addSimpleFont(new mupdf.Font("Helvetica"));
   const res = doc.newDictionary(); const fd = doc.newDictionary(); fd.put("F1", font); res.put("Font", fd);
