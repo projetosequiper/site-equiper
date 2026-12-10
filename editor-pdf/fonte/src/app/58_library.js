@@ -16,7 +16,7 @@ const BUILTIN_STAMPS = [
 const Lib = {
   items: [], loaded: false, pick: null, urls: new Map(),
   sub: prefs.get("stampSub", true), who: prefs.get("stampName", ""),
-  clearWhite: prefs.get("clearWhite", true),
+  clearWhite: prefs.get("clearWhite", true), mm: prefs.get("stampSize", 10),   // altura do carimbo de texto (sem nome e data), em mm
   draft: { text: "", color: [0.84, 0.1, 0.12] },
 };
 
@@ -46,13 +46,13 @@ function stampAspect(text, sub) {
 /** Tamanho padrão (pt) do item escolhido na página. */
 function libSize(item, pg, i) {
   if (item.type === "equip") return equipSize(item, pg, i);
-  if (item.type === "mark") return markSize(pg);
+  if (item.type === "mark") return markSize();
   if (item.type === "image") {
     let w = Math.min(150, pg.w * 0.3), h = w * item.h / item.w;
     if (h > pg.h * 0.25) { h = pg.h * 0.25; w = h * item.w / item.h; }
     return [w, h];
   }
-  const sub = stampSub(), h = sub ? 36 : 28;
+  const h0 = Lib.mm * 72 / 25.4, sub = stampSub(), h = sub ? h0 * 36 / 28 : h0;
   return [h * stampAspect(item.text, sub), h];
 }
 
@@ -167,6 +167,7 @@ Tools.library = {
       ]),
       P_.sec("Carimbos", [
         el("div", { class: "lib" }, [...BUILTIN_STAMPS.map((x) => libTile(x, false)), ...stamps.map((x) => libTile(x, true))]),
+        P_.sizeMm(Lib.mm, { min: 3, max: 200, onChange: (v) => { Lib.mm = v; prefs.set("stampSize", v); renderPanel(); } }),
         P_.check("Incluir nome e data", Lib.sub, (v) => { Lib.sub = v; prefs.set("stampSub", v); renderPanel(); }),
         Lib.sub ? name : null,
       ]),

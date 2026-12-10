@@ -147,14 +147,14 @@ const MARKS = [
   { key: "coracao", name: "Coração", c: [0.84, 0.1, 0.12], body: (C) => `<path d="M50 88 C20 66 6 50 6 32 C6 18 17 8 30 8 C40 8 47 14 50 22 C53 14 60 8 70 8 C83 8 94 18 94 32 C94 50 80 66 50 88 Z" fill="${C}"/>` },
   { key: "duvida", name: "Dúvida", c: [0.93, 0.47, 0.05], body: (C) => `<path d="M30 32 C30 18 40 10 52 10 C66 10 74 20 74 30 C74 44 56 46 54 62 L54 68" fill="none" stroke="${C}" stroke-width="12" stroke-linecap="round"/><circle cx="54" cy="86" r="7.5" fill="${C}"/>` },
 ];
-const MK = { color: prefs.get("mkColor", null) };
+const MK = { color: prefs.get("mkColor", null), mm: prefs.get("mkSize", 10) };
 const markOf = (key) => MARKS.find((m) => m.key === key);
 function markSvg(def) {
   const C = rgbHex(MK.color || def.c);
   return `<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100">${def.body(C)}</svg>`;
 }
-/** Tamanho padrão na folha: proporcional à folha, legível em A4 e em A0. */
-function markSize(pg) { const s = clamp(Math.min(pg.w, pg.h) / 28, 18, 60); return [s, s]; }
+/** Tamanho na folha: o escolhido no painel (mm de altura; padrão 10 mm, igual aos carimbos de texto). */
+function markSize() { const s = MK.mm * 72 / 25.4; return [s, s]; }
 async function markPlace(i, rect, item) {
   const def = markOf(item.key);
   let png;
@@ -176,6 +176,7 @@ function markPanelSection() {
     el("div", { class: "row" }, [
       P_.swatches(PALETTE, MK.color, (c) => { MK.color = sameColor(c, MK.color) ? null : c; prefs.set("mkColor", MK.color); renderPanel(); }),
     ]),
+    P_.sizeMm(MK.mm, { min: 3, max: 200, onChange: (v) => { MK.mm = v; prefs.set("mkSize", v); renderPanel(); } }),
     P_.hint(MK.color ? "Todas na cor escolhida. Clique na mesma cor de novo para voltar às cores de cada marca." : "Cada marca na sua cor. Escolha uma cor para usar em todas."),
   ]);
 }

@@ -615,6 +615,10 @@ kbd { display: inline-block; min-width: 20px; padding: 1px 6px; border: 1px soli
 /* equipamentos */
 .lib.eqs { grid-template-columns: repeat(3, 1fr); gap: 6px; }
 .lib.mks { grid-template-columns: repeat(6, 1fr); gap: 5px; }
+.size-mm { gap: 6px; align-items: center; }
+.size-mm .field.num { width: 58px; }
+.size-mm > .unit:first-child { flex: 1; }
+.sec > .lib + .size-mm, .sec > .row + .size-mm, .sec > .swatches + .size-mm, .sec > .size-mm + .check, .sec > .size-mm + .hint { margin-top: 8px; }
 .lib-item.mk { height: 40px; padding: 6px; background: #fff; }
 .lib-item.mk img { height: 24px; width: 24px; }
 .sec > .lib + .row { margin-top: 8px; }
@@ -766,7 +770,7 @@ kbd { display: inline-block; min-width: 20px; padding: 1px 6px; border: 1px soli
           <div class="tb-cell wide"><small>Programa</small><b>Editor de PDF</b></div>
           <div class="tb-cell wide"><small>Empresa</small><b>Equiper Engenharia</b></div>
           <div class="tb-cell"><small>Uso</small><b>Interno</b></div>
-          <div class="tb-cell"><small>Versão</small><b>3.14</b></div>
+          <div class="tb-cell"><small>Versão</small><b>3.15</b></div>
           <div class="tb-cell"><small>Folha</small><b>01/01</b></div>
         </div>
       </div>
@@ -3117,8 +3121,8 @@ if (typeof module !== "undefined" && module.exports) module.exports = { createEn
 })();
 </script>
 <script type="module">
-const APP_VERSION = "3.14";
-const APP_BUILD = "2026-12-10 09:43";
+const APP_VERSION = "3.15";
+const APP_BUILD = "2026-12-10 09:50";
 const MUPDF_VERSION = "1.28.1";
 // ===== 00_util.js =====
 /*
@@ -4653,6 +4657,14 @@ const P_ = {
     });
     return el("span", { class: "row" }, [f, opt.unit ? el("span", { class: "unit", text: opt.unit }) : null]);
   },
+  /** Tamanho na folha em mm, com − e + (cada clique muda uns 25%) e o número para digitar. */
+  sizeMm(value, opt) {
+    const step = (d) => { const v = clamp(Math.round((d > 0 ? value * 1.25 : value / 1.25) * 2) / 2, opt.min, opt.max); if (v !== value) opt.onChange(v); };
+    const minus = el("button", { class: "btn icon", title: "Menor", "aria-label": "Menor", onclick: () => step(-1) }, [el("span", { text: "−", style: { fontSize: "18px", fontWeight: "700" } })]);
+    const plus = el("button", { class: "btn icon", title: "Maior", "aria-label": "Maior", onclick: () => step(1) }, [el("span", { text: "+", style: { fontSize: "18px", fontWeight: "700" } })]);
+    const n = P_.num(value, { min: opt.min, max: opt.max, step: 0.5, unit: "mm", label: opt.label || "Tamanho", onChange: opt.onChange });
+    return el("div", { class: "row size-mm" }, [el("span", { class: "unit", text: opt.label || "Tamanho" }), minus, n, plus]);
+  },
   btn(label, iconName, onClick, cls, attrs) {
     return el("button", Object.assign({ class: "btn" + (cls ? " " + cls : ""), onclick: onClick }, attrs || {}), [iconName ? ic(iconName, 18) : null, label ? el("span", { text: label }) : null]);
   },
@@ -6124,7 +6136,7 @@ const BUILTIN_STAMPS = [
 const Lib = {
   items: [], loaded: false, pick: null, urls: new Map(),
   sub: prefs.get("stampSub", true), who: prefs.get("stampName", ""),
-  clearWhite: prefs.get("clearWhite", true),
+  clearWhite: prefs.get("clearWhite", true), mm: prefs.get("stampSize", 10),   // altura do carimbo de texto (sem nome e data), em mm
   draft: { text: "", color: [0.84, 0.1, 0.12] },
 };
 
@@ -6154,13 +6166,13 @@ function stampAspect(text, sub) {
 /** Tamanho padrão (pt) do item escolhido na página. */
 function libSize(item, pg, i) {
   if (item.type === "equip") return equipSize(item, pg, i);
-  if (item.type === "mark") return markSize(pg);
+  if (item.type === "mark") return markSize();
   if (item.type === "image") {
     let w = Math.min(150, pg.w * 0.3), h = w * item.h / item.w;
     if (h > pg.h * 0.25) { h = pg.h * 0.25; w = h * item.w / item.h; }
     return [w, h];
   }
-  const sub = stampSub(), h = sub ? 36 : 28;
+  const h0 = Lib.mm * 72 / 25.4, sub = stampSub(), h = sub ? h0 * 36 / 28 : h0;
   return [h * stampAspect(item.text, sub), h];
 }
 
@@ -6275,6 +6287,7 @@ Tools.library = {
       ]),
       P_.sec("Carimbos", [
         el("div", { class: "lib" }, [...BUILTIN_STAMPS.map((x) => libTile(x, false)), ...stamps.map((x) => libTile(x, true))]),
+        P_.sizeMm(Lib.mm, { min: 3, max: 200, onChange: (v) => { Lib.mm = v; prefs.set("stampSize", v); renderPanel(); } }),
         P_.check("Incluir nome e data", Lib.sub, (v) => { Lib.sub = v; prefs.set("stampSub", v); renderPanel(); }),
         Lib.sub ? name : null,
       ]),
@@ -6479,14 +6492,14 @@ const MARKS = [
   { key: "coracao", name: "Coração", c: [0.84, 0.1, 0.12], body: (C) => `<path d="M50 88 C20 66 6 50 6 32 C6 18 17 8 30 8 C40 8 47 14 50 22 C53 14 60 8 70 8 C83 8 94 18 94 32 C94 50 80 66 50 88 Z" fill="${C}"/>` },
   { key: "duvida", name: "Dúvida", c: [0.93, 0.47, 0.05], body: (C) => `<path d="M30 32 C30 18 40 10 52 10 C66 10 74 20 74 30 C74 44 56 46 54 62 L54 68" fill="none" stroke="${C}" stroke-width="12" stroke-linecap="round"/><circle cx="54" cy="86" r="7.5" fill="${C}"/>` },
 ];
-const MK = { color: prefs.get("mkColor", null) };
+const MK = { color: prefs.get("mkColor", null), mm: prefs.get("mkSize", 10) };
 const markOf = (key) => MARKS.find((m) => m.key === key);
 function markSvg(def) {
   const C = rgbHex(MK.color || def.c);
   return `<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100">${def.body(C)}</svg>`;
 }
-/** Tamanho padrão na folha: proporcional à folha, legível em A4 e em A0. */
-function markSize(pg) { const s = clamp(Math.min(pg.w, pg.h) / 28, 18, 60); return [s, s]; }
+/** Tamanho na folha: o escolhido no painel (mm de altura; padrão 10 mm, igual aos carimbos de texto). */
+function markSize() { const s = MK.mm * 72 / 25.4; return [s, s]; }
 async function markPlace(i, rect, item) {
   const def = markOf(item.key);
   let png;
@@ -6508,6 +6521,7 @@ function markPanelSection() {
     el("div", { class: "row" }, [
       P_.swatches(PALETTE, MK.color, (c) => { MK.color = sameColor(c, MK.color) ? null : c; prefs.set("mkColor", MK.color); renderPanel(); }),
     ]),
+    P_.sizeMm(MK.mm, { min: 3, max: 200, onChange: (v) => { MK.mm = v; prefs.set("mkSize", v); renderPanel(); } }),
     P_.hint(MK.color ? "Todas na cor escolhida. Clique na mesma cor de novo para voltar às cores de cada marca." : "Cada marca na sua cor. Escolha uma cor para usar em todas."),
   ]);
 }
@@ -10158,7 +10172,7 @@ const HELP = {
       li("<b>Medir</b> (tecla M) tem cinco modos. <b>Ler áreas</b>: clique em cada ambiente e o editor acha a área escrita (ex.: 40,57 m²), o nome e o pé-direito. <b>Área</b>: clique nos cantos; dá a área e o perímetro, e o <b>recorte</b> desconta pilar ou vazio. Com pé-direito, sai o volume. <b>Distância</b>: dois cliques, como uma régua. <b>Trajeto</b>: clique ao longo do tubo, eletroduto ou cabo; soma os trechos por sistema (água fria, quente, esgoto, pluvial, gás, elétrica, piscina), com acréscimo em %. Se quiser, a linha é desenhada na folha, na cor do sistema e com o comprimento escrito, e dá para inserir a legenda. <b>Contar</b>: clique em cada ponto de água, ralo ou tomada (dá para criar outros itens), ou conte quantas vezes um texto como “TUG” aparece nas folhas. <b>Achar iguais</b>: arraste um retângulo em volta de um símbolo de exemplo e o editor acha os desenhos iguais na folha aberta, também em pé, de cabeça para baixo e espelhados. Em plantas com alas inclinadas, marque <b>Também desenhos girados em outro ângulo</b> e escreva o ângulo (ex.: 45); o editor já sugere o ângulo das paredes da folha. Um desenho encostado no outro (tomada dupla, uma sobre a outra) conta separado. A cor também conta: um símbolo vermelho não é achado numa grelha cinza. O editor diferencia tomada baixa, média e alta (vazia, meio cheia, cheia) e com ou sem círculo em volta. Símbolos de desenho igual que mudam só pelo texto ao lado (ex.: 20A) se separam em <b>Texto junto do símbolo</b>: “Só com” ou “Só sem” o texto. Confira (clique num quadro para tirar) e confirme. Funciona em plantas exportadas do CAD, não em plantas escaneadas. Enquanto procura, o botão <b>Interromper</b> (ou <kbd>Esc</kbd>) para a procura a qualquer momento. Se a procura passar de 1 minuto, ele pergunta se continua ou interrompe (dá para marcar “Não perguntar de novo nesta procura”). Interrompendo, você confere e conta os que já foram achados."),
       li("A escala é lida da folha (“ESC.: 1/50”), escolhida na lista ou calibrada clicando numa cota conhecida. <kbd>Shift</kbd> deixa o trecho reto. Na Área e no Trajeto, o <b>botão direito</b> do mouse termina o traço (o mesmo que duplo clique ou <kbd>Enter</kbd>). Ao calibrar ou trocar a escala, tudo é refeito: as medidas da lista, o comprimento escrito nos trajetos, a legenda, o quadro e os equipamentos colocados em escala (o que você editou ou redimensionou à mão fica como está). Calibrando numa folha que tem a escala escrita, as outras folhas recebem a mesma correção, proporcional à escala de cada uma."),
       li("O resultado sai em <b>Copiar</b> (cola no Excel), <b>Excel</b> (.xlsx), <b>Relatório PDF</b> no padrão Equiper, com as folhas marcadas (na janela de impressão, escolha “Salvar como PDF”), ou <b>Inserir na folha</b>."),
-      li("Em <b>Carimbos</b>, no alto, ficam as <b>marcas</b> (certo, seta, errado, estrela, coração e dúvida): escolha uma e clique na folha quantas vezes quiser; ela continua escolhida. Cada uma vem na sua cor, ou todas na cor que você escolher. Os equipamentos têm um filtro por área (Elétrica, Hidráulica, Climatização, Gás, Piscina, Sauna)."),
+      li("Em <b>Carimbos</b>, no alto, ficam as <b>marcas</b> (certo, seta, errado, estrela, coração e dúvida): escolha uma e clique na folha quantas vezes quiser; ela continua escolhida. Cada uma vem na sua cor, ou todas na cor que você escolher. O <b>Tamanho</b> (− e +, em mm de altura na folha) vale para as próximas que você colocar; os carimbos de texto têm o seu próprio Tamanho. O que já está na folha muda pelos quadradinhos dos cantos. Os equipamentos têm um filtro por área (Elétrica, Hidráulica, Climatização, Gás, Piscina, Sauna)."),
       li("Em <b>Carimbos</b>, os <b>equipamentos</b> (bomba, filtro, boiler, pressurizador, quadro…) entram no tamanho real, na escala da folha, com a identificação numerada sozinha (B-01, B-02…)."),
       li("Na <b>Nuvem</b>, marque “Numerar a nuvem” para pôr o triângulo com o número da revisão; depois, <b>Inserir tabela de revisões</b> monta a tabela com data e descrição."),
       li("<b>Camadas</b> (na barra de baixo): cada marcação fica numa camada (Geral, Hidráulica, Elétrica…). Esconda uma camada para ver só o que interessa. Ao salvar com camadas escondidas, o editor pergunta se elas ficam de fora, o que é bom para mandar ao cliente só uma parte. O botão direito numa marcação troca a camada."),

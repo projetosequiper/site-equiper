@@ -10,7 +10,7 @@ const STATIC = path.join(ROOT, "static");
 const DIST = path.join(ROOT, "dist");
 const MUPDF = path.join(ROOT, "node_modules", "mupdf");
 
-const VERSION = "3.14";
+const VERSION = "3.15";
 // carimbo da montagem (horário de Brasília): é por ele que o programa sabe que há versão nova
 const BUILD = new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 16).replace("T", " ");
 const MUPDF_VERSION = JSON.parse(fs.readFileSync(path.join(MUPDF, "package.json"), "utf8")).version;

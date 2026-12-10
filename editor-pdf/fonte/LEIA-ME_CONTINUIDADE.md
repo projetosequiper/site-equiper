@@ -1,6 +1,6 @@
 # Editor de PDF · Equiper — documento de continuidade
 
-**Versão em uso: 3.14** (montada em 09/12/2026), publicada em `https://www.equiper.com.br/editor-pdf/`.
+**Versão em uso: 3.15** (montada em 09/12/2026), publicada em `https://www.equiper.com.br/editor-pdf/`.
 Para confirmar qual versão está no ar: `https://www.equiper.com.br/editor-pdf/version.json`, ou o botão de versão na barra do programa.
 
 Este documento tem tudo para outra pessoa, ou outro Claude, continuar o Editor de PDF da Equiper de onde ele parou: o que o programa faz, como é publicado, como montar e testar, o mapa do código, as decisões já tomadas e o jeito como a equipe gosta de receber as entregas.
@@ -207,6 +207,7 @@ npm run build        # gera a pasta dist/ — é o conteúdo de editor-pdf/ no s
 - **Não voltar para `focus-existing`.**
 - **3.14** (Marcelo: "ao abrir uma segunda planta, pisca e não vai para o editor"). A janela nova entrega o arquivo à janela já aberta e se fecha (o "pisca"); a já aberta não pode se trazer para a frente. Perguntado, o Marcelo escolheu **aba na janela já aberta** (e não janela nova na frente, nem a janela nova puxar as abas). Então: padrão de `launchMode` passou a `"always"`; a planta que chega vira a aba ativa (já era); o ícone na barra de tarefas ganha um número (`navigator.setAppBadge`, em `updateChrome`), que some quando a janela ganha o foco; aviso "Chegou do Windows" quando a pessoa volta. Quem já tinha mudado a opção em Configurações fica com o que escolheu.
 - **3.14 também — Carimbos** (Marcelo: "tem que ter essas opções antes dos demais desenhos" + "filtro dos ícones de elétrica, hidráulica…"). Seção **Marcas** no topo do painel (`MARKS`/`markPanelSection` em `59_equip_rev.js`): ✓ → ✕ ★ ♥ ?, cada uma com cor natural (`MK.color` = null) ou todas numa cor (pref `mkColor`; clicar na mesma cor volta às naturais). Entram como imagem na camada "Marcas", tamanho padrão `min(folha)/28` (18–60 pt), e continuam escolhidas para marcar várias seguidas. Equipamentos: filtro `P_.seg` por `layer` (pref `eqCat`, `EQUIP_CATS`) e símbolos novos: motor, gerador, transformador, medidor de energia (Elétrica) e evaporadora/condensadora (Climatização).
+- **3.15** (Marcelo: as marcas saíam 4–5× menores que os carimbos; quer escolher o tamanho "como nas letras"). `P_.sizeMm` (50_tools.js): − / número / +, em mm de altura, cada clique ±25% (passo 0,5 mm, 3–200 mm). Marcas: `MK.mm` (pref `mkSize`, padrão 10 mm, fixo, não depende mais da folha). Carimbos de texto: `Lib.mm` (pref `stampSize`, padrão 10 mm = os 28 pt de antes; com nome e data a altura cresce na mesma proporção de antes, 36/28).
 
 **Separar aba em outra janela**
 - A janela nova é aberta **já no clique** (`window.open(?janela=<chave>)`), senão o navegador bloqueia.
@@ -287,6 +288,7 @@ Tudo foi desenvolvido e testado em Linux (Chromium, inclusive como programa inst
 | 3.12 | Achar iguais: a cor conta (símbolo vermelho não é achado em grelha cinza, tanque ou eletroduto), principalmente nos girados a 45° |
 | 3.13 | Achar iguais: o desenho tem de estar em cima de traço da cor dele (eletroduto azul ao lado de caixa hachurada vermelha não vira tomada); pedaço do símbolo vizinho pego na seleção é ignorado |
 | 3.14 | Plantas abertas pelo Windows vão sempre em abas na janela já aberta (novo padrão); número no ícone da barra de tarefas quando chega planta com a janela atrás. Carimbos: marcas ✓ → ✕ ★ ♥ ? no topo; filtro de equipamentos por área; motor, gerador, transformador, medidor, ar-condicionado |
+| 3.15 | Carimbos: escolher o tamanho (mm, com − e +) das marcas e dos carimbos de texto; marcas no mesmo tamanho dos carimbos |
 
 ---
 

@@ -87,6 +87,14 @@ const P_ = {
     });
     return el("span", { class: "row" }, [f, opt.unit ? el("span", { class: "unit", text: opt.unit }) : null]);
   },
+  /** Tamanho na folha em mm, com − e + (cada clique muda uns 25%) e o número para digitar. */
+  sizeMm(value, opt) {
+    const step = (d) => { const v = clamp(Math.round((d > 0 ? value * 1.25 : value / 1.25) * 2) / 2, opt.min, opt.max); if (v !== value) opt.onChange(v); };
+    const minus = el("button", { class: "btn icon", title: "Menor", "aria-label": "Menor", onclick: () => step(-1) }, [el("span", { text: "−", style: { fontSize: "18px", fontWeight: "700" } })]);
+    const plus = el("button", { class: "btn icon", title: "Maior", "aria-label": "Maior", onclick: () => step(1) }, [el("span", { text: "+", style: { fontSize: "18px", fontWeight: "700" } })]);
+    const n = P_.num(value, { min: opt.min, max: opt.max, step: 0.5, unit: "mm", label: opt.label || "Tamanho", onChange: opt.onChange });
+    return el("div", { class: "row size-mm" }, [el("span", { class: "unit", text: opt.label || "Tamanho" }), minus, n, plus]);
+  },
   btn(label, iconName, onClick, cls, attrs) {
     return el("button", Object.assign({ class: "btn" + (cls ? " " + cls : ""), onclick: onClick }, attrs || {}), [iconName ? ic(iconName, 18) : null, label ? el("span", { text: label }) : null]);
   },

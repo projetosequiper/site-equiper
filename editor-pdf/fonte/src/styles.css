@@ -601,6 +601,10 @@ kbd { display: inline-block; min-width: 20px; padding: 1px 6px; border: 1px soli
 /* equipamentos */
 .lib.eqs { grid-template-columns: repeat(3, 1fr); gap: 6px; }
 .lib.mks { grid-template-columns: repeat(6, 1fr); gap: 5px; }
+.size-mm { gap: 6px; align-items: center; }
+.size-mm .field.num { width: 58px; }
+.size-mm > .unit:first-child { flex: 1; }
+.sec > .lib + .size-mm, .sec > .row + .size-mm, .sec > .swatches + .size-mm, .sec > .size-mm + .check, .sec > .size-mm + .hint { margin-top: 8px; }
 .lib-item.mk { height: 40px; padding: 6px; background: #fff; }
 .lib-item.mk img { height: 24px; width: 24px; }
 .sec > .lib + .row { margin-top: 8px; }
