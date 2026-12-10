@@ -656,6 +656,8 @@ kbd { display: inline-block; min-width: 20px; padding: 1px 6px; border: 1px soli
 .al-leg i.g { background: #00963c; } .al-leg i.r { background: #dc1e23; } .al-leg i.k { background: #222; }
 .al-f { display: flex; align-items: center; gap: 4px; font: 500 12.5px var(--ui); color: var(--text-2); }
 .al-f .field { width: 74px; padding: 4px 6px; }
+.al-f select.field { width: auto; }
+.al-step { width: 28px; height: 28px; padding: 0; justify-content: center; font: 700 17px var(--ui); }
 .al-stage { position: relative; flex: 1; overflow: hidden; }
 .al-cv { position: absolute; inset: 0; width: 100%; height: 100%; cursor: move; touch-action: none; }
 .al-hint { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); max-width: min(760px, 92%); padding: 8px 14px; border-radius: 10px; background: rgba(20,20,20,.86); color: #fff; font: 500 12.5px/1.4 var(--ui); text-align: center; pointer-events: none; }
@@ -770,7 +772,7 @@ kbd { display: inline-block; min-width: 20px; padding: 1px 6px; border: 1px soli
           <div class="tb-cell wide"><small>Programa</small><b>Editor de PDF</b></div>
           <div class="tb-cell wide"><small>Empresa</small><b>Equiper Engenharia</b></div>
           <div class="tb-cell"><small>Uso</small><b>Interno</b></div>
-          <div class="tb-cell"><small>Versão</small><b>3.15</b></div>
+          <div class="tb-cell"><small>Versão</small><b>3.16</b></div>
           <div class="tb-cell"><small>Folha</small><b>01/01</b></div>
         </div>
       </div>
@@ -3121,8 +3123,8 @@ if (typeof module !== "undefined" && module.exports) module.exports = { createEn
 })();
 </script>
 <script type="module">
-const APP_VERSION = "3.15";
-const APP_BUILD = "2026-12-10 09:50";
+const APP_VERSION = "3.16";
+const APP_BUILD = "2026-12-10 10:11";
 const MUPDF_VERSION = "1.28.1";
 // ===== 00_util.js =====
 /*
@@ -8384,6 +8386,61 @@ bus.on("doc:close", layersChip);
 
 const Cmp = { oldId: null, newId: null, all: false, align: prefs.get("cmpAlign", true) };
 
+/**
+ * Escala de cada versão (1:50, 1:100…). Lida da folha quando está escrita ("ESC.: 1/50"); a pessoa pode escolher outra.
+ * Se as duas forem diferentes, a antiga é aumentada ou diminuída para ficar no tamanho da nova antes de comparar.
+ */
+Cmp.read = new Map();                  // "aba:folha" → escala lida (null = não achou), ou uma Promise enquanto lê
+Cmp.pick = { new: 0, old: 0 };         // escala escolhida à mão (0 = a lida da folha)
+function cmpReadScale(tabId, page) {
+  const key = tabId + ":" + page;
+  if (Cmp.read.has(key)) { const v = Cmp.read.get(key); return v instanceof Promise ? undefined : v; }
+  if (typeof ScaleSeen !== "undefined" && ScaleSeen.has(key)) { Cmp.read.set(key, ScaleSeen.get(key)); return ScaleSeen.get(key); }
+  const p = Engine.callOn(tabId, "words", page).then((r) => areaScaleRead(r)).catch(() => null)
+    .then((v) => { Cmp.read.set(key, v); if (Tool === Tools.compare) renderPanel(); return v; });
+  Cmp.read.set(key, p);
+  return undefined;
+}
+/** Escala usada para a versão ("new" ou "old"): a escolhida, senão a lida; 0 se não se sabe. */
+function cmpScale(which) {
+  if (Cmp.pick[which]) return Cmp.pick[which];
+  const id = which === "new" ? Cmp.newId : Cmp.oldId, pg = which === "new" ? Cmp.newPage || 0 : Cmp.oldPage || 0;
+  return id == null ? 0 : cmpReadScale(id, pg) || 0;
+}
+/** Quanto a antiga tem de ser multiplicada para ficar do tamanho da nova (1 se não se sabe ou se é igual). */
+function cmpScaleRatio() {
+  const n = cmpScale("new"), o = cmpScale("old");
+  return n && o ? o / n : 1;
+}
+/** Centro do que está desenhado na folha (imagem de "escuro"), em pontos do PDF; sem nada, o centro da folha. */
+function cmpInkCenter(img, k) {
+  let x0 = Infinity, y0 = Infinity, x1 = -1, y1 = -1;
+  for (let y = 0; y < img.h; y += 2) { const r = y * img.w; for (let x = 0; x < img.w; x += 2) if (img.d[r + x] > 60) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } }
+  return x1 < 0 ? [img.w / 2 / k, img.h / 2 / k] : [(x0 + x1) / 2 / k, (y0 + y1) / 2 / k];
+}
+/**
+ * Alinhamento só pela escala: a antiga aumentada/diminuída com o centro do desenho dela sobre o centro do desenho da nova
+ * (aumentar em volta do centro da folha jogava parte do desenho para fora). `cN`, `cO`: centros, em pontos.
+ */
+function cmpScaleT(pgN, pgO, cN, cO) {
+  const f = cmpScaleRatio(), s = 1 / f;                       // ponto na antiga = s · ponto na nova + b
+  cN = cN || [pgN.w / 2, pgN.h / 2]; cO = cO || [pgO.w / 2, pgO.h / 2];
+  return { A: [s, 0, 0, s], b: [cO[0] - s * cN[0], cO[1] - s * cN[1]] };
+}
+/** Campo de escala de uma versão, para o painel e para a tela de alinhar. */
+function cmpScaleSel(which, onChange) {
+  const id = which === "new" ? Cmp.newId : Cmp.oldId, pg = which === "new" ? Cmp.newPage || 0 : Cmp.oldPage || 0;
+  const rd = id == null ? null : cmpReadScale(id, pg);
+  const s = el("select", { class: "field", "aria-label": "Escala da " + (which === "new" ? "nova" : "antiga") }, [
+    el("option", { value: "0", text: rd ? "1:" + rd + " (lida da folha)" : rd === undefined ? "Lendo a escala…" : "Não sei (não muda o tamanho)" }),
+    ...SCALES.map((d) => el("option", { value: String(d), text: "1:" + d })),
+  ]);
+  s.value = String(Cmp.pick[which] || 0);
+  if (!s.value) s.value = "0";
+  s.addEventListener("change", () => { Cmp.pick[which] = +s.value; onChange(); });
+  return s;
+}
+
 function cmpTabs() {
   return Tabs.list.map((t) => ({ id: t.id, name: t.id === Tabs.active ? Doc.name : t.state.name, pages: t.id === Tabs.active ? Doc.pages : t.state.pages }));
 }
@@ -8430,6 +8487,26 @@ function cmpAlign(nw, od) {
   if (bs2 <= base2 * 1.03) return [0, 0];                       // não melhora de verdade: fica como está
   return [best2[0] * f2, best2[1] * f2];
 }
+/**
+ * Encaixe procurando na folha inteira (para quando a antiga mudou de tamanho e o desenho pode ter ido para qualquer lugar).
+ * Primeiro numa imagem pequena (~110 px), depois refina em imagens maiores em volta do melhor.
+ */
+function cmpAlignWide(nw, od) {
+  const big = Math.max(nw.w, nw.h);
+  const levels = [Math.max(1, Math.round(big / 110)), Math.max(1, Math.round(big / 400)), Math.max(1, Math.round(big / 1200))];
+  let best = [0, 0], prevF = 0;
+  for (const f of levels) {
+    const a = cmpShrink(nw, f), b = cmpShrink(od, f);
+    let c, r;
+    if (!prevF) { c = [0, 0]; r = Math.round(Math.max(a.w, a.h) * 0.5); }
+    else { c = [Math.round(best[0] / f), Math.round(best[1] / f)]; r = Math.ceil(prevF / f) + 1; }
+    let bs = -1, bb = c;
+    for (let dy = c[1] - r; dy <= c[1] + r; dy++) for (let dx = c[0] - r; dx <= c[0] + r; dx++) { const s = cmpScore(a, b, dx, dy); if (s > bs) { bs = s; bb = [dx, dy]; } }
+    best = [bb[0] * f, bb[1] * f]; prevF = f;
+  }
+  return best;
+}
+
 /** Engrossa 1 pixel (máximo 3×3), para não acusar diferença por meio pixel de deslocamento. */
 function cmpDilate(img) {
   const { w, h, d } = img, t = new Uint8Array(w * h), o = new Uint8Array(w * h);
@@ -8446,8 +8523,20 @@ async function cmpPage(newTab, newPage, oldTab, oldPage, pageW, pageH, oldPg) {
   let od = await cmpDark(oldTab, oldPage, k, oldPg), dx = 0, dy = 0;
   const T = cmpManual();
   if (T) od = cmpWarp(od, T, k, nw.w, nw.h);                     // alinhamento feito à mão
-  else if (Cmp.align) [dx, dy] = cmpAlign(nw, od);
-  const nwD = cmpDilate(nw), odD = cmpDilate(od);
+  else {
+    // escalas diferentes (1:50 × 1:100): a antiga vai para o tamanho da nova, centrada; depois o encaixe fino
+    if (Math.abs(cmpScaleRatio() - 1) > 0.001) {
+      // muda o tamanho, procura o encaixe na folha toda e refaz a mudança já na posição final (assim nada fica cortado na borda)
+      const t0 = cmpScaleT({ w: pageW, h: pageH }, oldPg, cmpInkCenter(nw, k), cmpInkCenter(od, k));
+      const [sx, sy] = cmpAlignWide(nw, cmpWarp(od, t0, k, nw.w, nw.h)), ux = sx / k, uy = sy / k;
+      od = cmpWarp(od, { A: t0.A, b: [t0.b[0] + t0.A[0] * ux + t0.A[2] * uy, t0.b[1] + t0.A[1] * ux + t0.A[3] * uy] }, k, nw.w, nw.h);
+      if (Cmp.align) [dx, dy] = cmpAlign(nw, od);                // ajuste fino
+    } else if (Cmp.align) [dx, dy] = cmpAlign(nw, od);
+  }
+  let nwD = cmpDilate(nw), odD = cmpDilate(od);
+  // a antiga aumentada fica com a linha mais grossa (e a diminuída, mais fina): dá mais folga para não pintar a borda da linha
+  const rs = T ? 1 : cmpScaleRatio(), extra = Math.min(4, Math.round(Math.max(rs, 1 / rs)) - 1);
+  for (let n = 0; n < extra; n++) { if (rs > 1) nwD = cmpDilate(nwD); else odD = cmpDilate(odD); }
   const W = nw.w, H = nw.h, TH = 70;
   const cv = document.createElement("canvas");
   cv.width = W; cv.height = H;
@@ -8570,7 +8659,8 @@ async function cmpRun() {
   const ok = await openPdfBytes(bytes, name, null);
   if (!ok) return;
   logAction(`Comparação: ${nw.name} × ${od.name}`);
-  toast(!added && !removed ? "Não achei diferença entre as duas versões." : `Comparação pronta: em vermelho o que saiu, em verde o que entrou.${shifted ? " As folhas estavam deslocadas e foram alinhadas." : ""}`, { ms: 7000 });
+  const rs = cmpManual() ? 1 : cmpScaleRatio();
+  toast(!added && !removed ? "Não achei diferença entre as duas versões." : `Comparação pronta: em vermelho o que saiu, em verde o que entrou.${Math.abs(rs - 1) > 0.001 ? ` A antiga (1:${cmpScale("old")}) foi ${rs > 1 ? "aumentada" : "diminuída"} para a escala da nova (1:${cmpScale("new")}).` : ""}${shifted ? " As folhas estavam deslocadas e foram alinhadas." : ""}`, { ms: 8000 });
 }
 
 Tools.compare = {
@@ -8580,13 +8670,15 @@ Tools.compare = {
     if (!tabs.some((t) => t.id === Cmp.newId)) Cmp.newId = Tabs.active;
     if (!tabs.some((t) => t.id === Cmp.oldId) || Cmp.oldId === Cmp.newId) { const o = tabs.find((t) => t.id !== Cmp.newId); Cmp.oldId = o ? o.id : null; }
     Cmp.newPage = View.page; Cmp.oldPage = View.page;
+    Cmp.pick = { new: 0, old: 0 };
+    renderPanel();                       // setTool desenha o painel antes de chamar enter: redesenha com as versões escolhidas
   },
   panel() {
     const tabs = cmpTabs();
     const sel = (val, on) => {
       const s = el("select", { class: "field" }, tabs.map((t) => el("option", { value: String(t.id), text: t.name })));
       s.value = String(val);
-      s.addEventListener("change", () => { on(+s.value); renderPanel(); });
+      s.addEventListener("change", () => { on(+s.value); Cmp.pick = { new: 0, old: 0 }; renderPanel(); });
       return s;
     };
     const nw = tabs.find((t) => t.id === Cmp.newId), od = tabs.find((t) => t.id === Cmp.oldId);
@@ -8595,15 +8687,18 @@ Tools.compare = {
       P_.sec(null, [P_.hint("Sobrepõe duas versões da mesma planta e gera um PDF novo, numa aba: <b style='color:#d71a1f'>vermelho</b> é o que saiu, <b style='color:#008c3c'>verde</b> é o que entrou e cinza é o que ficou igual.")]),
       few ? P_.sec(null, [el("p", { class: "hint warn", text: "Abra também a outra versão do arquivo (as duas ficam em abas)." }), P_.btn("Abrir a outra versão…", "open", pickAndOpen, "primary full")]) : null,
       !few ? P_.sec("Versão nova", [sel(Cmp.newId, (v) => { Cmp.newId = v; }),
-        !Cmp.all && nw ? P_.num((Cmp.newPage || 0) + 1, { min: 1, max: nw.pages.length, label: "Folha da nova", unit: `folha (de ${nw.pages.length})`, onChange: (v) => { Cmp.newPage = v - 1; } }) : null]) : null,
+        !Cmp.all && nw ? P_.num((Cmp.newPage || 0) + 1, { min: 1, max: nw.pages.length, label: "Folha da nova", unit: `folha (de ${nw.pages.length})`, onChange: (v) => { Cmp.newPage = v - 1; Cmp.pick.new = 0; renderPanel(); } }) : null,
+        el("div", { class: "row" }, [el("span", { class: "unit", text: "Escala" }), cmpScaleSel("new", renderPanel)])]) : null,
       !few ? P_.sec("Versão antiga", [sel(Cmp.oldId, (v) => { Cmp.oldId = v; }),
-        !Cmp.all && od ? P_.num((Cmp.oldPage || 0) + 1, { min: 1, max: od.pages.length, label: "Folha da antiga", unit: `folha (de ${od.pages.length})`, onChange: (v) => { Cmp.oldPage = v - 1; } }) : null]) : null,
+        !Cmp.all && od ? P_.num((Cmp.oldPage || 0) + 1, { min: 1, max: od.pages.length, label: "Folha da antiga", unit: `folha (de ${od.pages.length})`, onChange: (v) => { Cmp.oldPage = v - 1; Cmp.pick.old = 0; renderPanel(); } }) : null,
+        el("div", { class: "row" }, [el("span", { class: "unit", text: "Escala" }), cmpScaleSel("old", renderPanel)])]) : null,
+      !few && Math.abs(cmpScaleRatio() - 1) > 0.001 ? P_.sec(null, [el("p", { class: "hint", html: `Escalas diferentes: a antiga (1:${cmpScale("old")}) vai ser <b>${cmpScaleRatio() > 1 ? "aumentada" : "diminuída"} ${fmt2(cmpScaleRatio())}×</b> para ficar do tamanho da nova (1:${cmpScale("new")}).` })]) : null,
       !few ? P_.sec(null, [
         P_.check("Comparar todas as folhas (1 com 1, 2 com 2…)", Cmp.all, (v) => { Cmp.all = v; renderPanel(); }),
         P_.check("Alinhar sozinho se uma versão vier deslocada", Cmp.align, (v) => { Cmp.align = v; prefs.set("cmpAlign", v); }),
         P_.btn("Comparar", "compare", cmpRun, "primary full", { disabled: Cmp.oldId == null || Cmp.oldId === Cmp.newId }),
         P_.btn("Alinhar à mão e comparar…", "compare", cmpAligner, "full", { disabled: Cmp.oldId == null || Cmp.oldId === Cmp.newId, title: "Mova a versão antiga sobre a nova até achar um ponto em comum" }),
-        cmpManual() ? el("p", { class: "hint", html: `Usando o alinhamento feito à mão (escala ${fmt2(tScale(cmpManual()) * 100)}%, giro ${fmt2(tAngle(cmpManual()))}°). <a href="#" data-cmp-clear>Voltar ao automático</a>` }) : null,
+        cmpManual() ? el("p", { class: "hint", html: `Usando o alinhamento feito à mão (tamanho da antiga ${fmt2(100 / tScale(cmpManual()))}%, giro ${fmt2(tAngle(cmpManual()))}°). <a href="#" data-cmp-clear>Voltar ao automático</a>` }) : null,
         P_.hint("Funciona melhor com PDFs exportados do mesmo projeto (mesmo tamanho de folha). Marcações feitas no editor não entram na comparação."),
       ]) : null,
     ];
@@ -8668,11 +8763,21 @@ async function cmpAligner() {
   busyDone();
   const imgN = cmpTint(dn, [0, 150, 60]), imgO = cmpTint(dO, [220, 30, 35]);
   const key = cmpKey(nw.id, nP, od.id, oP);
-  let T = Cmp.T.get(key) ? JSON.parse(JSON.stringify(Cmp.T.get(key))) : T_ID();
+  /** Sem alinhamento guardado: a diferença de escala e, se as escalas forem diferentes, o melhor encaixe na folha toda. */
+  const startT = () => {
+    const t = cmpScaleT(pgN, pgO, cmpInkCenter(dn, kp), cmpInkCenter(dO, kp));
+    if (Math.abs(cmpScaleRatio() - 1) <= 0.001) return t;
+    const [dx, dy] = cmpAlignWide(dn, cmpWarp(dO, t, kp, dn.w, dn.h)), ux = dx / kp, uy = dy / kp;
+    return { A: t.A, b: [t.b[0] + t.A[0] * ux + t.A[2] * uy, t.b[1] + t.A[1] * ux + t.A[3] * uy] };
+  };
+  let T = Cmp.T.get(key) ? JSON.parse(JSON.stringify(Cmp.T.get(key))) : startT();
 
   // ---- tela
   const cv = el("canvas", { class: "al-cv" });
-  const scaleIn = el("input", { class: "field", type: "number", step: "0.1", min: "10", max: "1000", "aria-label": "Escala da antiga (%)" });
+  // escala de cada versão: mudar uma refaz o tamanho da antiga, mantendo o ponto no meio da tela no lugar
+  const onScl = () => { T = startT(); sync(); renderPanel(); };
+  const sclN = cmpScaleSel("new", () => onScl()), sclO = cmpScaleSel("old", () => onScl());
+  const scaleIn = el("input", { class: "field", type: "number", step: "0.1", min: "10", max: "1000", "aria-label": "Tamanho da antiga (%)" });
   const rotIn = el("input", { class: "field", type: "number", step: "0.1", min: "-180", max: "180", "aria-label": "Giro da antiga (graus)" });
   const info = el("span", { class: "al-info" });
   const ptsBtn = el("button", { class: "btn" }, [ic("target", 15), el("span", { text: "Marcar pontos" })]);
@@ -8682,11 +8787,15 @@ async function cmpAligner() {
       el("b", { text: "Alinhar as versões" }),
       el("span", { class: "al-leg" }, [el("i", { class: "g" }), "nova: " + nw.name + " (folha " + (nP + 1) + ")", el("i", { class: "r" }), "antiga: " + od.name + " (folha " + (oP + 1) + ")", el("i", { class: "k" }), "igual"]),
       el("span", { class: "grow" }),
-      el("label", { class: "al-f" }, ["Escala", scaleIn, "%"]),
+      el("label", { class: "al-f", title: "Escala do desenho de cada versão. Escolher aqui acerta o tamanho da antiga." }, ["Nova", sclN, "Antiga", sclO]),
+      el("span", { class: "al-f", title: "Tamanho da antiga. Teclas + e − (Shift: passo maior); Alt + roda do mouse." }, ["Tamanho",
+        el("button", { class: "btn al-step", title: "Diminuir a antiga (tecla −)", onclick: () => grow(-1, false) }, [el("span", { text: "−" })]),
+        scaleIn, "%",
+        el("button", { class: "btn al-step", title: "Aumentar a antiga (tecla +)", onclick: () => grow(1, false) }, [el("span", { text: "+" })])]),
       el("label", { class: "al-f" }, ["Giro", rotIn, "°"]),
       ptsBtn,
       el("button", { class: "btn", onclick: () => auto() }, [ic("compare", 15), el("span", { text: "Automático" })]),
-      el("button", { class: "btn", onclick: () => { T = T_ID(); sync(); } }, [el("span", { text: "Zerar" })]),
+      el("button", { class: "btn", onclick: () => { T = startT(); sync(); } }, [el("span", { text: "Zerar" })]),
       el("button", { class: "btn", onclick: () => close(false) }, [el("span", { text: "Cancelar" })]),
       el("button", { class: "btn primary", onclick: () => close(true) }, [ic("check", 15), el("span", { text: "Comparar assim" })]),
     ]),
@@ -8728,7 +8837,7 @@ async function cmpAligner() {
     if (pts) pts.forEach((pr, n) => { if (pr[0]) mark(pr[0], "#008c3c", n + 1); if (pr[1]) mark(pr[1].shown, "#d71a1f", n + 1); });
   };
   const sync = () => {
-    scaleIn.value = (tScale(T) * 100).toFixed(1);
+    scaleIn.value = (100 / tScale(T)).toFixed(1);             // tamanho da antiga na tela: 200% = aumentada 2×
     const ang = tAngle(T);
     rotIn.value = (Math.abs(ang) < 0.005 ? 0 : ang).toFixed(2);
     const mm = (v) => (v * 25.4 / 72).toFixed(1).replace(".", ",");
@@ -8736,20 +8845,26 @@ async function cmpAligner() {
     draw();
   };
   const hintSet = () => {
-    if (!pts) { hint.innerHTML = "Arraste a planta <b>vermelha</b> até as linhas baterem (setas: 1 pixel; <kbd>Shift</kbd>+setas: 10). Roda do mouse: zoom; botão do meio ou <kbd>Espaço</kbd>+arrastar: andar. Onde ficou igual, as linhas ficam escuras."; return; }
+    if (!pts) { hint.innerHTML = "Arraste a planta <b>vermelha</b> até as linhas baterem (setas: 1 pixel; <kbd>Shift</kbd>+setas: 10). <b>Tamanho</b>: botões − e +, teclas <kbd>+</kbd> e <kbd>−</kbd> ou <kbd>Alt</kbd>+roda (no ponto do mouse). Roda do mouse: zoom; botão do meio ou <kbd>Espaço</kbd>+arrastar: andar. Onde ficou igual, as linhas ficam escuras."; return; }
     const n = pts.length, last = pts[n - 1];
     hint.innerHTML = !last || last[1] ? `Ponto ${n + (last && last[1] ? 1 : 0)}: clique num canto ou cruzamento da planta <b style="color:#008c3c">verde</b>.` : `Agora clique no <b>mesmo</b> ponto na planta <b style="color:#d71a1f">vermelha</b>.`;
     if (n === 2 && pts[1][1]) hint.innerHTML = "Pronto: 2 pares de pontos acertaram posição, escala e giro. Ajuste fino arrastando, ou clique em <b>Comparar assim</b>.";
   };
   const viewCenterNew = () => { const r = stage.getBoundingClientRect(); return [((r.width / 2 - V.x) / V.z) / kp, ((r.height / 2 - V.y) / V.z) / kp]; };
   const setSR = () => {
-    const s = parseFloat(String(scaleIn.value).replace(",", ".")) / 100, d = parseFloat(String(rotIn.value).replace(",", "."));
-    if (!(s > 0.05) || !isFinite(d)) return;
+    const s = 100 / parseFloat(String(scaleIn.value).replace(",", ".")), d = parseFloat(String(rotIn.value).replace(",", "."));
+    if (!(s > 0.05) || !(s < 20) || !isFinite(d)) return;
     const c = viewCenterNew();
     T = tFrom(s, d, c, tApply(T, c));
     sync();
   };
   scaleIn.addEventListener("change", setSR); rotIn.addEventListener("change", setSR);
+  /** Aumenta ou diminui a antiga em volta de um ponto (o meio da tela, ou o mouse). Passo 0,5% (Shift: 5%). */
+  const grow = (d, big, at) => {
+    const f = Math.pow(big ? 1.05 : 1.005, d), c = at || viewCenterNew();
+    T = tFrom(tScale(T) / f, tAngle(T), c, tApply(T, c));   // antiga maior na tela = menos pontos da antiga por ponto da nova
+    sync();
+  };
   const auto = () => {
     busy("Procurando o encaixe…", null);
     setTimeout(() => {
@@ -8764,6 +8879,7 @@ async function cmpAligner() {
   let space = false;
   cv.addEventListener("wheel", (e) => {
     e.preventDefault();
+    if (e.altKey) { grow(e.deltaY < 0 ? 1 : -1, e.shiftKey, toNew(e)); return; }
     const r = stage.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top;
     const f = Math.exp(-e.deltaY * 0.0015), z = clamp(V.z * f, 0.05, 40);
     V.x = mx - (mx - V.x) * z / V.z; V.y = my - (my - V.y) * z / V.z; V.z = z;
@@ -8812,6 +8928,7 @@ async function cmpAligner() {
     if (e.type !== "keydown") return;
     if (e.key === "Escape") { e.preventDefault(); if (pts) { pts = null; ptsBtn.classList.remove("primary"); hintSet(); draw(); } else close(false); return; }
     const st = (e.shiftKey ? 10 : 1) / V.z / kp, mv = { ArrowLeft: [-st, 0], ArrowRight: [st, 0], ArrowUp: [0, -st], ArrowDown: [0, st] }[e.key];
+    if (e.key === "+" || e.key === "=" || e.key === "-" || e.key === "_") { e.preventDefault(); grow(e.key === "+" || e.key === "=" ? 1 : -1, e.shiftKey); return; }
     if (mv) { e.preventDefault(); T = { A: T.A, b: [T.b[0] - (T.A[0] * mv[0] + T.A[2] * mv[1]), T.b[1] - (T.A[1] * mv[0] + T.A[3] * mv[1])] }; sync(); }
   };
   window.addEventListener("keydown", onKey, true); window.addEventListener("keyup", onKey, true);
@@ -10177,6 +10294,7 @@ const HELP = {
       li("Na <b>Nuvem</b>, marque “Numerar a nuvem” para pôr o triângulo com o número da revisão; depois, <b>Inserir tabela de revisões</b> monta a tabela com data e descrição."),
       li("<b>Camadas</b> (na barra de baixo): cada marcação fica numa camada (Geral, Hidráulica, Elétrica…). Esconda uma camada para ver só o que interessa. Ao salvar com camadas escondidas, o editor pergunta se elas ficam de fora, o que é bom para mandar ao cliente só uma parte. O botão direito numa marcação troca a camada."),
       li("<b>Comparar</b>: abra as duas versões da planta (em abas) e o editor gera um PDF novo, em vermelho o que saiu, em verde o que entrou e em cinza o que ficou igual. Se uma versão veio deslocada, ele alinha sozinho. Quando o automático não acerta (folha exportada em outra escala, carimbo diferente, desenho girado), use <b>Alinhar à mão e comparar</b>: a nova aparece em verde e a antiga em vermelho, uma sobre a outra; arraste a vermelha (ou use as setas, com <kbd>Shift</kbd> para passos maiores) até as linhas baterem e ficarem escuras. Com <b>Marcar pontos</b>, clique num canto na verde e no mesmo canto na vermelha, duas vezes, e o editor acerta posição, escala e giro sozinho. Roda do mouse dá zoom; botão do meio ou <kbd>Espaço</kbd> + arrastar anda pela folha."),
+      li("No <b>Comparar</b>, cada versão tem o campo <b>Escala</b>: ele já vem com a escala escrita na folha (“ESC.: 1/50”), e dá para escolher outra. Com escalas diferentes (1:50 e 1:100), a antiga é aumentada ou diminuída para o tamanho da nova e encaixada sozinha. Em <b>Alinhar à mão</b>, além de arrastar, dá para mudar o <b>Tamanho</b> da antiga: botões − e +, teclas <kbd>+</kbd> e <kbd>−</kbd> (<kbd>Shift</kbd>: passo maior) ou <kbd>Alt</kbd>+roda do mouse, no ponto do mouse."),
       li("<b>Lupa</b> (tecla <kbd>Z</kbd> ou o botão ao lado do zoom): mostra a folha 4× maior em volta do mouse, para conferir uma cota sem mudar o zoom."),
     ]),
     el("h3", { text: "Linhas em branco e folhas" }),

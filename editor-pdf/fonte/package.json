@@ -1,6 +1,6 @@
 {
   "name": "editor-pdf-equiper",
-  "version": "3.15.0",
+  "version": "3.16.0",
   "private": true,
   "description": "Editor de PDF - programa para uso interno da Equiper Engenharia",
   "type": "commonjs",

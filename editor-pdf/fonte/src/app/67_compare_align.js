@@ -49,11 +49,21 @@ async function cmpAligner() {
   busyDone();
   const imgN = cmpTint(dn, [0, 150, 60]), imgO = cmpTint(dO, [220, 30, 35]);
   const key = cmpKey(nw.id, nP, od.id, oP);
-  let T = Cmp.T.get(key) ? JSON.parse(JSON.stringify(Cmp.T.get(key))) : T_ID();
+  /** Sem alinhamento guardado: a diferença de escala e, se as escalas forem diferentes, o melhor encaixe na folha toda. */
+  const startT = () => {
+    const t = cmpScaleT(pgN, pgO, cmpInkCenter(dn, kp), cmpInkCenter(dO, kp));
+    if (Math.abs(cmpScaleRatio() - 1) <= 0.001) return t;
+    const [dx, dy] = cmpAlignWide(dn, cmpWarp(dO, t, kp, dn.w, dn.h)), ux = dx / kp, uy = dy / kp;
+    return { A: t.A, b: [t.b[0] + t.A[0] * ux + t.A[2] * uy, t.b[1] + t.A[1] * ux + t.A[3] * uy] };
+  };
+  let T = Cmp.T.get(key) ? JSON.parse(JSON.stringify(Cmp.T.get(key))) : startT();
 
   // ---- tela
   const cv = el("canvas", { class: "al-cv" });
-  const scaleIn = el("input", { class: "field", type: "number", step: "0.1", min: "10", max: "1000", "aria-label": "Escala da antiga (%)" });
+  // escala de cada versão: mudar uma refaz o tamanho da antiga, mantendo o ponto no meio da tela no lugar
+  const onScl = () => { T = startT(); sync(); renderPanel(); };
+  const sclN = cmpScaleSel("new", () => onScl()), sclO = cmpScaleSel("old", () => onScl());
+  const scaleIn = el("input", { class: "field", type: "number", step: "0.1", min: "10", max: "1000", "aria-label": "Tamanho da antiga (%)" });
   const rotIn = el("input", { class: "field", type: "number", step: "0.1", min: "-180", max: "180", "aria-label": "Giro da antiga (graus)" });
   const info = el("span", { class: "al-info" });
   const ptsBtn = el("button", { class: "btn" }, [ic("target", 15), el("span", { text: "Marcar pontos" })]);
@@ -63,11 +73,15 @@ async function cmpAligner() {
       el("b", { text: "Alinhar as versões" }),
       el("span", { class: "al-leg" }, [el("i", { class: "g" }), "nova: " + nw.name + " (folha " + (nP + 1) + ")", el("i", { class: "r" }), "antiga: " + od.name + " (folha " + (oP + 1) + ")", el("i", { class: "k" }), "igual"]),
       el("span", { class: "grow" }),
-      el("label", { class: "al-f" }, ["Escala", scaleIn, "%"]),
+      el("label", { class: "al-f", title: "Escala do desenho de cada versão. Escolher aqui acerta o tamanho da antiga." }, ["Nova", sclN, "Antiga", sclO]),
+      el("span", { class: "al-f", title: "Tamanho da antiga. Teclas + e − (Shift: passo maior); Alt + roda do mouse." }, ["Tamanho",
+        el("button", { class: "btn al-step", title: "Diminuir a antiga (tecla −)", onclick: () => grow(-1, false) }, [el("span", { text: "−" })]),
+        scaleIn, "%",
+        el("button", { class: "btn al-step", title: "Aumentar a antiga (tecla +)", onclick: () => grow(1, false) }, [el("span", { text: "+" })])]),
       el("label", { class: "al-f" }, ["Giro", rotIn, "°"]),
       ptsBtn,
       el("button", { class: "btn", onclick: () => auto() }, [ic("compare", 15), el("span", { text: "Automático" })]),
-      el("button", { class: "btn", onclick: () => { T = T_ID(); sync(); } }, [el("span", { text: "Zerar" })]),
+      el("button", { class: "btn", onclick: () => { T = startT(); sync(); } }, [el("span", { text: "Zerar" })]),
       el("button", { class: "btn", onclick: () => close(false) }, [el("span", { text: "Cancelar" })]),
       el("button", { class: "btn primary", onclick: () => close(true) }, [ic("check", 15), el("span", { text: "Comparar assim" })]),
     ]),
@@ -109,7 +123,7 @@ async function cmpAligner() {
     if (pts) pts.forEach((pr, n) => { if (pr[0]) mark(pr[0], "#008c3c", n + 1); if (pr[1]) mark(pr[1].shown, "#d71a1f", n + 1); });
   };
   const sync = () => {
-    scaleIn.value = (tScale(T) * 100).toFixed(1);
+    scaleIn.value = (100 / tScale(T)).toFixed(1);             // tamanho da antiga na tela: 200% = aumentada 2×
     const ang = tAngle(T);
     rotIn.value = (Math.abs(ang) < 0.005 ? 0 : ang).toFixed(2);
     const mm = (v) => (v * 25.4 / 72).toFixed(1).replace(".", ",");
@@ -117,20 +131,26 @@ async function cmpAligner() {
     draw();
   };
   const hintSet = () => {
-    if (!pts) { hint.innerHTML = "Arraste a planta <b>vermelha</b> até as linhas baterem (setas: 1 pixel; <kbd>Shift</kbd>+setas: 10). Roda do mouse: zoom; botão do meio ou <kbd>Espaço</kbd>+arrastar: andar. Onde ficou igual, as linhas ficam escuras."; return; }
+    if (!pts) { hint.innerHTML = "Arraste a planta <b>vermelha</b> até as linhas baterem (setas: 1 pixel; <kbd>Shift</kbd>+setas: 10). <b>Tamanho</b>: botões − e +, teclas <kbd>+</kbd> e <kbd>−</kbd> ou <kbd>Alt</kbd>+roda (no ponto do mouse). Roda do mouse: zoom; botão do meio ou <kbd>Espaço</kbd>+arrastar: andar. Onde ficou igual, as linhas ficam escuras."; return; }
     const n = pts.length, last = pts[n - 1];
     hint.innerHTML = !last || last[1] ? `Ponto ${n + (last && last[1] ? 1 : 0)}: clique num canto ou cruzamento da planta <b style="color:#008c3c">verde</b>.` : `Agora clique no <b>mesmo</b> ponto na planta <b style="color:#d71a1f">vermelha</b>.`;
     if (n === 2 && pts[1][1]) hint.innerHTML = "Pronto: 2 pares de pontos acertaram posição, escala e giro. Ajuste fino arrastando, ou clique em <b>Comparar assim</b>.";
   };
   const viewCenterNew = () => { const r = stage.getBoundingClientRect(); return [((r.width / 2 - V.x) / V.z) / kp, ((r.height / 2 - V.y) / V.z) / kp]; };
   const setSR = () => {
-    const s = parseFloat(String(scaleIn.value).replace(",", ".")) / 100, d = parseFloat(String(rotIn.value).replace(",", "."));
-    if (!(s > 0.05) || !isFinite(d)) return;
+    const s = 100 / parseFloat(String(scaleIn.value).replace(",", ".")), d = parseFloat(String(rotIn.value).replace(",", "."));
+    if (!(s > 0.05) || !(s < 20) || !isFinite(d)) return;
     const c = viewCenterNew();
     T = tFrom(s, d, c, tApply(T, c));
     sync();
   };
   scaleIn.addEventListener("change", setSR); rotIn.addEventListener("change", setSR);
+  /** Aumenta ou diminui a antiga em volta de um ponto (o meio da tela, ou o mouse). Passo 0,5% (Shift: 5%). */
+  const grow = (d, big, at) => {
+    const f = Math.pow(big ? 1.05 : 1.005, d), c = at || viewCenterNew();
+    T = tFrom(tScale(T) / f, tAngle(T), c, tApply(T, c));   // antiga maior na tela = menos pontos da antiga por ponto da nova
+    sync();
+  };
   const auto = () => {
     busy("Procurando o encaixe…", null);
     setTimeout(() => {
@@ -145,6 +165,7 @@ async function cmpAligner() {
   let space = false;
   cv.addEventListener("wheel", (e) => {
     e.preventDefault();
+    if (e.altKey) { grow(e.deltaY < 0 ? 1 : -1, e.shiftKey, toNew(e)); return; }
     const r = stage.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top;
     const f = Math.exp(-e.deltaY * 0.0015), z = clamp(V.z * f, 0.05, 40);
     V.x = mx - (mx - V.x) * z / V.z; V.y = my - (my - V.y) * z / V.z; V.z = z;
@@ -193,6 +214,7 @@ async function cmpAligner() {
     if (e.type !== "keydown") return;
     if (e.key === "Escape") { e.preventDefault(); if (pts) { pts = null; ptsBtn.classList.remove("primary"); hintSet(); draw(); } else close(false); return; }
     const st = (e.shiftKey ? 10 : 1) / V.z / kp, mv = { ArrowLeft: [-st, 0], ArrowRight: [st, 0], ArrowUp: [0, -st], ArrowDown: [0, st] }[e.key];
+    if (e.key === "+" || e.key === "=" || e.key === "-" || e.key === "_") { e.preventDefault(); grow(e.key === "+" || e.key === "=" ? 1 : -1, e.shiftKey); return; }
     if (mv) { e.preventDefault(); T = { A: T.A, b: [T.b[0] - (T.A[0] * mv[0] + T.A[2] * mv[1]), T.b[1] - (T.A[1] * mv[0] + T.A[3] * mv[1])] }; sync(); }
   };
   window.addEventListener("keydown", onKey, true); window.addEventListener("keyup", onKey, true);
