@@ -18,7 +18,52 @@ const Lib = {
   sub: prefs.get("stampSub", true), who: prefs.get("stampName", ""),
   clearWhite: prefs.get("clearWhite", true), mm: prefs.get("stampSize", 10),   // altura do carimbo de texto (sem nome e data), em mm
   draft: { text: "", color: [0.84, 0.1, 0.12] },
+  counts: null,          // Map key → { key, kind, label, n, pages } do que já foi colocado neste PDF
 };
+
+/** Conta os carimbos, marcas e equipamentos já colocados no PDF aberto (para os números nos quadradinhos). */
+async function libCount() {
+  if (!Doc.open) { Lib.counts = null; return; }
+  const ep = Doc.changeId;
+  let list;
+  try { list = await Engine.call("countPlaced"); } catch (e) { return; }
+  if (ep !== Doc.changeId) return;
+  Lib.counts = new Map(list.map((g) => [g.key, g]));
+  if (Tool === Tools.library) renderPanel();
+}
+let libCountTimer = 0;
+function libCountSoon() {
+  if (Tool !== Tools.library) { Lib.counts = null; return; }
+  clearTimeout(libCountTimer);
+  libCountTimer = setTimeout(libCount, 150);
+}
+bus.on("doc:pages", libCountSoon);
+bus.on("doc:struct", libCountSoon);
+bus.on("doc:open", libCountSoon);
+/** Número no canto do quadradinho: quantos já estão no PDF. */
+function libBadge(key) {
+  const g = Lib.counts && Lib.counts.get(key);
+  if (!g) return null;
+  return el("span", { class: "lib-n", title: `${g.n} neste PDF (${g.pages.length === 1 ? "folha " : "folhas "}${g.pages.join(", ")})`, text: String(g.n) });
+}
+/** Lista "Já colocados neste PDF", parecida com a de Contar. */
+function libCountSection() {
+  if (!Lib.counts || !Lib.counts.size) return null;
+  const order = { mark: 0, equip: 1, stamp: 2 };
+  const list = [...Lib.counts.values()].sort((a, b) => order[a.kind] - order[b.kind] || a.label.localeCompare(b.label));
+  const name = (g) => g.kind === "equip" ? equipOf(g.label).name : g.label;
+  const multi = Doc.count > 1;
+  const rows = list.map((g) => el("div", { class: "lib-count-row" }, [
+    el("span", { class: "grow", text: name(g) }),
+    multi ? el("small", { class: "hint", text: (g.pages.length === 1 ? "folha " : "folhas ") + g.pages.join(", ") }) : null,
+    el("b", { text: String(g.n) }),
+  ]));
+  const copy = () => {
+    const txt = ["Item\tQuantidade" + (multi ? "\tFolhas" : "")].concat(list.map((g) => name(g) + "\t" + g.n + (multi ? "\t" + g.pages.join(", ") : ""))).join("\n");
+    clipWrite(txt).then((ok) => toast(ok ? "Contagem copiada. Cole no Excel, no e-mail ou no WhatsApp." : "Não foi possível copiar.", ok ? {} : { kind: "warn" }));
+  };
+  return P_.sec("Já colocados neste PDF", [el("div", { class: "lib-count" }, rows), P_.btn("Copiar contagem", "copy", copy, "full")]);
+}
 
 async function libLoad() {
   Lib.items = (await idb.all("stamps")).sort((a, b) => (a.created || 0) - (b.created || 0));
@@ -117,7 +162,7 @@ async function libPlace(i, rect) {
   } else {
     id = await objAdd(i, { kind: "stamp", text: item.text, sub: stampSub(), color: item.color, x: rect[0], y: rect[1], h: rect[3] - rect[1] }, "carimbo " + item.text);
   }
-  if (id && (item.type === "equip" || item.type === "mark")) { renderPanel(); return; }   // continua escolhido: dá para marcar vários seguidos
+  if (id && item.type !== "image") { renderPanel(); return; }   // continua escolhido: dá para carimbar vários seguidos (e desfazer não para o carimbo)
   if (id) { setTool("select"); select(i, id); }
 }
 
@@ -129,6 +174,7 @@ function libTile(item, custom) {
     const prev = el("div", { class: "stamp-prev" }, [item.text, Lib.sub && stampSub() ? el("small", { text: stampSub() }) : null]);
     prev.style.setProperty("--c", rgbCss(item.color));
     kids.push(prev);
+    kids.push(libBadge("s:" + item.text));
   }
   const t = el("div", { class: "lib-item" + (item.type === "image" ? " img" : "") + (on ? " on" : ""), role: "button", tabindex: "0", title: item.type === "image" ? (item.name || "Imagem") : item.text }, kids);
   t.addEventListener("click", () => { Lib.pick = on ? null : item; renderPanel(); });
@@ -143,7 +189,7 @@ function libTile(item, custom) {
 
 Tools.library = {
   id: "library", label: "Carimbos, equipamentos e assinaturas", short: "Carimbos", icon: "stamp", key: "K", cursor: "copy",
-  enter() { if (!Lib.loaded) libLoad(); },
+  enter() { if (!Lib.loaded) libLoad(); libCount(); },
   leave() { ovClear("tool"); },
   panel() {
     const images = Lib.items.filter((x) => x.type === "image"), stamps = Lib.items.filter((x) => x.type === "stamp");
@@ -157,7 +203,8 @@ Tools.library = {
     draft.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); libSaveStamp(); } });
     return [
       P_.sec(null, [P_.hint(Lib.pick
-        ? "Agora clique na folha para colocar. Arraste para escolher o tamanho."
+        ? (Lib.pick.type === "image" ? "Agora clique na folha para colocar. Arraste para escolher o tamanho."
+          : "Clique na folha quantas vezes quiser: continua escolhido. Arraste para escolher o tamanho. Esc para parar; para mover um já colocado, use Selecionar.")
         : "Escolha um item e clique na folha. Depois dá para mover e mudar o tamanho.")]),
       markPanelSection(),
       equipPanelSection(),
@@ -171,6 +218,7 @@ Tools.library = {
         P_.check("Incluir nome e data", Lib.sub, (v) => { Lib.sub = v; prefs.set("stampSub", v); renderPanel(); }),
         Lib.sub ? name : null,
       ]),
+      libCountSection(),
       P_.sec("Novo carimbo", [
         draft,
         P_.swatches(PALETTE, Lib.draft.color, (c) => { Lib.draft.color = c; renderPanel(); setTimeout(() => { const f = $$("#panel input[maxlength]")[0]; if (f) f.focus(); }, 0); }),

@@ -112,7 +112,7 @@ function equipTile(item) {
   const def = equipOf(item.key), on = Lib.pick && Lib.pick.id === item.id;
   const { svg } = equipSvg(def, "", EQ.color);
   const t = el("div", { class: "lib-item eq" + (on ? " on" : ""), role: "button", tabindex: "0", title: def.name + (def.m ? ` (${fmt2(def.m)} m)` : "") }, [
-    el("img", { src: "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg), alt: def.name }), el("small", { text: def.name }),
+    el("img", { src: "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg), alt: def.name }), el("small", { text: def.name }), libBadge("e:" + def.key),
   ]);
   t.addEventListener("click", () => { Lib.pick = on ? null : item; EQ.tag = ""; renderPanel(); });
   t.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); t.click(); } });
@@ -165,7 +165,7 @@ function markPanelSection() {
   const tiles = MARKS.map((def) => {
     const item = { id: "mk-" + def.key, type: "mark", key: def.key }, on = Lib.pick && Lib.pick.id === item.id;
     const t = el("div", { class: "lib-item mk" + (on ? " on" : ""), role: "button", tabindex: "0", title: def.name, "aria-label": def.name }, [
-      el("img", { src: "data:image/svg+xml;charset=utf-8," + encodeURIComponent(markSvg(def)), alt: "" }),
+      el("img", { src: "data:image/svg+xml;charset=utf-8," + encodeURIComponent(markSvg(def)), alt: "" }), libBadge("m:" + def.name),
     ]);
     t.addEventListener("click", () => { Lib.pick = on ? null : item; renderPanel(); });
     t.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); t.click(); } });

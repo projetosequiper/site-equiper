@@ -372,6 +372,10 @@ body.side-off #side { display: none; }
 .lib-item.img { background: #fff repeating-conic-gradient(#eceef1 0% 25%, #fff 0% 50%) 50% / 14px 14px; }
 .lib-del { position: absolute; top: 3px; right: 3px; width: 20px; height: 20px; border: 0; border-radius: 6px; background: var(--panel); color: var(--text-2); display: none; align-items: center; justify-content: center; }
 .lib-item:hover .lib-del { display: inline-flex; }
+.lib-n { position: absolute; top: 3px; left: 3px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--grip); color: #fff; font: 600 11px/18px system-ui, sans-serif; text-align: center; pointer-events: none; }
+.lib-count { display: flex; flex-direction: column; gap: 2px; margin-bottom: 8px; }
+.lib-count-row { display: flex; align-items: baseline; gap: 8px; padding: 3px 2px; border-bottom: 1px solid var(--line-soft); }
+.lib-count-row .grow { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .lib-del:hover { color: var(--red); }
 .stamp-prev {
   padding: 3px 8px; border: 2px solid var(--c); border-radius: 6px; outline: 1px solid var(--c); outline-offset: -5px; color: var(--c);
@@ -772,7 +776,7 @@ kbd { display: inline-block; min-width: 20px; padding: 1px 6px; border: 1px soli
           <div class="tb-cell wide"><small>Programa</small><b>Editor de PDF</b></div>
           <div class="tb-cell wide"><small>Empresa</small><b>Equiper Engenharia</b></div>
           <div class="tb-cell"><small>Uso</small><b>Interno</b></div>
-          <div class="tb-cell"><small>Versão</small><b>3.16</b></div>
+          <div class="tb-cell"><small>Versão</small><b>3.17</b></div>
           <div class="tb-cell"><small>Folha</small><b>01/01</b></div>
         </div>
       </div>
@@ -2201,6 +2205,30 @@ function createEngine(mupdf, options) {
     return n;
   }
 
+  /** Carimbos, marcas e equipamentos colocados pelo editor, agrupados: [{ key, kind, label, n, pages }]. */
+  function countPlaced() {
+    const map = new Map();
+    for (let i = 0; i < pdf.countPages(); i++) {
+      const an = pdf.findPage(i).get("Annots");
+      if (!an || !an.isArray()) continue;
+      for (let j = 0; j < an.length; j++) {
+        const mk = an.get(j).get(MARK);
+        if (!mk || !mk.isString()) continue;
+        let d; try { d = JSON.parse(mk.asString()); } catch (e) { continue; }
+        let key, kind, label;
+        if (d.k === "stamp") { key = "s:" + d.text; kind = "stamp"; label = d.text; }
+        else if (d.k === "image" && d.eq) { key = "e:" + d.eq; kind = "equip"; label = d.eq; }
+        else if (d.k === "image" && d.layer === "Marcas") { key = "m:" + d.name; kind = "mark"; label = d.name; }
+        else continue;
+        let g = map.get(key);
+        if (!g) { g = { key, kind, label, n: 0, pages: [] }; map.set(key, g); }
+        g.n++;
+        if (!g.pages.includes(i + 1)) g.pages.push(i + 1);
+      }
+    }
+    return [...map.values()];
+  }
+
   /**
    * Gera o PDF final. flatten: incorpora os objetos do editor; cleanMeta: limpa autor, título etc.
    * Trabalha numa cópia, então o documento aberto (e o histórico) não mudam.
@@ -3015,7 +3043,7 @@ function createEngine(mupdf, options) {
     open, unlock, close, info, undo, redo, journal: journalState,
     renderRegion, renderObject,
     words, lines, searchPages, textInAreas, findSimilar, similarBegin, similarStep, similarEnd, pageAngles,
-    objects, addObject, updateObject, deleteObjects, duplicateObject, countOurs,
+    objects, addObject, updateObject, deleteObjects, duplicateObject, countOurs, countPlaced,
     erase, replaceText, replaceAll, shiftContent,
     pageOp, merge, extract, exportDoc,
     isOpen: () => !!pdf,
@@ -3123,8 +3151,8 @@ if (typeof module !== "undefined" && module.exports) module.exports = { createEn
 })();
 </script>
 <script type="module">
-const APP_VERSION = "3.16";
-const APP_BUILD = "2026-12-10 10:11";
+const APP_VERSION = "3.17";
+const APP_BUILD = "2026-12-10 11:24";
 const MUPDF_VERSION = "1.28.1";
 // ===== 00_util.js =====
 /*
@@ -6140,7 +6168,52 @@ const Lib = {
   sub: prefs.get("stampSub", true), who: prefs.get("stampName", ""),
   clearWhite: prefs.get("clearWhite", true), mm: prefs.get("stampSize", 10),   // altura do carimbo de texto (sem nome e data), em mm
   draft: { text: "", color: [0.84, 0.1, 0.12] },
+  counts: null,          // Map key → { key, kind, label, n, pages } do que já foi colocado neste PDF
 };
+
+/** Conta os carimbos, marcas e equipamentos já colocados no PDF aberto (para os números nos quadradinhos). */
+async function libCount() {
+  if (!Doc.open) { Lib.counts = null; return; }
+  const ep = Doc.changeId;
+  let list;
+  try { list = await Engine.call("countPlaced"); } catch (e) { return; }
+  if (ep !== Doc.changeId) return;
+  Lib.counts = new Map(list.map((g) => [g.key, g]));
+  if (Tool === Tools.library) renderPanel();
+}
+let libCountTimer = 0;
+function libCountSoon() {
+  if (Tool !== Tools.library) { Lib.counts = null; return; }
+  clearTimeout(libCountTimer);
+  libCountTimer = setTimeout(libCount, 150);
+}
+bus.on("doc:pages", libCountSoon);
+bus.on("doc:struct", libCountSoon);
+bus.on("doc:open", libCountSoon);
+/** Número no canto do quadradinho: quantos já estão no PDF. */
+function libBadge(key) {
+  const g = Lib.counts && Lib.counts.get(key);
+  if (!g) return null;
+  return el("span", { class: "lib-n", title: `${g.n} neste PDF (${g.pages.length === 1 ? "folha " : "folhas "}${g.pages.join(", ")})`, text: String(g.n) });
+}
+/** Lista "Já colocados neste PDF", parecida com a de Contar. */
+function libCountSection() {
+  if (!Lib.counts || !Lib.counts.size) return null;
+  const order = { mark: 0, equip: 1, stamp: 2 };
+  const list = [...Lib.counts.values()].sort((a, b) => order[a.kind] - order[b.kind] || a.label.localeCompare(b.label));
+  const name = (g) => g.kind === "equip" ? equipOf(g.label).name : g.label;
+  const multi = Doc.count > 1;
+  const rows = list.map((g) => el("div", { class: "lib-count-row" }, [
+    el("span", { class: "grow", text: name(g) }),
+    multi ? el("small", { class: "hint", text: (g.pages.length === 1 ? "folha " : "folhas ") + g.pages.join(", ") }) : null,
+    el("b", { text: String(g.n) }),
+  ]));
+  const copy = () => {
+    const txt = ["Item\tQuantidade" + (multi ? "\tFolhas" : "")].concat(list.map((g) => name(g) + "\t" + g.n + (multi ? "\t" + g.pages.join(", ") : ""))).join("\n");
+    clipWrite(txt).then((ok) => toast(ok ? "Contagem copiada. Cole no Excel, no e-mail ou no WhatsApp." : "Não foi possível copiar.", ok ? {} : { kind: "warn" }));
+  };
+  return P_.sec("Já colocados neste PDF", [el("div", { class: "lib-count" }, rows), P_.btn("Copiar contagem", "copy", copy, "full")]);
+}
 
 async function libLoad() {
   Lib.items = (await idb.all("stamps")).sort((a, b) => (a.created || 0) - (b.created || 0));
@@ -6239,7 +6312,7 @@ async function libPlace(i, rect) {
   } else {
     id = await objAdd(i, { kind: "stamp", text: item.text, sub: stampSub(), color: item.color, x: rect[0], y: rect[1], h: rect[3] - rect[1] }, "carimbo " + item.text);
   }
-  if (id && (item.type === "equip" || item.type === "mark")) { renderPanel(); return; }   // continua escolhido: dá para marcar vários seguidos
+  if (id && item.type !== "image") { renderPanel(); return; }   // continua escolhido: dá para carimbar vários seguidos (e desfazer não para o carimbo)
   if (id) { setTool("select"); select(i, id); }
 }
 
@@ -6251,6 +6324,7 @@ function libTile(item, custom) {
     const prev = el("div", { class: "stamp-prev" }, [item.text, Lib.sub && stampSub() ? el("small", { text: stampSub() }) : null]);
     prev.style.setProperty("--c", rgbCss(item.color));
     kids.push(prev);
+    kids.push(libBadge("s:" + item.text));
   }
   const t = el("div", { class: "lib-item" + (item.type === "image" ? " img" : "") + (on ? " on" : ""), role: "button", tabindex: "0", title: item.type === "image" ? (item.name || "Imagem") : item.text }, kids);
   t.addEventListener("click", () => { Lib.pick = on ? null : item; renderPanel(); });
@@ -6265,7 +6339,7 @@ function libTile(item, custom) {
 
 Tools.library = {
   id: "library", label: "Carimbos, equipamentos e assinaturas", short: "Carimbos", icon: "stamp", key: "K", cursor: "copy",
-  enter() { if (!Lib.loaded) libLoad(); },
+  enter() { if (!Lib.loaded) libLoad(); libCount(); },
   leave() { ovClear("tool"); },
   panel() {
     const images = Lib.items.filter((x) => x.type === "image"), stamps = Lib.items.filter((x) => x.type === "stamp");
@@ -6279,7 +6353,8 @@ Tools.library = {
     draft.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); libSaveStamp(); } });
     return [
       P_.sec(null, [P_.hint(Lib.pick
-        ? "Agora clique na folha para colocar. Arraste para escolher o tamanho."
+        ? (Lib.pick.type === "image" ? "Agora clique na folha para colocar. Arraste para escolher o tamanho."
+          : "Clique na folha quantas vezes quiser: continua escolhido. Arraste para escolher o tamanho. Esc para parar; para mover um já colocado, use Selecionar.")
         : "Escolha um item e clique na folha. Depois dá para mover e mudar o tamanho.")]),
       markPanelSection(),
       equipPanelSection(),
@@ -6293,6 +6368,7 @@ Tools.library = {
         P_.check("Incluir nome e data", Lib.sub, (v) => { Lib.sub = v; prefs.set("stampSub", v); renderPanel(); }),
         Lib.sub ? name : null,
       ]),
+      libCountSection(),
       P_.sec("Novo carimbo", [
         draft,
         P_.swatches(PALETTE, Lib.draft.color, (c) => { Lib.draft.color = c; renderPanel(); setTimeout(() => { const f = $$("#panel input[maxlength]")[0]; if (f) f.focus(); }, 0); }),
@@ -6459,7 +6535,7 @@ function equipTile(item) {
   const def = equipOf(item.key), on = Lib.pick && Lib.pick.id === item.id;
   const { svg } = equipSvg(def, "", EQ.color);
   const t = el("div", { class: "lib-item eq" + (on ? " on" : ""), role: "button", tabindex: "0", title: def.name + (def.m ? ` (${fmt2(def.m)} m)` : "") }, [
-    el("img", { src: "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg), alt: def.name }), el("small", { text: def.name }),
+    el("img", { src: "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg), alt: def.name }), el("small", { text: def.name }), libBadge("e:" + def.key),
   ]);
   t.addEventListener("click", () => { Lib.pick = on ? null : item; EQ.tag = ""; renderPanel(); });
   t.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); t.click(); } });
@@ -6512,7 +6588,7 @@ function markPanelSection() {
   const tiles = MARKS.map((def) => {
     const item = { id: "mk-" + def.key, type: "mark", key: def.key }, on = Lib.pick && Lib.pick.id === item.id;
     const t = el("div", { class: "lib-item mk" + (on ? " on" : ""), role: "button", tabindex: "0", title: def.name, "aria-label": def.name }, [
-      el("img", { src: "data:image/svg+xml;charset=utf-8," + encodeURIComponent(markSvg(def)), alt: "" }),
+      el("img", { src: "data:image/svg+xml;charset=utf-8," + encodeURIComponent(markSvg(def)), alt: "" }), libBadge("m:" + def.name),
     ]);
     t.addEventListener("click", () => { Lib.pick = on ? null : item; renderPanel(); });
     t.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); t.click(); } });
@@ -7271,6 +7347,38 @@ function areasCountClick(i, p) {
   areasChanged();
 }
 
+/** Botão direito em Contar: em cima de uma marca, tira essa; fora, tira a última marcada. */
+function areasCountRemove(i, p) {
+  const st = areasState(), tol = 10 / View.S();
+  let k = -1, best = tol;
+  st.items.forEach((it, j) => {
+    if (it.kind !== "pt" || it.page !== i) return;
+    const d = Math.hypot(it.p[0] - p[0], it.p[1] - p[1]) - (it.cat === Areas.cat ? 0.5 / View.S() : 0);   // empate: prefere o item escolhido
+    if (d < best) { best = d; k = j; }
+  });
+  let where = "";
+  if (k < 0) {
+    for (let j = st.items.length - 1; j >= 0; j--) if (st.items[j].kind === "pt" && st.items[j].cat === Areas.cat) { k = j; break; }
+    if (k < 0) { toast(`Não há marcas de “${catOf(Areas.cat).name}” para tirar.`); return; }
+    const it = st.items[k];
+    if (it.page !== View.page) where = ` (estava na folha ${it.page + 1})`;
+  }
+  const it = st.items.splice(k, 1)[0];
+  areasChanged();
+  const n = st.items.filter((x) => x.kind === "pt" && x.cat === it.cat).length;
+  toast(`Marca tirada${where}. “${catOf(it.cat).name}”: ${n}.`, { action: { label: "Pôr de volta", fn: () => { st.items.splice(Math.min(k, st.items.length), 0, it); areasChanged(); } } });
+}
+/** Arrastar com Shift em Contar: tira todas as marcas do item escolhido dentro do retângulo. */
+function areasCountRemoveBox(i, r) {
+  const st = areasState(), inside = (it) => it.kind === "pt" && it.page === i && it.cat === Areas.cat && it.p[0] >= r[0] && it.p[0] <= r[2] && it.p[1] >= r[1] && it.p[1] <= r[3];
+  const gone = st.items.filter(inside);
+  if (!gone.length) { toast(`Nenhuma marca de “${catOf(Areas.cat).name}” dentro do retângulo.`); return; }
+  const before = st.items.slice();
+  st.items = st.items.filter((it) => !inside(it));
+  areasChanged();
+  toast(`${gone.length} ${gone.length === 1 ? "marca tirada" : "marcas tiradas"} de “${catOf(Areas.cat).name}”.`, { action: { label: "Pôr de volta", fn: () => { areasState().items = before; areasChanged(); } } });
+}
+
 async function areasCountText(q, whole) {
   q = String(q || "").trim();
   if (!q) return;
@@ -7413,10 +7521,12 @@ function similarConfirm() {
   if (!S || S.step !== "review") return;
   const st = areasState();
   let n = 0;
-  S.hits.forEach((h, k) => { if (S.on[k]) { st.items.push({ id: Areas.seq++, kind: "pt", page: S.page, cat: Areas.cat, p: [h.x, h.y] }); n++; } });
+  const added = [];
+  S.hits.forEach((h, k) => { if (S.on[k]) { const it = { id: Areas.seq++, kind: "pt", page: S.page, cat: Areas.cat, p: [h.x, h.y] }; st.items.push(it); added.push(it); n++; } });
   Areas.similar = null;
   areasChanged();
-  toast(`${n} ${n === 1 ? "desenho contado" : "desenhos contados"} como “${catOf(Areas.cat).name}”.`);
+  toast(`${n} ${n === 1 ? "desenho contado" : "desenhos contados"} como “${catOf(Areas.cat).name}”. Errou algum? Botão direito em cima da marca tira.`,
+    { action: { label: "Desfazer tudo", fn: () => { const st2 = areasState(); st2.items = st2.items.filter((x) => !added.includes(x)); areasChanged(); } } });
   logAction(`Contar: ${n} desenhos iguais na folha ${S.page + 1}`);
 }
 function similarDraw(i) {
@@ -7821,7 +7931,7 @@ function surveyModePanel(i) {
   if (Areas.similar) return [grid, ...similarPanel()];
   return [
     grid,
-    P_.hint("Escolha o item e clique em cada símbolo na planta. Clicar de novo no mesmo ponto tira."),
+    P_.hint("Escolha o item e clique em cada símbolo na planta.<br><b>Tirar marcas:</b> botão direito em cima de uma marca tira essa; botão direito fora das marcas tira a última. Para tirar várias de uma vez, segure <b>Shift</b> e arraste um retângulo em volta delas."),
     el("div", { class: "sec-title", style: { marginTop: "12px" } }, ["Contar um texto em todas as folhas"]),
     el("div", { class: "row" }, [q, P_.btn("Contar", "search", () => areasCountText(q.value, whole))]),
     P_.check("Só a palavra inteira", whole, (v) => { whole = v; prefs.set("surveyWhole", v); }, "Assim “RG” não conta dentro de “RGB”."),
@@ -7927,6 +8037,18 @@ Tools.areas = {
     if (Areas.mode === "count" && Areas.similar && Areas.similar.step === "review") {
       return { move() {}, up: (ev, moved) => { if (!moved && !similarToggle(i, x0, y0)) toast("Clique dentro de um quadro para tirar ou pôr de volta. Para terminar, use os botões do painel."); } };
     }
+    if (Areas.mode === "count" && e.shiftKey && !Areas.placing && !Areas.cal) {
+      let r = null;
+      return {
+        move(ev) {
+          const p = ptOn(i, ev);
+          r = [Math.min(x0, p[0]), Math.min(y0, p[1]), Math.max(x0, p[0]), Math.max(y0, p[1])];
+          ovSet(i, "tool", svgRect(r, "m-pick"));
+        },
+        up: (ev, moved) => { ovClear("tool"); if (moved && r) areasCountRemoveBox(i, r); else areasCountClick(i, [x0, y0]); },
+        cancel() { ovClear("tool"); },
+      };
+    }
     return {
       move(ev) {
         // distância também pode ser arrastada
@@ -7960,7 +8082,13 @@ Tools.areas = {
   },
   dblclick() { if (Areas.draft && (Areas.mode === "area" || Areas.mode === "path")) areasFinish(); },
   /** Botão direito com um traço começado: termina o traço (em vez de abrir o menu). */
-  rightclick() {
+  rightclick(e, at) {
+    if (Areas.mode === "count" && !Areas.draft && !Areas.placing && !Areas.cal) {
+      if (Areas.similar && Areas.similar.step === "review") { if (at && at.inside) similarToggle(at.page, at.x, at.y); return true; }
+      if (Areas.similar) return true;
+      if (at && at.inside) areasCountRemove(at.page, [at.x, at.y]);
+      return true;
+    }
     if (!Areas.draft || Areas.draft.drag) return false;
     if (Areas.mode === "area" || Areas.mode === "path") { areasFinish(); return true; }
     if (Areas.mode === "dist") { Areas.draft = null; ovClear("tool"); return true; }
@@ -10286,9 +10414,10 @@ const HELP = {
     ]),
     el("h3", { text: "Trabalhar sobre a planta" }),
     el("ul", null, [
-      li("<b>Medir</b> (tecla M) tem cinco modos. <b>Ler áreas</b>: clique em cada ambiente e o editor acha a área escrita (ex.: 40,57 m²), o nome e o pé-direito. <b>Área</b>: clique nos cantos; dá a área e o perímetro, e o <b>recorte</b> desconta pilar ou vazio. Com pé-direito, sai o volume. <b>Distância</b>: dois cliques, como uma régua. <b>Trajeto</b>: clique ao longo do tubo, eletroduto ou cabo; soma os trechos por sistema (água fria, quente, esgoto, pluvial, gás, elétrica, piscina), com acréscimo em %. Se quiser, a linha é desenhada na folha, na cor do sistema e com o comprimento escrito, e dá para inserir a legenda. <b>Contar</b>: clique em cada ponto de água, ralo ou tomada (dá para criar outros itens), ou conte quantas vezes um texto como “TUG” aparece nas folhas. <b>Achar iguais</b>: arraste um retângulo em volta de um símbolo de exemplo e o editor acha os desenhos iguais na folha aberta, também em pé, de cabeça para baixo e espelhados. Em plantas com alas inclinadas, marque <b>Também desenhos girados em outro ângulo</b> e escreva o ângulo (ex.: 45); o editor já sugere o ângulo das paredes da folha. Um desenho encostado no outro (tomada dupla, uma sobre a outra) conta separado. A cor também conta: um símbolo vermelho não é achado numa grelha cinza. O editor diferencia tomada baixa, média e alta (vazia, meio cheia, cheia) e com ou sem círculo em volta. Símbolos de desenho igual que mudam só pelo texto ao lado (ex.: 20A) se separam em <b>Texto junto do símbolo</b>: “Só com” ou “Só sem” o texto. Confira (clique num quadro para tirar) e confirme. Funciona em plantas exportadas do CAD, não em plantas escaneadas. Enquanto procura, o botão <b>Interromper</b> (ou <kbd>Esc</kbd>) para a procura a qualquer momento. Se a procura passar de 1 minuto, ele pergunta se continua ou interrompe (dá para marcar “Não perguntar de novo nesta procura”). Interrompendo, você confere e conta os que já foram achados."),
+      li("<b>Medir</b> (tecla M) tem cinco modos. <b>Ler áreas</b>: clique em cada ambiente e o editor acha a área escrita (ex.: 40,57 m²), o nome e o pé-direito. <b>Área</b>: clique nos cantos; dá a área e o perímetro, e o <b>recorte</b> desconta pilar ou vazio. Com pé-direito, sai o volume. <b>Distância</b>: dois cliques, como uma régua. <b>Trajeto</b>: clique ao longo do tubo, eletroduto ou cabo; soma os trechos por sistema (água fria, quente, esgoto, pluvial, gás, elétrica, piscina), com acréscimo em %. Se quiser, a linha é desenhada na folha, na cor do sistema e com o comprimento escrito, e dá para inserir a legenda. <b>Contar</b>: clique em cada ponto de água, ralo ou tomada (dá para criar outros itens), ou conte quantas vezes um texto como “TUG” aparece nas folhas. <b>Tirar marcas</b>: botão direito em cima de uma marca tira essa; botão direito fora das marcas tira a última do item escolhido; Shift + arrastar um retângulo tira todas as marcas do item dentro dele (o aviso tem “Pôr de volta”). <b>Achar iguais</b>: arraste um retângulo em volta de um símbolo de exemplo e o editor acha os desenhos iguais na folha aberta, também em pé, de cabeça para baixo e espelhados. Em plantas com alas inclinadas, marque <b>Também desenhos girados em outro ângulo</b> e escreva o ângulo (ex.: 45); o editor já sugere o ângulo das paredes da folha. Um desenho encostado no outro (tomada dupla, uma sobre a outra) conta separado. A cor também conta: um símbolo vermelho não é achado numa grelha cinza. O editor diferencia tomada baixa, média e alta (vazia, meio cheia, cheia) e com ou sem círculo em volta. Símbolos de desenho igual que mudam só pelo texto ao lado (ex.: 20A) se separam em <b>Texto junto do símbolo</b>: “Só com” ou “Só sem” o texto. Confira (clique num quadro para tirar) e confirme. Funciona em plantas exportadas do CAD, não em plantas escaneadas. Enquanto procura, o botão <b>Interromper</b> (ou <kbd>Esc</kbd>) para a procura a qualquer momento. Se a procura passar de 1 minuto, ele pergunta se continua ou interrompe (dá para marcar “Não perguntar de novo nesta procura”). Interrompendo, você confere e conta os que já foram achados."),
       li("A escala é lida da folha (“ESC.: 1/50”), escolhida na lista ou calibrada clicando numa cota conhecida. <kbd>Shift</kbd> deixa o trecho reto. Na Área e no Trajeto, o <b>botão direito</b> do mouse termina o traço (o mesmo que duplo clique ou <kbd>Enter</kbd>). Ao calibrar ou trocar a escala, tudo é refeito: as medidas da lista, o comprimento escrito nos trajetos, a legenda, o quadro e os equipamentos colocados em escala (o que você editou ou redimensionou à mão fica como está). Calibrando numa folha que tem a escala escrita, as outras folhas recebem a mesma correção, proporcional à escala de cada uma."),
       li("O resultado sai em <b>Copiar</b> (cola no Excel), <b>Excel</b> (.xlsx), <b>Relatório PDF</b> no padrão Equiper, com as folhas marcadas (na janela de impressão, escolha “Salvar como PDF”), ou <b>Inserir na folha</b>."),
+      li("Em <b>Carimbos</b>, o carimbo escolhido <b>continua escolhido</b>: clique na folha quantas vezes quiser, mesmo depois de desfazer (Ctrl+Z). Esc para parar; para mover um já colocado, use Selecionar. O número no canto de cada carimbo, marca ou equipamento mostra quantos já estão no PDF, e a lista <b>Já colocados neste PDF</b> mostra a contagem com as folhas (o botão Copiar contagem leva para o Excel).");
       li("Em <b>Carimbos</b>, no alto, ficam as <b>marcas</b> (certo, seta, errado, estrela, coração e dúvida): escolha uma e clique na folha quantas vezes quiser; ela continua escolhida. Cada uma vem na sua cor, ou todas na cor que você escolher. O <b>Tamanho</b> (− e +, em mm de altura na folha) vale para as próximas que você colocar; os carimbos de texto têm o seu próprio Tamanho. O que já está na folha muda pelos quadradinhos dos cantos. Os equipamentos têm um filtro por área (Elétrica, Hidráulica, Climatização, Gás, Piscina, Sauna)."),
       li("Em <b>Carimbos</b>, os <b>equipamentos</b> (bomba, filtro, boiler, pressurizador, quadro…) entram no tamanho real, na escala da folha, com a identificação numerada sozinha (B-01, B-02…)."),
       li("Na <b>Nuvem</b>, marque “Numerar a nuvem” para pôr o triângulo com o número da revisão; depois, <b>Inserir tabela de revisões</b> monta a tabela com data e descrição."),

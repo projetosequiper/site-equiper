@@ -358,6 +358,10 @@ body.side-off #side { display: none; }
 .lib-item.img { background: #fff repeating-conic-gradient(#eceef1 0% 25%, #fff 0% 50%) 50% / 14px 14px; }
 .lib-del { position: absolute; top: 3px; right: 3px; width: 20px; height: 20px; border: 0; border-radius: 6px; background: var(--panel); color: var(--text-2); display: none; align-items: center; justify-content: center; }
 .lib-item:hover .lib-del { display: inline-flex; }
+.lib-n { position: absolute; top: 3px; left: 3px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--grip); color: #fff; font: 600 11px/18px system-ui, sans-serif; text-align: center; pointer-events: none; }
+.lib-count { display: flex; flex-direction: column; gap: 2px; margin-bottom: 8px; }
+.lib-count-row { display: flex; align-items: baseline; gap: 8px; padding: 3px 2px; border-bottom: 1px solid var(--line-soft); }
+.lib-count-row .grow { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .lib-del:hover { color: var(--red); }
 .stamp-prev {
   padding: 3px 8px; border: 2px solid var(--c); border-radius: 6px; outline: 1px solid var(--c); outline-offset: -5px; color: var(--c);

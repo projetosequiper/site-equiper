@@ -1400,6 +1400,30 @@ function createEngine(mupdf, options) {
     return n;
   }
 
+  /** Carimbos, marcas e equipamentos colocados pelo editor, agrupados: [{ key, kind, label, n, pages }]. */
+  function countPlaced() {
+    const map = new Map();
+    for (let i = 0; i < pdf.countPages(); i++) {
+      const an = pdf.findPage(i).get("Annots");
+      if (!an || !an.isArray()) continue;
+      for (let j = 0; j < an.length; j++) {
+        const mk = an.get(j).get(MARK);
+        if (!mk || !mk.isString()) continue;
+        let d; try { d = JSON.parse(mk.asString()); } catch (e) { continue; }
+        let key, kind, label;
+        if (d.k === "stamp") { key = "s:" + d.text; kind = "stamp"; label = d.text; }
+        else if (d.k === "image" && d.eq) { key = "e:" + d.eq; kind = "equip"; label = d.eq; }
+        else if (d.k === "image" && d.layer === "Marcas") { key = "m:" + d.name; kind = "mark"; label = d.name; }
+        else continue;
+        let g = map.get(key);
+        if (!g) { g = { key, kind, label, n: 0, pages: [] }; map.set(key, g); }
+        g.n++;
+        if (!g.pages.includes(i + 1)) g.pages.push(i + 1);
+      }
+    }
+    return [...map.values()];
+  }
+
   /**
    * Gera o PDF final. flatten: incorpora os objetos do editor; cleanMeta: limpa autor, título etc.
    * Trabalha numa cópia, então o documento aberto (e o histórico) não mudam.
@@ -2214,7 +2238,7 @@ function createEngine(mupdf, options) {
     open, unlock, close, info, undo, redo, journal: journalState,
     renderRegion, renderObject,
     words, lines, searchPages, textInAreas, findSimilar, similarBegin, similarStep, similarEnd, pageAngles,
-    objects, addObject, updateObject, deleteObjects, duplicateObject, countOurs,
+    objects, addObject, updateObject, deleteObjects, duplicateObject, countOurs, countPlaced,
     erase, replaceText, replaceAll, shiftContent,
     pageOp, merge, extract, exportDoc,
     isOpen: () => !!pdf,

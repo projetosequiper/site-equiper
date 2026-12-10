@@ -316,6 +316,38 @@ function areasCountClick(i, p) {
   areasChanged();
 }
 
+/** Botão direito em Contar: em cima de uma marca, tira essa; fora, tira a última marcada. */
+function areasCountRemove(i, p) {
+  const st = areasState(), tol = 10 / View.S();
+  let k = -1, best = tol;
+  st.items.forEach((it, j) => {
+    if (it.kind !== "pt" || it.page !== i) return;
+    const d = Math.hypot(it.p[0] - p[0], it.p[1] - p[1]) - (it.cat === Areas.cat ? 0.5 / View.S() : 0);   // empate: prefere o item escolhido
+    if (d < best) { best = d; k = j; }
+  });
+  let where = "";
+  if (k < 0) {
+    for (let j = st.items.length - 1; j >= 0; j--) if (st.items[j].kind === "pt" && st.items[j].cat === Areas.cat) { k = j; break; }
+    if (k < 0) { toast(`Não há marcas de “${catOf(Areas.cat).name}” para tirar.`); return; }
+    const it = st.items[k];
+    if (it.page !== View.page) where = ` (estava na folha ${it.page + 1})`;
+  }
+  const it = st.items.splice(k, 1)[0];
+  areasChanged();
+  const n = st.items.filter((x) => x.kind === "pt" && x.cat === it.cat).length;
+  toast(`Marca tirada${where}. “${catOf(it.cat).name}”: ${n}.`, { action: { label: "Pôr de volta", fn: () => { st.items.splice(Math.min(k, st.items.length), 0, it); areasChanged(); } } });
+}
+/** Arrastar com Shift em Contar: tira todas as marcas do item escolhido dentro do retângulo. */
+function areasCountRemoveBox(i, r) {
+  const st = areasState(), inside = (it) => it.kind === "pt" && it.page === i && it.cat === Areas.cat && it.p[0] >= r[0] && it.p[0] <= r[2] && it.p[1] >= r[1] && it.p[1] <= r[3];
+  const gone = st.items.filter(inside);
+  if (!gone.length) { toast(`Nenhuma marca de “${catOf(Areas.cat).name}” dentro do retângulo.`); return; }
+  const before = st.items.slice();
+  st.items = st.items.filter((it) => !inside(it));
+  areasChanged();
+  toast(`${gone.length} ${gone.length === 1 ? "marca tirada" : "marcas tiradas"} de “${catOf(Areas.cat).name}”.`, { action: { label: "Pôr de volta", fn: () => { areasState().items = before; areasChanged(); } } });
+}
+
 async function areasCountText(q, whole) {
   q = String(q || "").trim();
   if (!q) return;
@@ -458,10 +490,12 @@ function similarConfirm() {
   if (!S || S.step !== "review") return;
   const st = areasState();
   let n = 0;
-  S.hits.forEach((h, k) => { if (S.on[k]) { st.items.push({ id: Areas.seq++, kind: "pt", page: S.page, cat: Areas.cat, p: [h.x, h.y] }); n++; } });
+  const added = [];
+  S.hits.forEach((h, k) => { if (S.on[k]) { const it = { id: Areas.seq++, kind: "pt", page: S.page, cat: Areas.cat, p: [h.x, h.y] }; st.items.push(it); added.push(it); n++; } });
   Areas.similar = null;
   areasChanged();
-  toast(`${n} ${n === 1 ? "desenho contado" : "desenhos contados"} como “${catOf(Areas.cat).name}”.`);
+  toast(`${n} ${n === 1 ? "desenho contado" : "desenhos contados"} como “${catOf(Areas.cat).name}”. Errou algum? Botão direito em cima da marca tira.`,
+    { action: { label: "Desfazer tudo", fn: () => { const st2 = areasState(); st2.items = st2.items.filter((x) => !added.includes(x)); areasChanged(); } } });
   logAction(`Contar: ${n} desenhos iguais na folha ${S.page + 1}`);
 }
 function similarDraw(i) {
@@ -866,7 +900,7 @@ function surveyModePanel(i) {
   if (Areas.similar) return [grid, ...similarPanel()];
   return [
     grid,
-    P_.hint("Escolha o item e clique em cada símbolo na planta. Clicar de novo no mesmo ponto tira."),
+    P_.hint("Escolha o item e clique em cada símbolo na planta.<br><b>Tirar marcas:</b> botão direito em cima de uma marca tira essa; botão direito fora das marcas tira a última. Para tirar várias de uma vez, segure <b>Shift</b> e arraste um retângulo em volta delas."),
     el("div", { class: "sec-title", style: { marginTop: "12px" } }, ["Contar um texto em todas as folhas"]),
     el("div", { class: "row" }, [q, P_.btn("Contar", "search", () => areasCountText(q.value, whole))]),
     P_.check("Só a palavra inteira", whole, (v) => { whole = v; prefs.set("surveyWhole", v); }, "Assim “RG” não conta dentro de “RGB”."),
@@ -972,6 +1006,18 @@ Tools.areas = {
     if (Areas.mode === "count" && Areas.similar && Areas.similar.step === "review") {
       return { move() {}, up: (ev, moved) => { if (!moved && !similarToggle(i, x0, y0)) toast("Clique dentro de um quadro para tirar ou pôr de volta. Para terminar, use os botões do painel."); } };
     }
+    if (Areas.mode === "count" && e.shiftKey && !Areas.placing && !Areas.cal) {
+      let r = null;
+      return {
+        move(ev) {
+          const p = ptOn(i, ev);
+          r = [Math.min(x0, p[0]), Math.min(y0, p[1]), Math.max(x0, p[0]), Math.max(y0, p[1])];
+          ovSet(i, "tool", svgRect(r, "m-pick"));
+        },
+        up: (ev, moved) => { ovClear("tool"); if (moved && r) areasCountRemoveBox(i, r); else areasCountClick(i, [x0, y0]); },
+        cancel() { ovClear("tool"); },
+      };
+    }
     return {
       move(ev) {
         // distância também pode ser arrastada
@@ -1005,7 +1051,13 @@ Tools.areas = {
   },
   dblclick() { if (Areas.draft && (Areas.mode === "area" || Areas.mode === "path")) areasFinish(); },
   /** Botão direito com um traço começado: termina o traço (em vez de abrir o menu). */
-  rightclick() {
+  rightclick(e, at) {
+    if (Areas.mode === "count" && !Areas.draft && !Areas.placing && !Areas.cal) {
+      if (Areas.similar && Areas.similar.step === "review") { if (at && at.inside) similarToggle(at.page, at.x, at.y); return true; }
+      if (Areas.similar) return true;
+      if (at && at.inside) areasCountRemove(at.page, [at.x, at.y]);
+      return true;
+    }
     if (!Areas.draft || Areas.draft.drag) return false;
     if (Areas.mode === "area" || Areas.mode === "path") { areasFinish(); return true; }
     if (Areas.mode === "dist") { Areas.draft = null; ovClear("tool"); return true; }
