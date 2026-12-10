@@ -1852,6 +1852,16 @@ function createEngine(mupdf, options) {
     // só as cores do próprio desenho (um eletroduto azul que passa por cima de uma tomada vermelha não conta)
     const tColors = new Set();
     if (g.segC) for (const s of tIdx) tColors.add(g.colors[g.segC[s]]);
+    const fcNear = new Map();
+    const fillColorNear = (key) => {
+      let r = fcNear.get(key);
+      if (r == null) {
+        const a = rgbOf(key); r = false;
+        if (a) for (const k of tColors) { const b = rgbOf(k); if (b && Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]) < 0.3) { r = true; break; } }
+        fcNear.set(key, r);
+      }
+      return r;
+    };
     fills.forEach((f, k) => {
       if ((f.b[2] - f.b[0]) + (f.b[3] - f.b[1]) > 4 * diag) return;   // preenchimentos grandes (eletroduto, parede) não entram
       const key = Math.floor((f.b[0] + f.b[2]) / 2 / fcs) * 65536 + Math.floor((f.b[1] + f.b[3]) / 2 / fcs);
@@ -1864,7 +1874,7 @@ function createEngine(mupdf, options) {
         const a = FG.get(gx * 65536 + gy);
         if (a) for (const k of a) {
           const f = fills[k];
-          if (!tColors.has(f.c)) continue;
+          if (!tColors.has(f.c) && !fillColorNear(f.c)) continue;
           // só o que está inteiro dentro do quadro (um eletroduto que passa por cima não é preenchimento do símbolo)
           let inside = true;
           for (const [cx2, cy2] of [[f.b[0], f.b[1]], [f.b[2], f.b[1]], [f.b[0], f.b[3]], [f.b[2], f.b[3]]]) {
@@ -1979,7 +1989,53 @@ function createEngine(mupdf, options) {
       const has = nearWords.some(([x, y]) => x >= r[0] - k && x <= r[2] + k && y >= r[1] - k && y <= r[3] + k);
       return opt.text.mode === "without" ? !has : has;
     };
-    const extraOk = (m, tx, ty, rotated) => fillOk(m, tx, ty) && partsOk(m, tx, ty, rotated) && aroundOk(m, tx, ty, rotated);
+    // ---- cores: um símbolo vermelho não é achado numa grelha cinza ----
+    // O traço de cada cor do exemplo (quanto ele mede) tem de existir no achado, pelo menos pela metade.
+    const segC = g.segC, tInk = new Map();
+    let tInkAll = 0;
+    if (segC) for (const s of tIdx) { const c = segC[s], L = Math.hypot(segs[4 * s + 2] - segs[4 * s], segs[4 * s + 3] - segs[4 * s + 1]); tInk.set(c, (tInk.get(c) || 0) + L); tInkAll += L; }
+    // cor parecida (o vermelho da legenda e o da planta podem ser tons diferentes): distância em RGB
+    function rgbOf(key) {   // (declarada como function: é usada antes, no preenchimento)
+      const [n, v] = String(key).split(":"); const c = (v || "").split(",").map((x) => +x / 20);
+      if (+n === 1) return [c[0], c[0], c[0]];
+      if (+n === 4) return [(1 - c[0]) * (1 - c[3]), (1 - c[1]) * (1 - c[3]), (1 - c[2]) * (1 - c[3])];
+      return c.length >= 3 ? c.slice(0, 3) : null;
+    }
+    // as cores do exemplo em grupos de tons parecidos (dois vermelhos quase iguais contam como um só)
+    const tKeys = [...tInk.keys()].map((c) => [c, g.colors ? rgbOf(g.colors[c]) : null]);
+    const near3 = (a, b) => a && b && Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]) < 0.3;
+    const grpOf = new Map();
+    for (const [c, a] of tKeys) { let gId = c; for (const [c2, b] of tKeys) { if (c2 === c) break; if (near3(a, b)) { gId = grpOf.get(c2); break; } } grpOf.set(c, gId); }
+    { const agg = new Map(); for (const [c, L] of tInk) { const gId = grpOf.get(c); agg.set(gId, (agg.get(gId) || 0) + L); } tInk.clear(); for (const [k, v] of agg) tInk.set(k, v); }
+    const closeTo = new Map();   // índice de cor da folha → grupo de cor do exemplo (ou -1)
+    function colOf(c) {
+      let r = closeTo.get(c);
+      if (r != null) return r;
+      r = grpOf.has(c) ? grpOf.get(c) : -1;
+      if (r < 0 && g.colors) { const a = rgbOf(g.colors[c]); for (const [tc, b] of tKeys) if (near3(a, b)) { r = grpOf.get(tc); break; } }
+      closeTo.set(c, r);
+      return r;
+    }
+    function colorOk(m, tx, ty) {
+      if (!segC || !tInkAll) return true;
+      const ex = hw + 2 * tol, ey = hh + 2 * tol, cs = G.cs, seen = new Set(), ink = new Map();
+      const R = Math.abs(m[0]) * ex + Math.abs(m[2]) * ey, Rv = Math.abs(m[1]) * ex + Math.abs(m[3]) * ey;
+      const inF = (x, y) => { const dx = x - tx, dy = y - ty; return Math.abs(m[0] * dx + m[1] * dy) <= ex && Math.abs(m[2] * dx + m[3] * dy) <= ey; };
+      for (let gx = Math.floor((tx - R) / cs); gx <= Math.floor((tx + R) / cs); gx++) for (let gy = Math.floor((ty - Rv) / cs); gy <= Math.floor((ty + Rv) / cs); gy++) {
+        const a = G.fine.get(gx * 65536 + gy);
+        if (a) for (const s of a) if (!seen.has(s)) {
+          seen.add(s);
+          const tc = colOf(segC[s]);
+          if (tc < 0) continue;
+          const x1 = segs[4 * s], y1 = segs[4 * s + 1], x2 = segs[4 * s + 2], y2 = segs[4 * s + 3];
+          if (!inF(x1, y1) && !inF(x2, y2)) continue;
+          ink.set(tc, (ink.get(tc) || 0) + Math.hypot(x2 - x1, y2 - y1));
+        }
+      }
+      for (const [c, L] of tInk) if (L >= tInkAll * 0.15 && (ink.get(c) || 0) < L * 0.25) return false;
+      return true;
+    }
+    const extraOk = (m, tx, ty, rotated) => colorOk(m, tx, ty) && fillOk(m, tx, ty) && partsOk(m, tx, ty, rotated) && aroundOk(m, tx, ty, rotated);
 
     // achados sem repetir: o mesmo desenho aparece em mais de um jeito (simétrico) ou por mais de uma peça; fica o de melhor nota
     const found = [], dCell = diag * 0.3, near = new Map();
