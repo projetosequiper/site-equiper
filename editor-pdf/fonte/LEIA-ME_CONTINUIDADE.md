@@ -1,6 +1,6 @@
 # Editor de PDF · Equiper — documento de continuidade
 
-**Versão em uso: 3.18** (montada em 10/12/2026), publicada em `https://www.equiper.com.br/editor-pdf/`.
+**Versão em uso: 3.19** (montada em 10/12/2026), publicada em `https://www.equiper.com.br/editor-pdf/`.
 Para confirmar qual versão está no ar: `https://www.equiper.com.br/editor-pdf/version.json`, ou o botão de versão na barra do programa.
 
 Este documento tem tudo para outra pessoa, ou outro Claude, continuar o Editor de PDF da Equiper de onde ele parou: o que o programa faz, como é publicado, como montar e testar, o mapa do código, as decisões já tomadas e o jeito como a equipe gosta de receber as entregas.
@@ -297,6 +297,7 @@ Tudo foi desenvolvido e testado em Linux (Chromium, inclusive como programa inst
 | 3.17 | Carimbo continua escolhido (desfazer não para de carimbar); número de cada carimbo/marca/equipamento no PDF e lista "Já colocados"; Contar: botão direito tira a marca (ou a última), Shift+arrastar tira várias |
 | 3.17.1 | Correção: um ";" no texto da ajuda impedia o editor de abrir |
 | 3.18 | Calculadora do ERP no editor (botão ao lado das Configurações) |
+| 3.19 | Calculadora com visual 3D (cópia refeita da calculadora do ERP publicada em 10/12) |
 
 ---
 
