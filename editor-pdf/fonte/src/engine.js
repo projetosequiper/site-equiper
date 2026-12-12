@@ -649,6 +649,242 @@ function createEngine(mupdf, options) {
     return { list, w, h };
   }
 
+  // ---- traço à mão livre com aparência própria (kind "pen"): pincéis, tracejados, seta e nome no traço
+
+  const PEN_BRUSHES = { pen: 1, marker: 1, brush: 1, sketch: 1, dash: 1, dot: 1, axis: 1 };
+
+  /** Pontos densos (curva suave Catmull-Rom quando `smooth`) e larguras de cada ponto. */
+  function penDense(pts, ws, smooth) {
+    const W = (k) => (ws && ws[k] != null ? ws[k] : 1);
+    if (!smooth || pts.length < 3) return { pts: pts.map((p) => [p[0], p[1]]), ws: pts.map((_, k) => W(k)) };
+    const out = [[pts[0][0], pts[0][1]]], ow = [W(0)];
+    for (let k = 0; k < pts.length - 1; k++) {
+      const p0 = pts[Math.max(0, k - 1)], p1 = pts[k], p2 = pts[k + 1], p3 = pts[Math.min(pts.length - 1, k + 2)];
+      const n = Math.max(1, Math.min(16, Math.ceil(Math.hypot(p2[0] - p1[0], p2[1] - p1[1]) / 2)));
+      for (let j = 1; j <= n; j++) {
+        const t = j / n, t2 = t * t, t3 = t2 * t;
+        const c = (a, b, cc, d) => 0.5 * (2 * b + (-a + cc) * t + (2 * a - 5 * b + 4 * cc - d) * t2 + (-a + 3 * b - 3 * cc + d) * t3);
+        out.push([c(p0[0], p1[0], p2[0], p3[0]), c(p0[1], p1[1], p2[1], p3[1])]);
+        ow.push(W(k) + (W(k + 1) - W(k)) * t);
+      }
+    }
+    return { pts: out, ws: ow };
+  }
+  function cumLen(pts) {
+    const c = [0];
+    for (let k = 1; k < pts.length; k++) c.push(c[k - 1] + Math.hypot(pts[k][0] - pts[k - 1][0], pts[k][1] - pts[k - 1][1]));
+    return c;
+  }
+  /** Ponto a uma distância `s` ao longo da linha. */
+  function atLen(pts, cum, s) {
+    if (s <= 0) return pts[0];
+    const L = cum[cum.length - 1];
+    if (s >= L) return pts[pts.length - 1];
+    let k = 1;
+    while (k < cum.length - 1 && cum[k] < s) k++;
+    const t = (s - cum[k - 1]) / ((cum[k] - cum[k - 1]) || 1);
+    return [pts[k - 1][0] + (pts[k][0] - pts[k - 1][0]) * t, pts[k - 1][1] + (pts[k][1] - pts[k - 1][1]) * t];
+  }
+  /** Trecho da linha entre as distâncias s0 e s1. */
+  function subLine(pts, cum, s0, s1) {
+    const out = [atLen(pts, cum, s0)];
+    for (let k = 1; k < pts.length - 1; k++) if (cum[k] > s0 && cum[k] < s1) out.push(pts[k]);
+    out.push(atLen(pts, cum, s1));
+    return out;
+  }
+  /** Gerador pseudoaleatório estável (o esboço sai igual toda vez que é redesenhado). */
+  function seeded(seed) { let s = (seed >>> 0) || 1; return () => { s ^= s << 13; s ^= s >>> 17; s ^= s << 5; return ((s >>> 0) % 10000) / 10000; }; }
+
+  /**
+   * Geometria de um traço: linhas (com tracejado), áreas preenchidas (pincel, ponta de seta) e textos (nome).
+   * p: { pts, ws?, width, color, opacity, brush, smooth, arrow: none|end|both, label, lsize, lrep }
+   */
+  function penGeom(p) {
+    const width = Math.max(0.1, +p.width || 2), brush = PEN_BRUSHES[p.brush] ? p.brush : "pen";
+    const src = (p.pts || []).filter((q) => q && isFinite(q[0]) && isFinite(q[1]));
+    if (!src.length) fail("Desenho vazio.");
+    if (src.length === 1) src.push([src[0][0] + 0.01, src[0][1]]);
+    const d = penDense(src, brush === "brush" ? p.ws : null, p.smooth !== false);
+    const pts = d.pts, cum = cumLen(pts), L = cum[cum.length - 1];
+    const strokes = [], fills = [], texts = [];
+    const dash = brush === "dash" ? [Math.max(4, width * 4), Math.max(3, width * 2.5)]
+      : brush === "dot" ? [0, Math.max(2.5, width * 2.4)]
+        : brush === "axis" ? [Math.max(9, width * 9), Math.max(2.5, width * 2.2), 0, Math.max(2.5, width * 2.2)] : null;
+
+    // ponta de seta: a linha para na base da ponta
+    const head = Math.max(6, width * 4), arrowEnd = p.arrow === "end" || p.arrow === "both", arrowStart = p.arrow === "both";
+    let s0 = 0, s1 = L;
+    const heads = [];
+    const addHead = (atEnd) => {
+      if (L < head * 1.2) return;
+      const tip = atEnd ? pts[pts.length - 1] : pts[0], back = atLen(pts, cum, atEnd ? L - head : head);
+      let ux = tip[0] - back[0], uy = tip[1] - back[1]; const ul = Math.hypot(ux, uy) || 1; ux /= ul; uy /= ul;
+      const bx = tip[0] - ux * head, by = tip[1] - uy * head, hw = head * 0.42;
+      heads.push([[tip[0], tip[1]], [bx - uy * hw, by + ux * hw], [bx + uy * hw, by - ux * hw]]);
+      if (atEnd) s1 = L - head * 0.75; else s0 = head * 0.75;
+    };
+    if (arrowEnd) addHead(true);
+    if (arrowStart) addHead(false);
+
+    // nome no traço: no meio ou repetido; nos traços de largura fixa a linha abre espaço para o texto
+    const label = String(p.label || "").trim(), lsize = Math.max(3, +p.lsize || 8);
+    const gaps = [];
+    if (label) {
+      const rec = fontFor("sans", true, false), tw = measure(rec, label, lsize, 1);
+      const step = Math.max(tw + lsize * 8, 110);
+      let spots = [];
+      if (p.lrep && L > step) { const n = Math.floor(L / step); for (let k = 0; k < n; k++) spots.push((L - (n - 1) * step) / 2 + k * step); }
+      else if (L > tw + lsize) spots = [L / 2];
+      else spots = [L / 2];
+      for (const s of spots) {
+        const a = atLen(pts, cum, Math.max(0, s - tw / 2)), b = atLen(pts, cum, Math.min(L, s + tw / 2)), c = atLen(pts, cum, s);
+        let rx = b[0] - a[0], ry = b[1] - a[1]; const rl = Math.hypot(rx, ry);
+        if (rl < 1e-6) { rx = 1; ry = 0; } else { rx /= rl; ry /= rl; }
+        if (rx < -1e-6 || (Math.abs(rx) <= 1e-6 && ry > 0)) { rx = -rx; ry = -ry; }
+        const ux = ry, uy = -rx;   // "para cima" do texto
+        const inline = brush !== "brush" && brush !== "sketch" && L > tw + lsize;
+        const lift = inline ? -0.35 * lsize : width / 2 + lsize * 0.25;
+        const ox = c[0] - rx * tw / 2 + ux * lift, oy = c[1] - ry * tw / 2 + uy * lift;
+        texts.push({ s: label, size: lsize, m: [rx, ry, -ry, rx, ox, oy], w: tw, rec });
+        if (inline) gaps.push([s - tw / 2 - lsize * 0.45, s + tw / 2 + lsize * 0.45]);
+      }
+    }
+    // trechos da linha entre os espaços dos nomes
+    const pieces = [];
+    let cur = s0;
+    for (const g of gaps.sort((a, b) => a[0] - b[0])) {
+      if (g[0] > cur) pieces.push([cur, Math.min(g[0], s1)]);
+      cur = Math.max(cur, g[1]);
+    }
+    if (cur < s1) pieces.push([cur, s1]);
+    const lines = pieces.filter((q) => q[1] - q[0] > 0.05).map((q) => subLine(pts, cum, q[0], q[1]));
+
+    const op = brush === "marker" ? Math.min(+p.opacity || 1, 0.45) : (+p.opacity || 1);
+    if (brush === "brush") {
+      // pincel: contorno de largura variável (pressão da caneta ou velocidade), cheio
+      const polys = [];
+      const wOf = (k) => Math.max(0.15, width * d.ws[k]);
+      const circle = (cx, cy, r) => { const c = []; for (let j = 0; j < 12; j++) { const t = -j / 12 * Math.PI * 2; c.push([cx + r * Math.cos(t), cy + r * Math.sin(t)]); } return c; };
+      for (let k = 0; k < pts.length; k++) {
+        if (cum[k] < s0 - 0.01 || cum[k] > s1 + 0.01) continue;
+        polys.push(circle(pts[k][0], pts[k][1], wOf(k) / 2));
+        if (k > 0 && cum[k - 1] >= s0 - 0.01) {
+          const a = pts[k - 1], b = pts[k], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy);
+          if (l < 1e-6) continue;
+          const nx = -dy / l, ny = dx / l, ra = wOf(k - 1) / 2, rb = wOf(k) / 2;
+          polys.push([[a[0] + nx * ra, a[1] + ny * ra], [b[0] + nx * rb, b[1] + ny * rb], [b[0] - nx * rb, b[1] - ny * rb], [a[0] - nx * ra, a[1] - ny * ra]]);
+        }
+      }
+      // todos no mesmo sentido, para a união (regra nonzero) não abrir buracos
+      for (const q of polys) { let s = 0; for (let j = 0; j < q.length; j++) { const a = q[j], b = q[(j + 1) % q.length]; s += a[0] * b[1] - b[0] * a[1]; } if (s < 0) q.reverse(); }
+      fills.push({ polys, op });
+    } else if (brush === "sketch") {
+      // esboço: duas passadas levemente tremidas, com a ponta passando um pouco, como desenho de arquiteto
+      const rnd = seeded(Math.round(src[0][0] * 31 + src[0][1] * 17 + src.length * 7));
+      for (let pass = 0; pass < 2; pass++) {
+        const amp = 0.5 + width * 0.35, f1 = 0.02 + rnd() * 0.03, ph = rnd() * 6.28, ext = 1.5 + rnd() * 2.5;
+        for (const ln of lines) {
+          const out = [];
+          const c2 = cumLen(ln);
+          for (let k = 0; k < ln.length; k++) {
+            const a = ln[Math.max(0, k - 1)], b = ln[Math.min(ln.length - 1, k + 1)];
+            let tx = b[0] - a[0], ty = b[1] - a[1]; const tl = Math.hypot(tx, ty) || 1; tx /= tl; ty /= tl;
+            const off = amp * Math.sin(c2[k] * f1 + ph) * (pass ? -0.8 : 1);
+            out.push([ln[k][0] - ty * off, ln[k][1] + tx * off]);
+          }
+          if (out.length >= 2) {
+            const e0 = out[0], e1 = out[1], z0 = out[out.length - 1], z1 = out[out.length - 2];
+            const dl0 = Math.hypot(e0[0] - e1[0], e0[1] - e1[1]) || 1, dl1 = Math.hypot(z0[0] - z1[0], z0[1] - z1[1]) || 1;
+            out.unshift([e0[0] + (e0[0] - e1[0]) / dl0 * ext, e0[1] + (e0[1] - e1[1]) / dl0 * ext]);
+            out.push([z0[0] + (z0[0] - z1[0]) / dl1 * ext, z0[1] + (z0[1] - z1[1]) / dl1 * ext]);
+          }
+          strokes.push({ pts: out, w: width * (pass ? 0.7 : 1), op: op * (pass ? 0.7 : 0.95), cap: "Round" });
+        }
+      }
+    } else if (dash) {
+      // tracejado feito aqui mesmo (o PDF gravado não guarda o padrão de traço da aparência)
+      const dots = [];
+      for (const ln of lines) {
+        const c2 = cumLen(ln), LL = c2[c2.length - 1];
+        let s = 0, k = 0;
+        while (s < LL && k < 100000) {
+          const len = dash[k % dash.length];
+          if (k % 2 === 0) {
+            if (len <= 0) { const q = atLen(ln, c2, s); dots.push(q); }
+            else strokes.push({ pts: subLine(ln, c2, s, Math.min(LL, s + len)), w: width, op, cap: "Round" });
+          }
+          s += len; k++;
+        }
+      }
+      if (dots.length) {
+        const r = width / 2 * 1.15;
+        fills.push({ polys: dots.map((q) => { const c = []; for (let j = 0; j < 10; j++) { const t = -j / 10 * Math.PI * 2; c.push([q[0] + r * Math.cos(t), q[1] + r * Math.sin(t)]); } return c; }), op });
+      }
+    } else {
+      for (const ln of lines) strokes.push({ pts: ln, w: width, op, cap: brush === "marker" ? "Butt" : "Round" });
+    }
+    if (heads.length) fills.push({ polys: heads, op: brush === "marker" ? op : 1 });
+
+    // caixa que contém tudo
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    const grow = (x, y, r) => { if (x - r < x0) x0 = x - r; if (y - r < y0) y0 = y - r; if (x + r > x1) x1 = x + r; if (y + r > y1) y1 = y + r; };
+    for (const s of strokes) for (const q of s.pts) grow(q[0], q[1], s.w / 2 + 0.5);
+    for (const f of fills) for (const pl of f.polys) for (const q of pl) grow(q[0], q[1], 0.5);
+    for (const t of texts) {
+      const m = t.m;
+      for (const [gx, gy] of [[0, 0.3 * t.size], [t.w, 0.3 * t.size], [0, -1.05 * t.size], [t.w, -1.05 * t.size]]) grow(gx * m[0] + gy * m[2] + m[4], gx * m[1] + gy * m[3] + m[5], 0.5);
+    }
+    if (!isFinite(x0)) { x0 = src[0][0]; y0 = src[0][1]; x1 = x0 + 1; y1 = y0 + 1; }
+    return { strokes, fills, texts, rect: [x0, y0, Math.max(x1, x0 + 1), Math.max(y1, y0 + 1)] };
+  }
+
+  /** Lista de desenho do traço, no sistema local da caixa (origem no canto superior esquerdo). */
+  function buildPen(p) {
+    const g = penGeom(p), r = g.rect, color = p.color || [0.1, 0.4, 0.86];
+    const T = [1, 0, 0, 1, -r[0], -r[1]];
+    const list = new mupdf.DisplayList([0, 0, r[2] - r[0], r[3] - r[1]]);
+    const dev = new mupdf.DisplayListDevice(list);
+    try {
+      for (const s of g.strokes) {
+        if (s.pts.length < 2) continue;
+        const path = new mupdf.Path();
+        path.moveTo(s.pts[0][0], s.pts[0][1]);
+        for (let k = 1; k < s.pts.length; k++) path.lineTo(s.pts[k][0], s.pts[k][1]);
+        const st = new mupdf.StrokeState({ lineCap: s.cap || "Round", lineJoin: "Round", lineWidth: s.w, miterLimit: 10 });
+        dev.strokePath(path, st, T, RGB, color, s.op);
+        st.destroy(); path.destroy();
+      }
+      for (const f of g.fills) {
+        const path = new mupdf.Path();
+        for (const pl of f.polys) { path.moveTo(pl[0][0], pl[0][1]); for (let k = 1; k < pl.length; k++) path.lineTo(pl[k][0], pl[k][1]); path.closePath(); }
+        dev.fillPath(path, false, T, RGB, color, f.op);
+        path.destroy();
+      }
+      for (const t of g.texts) {
+        const m = t.m;
+        showLine(dev, [m[0], m[1], m[2], m[3], m[4] - r[0], m[5] - r[1]], t.rec, t.s, t.size, 1, 0, 0, color);
+      }
+      dev.close();
+    } finally { dev.destroy(); }
+    return { list, rect: r };
+  }
+  /** Propriedades guardadas de um traço (pontos com 2 casas, para o arquivo não crescer à toa). */
+  function cleanPenProps(s) {
+    const p = { k: "pen", brush: PEN_BRUSHES[s.brush] ? s.brush : "pen", width: +s.width || 2, color: s.color || [0.1, 0.4, 0.86], opacity: s.opacity != null ? +s.opacity : 1, smooth: s.smooth !== false };
+    p.pts = (s.pts || []).map((q) => [Math.round(q[0] * 100) / 100, Math.round(q[1] * 100) / 100]);
+    if (p.brush === "brush" && s.ws && s.ws.length === p.pts.length) p.ws = s.ws.map((v) => Math.round(v * 100) / 100);
+    if (s.arrow === "end" || s.arrow === "both") p.arrow = s.arrow;
+    if (s.label && String(s.label).trim()) { p.label = String(s.label).trim().slice(0, 80); p.lsize = +s.lsize || 8; if (s.lrep) p.lrep = true; }
+    if (s.layer) p.layer = s.layer;
+    return p;
+  }
+  function placePen(pg, an, props) {
+    const b = buildPen(props);
+    setCustom(pg, an, b.rect, b.list);
+    writeMark(an, props);
+    applyCustom(pg, an, b.list);
+  }
+
   function buildImage(image, w, h) {
     const list = new mupdf.DisplayList([0, 0, w, h]);
     const dev = new mupdf.DisplayListDevice(list);
@@ -688,6 +924,7 @@ function createEngine(mupdf, options) {
     if (type === "Ink") d.strokes = safe(() => an.getInkList(), null);
     if (data) {
       d.props = data;
+      if (data.k === "pen" && data.pts) d.strokes = [data.pts];
       if (data.k === "rect" || data.k === "cloud" || data.k === "arrow" || data.k === "highlight" || data.k === "ink") {
         d.props = Object.assign({}, data, {
           color: safe(() => an.getColor(), [0, 0, 0]),
@@ -799,7 +1036,7 @@ function createEngine(mupdf, options) {
 
   function addObject(i, s) {
     need();
-    const names = { ink: "Desenho", rect: "Retângulo", cloud: "Nuvem de revisão", arrow: "Seta", highlight: "Marca-texto", text: "Texto", note: "Nota", image: "Imagem", stamp: "Carimbo" };
+    const names = { pen: "Desenho", ink: "Desenho", rect: "Retângulo", cloud: "Nuvem de revisão", arrow: "Seta", highlight: "Marca-texto", text: "Texto", note: "Nota", image: "Imagem", stamp: "Carimbo" };
     return op("Inserir " + (names[s.kind] || "objeto").toLowerCase(), [i], () => {
       const pg = P(i);
       let an;
@@ -825,6 +1062,9 @@ function createEngine(mupdf, options) {
         setCustom(pg, an, [s.x, s.y, s.x + b.w * scale, s.y + b.h * scale], b.list);
         writeMark(an, props);
         applyCustom(pg, an, b.list);
+      } else if (s.kind === "pen") {
+        an = pg.createAnnotation("Stamp");
+        placePen(pg, an, cleanPenProps(s));
       } else {
         an = createShape(pg, s);
       }
@@ -890,6 +1130,26 @@ function createEngine(mupdf, options) {
           applyCustom(pg, an, b.list);
         } else {
           putRectDirect(pg, an, r);
+        }
+      } else if (k === "pen") {
+        const props = Object.assign({}, data);
+        for (const key of ["brush", "width", "color", "opacity", "smooth", "arrow", "label", "lsize", "lrep"]) if (patch[key] !== undefined) props[key] = patch[key];
+        let pts = props.pts || [];
+        if (mv) pts = pts.map((q) => [q[0] + mv[0], q[1] + mv[1]]);
+        if (patch.rect) {
+          // estica os pontos da caixa atual para a nova
+          const o = an.getRect(), r = normRect(patch.rect);
+          const sx = (r[2] - r[0]) / ((o[2] - o[0]) || 1), sy = (r[3] - r[1]) / ((o[3] - o[1]) || 1);
+          pts = pts.map((q) => [r[0] + (q[0] - o[0]) * sx, r[1] + (q[1] - o[1]) * sy]);
+        }
+        props.pts = pts;
+        const onlyMove = mv && Object.keys(patch).length === 1;
+        if (onlyMove) {
+          const r = an.getRect();
+          putRectDirect(pg, an, [r[0] + mv[0], r[1] + mv[1], r[2] + mv[0], r[3] + mv[1]]);
+          writeMark(an, cleanPenProps(props));
+        } else {
+          placePen(pg, an, cleanPenProps(props));
         }
       } else if (k === "rect" || k === "cloud") {
         let r = an.getRect();
@@ -968,6 +1228,9 @@ function createEngine(mupdf, options) {
       if (data.k === "text" || data.k === "note") {
         an = pg.createAnnotation("FreeText");
         placeText(pg, an, Object.assign({}, data, { px: data.px + dx, py: data.py + dy }));
+      } else if (data.k === "pen") {
+        an = pg.createAnnotation("Stamp");
+        placePen(pg, an, cleanPenProps(Object.assign({}, data, { pts: (data.pts || []).map((q) => [q[0] + dx, q[1] + dy]) })));
       } else if (data.k === "image" || data.k === "stamp") {
         const r = src.getRect();
         an = pg.createAnnotation("Stamp");

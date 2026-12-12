@@ -9,11 +9,14 @@ const STYLE_DEFAULTS = {
   cloud: { color: [0.84, 0.1, 0.12], width: 1.5 },
   arrow: { color: [0.84, 0.1, 0.12], width: 1.8 },
   hl: { color: [1, 0.9, 0.2] },
+  ink: { color: [0.1, 0.4, 0.86], width: 2, soft: false, brush: "pen", smooth: true, arrow: "none", label: "", lrep: false, lsize: 8, fade: 4, recent: [] },
 };
 const Style = (() => {
   const saved = prefs.get("style", null) || {};
   const out = {};
   for (const k of Object.keys(STYLE_DEFAULTS)) out[k] = Object.assign({}, STYLE_DEFAULTS[k], saved[k] || {});
+  // (3.20) o antigo "traço translúcido" virou o pincel Marcador
+  if (saved.ink && saved.ink.soft && !saved.ink.brush) out.ink.brush = "marker";
   return out;
 })();
 function saveStyle() { prefs.set("style", Style); }
@@ -127,10 +130,7 @@ function strokePanel(key, hint) {
   ];
 }
 
-Tools.cloud = Object.assign({
-  id: "cloud", label: "Nuvem de revisão", short: "Nuvem", icon: "cloud", key: "C", cursor: "cross",
-  panel() { return strokePanel("cloud", "Arraste em volta do que foi revisado. Um clique solto põe uma nuvem de tamanho padrão."); },
-}, boxTool("cloud"));
+// a nuvem de revisão (com número de revisão) fica em 59_equip_rev.js
 
 Tools.rect = Object.assign({
   id: "rect", label: "Retângulo", icon: "rect", key: "Q", cursor: "cross",
@@ -163,6 +163,187 @@ Tools.arrow = {
     };
   },
 };
+
+// ------------------------------------------------------------------ desenho à mão livre
+
+const INK_WIDTHS = [{ v: 1, label: "Fino" }, { v: 2, label: "Médio" }, { v: 4, label: "Grosso" }, { v: 8, label: "Extra" }];
+const INK_BRUSHES = [
+  { v: "pen", label: "Caneta", sub: "Traço firme, sempre da mesma espessura", svg: '<svg viewBox="0 0 44 20"><path d="%W" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>' },
+  { v: "brush", label: "Pincel", sub: "Engrossa e afina com a força da caneta (mesa digitalizadora) ou com a velocidade da mão", svg: '<svg viewBox="0 0 44 20"><path d="M2 14 C 8 3, 14 3, 20 10 S 32 20, 42 6 C 32 16, 22 9, 20 12 S 9 6, 2 14 Z" fill="currentColor"/></svg>' },
+  { v: "marker", label: "Marcador", sub: "Largo e translúcido, para destacar", svg: '<svg viewBox="0 0 44 20"><path d="%W" fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="6"/></svg>' },
+  { v: "sketch", label: "Esboço", sub: "Traço duplo com a ponta passando, com cara de croqui feito à mão", svg: '<svg viewBox="0 0 44 20"><path d="M0 15 C 8 4, 14 4, 20 11 S 32 18, 44 5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M1 13 C 8 5, 15 3, 21 10 S 33 19, 43 7" fill="none" stroke="currentColor" stroke-opacity=".6" stroke-width="1.1"/></svg>' },
+  { v: "dash", label: "Tracejado", sub: "Para o que está escondido, embaixo ou a demolir", svg: '<svg viewBox="0 0 44 20"><path d="%W" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="5 3"/></svg>' },
+  { v: "dot", label: "Pontilhado", svg: '<svg viewBox="0 0 44 20"><path d="%W" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="0 4.5"/></svg>' },
+  { v: "axis", label: "Traço e ponto", sub: "Para eixos e linhas de centro", svg: '<svg viewBox="0 0 44 20"><path d="%W" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="9 3 0 3"/></svg>' },
+  { v: "laser", label: "Some sozinho", sub: "Aponta e desaparece em alguns segundos; não fica no PDF", svg: '<svg viewBox="0 0 44 20"><path d="%W" fill="none" stroke="#e5262d" stroke-width="2.4" stroke-linecap="round" style="filter:drop-shadow(0 0 2px #ff5a5f)"/></svg>' },
+].map((b) => Object.assign(b, { svg: b.svg.replace("%W", "M2 14 C 8 4, 14 4, 20 11 S 32 18, 42 6") }));
+const DRAW_PALETTE = [
+  { name: "Preto", c: [0, 0, 0] }, { name: "Cinza escuro", c: [0.33, 0.33, 0.35] }, { name: "Cinza", c: [0.6, 0.6, 0.62] },
+  { name: "Vermelho", c: [0.84, 0.1, 0.12] }, { name: "Vinho", c: [0.55, 0.08, 0.2] }, { name: "Laranja", c: [0.93, 0.47, 0.05] },
+  { name: "Amarelo", c: [0.96, 0.78, 0.05] }, { name: "Verde-limão", c: [0.45, 0.75, 0.15] }, { name: "Verde", c: [0.07, 0.53, 0.26] },
+  { name: "Verde-água", c: [0.05, 0.6, 0.58] }, { name: "Azul-claro", c: [0.2, 0.65, 0.95] }, { name: "Azul", c: [0.1, 0.4, 0.86] },
+  { name: "Azul-marinho", c: [0.08, 0.17, 0.45] }, { name: "Roxo", c: [0.45, 0.2, 0.75] }, { name: "Rosa", c: [0.9, 0.3, 0.6] },
+  { name: "Marrom", c: [0.5, 0.3, 0.13] },
+];
+
+/** Tira pontos quase em linha reta (Ramer–Douglas–Peucker), para o traço ficar leve e liso. */
+function simplify(pts, tol) {
+  if (pts.length < 3) return pts;
+  const keep = new Uint8Array(pts.length); keep[0] = keep[pts.length - 1] = 1;
+  const stack = [[0, pts.length - 1]];
+  while (stack.length) {
+    const [a, b] = stack.pop();
+    let best = -1, dmax = tol;
+    for (let k = a + 1; k < b; k++) { const d = distToSeg(pts[k][0], pts[k][1], pts[a], pts[b]); if (d > dmax) { dmax = d; best = k; } }
+    if (best > 0) { keep[best] = 1; stack.push([a, best], [best, b]); }
+  }
+  return pts.filter((_, k) => keep[k]);
+}
+const r2 = (v) => Math.round(v * 100) / 100;
+
+Tools.draw = {
+  id: "draw", label: "Desenhar", icon: "pen", key: "D", cursor: "pen", title: "Desenhar à mão livre",
+  panel() {
+    const s = Style.ink, set = (k, v) => { s[k] = v; saveStyle(); renderPanel(); };
+    const laser = s.brush === "laser";
+    const label = el("input", { class: "field", type: "text", maxlength: 80, placeholder: "Ex.: AF 25 mm, gás, dreno", "aria-label": "Nome no traço" });
+    label.value = s.label || "";
+    label.addEventListener("input", () => { s.label = label.value; saveStyle(); });
+    label.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === "Escape") { e.preventDefault(); label.blur(); } });
+    const custom = el("input", { type: "color", class: "sw-custom", title: "Outra cor", "aria-label": "Outra cor" });
+    custom.value = "#" + s.color.map((v) => Math.round(v * 255).toString(16).padStart(2, "0")).join("");
+    custom.addEventListener("change", () => { const h = custom.value; set("color", [1, 3, 5].map((k) => Math.round(parseInt(h.slice(k, k + 2), 16) / 255 * 1000) / 1000)); });
+    const recent = (s.recent || []).filter((c) => !DRAW_PALETTE.some((p) => sameColor(p.c, c)));
+    return [
+      P_.sec(null, [P_.hint(laser
+        ? "Desenhe para apontar algo na tela: o traço <b>some sozinho</b> depois de alguns segundos e não entra no PDF. Bom para reuniões e para mostrar algo na tela."
+        : "Segure o botão e desenhe na folha. O traço sai com a <b>mesma espessura</b> que você vê ao desenhar. Cada traço vira um objeto: com <b>Selecionar</b> dá para mover, mudar o tamanho, a cor ou o nome.")]),
+      P_.sec("Pincel", [el("div", { class: "brush-grid" }, INK_BRUSHES.map((b) => el("button", {
+        class: "brush" + (s.brush === b.v ? " on" : ""), title: b.sub || b.label, "aria-label": b.label, "aria-pressed": String(s.brush === b.v),
+        onclick: () => set("brush", b.v),
+      }, [el("span", { class: "brush-ico", html: b.svg }), el("span", { text: b.label })])))]),
+      P_.sec("Cor", [
+        el("div", { class: "swatches" }, [
+          ...DRAW_PALETTE.map((p) => { const b = el("button", { class: "sw" + (sameColor(p.c, s.color) ? " on" : ""), title: p.name, "aria-label": p.name, onclick: () => set("color", p.c) }); b.style.setProperty("--c", rgbCss(p.c)); return b; }),
+          ...recent.map((c) => { const b = el("button", { class: "sw" + (sameColor(c, s.color) ? " on" : ""), title: "Usada há pouco", "aria-label": "Cor usada há pouco", onclick: () => set("color", c) }); b.style.setProperty("--c", rgbCss(c)); return b; }),
+          el("label", { class: "sw sw-pick", title: "Escolher outra cor" }, [custom]),
+        ]),
+      ]),
+      P_.sec("Espessura do traço", [
+        P_.seg(INK_WIDTHS, INK_WIDTHS.reduce((a, w) => Math.abs(w.v - s.width) < Math.abs(a - s.width) ? w.v : a, INK_WIDTHS[0].v), (v) => set("width", v)),
+        el("div", { class: "row" }, [P_.num(s.width, { min: 0.25, max: 40, step: 0.25, unit: "pt", label: "Espessura", onChange: (v) => set("width", v) }),
+          el("span", { class: "unit", text: "= " + fmtNum(s.width * 25.4 / 72) + " mm no papel" })]),
+      ]),
+      laser ? P_.sec("Some depois de", [P_.seg([{ v: 2, label: "2 s" }, { v: 4, label: "4 s" }, { v: 8, label: "8 s" }, { v: 15, label: "15 s" }], s.fade, (v) => set("fade", v))]) : null,
+      laser ? null : P_.sec("Ponta de seta", [P_.seg([{ v: "none", label: "Nenhuma" }, { v: "end", label: "No fim" }, { v: "both", label: "Nas duas" }], s.arrow || "none", (v) => set("arrow", v))]),
+      laser ? null : P_.sec("Nome no traço", [
+        label,
+        P_.seg([{ v: false, label: "No meio" }, { v: true, label: "Repetido" }], !!s.lrep, (v) => set("lrep", v)),
+        P_.seg([{ v: 6, label: "Letra P" }, { v: 8, label: "M" }, { v: 11, label: "G" }], s.lsize, (v) => set("lsize", v)),
+        P_.hint("O nome entra no meio da linha, como nos desenhos técnicos (\u2014 AF \u2014). Deixe em branco para não pôr nome."),
+      ]),
+      laser ? null : P_.sec(null, [P_.check("Suavizar o traço", s.smooth, (v) => set("smooth", v), "Deixa as curvas lisas, sem os tremidos da mão.")]),
+      P_.sec(null, [P_.hint("<kbd>Shift</kbd> faz uma linha reta. <b>Botão direito</b> em cima de um traço apaga o traço (<kbd>Ctrl+Z</kbd> traz de volta).")]),
+    ];
+  },
+  hover(e, at) { setCursor(at && at.inside ? "pen" : ""); },
+  rightclick(e, at) {
+    if (!at || !at.inside) return false;
+    const o = objectAt(at.page, at.x, at.y);
+    if (!o || !o.ours || (o.kind !== "pen" && o.kind !== "ink")) return false;
+    objDelete(at.page, [o.id]).then(() => toast("Traço apagado. Ctrl+Z traz de volta."));
+    return true;
+  },
+  down(e, at) {
+    if (!at.inside) return null;
+    const i = at.page, st = Style.ink, brush = st.brush;
+    const pts = [[at.x, at.y]], meta = [{ t: e.timeStamp, p: e.pointerType === "pen" ? e.pressure : 0, x: e.clientX, y: e.clientY }];
+    const svgLine = (list) => inkPreview(list, st);
+    let straight = false;
+    ovSet(i, "tool", svgLine(pts));
+    return {
+      move(ev) {
+        const evs = ev.getCoalescedEvents ? ev.getCoalescedEvents() : [ev];
+        for (const ce of (evs.length ? evs : [ev])) { pts.push(ptOn(i, ce)); meta.push({ t: ce.timeStamp, p: ce.pointerType === "pen" ? ce.pressure : 0, x: ce.clientX, y: ce.clientY }); }
+        straight = ev.shiftKey;
+        ovSet(i, "tool", svgLine(straight ? [pts[0], pts[pts.length - 1]] : pts));
+      },
+      up(ev, moved) {
+        if (brush === "laser") { ovSet(i, "tool", ""); inkFade(i, svgLine(straight ? [pts[0], pts[pts.length - 1]] : pts), st.fade || 4); return; }
+        const tol = Math.max(0.15, 0.5 / View.S());
+        let idx = straight ? [0, pts.length - 1] : simplifyIdx(pts, tol);
+        if (idx.length === 1) idx = [0];
+        if (brush === "brush" && !straight) {
+          // o pincel guarda pontos a cada 3 pt, para a largura variar ao longo do traço
+          const keep = new Set(idx); let last = 0;
+          for (let k = 1; k < pts.length - 1; k++) if (Math.hypot(pts[k][0] - pts[last][0], pts[k][1] - pts[last][1]) >= 3) { keep.add(k); last = k; }
+          idx = [...keep].sort((a, b) => a - b);
+        }
+        const list = idx.map((k) => [r2(pts[k][0]), r2(pts[k][1])]);
+        const spec = { kind: "pen", brush, pts: list, color: st.color, width: st.width, smooth: st.smooth !== false, arrow: st.arrow, label: st.label, lsize: st.lsize, lrep: st.lrep };
+        if (brush === "brush") { const w = inkWidths(meta); spec.ws = straight ? [1, 1] : idx.map((k) => w[k]); }
+        rememberColor(st.color);
+        objAdd(i, spec, "desenho").then(() => ovSet(i, "tool", ""));
+      },
+      cancel() { ovSet(i, "tool", ""); },
+    };
+  },
+};
+
+/** Prévia do traço na tela, na mesma espessura do papel (a camada de cima é desenhada em pontos da folha). */
+function inkPreview(list, st) {
+  const w = st.width, color = rgbCss(st.color), b = st.brush;
+  const op = b === "marker" ? 0.45 : 1;
+  const dash = b === "dash" ? `${Math.max(4, w * 4)} ${Math.max(3, w * 2.5)}` : b === "dot" ? `0 ${Math.max(2.5, w * 2.4)}` : b === "axis" ? `${Math.max(9, w * 9)} ${Math.max(2.5, w * 2.2)} 0 ${Math.max(2.5, w * 2.2)}` : "";
+  const glow = b === "laser" ? ` filter="drop-shadow(0 0 ${Math.max(2, w)}px ${color})"` : "";
+  return `<polyline points="${list.map((p) => p[0] + "," + p[1]).join(" ")}" fill="none" stroke="${color}" stroke-opacity="${op}" stroke-width="${w}" stroke-linecap="${b === "marker" ? "butt" : "round"}" stroke-linejoin="round"${dash ? ` stroke-dasharray="${dash}"` : ""} style="vector-effect:none"${glow}/>`;
+}
+/** Traço que some sozinho depois de alguns segundos (não vai para o PDF). */
+function inkFade(i, html, secs) {
+  const st = PV[i];
+  if (!st || !st.near || !st.ov) return;
+  let g = st.ov.querySelector(".ink-fade");
+  if (!g) { g = svgEl("g", { class: "ink-fade" }); st.ov.append(g); }
+  const t = svgEl("g");
+  t.innerHTML = html;
+  g.append(t);
+  setTimeout(() => { t.style.transition = "opacity .8s"; t.style.opacity = "0"; setTimeout(() => t.remove(), 900); }, secs * 1000);
+}
+/** Largura relativa de cada ponto do pincel: pela pressão da caneta (mesa digitalizadora) ou pela velocidade da mão. */
+function inkWidths(meta) {
+  const hasP = meta.some((m) => m.p > 0);
+  let ws = meta.map((m, k) => {
+    if (hasP) return 0.25 + 1.35 * (m.p || 0.5);
+    if (!k) return 1;
+    const a = meta[k - 1], dt = Math.max(1, m.t - a.t), v = Math.hypot(m.x - a.x, m.y - a.y) / dt;
+    return clamp(1.35 - 0.3 * v, 0.35, 1.35);
+  });
+  if (!hasP) { let e = ws[0]; ws = ws.map((v) => (e = e * 0.7 + v * 0.3)); }
+  const n = ws.length, tp = Math.min(5, Math.floor(n / 3));
+  for (let k = 0; k < tp; k++) { ws[k] *= (k + 1) / (tp + 1); ws[n - 1 - k] *= (k + 1) / (tp + 1); }
+  return ws.map((v) => Math.round(v * 100) / 100);
+}
+/** Como simplify, mas devolve os índices dos pontos que ficam. */
+function simplifyIdx(pts, tol) {
+  if (pts.length < 3) return pts.map((_, k) => k);
+  const keep = new Uint8Array(pts.length); keep[0] = keep[pts.length - 1] = 1;
+  const stack = [[0, pts.length - 1]];
+  while (stack.length) {
+    const [a, b] = stack.pop();
+    let best = -1, dmax = tol;
+    for (let k = a + 1; k < b; k++) { const d = distToSeg(pts[k][0], pts[k][1], pts[a], pts[b]); if (d > dmax) { dmax = d; best = k; } }
+    if (best > 0) { keep[best] = 1; stack.push([a, best], [best, b]); }
+  }
+  const out = [];
+  for (let k = 0; k < pts.length; k++) if (keep[k]) out.push(k);
+  return out;
+}
+function rememberColor(c) {
+  if (DRAW_PALETTE.some((p) => sameColor(p.c, c))) return;
+  const s = Style.ink;
+  s.recent = [c, ...(s.recent || []).filter((x) => !sameColor(x, c))].slice(0, 6);
+  saveStyle();
+}
 
 // ------------------------------------------------------------------ marca-texto
 

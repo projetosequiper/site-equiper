@@ -90,7 +90,7 @@ const HELP = {
     ]),
     el("h3", { text: "Inserir e revisar" }),
     el("ul", null, [
-      li("<b>Texto</b> e <b>Nota</b>: clique e digite. <b>Desenhar</b>: segure e desenhe à mão livre, com cor e espessura à escolha (<kbd>Shift</kbd> faz linha reta). <b>Nuvem</b>, <b>Seta</b>, <b>Retângulo</b> e <b>Marca-texto</b>: arraste."),
+      li("<b>Texto</b> e <b>Nota</b>: clique e digite. <b>Desenhar</b>: segure e desenhe à mão livre (<kbd>Shift</kbd> faz linha reta). Pincéis: caneta, pincel (engrossa com a força da caneta ou a velocidade), marcador, esboço, tracejado, pontilhado, traço e ponto e <b>Some sozinho</b> (aponta e desaparece, não fica no PDF). Dá para pôr <b>ponta de seta</b> e <b>nome no traço</b> (ex.: — AF 25 mm —); 16 cores e outra à escolha. Botão direito em cima de um traço apaga. <b>Nuvem</b>, <b>Seta</b>, <b>Retângulo</b> e <b>Marca-texto</b>: arraste."),
       li("<b>Carimbos</b> guarda assinaturas (PNG ou JPG; o fundo branco pode sair sozinho) e carimbos de texto com nome e data."),
       li("Com <b>Selecionar</b>, mova, mude o tamanho pelos quadradinhos, troque a cor ou exclua. Duplo clique edita um texto."),
       li("Ao salvar, o que foi inserido passa a fazer parte da folha."),

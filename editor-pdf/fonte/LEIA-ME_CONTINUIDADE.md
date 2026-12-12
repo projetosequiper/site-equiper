@@ -1,6 +1,6 @@
 # Editor de PDF · Equiper — documento de continuidade
 
-**Versão em uso: 3.19** (montada em 10/12/2026), publicada em `https://www.equiper.com.br/editor-pdf/`.
+**Versão em uso: 3.20** (montada em 11/12/2026), publicada em `https://www.equiper.com.br/editor-pdf/`.
 Para confirmar qual versão está no ar: `https://www.equiper.com.br/editor-pdf/version.json`, ou o botão de versão na barra do programa.
 
 Este documento tem tudo para outra pessoa, ou outro Claude, continuar o Editor de PDF da Equiper de onde ele parou: o que o programa faz, como é publicado, como montar e testar, o mapa do código, as decisões já tomadas e o jeito como a equipe gosta de receber as entregas.
@@ -298,6 +298,7 @@ Tudo foi desenvolvido e testado em Linux (Chromium, inclusive como programa inst
 | 3.17.1 | Correção: um ";" no texto da ajuda impedia o editor de abrir |
 | 3.18 | Calculadora do ERP no editor (botão ao lado das Configurações) |
 | 3.19 | Calculadora com visual 3D (cópia refeita da calculadora do ERP publicada em 10/12) |
+| 3.20 | Desenhar à mão livre refeito: traço novo (kind `pen`, aparência própria) com a mesma espessura da prévia; pincéis caneta, pincel (largura variável por pressão/velocidade), marcador, esboço, tracejado, pontilhado, traço e ponto e "some sozinho" (só na tela); ponta de seta; nome no traço (no meio ou repetido, a linha abre espaço); 16 cores + outra + recentes; suavizar; botão direito apaga o traço |
 
 ---
 
@@ -309,3 +310,9 @@ Tudo foi desenvolvido e testado em Linux (Chromium, inclusive como programa inst
 - Guardar o levantamento e as revisões junto do PDF, para reabrir depois.
 - Nuvem de revisão em forma livre (clicando nos cantos ou à mão livre): perguntado em 08/12/2026; ele pediu para não fazer ainda.
 - Recortar um trecho e levar para outro lugar da folha como caixa (como imagem, ou mantendo o vetor): perguntado em 08/12/2026; não fazer ainda.
+
+### Desenhar à mão livre (3.20)
+- **Defeito antigo:** a prévia usava `stroke-width` em pixels da tela (a camada SVG tem `vector-effect: non-scaling-stroke`), e o traço gravado usa pontos do papel. Com zoom baixo, o traço "afinava" ao soltar. A prévia agora usa `style="vector-effect:none"` e a largura em pontos.
+- **Objeto:** os traços novos são `kind: "pen"` (anotação Stamp com aparência própria, `penGeom` / `buildPen` no motor). Os pontos, as larguras (`ws`, só no pincel) e as opções ficam na marca EQP, e o traço é redesenhado a cada alteração. Os traços antigos (`ink`) continuam funcionando.
+- **Tracejado:** é feito no motor, picando a linha. O padrão de traço (`dashes`) da aparência se perde ao gravar o PDF.
+- **Some sozinho:** fica só na camada SVG (grupo `.ink-fade`), não vai para o PDF.

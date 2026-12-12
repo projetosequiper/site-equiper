@@ -120,6 +120,13 @@ select.field { padding-right: 6px; }
 /* amostras de cor */
 .swatches { display: flex; gap: 7px; flex-wrap: wrap; }
 .sw { width: 24px; height: 24px; border-radius: 50%; border: 1px solid rgba(0, 0, 0, .18); padding: 0; background: var(--c); position: relative; }
+.brush-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.brush { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 6px 2px 5px; border: 1px solid var(--line); border-radius: 9px; background: var(--panel); color: var(--text); font-size: 11px; line-height: 1.15; text-align: center; cursor: pointer; }
+.brush:hover { border-color: var(--grip); }
+.brush.on { border-color: var(--grip); box-shadow: 0 0 0 1.5px var(--grip) inset; }
+.brush-ico svg { width: 44px; height: 20px; display: block; }
+.sw-pick { background: conic-gradient(#e5262d, #f5c70d, #3db93d, #1aa3e8, #6a35c9, #e5262d); cursor: pointer; overflow: hidden; }
+.sw-pick input { opacity: 0; width: 100%; height: 100%; cursor: pointer; border: 0; padding: 0; }
 .sw.on::after { content: ""; position: absolute; inset: -4px; border-radius: 50%; border: 2px solid var(--text); }
 
 /* ------------------------------------------------------------------ barra superior */

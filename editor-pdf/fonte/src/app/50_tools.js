@@ -309,6 +309,18 @@ function fbForSelection(o) {
       fbBtn({ icon: "bold", cls: p.bold ? "on" : "", title: "Negrito", onClick: () => upd({ bold: !p.bold }) }),
       fbBtn({ icon: "italic", cls: p.italic ? "on" : "", title: "Itálico", onClick: () => upd({ italic: !p.italic }) }));
     nodes.push(fbSep(), fbBtn({ icon: "edit", label: "Editar", title: "Editar o texto (duplo clique)", onClick: () => editTextObject(i, o) }), ...tail);
+  } else if (o.kind === "pen") {
+    // traço à mão livre (3.20): cor, espessura e nome no traço
+    nodes.push(...fbSwatches(DRAW_PALETTE.slice(3, 12).concat([DRAW_PALETTE[0]]), p.color, (c) => { Style.ink.color = c; saveStyle(); upd({ color: c }); }), fbSep(),
+      fbBtn({ icon: "minus", title: "Traço mais fino", onClick: () => upd({ width: Math.max(0.25, Math.round((p.width - (p.width > 4 ? 1 : 0.5)) * 4) / 4) }) }),
+      el("span", { class: "fb-num", text: fmtNum(p.width || 0) }),
+      fbBtn({ icon: "plus", title: "Traço mais grosso", onClick: () => upd({ width: Math.min(40, Math.round((p.width + (p.width >= 4 ? 1 : 0.5)) * 4) / 4) }) }),
+      fbSep(),
+      fbBtn({ icon: "text", label: "Nome", title: p.label ? "Nome no traço: " + p.label : "Pôr um nome no traço", onClick: async () => {
+        const v = await promptText({ title: "Nome no traço", label: "Aparece no meio da linha (deixe em branco para tirar)", value: p.label || "", placeholder: "Ex.: AF 25 mm" });
+        if (v != null) upd({ label: v.trim() });
+      } }),
+      ...tail);
   } else if (o.kind === "rect" || o.kind === "cloud" || o.kind === "arrow" || o.kind === "ink") {
     const key = o.kind === "arrow" ? "arrow" : o.kind === "cloud" ? "cloud" : o.kind === "ink" ? "ink" : "shape";
     nodes.push(...fbSwatches(PALETTE, p.color, (c) => { Style[key].color = c; saveStyle(); upd({ color: c }); }), fbSep(),
@@ -393,7 +405,7 @@ function resizeDrag(i, o, h) {
   }
   const f = objFrame(o).slice(), fw = f[2] - f[0], fh = f[3] - f[1];
   const corner = h.length === 2;
-  const keep = corner && (o.kind === "image" || o.kind === "stamp" || o.kind === "text" || o.kind === "note" || o.kind === "ink");
+  const keep = corner && (o.kind === "image" || o.kind === "stamp" || o.kind === "text" || o.kind === "note" || o.kind === "ink" || o.kind === "pen");
   let nf = f;
   const cb = cv ? canvasBox(cv) : [f[0], f[1]];
   if (cv) cv.style.transformOrigin = `${(f[0] - cb[0]) * View.S()}px ${(f[1] - cb[1]) * View.S()}px`;

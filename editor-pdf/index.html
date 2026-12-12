@@ -134,6 +134,13 @@ select.field { padding-right: 6px; }
 /* amostras de cor */
 .swatches { display: flex; gap: 7px; flex-wrap: wrap; }
 .sw { width: 24px; height: 24px; border-radius: 50%; border: 1px solid rgba(0, 0, 0, .18); padding: 0; background: var(--c); position: relative; }
+.brush-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.brush { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 6px 2px 5px; border: 1px solid var(--line); border-radius: 9px; background: var(--panel); color: var(--text); font-size: 11px; line-height: 1.15; text-align: center; cursor: pointer; }
+.brush:hover { border-color: var(--grip); }
+.brush.on { border-color: var(--grip); box-shadow: 0 0 0 1.5px var(--grip) inset; }
+.brush-ico svg { width: 44px; height: 20px; display: block; }
+.sw-pick { background: conic-gradient(#e5262d, #f5c70d, #3db93d, #1aa3e8, #6a35c9, #e5262d); cursor: pointer; overflow: hidden; }
+.sw-pick input { opacity: 0; width: 100%; height: 100%; cursor: pointer; border: 0; padding: 0; }
 .sw.on::after { content: ""; position: absolute; inset: -4px; border-radius: 50%; border: 2px solid var(--text); }
 
 /* ------------------------------------------------------------------ barra superior */
@@ -777,7 +784,7 @@ kbd { display: inline-block; min-width: 20px; padding: 1px 6px; border: 1px soli
           <div class="tb-cell wide"><small>Programa</small><b>Editor de PDF</b></div>
           <div class="tb-cell wide"><small>Empresa</small><b>Equiper Engenharia</b></div>
           <div class="tb-cell"><small>Uso</small><b>Interno</b></div>
-          <div class="tb-cell"><small>Versão</small><b>3.19</b></div>
+          <div class="tb-cell"><small>Versão</small><b>3.20</b></div>
           <div class="tb-cell"><small>Folha</small><b>01/01</b></div>
         </div>
       </div>
@@ -1455,6 +1462,242 @@ function createEngine(mupdf, options) {
     return { list, w, h };
   }
 
+  // ---- traço à mão livre com aparência própria (kind "pen"): pincéis, tracejados, seta e nome no traço
+
+  const PEN_BRUSHES = { pen: 1, marker: 1, brush: 1, sketch: 1, dash: 1, dot: 1, axis: 1 };
+
+  /** Pontos densos (curva suave Catmull-Rom quando `smooth`) e larguras de cada ponto. */
+  function penDense(pts, ws, smooth) {
+    const W = (k) => (ws && ws[k] != null ? ws[k] : 1);
+    if (!smooth || pts.length < 3) return { pts: pts.map((p) => [p[0], p[1]]), ws: pts.map((_, k) => W(k)) };
+    const out = [[pts[0][0], pts[0][1]]], ow = [W(0)];
+    for (let k = 0; k < pts.length - 1; k++) {
+      const p0 = pts[Math.max(0, k - 1)], p1 = pts[k], p2 = pts[k + 1], p3 = pts[Math.min(pts.length - 1, k + 2)];
+      const n = Math.max(1, Math.min(16, Math.ceil(Math.hypot(p2[0] - p1[0], p2[1] - p1[1]) / 2)));
+      for (let j = 1; j <= n; j++) {
+        const t = j / n, t2 = t * t, t3 = t2 * t;
+        const c = (a, b, cc, d) => 0.5 * (2 * b + (-a + cc) * t + (2 * a - 5 * b + 4 * cc - d) * t2 + (-a + 3 * b - 3 * cc + d) * t3);
+        out.push([c(p0[0], p1[0], p2[0], p3[0]), c(p0[1], p1[1], p2[1], p3[1])]);
+        ow.push(W(k) + (W(k + 1) - W(k)) * t);
+      }
+    }
+    return { pts: out, ws: ow };
+  }
+  function cumLen(pts) {
+    const c = [0];
+    for (let k = 1; k < pts.length; k++) c.push(c[k - 1] + Math.hypot(pts[k][0] - pts[k - 1][0], pts[k][1] - pts[k - 1][1]));
+    return c;
+  }
+  /** Ponto a uma distância `s` ao longo da linha. */
+  function atLen(pts, cum, s) {
+    if (s <= 0) return pts[0];
+    const L = cum[cum.length - 1];
+    if (s >= L) return pts[pts.length - 1];
+    let k = 1;
+    while (k < cum.length - 1 && cum[k] < s) k++;
+    const t = (s - cum[k - 1]) / ((cum[k] - cum[k - 1]) || 1);
+    return [pts[k - 1][0] + (pts[k][0] - pts[k - 1][0]) * t, pts[k - 1][1] + (pts[k][1] - pts[k - 1][1]) * t];
+  }
+  /** Trecho da linha entre as distâncias s0 e s1. */
+  function subLine(pts, cum, s0, s1) {
+    const out = [atLen(pts, cum, s0)];
+    for (let k = 1; k < pts.length - 1; k++) if (cum[k] > s0 && cum[k] < s1) out.push(pts[k]);
+    out.push(atLen(pts, cum, s1));
+    return out;
+  }
+  /** Gerador pseudoaleatório estável (o esboço sai igual toda vez que é redesenhado). */
+  function seeded(seed) { let s = (seed >>> 0) || 1; return () => { s ^= s << 13; s ^= s >>> 17; s ^= s << 5; return ((s >>> 0) % 10000) / 10000; }; }
+
+  /**
+   * Geometria de um traço: linhas (com tracejado), áreas preenchidas (pincel, ponta de seta) e textos (nome).
+   * p: { pts, ws?, width, color, opacity, brush, smooth, arrow: none|end|both, label, lsize, lrep }
+   */
+  function penGeom(p) {
+    const width = Math.max(0.1, +p.width || 2), brush = PEN_BRUSHES[p.brush] ? p.brush : "pen";
+    const src = (p.pts || []).filter((q) => q && isFinite(q[0]) && isFinite(q[1]));
+    if (!src.length) fail("Desenho vazio.");
+    if (src.length === 1) src.push([src[0][0] + 0.01, src[0][1]]);
+    const d = penDense(src, brush === "brush" ? p.ws : null, p.smooth !== false);
+    const pts = d.pts, cum = cumLen(pts), L = cum[cum.length - 1];
+    const strokes = [], fills = [], texts = [];
+    const dash = brush === "dash" ? [Math.max(4, width * 4), Math.max(3, width * 2.5)]
+      : brush === "dot" ? [0, Math.max(2.5, width * 2.4)]
+        : brush === "axis" ? [Math.max(9, width * 9), Math.max(2.5, width * 2.2), 0, Math.max(2.5, width * 2.2)] : null;
+
+    // ponta de seta: a linha para na base da ponta
+    const head = Math.max(6, width * 4), arrowEnd = p.arrow === "end" || p.arrow === "both", arrowStart = p.arrow === "both";
+    let s0 = 0, s1 = L;
+    const heads = [];
+    const addHead = (atEnd) => {
+      if (L < head * 1.2) return;
+      const tip = atEnd ? pts[pts.length - 1] : pts[0], back = atLen(pts, cum, atEnd ? L - head : head);
+      let ux = tip[0] - back[0], uy = tip[1] - back[1]; const ul = Math.hypot(ux, uy) || 1; ux /= ul; uy /= ul;
+      const bx = tip[0] - ux * head, by = tip[1] - uy * head, hw = head * 0.42;
+      heads.push([[tip[0], tip[1]], [bx - uy * hw, by + ux * hw], [bx + uy * hw, by - ux * hw]]);
+      if (atEnd) s1 = L - head * 0.75; else s0 = head * 0.75;
+    };
+    if (arrowEnd) addHead(true);
+    if (arrowStart) addHead(false);
+
+    // nome no traço: no meio ou repetido; nos traços de largura fixa a linha abre espaço para o texto
+    const label = String(p.label || "").trim(), lsize = Math.max(3, +p.lsize || 8);
+    const gaps = [];
+    if (label) {
+      const rec = fontFor("sans", true, false), tw = measure(rec, label, lsize, 1);
+      const step = Math.max(tw + lsize * 8, 110);
+      let spots = [];
+      if (p.lrep && L > step) { const n = Math.floor(L / step); for (let k = 0; k < n; k++) spots.push((L - (n - 1) * step) / 2 + k * step); }
+      else if (L > tw + lsize) spots = [L / 2];
+      else spots = [L / 2];
+      for (const s of spots) {
+        const a = atLen(pts, cum, Math.max(0, s - tw / 2)), b = atLen(pts, cum, Math.min(L, s + tw / 2)), c = atLen(pts, cum, s);
+        let rx = b[0] - a[0], ry = b[1] - a[1]; const rl = Math.hypot(rx, ry);
+        if (rl < 1e-6) { rx = 1; ry = 0; } else { rx /= rl; ry /= rl; }
+        if (rx < -1e-6 || (Math.abs(rx) <= 1e-6 && ry > 0)) { rx = -rx; ry = -ry; }
+        const ux = ry, uy = -rx;   // "para cima" do texto
+        const inline = brush !== "brush" && brush !== "sketch" && L > tw + lsize;
+        const lift = inline ? -0.35 * lsize : width / 2 + lsize * 0.25;
+        const ox = c[0] - rx * tw / 2 + ux * lift, oy = c[1] - ry * tw / 2 + uy * lift;
+        texts.push({ s: label, size: lsize, m: [rx, ry, -ry, rx, ox, oy], w: tw, rec });
+        if (inline) gaps.push([s - tw / 2 - lsize * 0.45, s + tw / 2 + lsize * 0.45]);
+      }
+    }
+    // trechos da linha entre os espaços dos nomes
+    const pieces = [];
+    let cur = s0;
+    for (const g of gaps.sort((a, b) => a[0] - b[0])) {
+      if (g[0] > cur) pieces.push([cur, Math.min(g[0], s1)]);
+      cur = Math.max(cur, g[1]);
+    }
+    if (cur < s1) pieces.push([cur, s1]);
+    const lines = pieces.filter((q) => q[1] - q[0] > 0.05).map((q) => subLine(pts, cum, q[0], q[1]));
+
+    const op = brush === "marker" ? Math.min(+p.opacity || 1, 0.45) : (+p.opacity || 1);
+    if (brush === "brush") {
+      // pincel: contorno de largura variável (pressão da caneta ou velocidade), cheio
+      const polys = [];
+      const wOf = (k) => Math.max(0.15, width * d.ws[k]);
+      const circle = (cx, cy, r) => { const c = []; for (let j = 0; j < 12; j++) { const t = -j / 12 * Math.PI * 2; c.push([cx + r * Math.cos(t), cy + r * Math.sin(t)]); } return c; };
+      for (let k = 0; k < pts.length; k++) {
+        if (cum[k] < s0 - 0.01 || cum[k] > s1 + 0.01) continue;
+        polys.push(circle(pts[k][0], pts[k][1], wOf(k) / 2));
+        if (k > 0 && cum[k - 1] >= s0 - 0.01) {
+          const a = pts[k - 1], b = pts[k], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy);
+          if (l < 1e-6) continue;
+          const nx = -dy / l, ny = dx / l, ra = wOf(k - 1) / 2, rb = wOf(k) / 2;
+          polys.push([[a[0] + nx * ra, a[1] + ny * ra], [b[0] + nx * rb, b[1] + ny * rb], [b[0] - nx * rb, b[1] - ny * rb], [a[0] - nx * ra, a[1] - ny * ra]]);
+        }
+      }
+      // todos no mesmo sentido, para a união (regra nonzero) não abrir buracos
+      for (const q of polys) { let s = 0; for (let j = 0; j < q.length; j++) { const a = q[j], b = q[(j + 1) % q.length]; s += a[0] * b[1] - b[0] * a[1]; } if (s < 0) q.reverse(); }
+      fills.push({ polys, op });
+    } else if (brush === "sketch") {
+      // esboço: duas passadas levemente tremidas, com a ponta passando um pouco, como desenho de arquiteto
+      const rnd = seeded(Math.round(src[0][0] * 31 + src[0][1] * 17 + src.length * 7));
+      for (let pass = 0; pass < 2; pass++) {
+        const amp = 0.5 + width * 0.35, f1 = 0.02 + rnd() * 0.03, ph = rnd() * 6.28, ext = 1.5 + rnd() * 2.5;
+        for (const ln of lines) {
+          const out = [];
+          const c2 = cumLen(ln);
+          for (let k = 0; k < ln.length; k++) {
+            const a = ln[Math.max(0, k - 1)], b = ln[Math.min(ln.length - 1, k + 1)];
+            let tx = b[0] - a[0], ty = b[1] - a[1]; const tl = Math.hypot(tx, ty) || 1; tx /= tl; ty /= tl;
+            const off = amp * Math.sin(c2[k] * f1 + ph) * (pass ? -0.8 : 1);
+            out.push([ln[k][0] - ty * off, ln[k][1] + tx * off]);
+          }
+          if (out.length >= 2) {
+            const e0 = out[0], e1 = out[1], z0 = out[out.length - 1], z1 = out[out.length - 2];
+            const dl0 = Math.hypot(e0[0] - e1[0], e0[1] - e1[1]) || 1, dl1 = Math.hypot(z0[0] - z1[0], z0[1] - z1[1]) || 1;
+            out.unshift([e0[0] + (e0[0] - e1[0]) / dl0 * ext, e0[1] + (e0[1] - e1[1]) / dl0 * ext]);
+            out.push([z0[0] + (z0[0] - z1[0]) / dl1 * ext, z0[1] + (z0[1] - z1[1]) / dl1 * ext]);
+          }
+          strokes.push({ pts: out, w: width * (pass ? 0.7 : 1), op: op * (pass ? 0.7 : 0.95), cap: "Round" });
+        }
+      }
+    } else if (dash) {
+      // tracejado feito aqui mesmo (o PDF gravado não guarda o padrão de traço da aparência)
+      const dots = [];
+      for (const ln of lines) {
+        const c2 = cumLen(ln), LL = c2[c2.length - 1];
+        let s = 0, k = 0;
+        while (s < LL && k < 100000) {
+          const len = dash[k % dash.length];
+          if (k % 2 === 0) {
+            if (len <= 0) { const q = atLen(ln, c2, s); dots.push(q); }
+            else strokes.push({ pts: subLine(ln, c2, s, Math.min(LL, s + len)), w: width, op, cap: "Round" });
+          }
+          s += len; k++;
+        }
+      }
+      if (dots.length) {
+        const r = width / 2 * 1.15;
+        fills.push({ polys: dots.map((q) => { const c = []; for (let j = 0; j < 10; j++) { const t = -j / 10 * Math.PI * 2; c.push([q[0] + r * Math.cos(t), q[1] + r * Math.sin(t)]); } return c; }), op });
+      }
+    } else {
+      for (const ln of lines) strokes.push({ pts: ln, w: width, op, cap: brush === "marker" ? "Butt" : "Round" });
+    }
+    if (heads.length) fills.push({ polys: heads, op: brush === "marker" ? op : 1 });
+
+    // caixa que contém tudo
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    const grow = (x, y, r) => { if (x - r < x0) x0 = x - r; if (y - r < y0) y0 = y - r; if (x + r > x1) x1 = x + r; if (y + r > y1) y1 = y + r; };
+    for (const s of strokes) for (const q of s.pts) grow(q[0], q[1], s.w / 2 + 0.5);
+    for (const f of fills) for (const pl of f.polys) for (const q of pl) grow(q[0], q[1], 0.5);
+    for (const t of texts) {
+      const m = t.m;
+      for (const [gx, gy] of [[0, 0.3 * t.size], [t.w, 0.3 * t.size], [0, -1.05 * t.size], [t.w, -1.05 * t.size]]) grow(gx * m[0] + gy * m[2] + m[4], gx * m[1] + gy * m[3] + m[5], 0.5);
+    }
+    if (!isFinite(x0)) { x0 = src[0][0]; y0 = src[0][1]; x1 = x0 + 1; y1 = y0 + 1; }
+    return { strokes, fills, texts, rect: [x0, y0, Math.max(x1, x0 + 1), Math.max(y1, y0 + 1)] };
+  }
+
+  /** Lista de desenho do traço, no sistema local da caixa (origem no canto superior esquerdo). */
+  function buildPen(p) {
+    const g = penGeom(p), r = g.rect, color = p.color || [0.1, 0.4, 0.86];
+    const T = [1, 0, 0, 1, -r[0], -r[1]];
+    const list = new mupdf.DisplayList([0, 0, r[2] - r[0], r[3] - r[1]]);
+    const dev = new mupdf.DisplayListDevice(list);
+    try {
+      for (const s of g.strokes) {
+        if (s.pts.length < 2) continue;
+        const path = new mupdf.Path();
+        path.moveTo(s.pts[0][0], s.pts[0][1]);
+        for (let k = 1; k < s.pts.length; k++) path.lineTo(s.pts[k][0], s.pts[k][1]);
+        const st = new mupdf.StrokeState({ lineCap: s.cap || "Round", lineJoin: "Round", lineWidth: s.w, miterLimit: 10 });
+        dev.strokePath(path, st, T, RGB, color, s.op);
+        st.destroy(); path.destroy();
+      }
+      for (const f of g.fills) {
+        const path = new mupdf.Path();
+        for (const pl of f.polys) { path.moveTo(pl[0][0], pl[0][1]); for (let k = 1; k < pl.length; k++) path.lineTo(pl[k][0], pl[k][1]); path.closePath(); }
+        dev.fillPath(path, false, T, RGB, color, f.op);
+        path.destroy();
+      }
+      for (const t of g.texts) {
+        const m = t.m;
+        showLine(dev, [m[0], m[1], m[2], m[3], m[4] - r[0], m[5] - r[1]], t.rec, t.s, t.size, 1, 0, 0, color);
+      }
+      dev.close();
+    } finally { dev.destroy(); }
+    return { list, rect: r };
+  }
+  /** Propriedades guardadas de um traço (pontos com 2 casas, para o arquivo não crescer à toa). */
+  function cleanPenProps(s) {
+    const p = { k: "pen", brush: PEN_BRUSHES[s.brush] ? s.brush : "pen", width: +s.width || 2, color: s.color || [0.1, 0.4, 0.86], opacity: s.opacity != null ? +s.opacity : 1, smooth: s.smooth !== false };
+    p.pts = (s.pts || []).map((q) => [Math.round(q[0] * 100) / 100, Math.round(q[1] * 100) / 100]);
+    if (p.brush === "brush" && s.ws && s.ws.length === p.pts.length) p.ws = s.ws.map((v) => Math.round(v * 100) / 100);
+    if (s.arrow === "end" || s.arrow === "both") p.arrow = s.arrow;
+    if (s.label && String(s.label).trim()) { p.label = String(s.label).trim().slice(0, 80); p.lsize = +s.lsize || 8; if (s.lrep) p.lrep = true; }
+    if (s.layer) p.layer = s.layer;
+    return p;
+  }
+  function placePen(pg, an, props) {
+    const b = buildPen(props);
+    setCustom(pg, an, b.rect, b.list);
+    writeMark(an, props);
+    applyCustom(pg, an, b.list);
+  }
+
   function buildImage(image, w, h) {
     const list = new mupdf.DisplayList([0, 0, w, h]);
     const dev = new mupdf.DisplayListDevice(list);
@@ -1494,6 +1737,7 @@ function createEngine(mupdf, options) {
     if (type === "Ink") d.strokes = safe(() => an.getInkList(), null);
     if (data) {
       d.props = data;
+      if (data.k === "pen" && data.pts) d.strokes = [data.pts];
       if (data.k === "rect" || data.k === "cloud" || data.k === "arrow" || data.k === "highlight" || data.k === "ink") {
         d.props = Object.assign({}, data, {
           color: safe(() => an.getColor(), [0, 0, 0]),
@@ -1605,7 +1849,7 @@ function createEngine(mupdf, options) {
 
   function addObject(i, s) {
     need();
-    const names = { ink: "Desenho", rect: "Retângulo", cloud: "Nuvem de revisão", arrow: "Seta", highlight: "Marca-texto", text: "Texto", note: "Nota", image: "Imagem", stamp: "Carimbo" };
+    const names = { pen: "Desenho", ink: "Desenho", rect: "Retângulo", cloud: "Nuvem de revisão", arrow: "Seta", highlight: "Marca-texto", text: "Texto", note: "Nota", image: "Imagem", stamp: "Carimbo" };
     return op("Inserir " + (names[s.kind] || "objeto").toLowerCase(), [i], () => {
       const pg = P(i);
       let an;
@@ -1631,6 +1875,9 @@ function createEngine(mupdf, options) {
         setCustom(pg, an, [s.x, s.y, s.x + b.w * scale, s.y + b.h * scale], b.list);
         writeMark(an, props);
         applyCustom(pg, an, b.list);
+      } else if (s.kind === "pen") {
+        an = pg.createAnnotation("Stamp");
+        placePen(pg, an, cleanPenProps(s));
       } else {
         an = createShape(pg, s);
       }
@@ -1696,6 +1943,26 @@ function createEngine(mupdf, options) {
           applyCustom(pg, an, b.list);
         } else {
           putRectDirect(pg, an, r);
+        }
+      } else if (k === "pen") {
+        const props = Object.assign({}, data);
+        for (const key of ["brush", "width", "color", "opacity", "smooth", "arrow", "label", "lsize", "lrep"]) if (patch[key] !== undefined) props[key] = patch[key];
+        let pts = props.pts || [];
+        if (mv) pts = pts.map((q) => [q[0] + mv[0], q[1] + mv[1]]);
+        if (patch.rect) {
+          // estica os pontos da caixa atual para a nova
+          const o = an.getRect(), r = normRect(patch.rect);
+          const sx = (r[2] - r[0]) / ((o[2] - o[0]) || 1), sy = (r[3] - r[1]) / ((o[3] - o[1]) || 1);
+          pts = pts.map((q) => [r[0] + (q[0] - o[0]) * sx, r[1] + (q[1] - o[1]) * sy]);
+        }
+        props.pts = pts;
+        const onlyMove = mv && Object.keys(patch).length === 1;
+        if (onlyMove) {
+          const r = an.getRect();
+          putRectDirect(pg, an, [r[0] + mv[0], r[1] + mv[1], r[2] + mv[0], r[3] + mv[1]]);
+          writeMark(an, cleanPenProps(props));
+        } else {
+          placePen(pg, an, cleanPenProps(props));
         }
       } else if (k === "rect" || k === "cloud") {
         let r = an.getRect();
@@ -1774,6 +2041,9 @@ function createEngine(mupdf, options) {
       if (data.k === "text" || data.k === "note") {
         an = pg.createAnnotation("FreeText");
         placeText(pg, an, Object.assign({}, data, { px: data.px + dx, py: data.py + dy }));
+      } else if (data.k === "pen") {
+        an = pg.createAnnotation("Stamp");
+        placePen(pg, an, cleanPenProps(Object.assign({}, data, { pts: (data.pts || []).map((q) => [q[0] + dx, q[1] + dy]) })));
       } else if (data.k === "image" || data.k === "stamp") {
         const r = src.getRect();
         an = pg.createAnnotation("Stamp");
@@ -3152,8 +3422,8 @@ if (typeof module !== "undefined" && module.exports) module.exports = { createEn
 })();
 </script>
 <script type="module">
-const APP_VERSION = "3.19";
-const APP_BUILD = "2026-12-10 23:33";
+const APP_VERSION = "3.20";
+const APP_BUILD = "2026-12-11 23:14";
 const MUPDF_VERSION = "1.28.1";
 // ===== 00_util.js =====
 /*
@@ -4910,6 +5180,18 @@ function fbForSelection(o) {
       fbBtn({ icon: "bold", cls: p.bold ? "on" : "", title: "Negrito", onClick: () => upd({ bold: !p.bold }) }),
       fbBtn({ icon: "italic", cls: p.italic ? "on" : "", title: "Itálico", onClick: () => upd({ italic: !p.italic }) }));
     nodes.push(fbSep(), fbBtn({ icon: "edit", label: "Editar", title: "Editar o texto (duplo clique)", onClick: () => editTextObject(i, o) }), ...tail);
+  } else if (o.kind === "pen") {
+    // traço à mão livre (3.20): cor, espessura e nome no traço
+    nodes.push(...fbSwatches(DRAW_PALETTE.slice(3, 12).concat([DRAW_PALETTE[0]]), p.color, (c) => { Style.ink.color = c; saveStyle(); upd({ color: c }); }), fbSep(),
+      fbBtn({ icon: "minus", title: "Traço mais fino", onClick: () => upd({ width: Math.max(0.25, Math.round((p.width - (p.width > 4 ? 1 : 0.5)) * 4) / 4) }) }),
+      el("span", { class: "fb-num", text: fmtNum(p.width || 0) }),
+      fbBtn({ icon: "plus", title: "Traço mais grosso", onClick: () => upd({ width: Math.min(40, Math.round((p.width + (p.width >= 4 ? 1 : 0.5)) * 4) / 4) }) }),
+      fbSep(),
+      fbBtn({ icon: "text", label: "Nome", title: p.label ? "Nome no traço: " + p.label : "Pôr um nome no traço", onClick: async () => {
+        const v = await promptText({ title: "Nome no traço", label: "Aparece no meio da linha (deixe em branco para tirar)", value: p.label || "", placeholder: "Ex.: AF 25 mm" });
+        if (v != null) upd({ label: v.trim() });
+      } }),
+      ...tail);
   } else if (o.kind === "rect" || o.kind === "cloud" || o.kind === "arrow" || o.kind === "ink") {
     const key = o.kind === "arrow" ? "arrow" : o.kind === "cloud" ? "cloud" : o.kind === "ink" ? "ink" : "shape";
     nodes.push(...fbSwatches(PALETTE, p.color, (c) => { Style[key].color = c; saveStyle(); upd({ color: c }); }), fbSep(),
@@ -4994,7 +5276,7 @@ function resizeDrag(i, o, h) {
   }
   const f = objFrame(o).slice(), fw = f[2] - f[0], fh = f[3] - f[1];
   const corner = h.length === 2;
-  const keep = corner && (o.kind === "image" || o.kind === "stamp" || o.kind === "text" || o.kind === "note" || o.kind === "ink");
+  const keep = corner && (o.kind === "image" || o.kind === "stamp" || o.kind === "text" || o.kind === "note" || o.kind === "ink" || o.kind === "pen");
   let nf = f;
   const cb = cv ? canvasBox(cv) : [f[0], f[1]];
   if (cv) cv.style.transformOrigin = `${(f[0] - cb[0]) * View.S()}px ${(f[1] - cb[1]) * View.S()}px`;
@@ -5888,12 +6170,14 @@ const STYLE_DEFAULTS = {
   cloud: { color: [0.84, 0.1, 0.12], width: 1.5 },
   arrow: { color: [0.84, 0.1, 0.12], width: 1.8 },
   hl: { color: [1, 0.9, 0.2] },
-  ink: { color: [0.1, 0.4, 0.86], width: 2, soft: false },
+  ink: { color: [0.1, 0.4, 0.86], width: 2, soft: false, brush: "pen", smooth: true, arrow: "none", label: "", lrep: false, lsize: 8, fade: 4, recent: [] },
 };
 const Style = (() => {
   const saved = prefs.get("style", null) || {};
   const out = {};
   for (const k of Object.keys(STYLE_DEFAULTS)) out[k] = Object.assign({}, STYLE_DEFAULTS[k], saved[k] || {});
+  // (3.20) o antigo "traço translúcido" virou o pincel Marcador
+  if (saved.ink && saved.ink.soft && !saved.ink.brush) out.ink.brush = "marker";
   return out;
 })();
 function saveStyle() { prefs.set("style", Style); }
@@ -6044,6 +6328,24 @@ Tools.arrow = {
 // ------------------------------------------------------------------ desenho à mão livre
 
 const INK_WIDTHS = [{ v: 1, label: "Fino" }, { v: 2, label: "Médio" }, { v: 4, label: "Grosso" }, { v: 8, label: "Extra" }];
+const INK_BRUSHES = [
+  { v: "pen", label: "Caneta", sub: "Traço firme, sempre da mesma espessura", svg: '<svg viewBox="0 0 44 20"><path d="%W" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>' },
+  { v: "brush", label: "Pincel", sub: "Engrossa e afina com a força da caneta (mesa digitalizadora) ou com a velocidade da mão", svg: '<svg viewBox="0 0 44 20"><path d="M2 14 C 8 3, 14 3, 20 10 S 32 20, 42 6 C 32 16, 22 9, 20 12 S 9 6, 2 14 Z" fill="currentColor"/></svg>' },
+  { v: "marker", label: "Marcador", sub: "Largo e translúcido, para destacar", svg: '<svg viewBox="0 0 44 20"><path d="%W" fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="6"/></svg>' },
+  { v: "sketch", label: "Esboço", sub: "Traço duplo com a ponta passando, com cara de croqui feito à mão", svg: '<svg viewBox="0 0 44 20"><path d="M0 15 C 8 4, 14 4, 20 11 S 32 18, 44 5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M1 13 C 8 5, 15 3, 21 10 S 33 19, 43 7" fill="none" stroke="currentColor" stroke-opacity=".6" stroke-width="1.1"/></svg>' },
+  { v: "dash", label: "Tracejado", sub: "Para o que está escondido, embaixo ou a demolir", svg: '<svg viewBox="0 0 44 20"><path d="%W" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="5 3"/></svg>' },
+  { v: "dot", label: "Pontilhado", svg: '<svg viewBox="0 0 44 20"><path d="%W" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="0 4.5"/></svg>' },
+  { v: "axis", label: "Traço e ponto", sub: "Para eixos e linhas de centro", svg: '<svg viewBox="0 0 44 20"><path d="%W" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="9 3 0 3"/></svg>' },
+  { v: "laser", label: "Some sozinho", sub: "Aponta e desaparece em alguns segundos; não fica no PDF", svg: '<svg viewBox="0 0 44 20"><path d="%W" fill="none" stroke="#e5262d" stroke-width="2.4" stroke-linecap="round" style="filter:drop-shadow(0 0 2px #ff5a5f)"/></svg>' },
+].map((b) => Object.assign(b, { svg: b.svg.replace("%W", "M2 14 C 8 4, 14 4, 20 11 S 32 18, 42 6") }));
+const DRAW_PALETTE = [
+  { name: "Preto", c: [0, 0, 0] }, { name: "Cinza escuro", c: [0.33, 0.33, 0.35] }, { name: "Cinza", c: [0.6, 0.6, 0.62] },
+  { name: "Vermelho", c: [0.84, 0.1, 0.12] }, { name: "Vinho", c: [0.55, 0.08, 0.2] }, { name: "Laranja", c: [0.93, 0.47, 0.05] },
+  { name: "Amarelo", c: [0.96, 0.78, 0.05] }, { name: "Verde-limão", c: [0.45, 0.75, 0.15] }, { name: "Verde", c: [0.07, 0.53, 0.26] },
+  { name: "Verde-água", c: [0.05, 0.6, 0.58] }, { name: "Azul-claro", c: [0.2, 0.65, 0.95] }, { name: "Azul", c: [0.1, 0.4, 0.86] },
+  { name: "Azul-marinho", c: [0.08, 0.17, 0.45] }, { name: "Roxo", c: [0.45, 0.2, 0.75] }, { name: "Rosa", c: [0.9, 0.3, 0.6] },
+  { name: "Marrom", c: [0.5, 0.3, 0.13] },
+];
 
 /** Tira pontos quase em linha reta (Ramer–Douglas–Peucker), para o traço ficar leve e liso. */
 function simplify(pts, tol) {
@@ -6064,42 +6366,145 @@ Tools.draw = {
   id: "draw", label: "Desenhar", icon: "pen", key: "D", cursor: "pen", title: "Desenhar à mão livre",
   panel() {
     const s = Style.ink, set = (k, v) => { s[k] = v; saveStyle(); renderPanel(); };
+    const laser = s.brush === "laser";
+    const label = el("input", { class: "field", type: "text", maxlength: 80, placeholder: "Ex.: AF 25 mm, gás, dreno", "aria-label": "Nome no traço" });
+    label.value = s.label || "";
+    label.addEventListener("input", () => { s.label = label.value; saveStyle(); });
+    label.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === "Escape") { e.preventDefault(); label.blur(); } });
+    const custom = el("input", { type: "color", class: "sw-custom", title: "Outra cor", "aria-label": "Outra cor" });
+    custom.value = "#" + s.color.map((v) => Math.round(v * 255).toString(16).padStart(2, "0")).join("");
+    custom.addEventListener("change", () => { const h = custom.value; set("color", [1, 3, 5].map((k) => Math.round(parseInt(h.slice(k, k + 2), 16) / 255 * 1000) / 1000)); });
+    const recent = (s.recent || []).filter((c) => !DRAW_PALETTE.some((p) => sameColor(p.c, c)));
     return [
-      P_.sec(null, [P_.hint("Segure o botão e desenhe na folha, como uma caneta. Cada traço vira um objeto: dá para mover, mudar o tamanho, a cor ou excluir com <b>Selecionar</b>.")]),
-      P_.sec("Cor", [P_.swatches(PALETTE, s.color, (c) => set("color", c))]),
+      P_.sec(null, [P_.hint(laser
+        ? "Desenhe para apontar algo na tela: o traço <b>some sozinho</b> depois de alguns segundos e não entra no PDF. Bom para reuniões e para mostrar algo na tela."
+        : "Segure o botão e desenhe na folha. O traço sai com a <b>mesma espessura</b> que você vê ao desenhar. Cada traço vira um objeto: com <b>Selecionar</b> dá para mover, mudar o tamanho, a cor ou o nome.")]),
+      P_.sec("Pincel", [el("div", { class: "brush-grid" }, INK_BRUSHES.map((b) => el("button", {
+        class: "brush" + (s.brush === b.v ? " on" : ""), title: b.sub || b.label, "aria-label": b.label, "aria-pressed": String(s.brush === b.v),
+        onclick: () => set("brush", b.v),
+      }, [el("span", { class: "brush-ico", html: b.svg }), el("span", { text: b.label })])))]),
+      P_.sec("Cor", [
+        el("div", { class: "swatches" }, [
+          ...DRAW_PALETTE.map((p) => { const b = el("button", { class: "sw" + (sameColor(p.c, s.color) ? " on" : ""), title: p.name, "aria-label": p.name, onclick: () => set("color", p.c) }); b.style.setProperty("--c", rgbCss(p.c)); return b; }),
+          ...recent.map((c) => { const b = el("button", { class: "sw" + (sameColor(c, s.color) ? " on" : ""), title: "Usada há pouco", "aria-label": "Cor usada há pouco", onclick: () => set("color", c) }); b.style.setProperty("--c", rgbCss(c)); return b; }),
+          el("label", { class: "sw sw-pick", title: "Escolher outra cor" }, [custom]),
+        ]),
+      ]),
       P_.sec("Espessura do traço", [
         P_.seg(INK_WIDTHS, INK_WIDTHS.reduce((a, w) => Math.abs(w.v - s.width) < Math.abs(a - s.width) ? w.v : a, INK_WIDTHS[0].v), (v) => set("width", v)),
-        el("div", { class: "row" }, [P_.num(s.width, { min: 0.25, max: 40, step: 0.25, unit: "pt", label: "Espessura", onChange: (v) => set("width", v) })]),
+        el("div", { class: "row" }, [P_.num(s.width, { min: 0.25, max: 40, step: 0.25, unit: "pt", label: "Espessura", onChange: (v) => set("width", v) }),
+          el("span", { class: "unit", text: "= " + fmtNum(s.width * 25.4 / 72) + " mm no papel" })]),
       ]),
-      P_.sec(null, [P_.check("Traço translúcido", s.soft, (v) => set("soft", v), "Como um marcador: o que está embaixo continua aparecendo.")]),
-      P_.sec(null, [P_.hint("Segure <kbd>Shift</kbd> para fazer uma linha reta.")]),
+      laser ? P_.sec("Some depois de", [P_.seg([{ v: 2, label: "2 s" }, { v: 4, label: "4 s" }, { v: 8, label: "8 s" }, { v: 15, label: "15 s" }], s.fade, (v) => set("fade", v))]) : null,
+      laser ? null : P_.sec("Ponta de seta", [P_.seg([{ v: "none", label: "Nenhuma" }, { v: "end", label: "No fim" }, { v: "both", label: "Nas duas" }], s.arrow || "none", (v) => set("arrow", v))]),
+      laser ? null : P_.sec("Nome no traço", [
+        label,
+        P_.seg([{ v: false, label: "No meio" }, { v: true, label: "Repetido" }], !!s.lrep, (v) => set("lrep", v)),
+        P_.seg([{ v: 6, label: "Letra P" }, { v: 8, label: "M" }, { v: 11, label: "G" }], s.lsize, (v) => set("lsize", v)),
+        P_.hint("O nome entra no meio da linha, como nos desenhos técnicos (\u2014 AF \u2014). Deixe em branco para não pôr nome."),
+      ]),
+      laser ? null : P_.sec(null, [P_.check("Suavizar o traço", s.smooth, (v) => set("smooth", v), "Deixa as curvas lisas, sem os tremidos da mão.")]),
+      P_.sec(null, [P_.hint("<kbd>Shift</kbd> faz uma linha reta. <b>Botão direito</b> em cima de um traço apaga o traço (<kbd>Ctrl+Z</kbd> traz de volta).")]),
     ];
   },
   hover(e, at) { setCursor(at && at.inside ? "pen" : ""); },
+  rightclick(e, at) {
+    if (!at || !at.inside) return false;
+    const o = objectAt(at.page, at.x, at.y);
+    if (!o || !o.ours || (o.kind !== "pen" && o.kind !== "ink")) return false;
+    objDelete(at.page, [o.id]).then(() => toast("Traço apagado. Ctrl+Z traz de volta."));
+    return true;
+  },
   down(e, at) {
     if (!at.inside) return null;
-    const i = at.page, st = Style.ink, pts = [[at.x, at.y]];
-    const color = rgbCss(st.color), op = st.soft ? 0.45 : 1;
-    const draw = (list) => ovSet(i, "tool", `<polyline points="${list.map((p) => p[0] + "," + p[1]).join(" ")}" fill="none" stroke="${color}" stroke-opacity="${op}" stroke-width="${st.width}" stroke-linecap="round" stroke-linejoin="round"/>`);
+    const i = at.page, st = Style.ink, brush = st.brush;
+    const pts = [[at.x, at.y]], meta = [{ t: e.timeStamp, p: e.pointerType === "pen" ? e.pressure : 0, x: e.clientX, y: e.clientY }];
+    const svgLine = (list) => inkPreview(list, st);
     let straight = false;
-    draw(pts);
+    ovSet(i, "tool", svgLine(pts));
     return {
       move(ev) {
         const evs = ev.getCoalescedEvents ? ev.getCoalescedEvents() : [ev];
-        for (const ce of (evs.length ? evs : [ev])) pts.push(ptOn(i, ce));
+        for (const ce of (evs.length ? evs : [ev])) { pts.push(ptOn(i, ce)); meta.push({ t: ce.timeStamp, p: ce.pointerType === "pen" ? ce.pressure : 0, x: ce.clientX, y: ce.clientY }); }
         straight = ev.shiftKey;
-        draw(straight ? [pts[0], pts[pts.length - 1]] : pts);
+        ovSet(i, "tool", svgLine(straight ? [pts[0], pts[pts.length - 1]] : pts));
       },
       up(ev, moved) {
+        if (brush === "laser") { ovSet(i, "tool", ""); inkFade(i, svgLine(straight ? [pts[0], pts[pts.length - 1]] : pts), st.fade || 4); return; }
         const tol = Math.max(0.15, 0.5 / View.S());
-        let list = straight ? [pts[0], pts[pts.length - 1]] : simplify(pts, tol);
-        list = list.map((p) => [r2(p[0]), r2(p[1])]);
-        objAdd(i, { kind: "ink", strokes: [list], color: st.color, width: st.width, opacity: st.soft ? 0.45 : 1 }, "desenho").then(() => ovSet(i, "tool", ""));
+        let idx = straight ? [0, pts.length - 1] : simplifyIdx(pts, tol);
+        if (idx.length === 1) idx = [0];
+        if (brush === "brush" && !straight) {
+          // o pincel guarda pontos a cada 3 pt, para a largura variar ao longo do traço
+          const keep = new Set(idx); let last = 0;
+          for (let k = 1; k < pts.length - 1; k++) if (Math.hypot(pts[k][0] - pts[last][0], pts[k][1] - pts[last][1]) >= 3) { keep.add(k); last = k; }
+          idx = [...keep].sort((a, b) => a - b);
+        }
+        const list = idx.map((k) => [r2(pts[k][0]), r2(pts[k][1])]);
+        const spec = { kind: "pen", brush, pts: list, color: st.color, width: st.width, smooth: st.smooth !== false, arrow: st.arrow, label: st.label, lsize: st.lsize, lrep: st.lrep };
+        if (brush === "brush") { const w = inkWidths(meta); spec.ws = straight ? [1, 1] : idx.map((k) => w[k]); }
+        rememberColor(st.color);
+        objAdd(i, spec, "desenho").then(() => ovSet(i, "tool", ""));
       },
       cancel() { ovSet(i, "tool", ""); },
     };
   },
 };
+
+/** Prévia do traço na tela, na mesma espessura do papel (a camada de cima é desenhada em pontos da folha). */
+function inkPreview(list, st) {
+  const w = st.width, color = rgbCss(st.color), b = st.brush;
+  const op = b === "marker" ? 0.45 : 1;
+  const dash = b === "dash" ? `${Math.max(4, w * 4)} ${Math.max(3, w * 2.5)}` : b === "dot" ? `0 ${Math.max(2.5, w * 2.4)}` : b === "axis" ? `${Math.max(9, w * 9)} ${Math.max(2.5, w * 2.2)} 0 ${Math.max(2.5, w * 2.2)}` : "";
+  const glow = b === "laser" ? ` filter="drop-shadow(0 0 ${Math.max(2, w)}px ${color})"` : "";
+  return `<polyline points="${list.map((p) => p[0] + "," + p[1]).join(" ")}" fill="none" stroke="${color}" stroke-opacity="${op}" stroke-width="${w}" stroke-linecap="${b === "marker" ? "butt" : "round"}" stroke-linejoin="round"${dash ? ` stroke-dasharray="${dash}"` : ""} style="vector-effect:none"${glow}/>`;
+}
+/** Traço que some sozinho depois de alguns segundos (não vai para o PDF). */
+function inkFade(i, html, secs) {
+  const st = PV[i];
+  if (!st || !st.near || !st.ov) return;
+  let g = st.ov.querySelector(".ink-fade");
+  if (!g) { g = svgEl("g", { class: "ink-fade" }); st.ov.append(g); }
+  const t = svgEl("g");
+  t.innerHTML = html;
+  g.append(t);
+  setTimeout(() => { t.style.transition = "opacity .8s"; t.style.opacity = "0"; setTimeout(() => t.remove(), 900); }, secs * 1000);
+}
+/** Largura relativa de cada ponto do pincel: pela pressão da caneta (mesa digitalizadora) ou pela velocidade da mão. */
+function inkWidths(meta) {
+  const hasP = meta.some((m) => m.p > 0);
+  let ws = meta.map((m, k) => {
+    if (hasP) return 0.25 + 1.35 * (m.p || 0.5);
+    if (!k) return 1;
+    const a = meta[k - 1], dt = Math.max(1, m.t - a.t), v = Math.hypot(m.x - a.x, m.y - a.y) / dt;
+    return clamp(1.35 - 0.3 * v, 0.35, 1.35);
+  });
+  if (!hasP) { let e = ws[0]; ws = ws.map((v) => (e = e * 0.7 + v * 0.3)); }
+  const n = ws.length, tp = Math.min(5, Math.floor(n / 3));
+  for (let k = 0; k < tp; k++) { ws[k] *= (k + 1) / (tp + 1); ws[n - 1 - k] *= (k + 1) / (tp + 1); }
+  return ws.map((v) => Math.round(v * 100) / 100);
+}
+/** Como simplify, mas devolve os índices dos pontos que ficam. */
+function simplifyIdx(pts, tol) {
+  if (pts.length < 3) return pts.map((_, k) => k);
+  const keep = new Uint8Array(pts.length); keep[0] = keep[pts.length - 1] = 1;
+  const stack = [[0, pts.length - 1]];
+  while (stack.length) {
+    const [a, b] = stack.pop();
+    let best = -1, dmax = tol;
+    for (let k = a + 1; k < b; k++) { const d = distToSeg(pts[k][0], pts[k][1], pts[a], pts[b]); if (d > dmax) { dmax = d; best = k; } }
+    if (best > 0) { keep[best] = 1; stack.push([a, best], [best, b]); }
+  }
+  const out = [];
+  for (let k = 0; k < pts.length; k++) if (keep[k]) out.push(k);
+  return out;
+}
+function rememberColor(c) {
+  if (DRAW_PALETTE.some((p) => sameColor(p.c, c))) return;
+  const s = Style.ink;
+  s.recent = [c, ...(s.recent || []).filter((x) => !sameColor(x, c))].slice(0, 6);
+  saveStyle();
+}
 
 // ------------------------------------------------------------------ marca-texto
 
@@ -10951,7 +11356,7 @@ const HELP = {
     ]),
     el("h3", { text: "Inserir e revisar" }),
     el("ul", null, [
-      li("<b>Texto</b> e <b>Nota</b>: clique e digite. <b>Desenhar</b>: segure e desenhe à mão livre, com cor e espessura à escolha (<kbd>Shift</kbd> faz linha reta). <b>Nuvem</b>, <b>Seta</b>, <b>Retângulo</b> e <b>Marca-texto</b>: arraste."),
+      li("<b>Texto</b> e <b>Nota</b>: clique e digite. <b>Desenhar</b>: segure e desenhe à mão livre (<kbd>Shift</kbd> faz linha reta). Pincéis: caneta, pincel (engrossa com a força da caneta ou a velocidade), marcador, esboço, tracejado, pontilhado, traço e ponto e <b>Some sozinho</b> (aponta e desaparece, não fica no PDF). Dá para pôr <b>ponta de seta</b> e <b>nome no traço</b> (ex.: — AF 25 mm —); 16 cores e outra à escolha. Botão direito em cima de um traço apaga. <b>Nuvem</b>, <b>Seta</b>, <b>Retângulo</b> e <b>Marca-texto</b>: arraste."),
       li("<b>Carimbos</b> guarda assinaturas (PNG ou JPG; o fundo branco pode sair sozinho) e carimbos de texto com nome e data."),
       li("Com <b>Selecionar</b>, mova, mude o tamanho pelos quadradinhos, troque a cor ou exclua. Duplo clique edita um texto."),
       li("Ao salvar, o que foi inserido passa a fazer parte da folha."),
