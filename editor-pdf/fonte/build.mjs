@@ -10,7 +10,7 @@ const STATIC = path.join(ROOT, "static");
 const DIST = path.join(ROOT, "dist");
 const MUPDF = path.join(ROOT, "node_modules", "mupdf");
 
-const VERSION = "3.20";
+const VERSION = "3.21";
 // carimbo da montagem (horário de Brasília): é por ele que o programa sabe que há versão nova
 const BUILD = new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 16).replace("T", " ");
 const MUPDF_VERSION = JSON.parse(fs.readFileSync(path.join(MUPDF, "package.json"), "utf8")).version;
@@ -22,9 +22,9 @@ fs.mkdirSync(DIST, { recursive: true });
 
 // 1) index.html: estilo, motor (para o worker) e aplicação num arquivo só
 const css = read(path.join(SRC, "styles.css"));
-const engine = read(path.join(SRC, "engine.js")) + "\n" + read(path.join(SRC, "worker.js"));
+const engine = read(path.join(SRC, "plan.js")) + "\n" + read(path.join(SRC, "engine.js")) + "\n" + read(path.join(SRC, "worker.js"));
 const appDir = path.join(SRC, "app");
-const app = fs.readdirSync(appDir).filter((f) => f.endsWith(".js")).sort()
+const app = "// ===== plan.js =====\n" + read(path.join(SRC, "plan.js")) + "\n\n" + fs.readdirSync(appDir).filter((f) => f.endsWith(".js")).sort()
   .map((f) => `// ===== ${f} =====\n` + read(path.join(appDir, f))).join("\n\n");
 let html = read(path.join(SRC, "index.template.html"));
 const put = (mark, value) => {

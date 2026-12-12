@@ -299,6 +299,7 @@ Tudo foi desenvolvido e testado em Linux (Chromium, inclusive como programa inst
 | 3.18 | Calculadora do ERP no editor (botão ao lado das Configurações) |
 | 3.19 | Calculadora com visual 3D (cópia refeita da calculadora do ERP publicada em 10/12) |
 | 3.20 | Desenhar à mão livre refeito: traço novo (kind `pen`, aparência própria) com a mesma espessura da prévia; pincéis caneta, pincel (largura variável por pressão/velocidade), marcador, esboço, tracejado, pontilhado, traço e ponto e "some sozinho" (só na tela); ponta de seta; nome no traço (no meio ou repetido, a linha abre espaço); 16 cores + outra + recentes; suavizar; botão direito apaga o traço |
+| 3.21 | Croqui de planta (ferramenta `plan`, tecla W): paredes com hachura e encontros limpos, portas (abrir/dupla/correr/vão), janelas, cotas simples/em cadeia (horizontal/vertical sozinha), nível, ambientes com área, móveis e louças em escala, Editar (mover parede com as vizinhas, esticar, propriedades), exportar DXF. Ajuda (F1) refeita em cartões coloridos com passos, desenho, dica e busca. Calculadora copiada de novo do ERP no commit 3fde018 (11-4: √x e 1/x ao lado do % no RPN) |
 
 ---
 
@@ -316,3 +317,15 @@ Tudo foi desenvolvido e testado em Linux (Chromium, inclusive como programa inst
 - **Objeto:** os traços novos são `kind: "pen"` (anotação Stamp com aparência própria, `penGeom` / `buildPen` no motor). Os pontos, as larguras (`ws`, só no pincel) e as opções ficam na marca EQP, e o traço é redesenhado a cada alteração. Os traços antigos (`ink`) continuam funcionando.
 - **Tracejado:** é feito no motor, picando a linha. O padrão de traço (`dashes`) da aparência se perde ao gravar o PDF.
 - **Some sozinho:** fica só na camada SVG (grupo `.ink-fade`), não vai para o PDF.
+
+### Croqui de planta (3.21)
+- Geometria em `src/plan.js` (mesmo arquivo no motor e no app; o `build.mjs` põe na frente dos dois). Modelo: `{v, mpp, st, walls, ops, dims, lvls, rooms, furn}` em pt da folha; `mpp` = metros por pt.
+- Motor: objeto `kind: "plan"` (anotação Stamp com aparência própria, camada "Croqui"), um por folha; `updateObject(…, {m})` troca o modelo; `segsNear(i, rect, max)` dá as linhas do PDF para o encaixe.
+- App: `src/app/63_plan.js` (modos Parede, Porta, Janela, Cota, Nível, Ambiente, Móveis, Editar). Cada gravação é um passo do Desfazer.
+- DXF R12 com camadas PAREDES, HACHURA, ESQUADRIAS, COTAS, NIVEIS, AMBIENTES, MOBILIARIO, em metros.
+- Testes: seção "croqui de planta" em `test/engine.test.mjs`.
+
+### Ajuda (3.21)
+- `src/app/89_help.js`: `HELP_TOPICS` (cartões por categoria, passos, desenho `HP`, dica) e `HELP_MORE` (o texto completo de antes, em "Mais detalhes"). Assunto novo = um item em `HELP_TOPICS` e, se quiser, um desenho em `HP`.
+- A calculadora (`src/app/77_calc.js`) é gerada: `python ferramentas/calc2editor.py <calculadora/index.html do ERP> src/app/77_calc.js`.
+

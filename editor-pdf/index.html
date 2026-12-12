@@ -134,6 +134,11 @@ select.field { padding-right: 6px; }
 /* amostras de cor */
 .swatches { display: flex; gap: 7px; flex-wrap: wrap; }
 .sw { width: 24px; height: 24px; border-radius: 50%; border: 1px solid rgba(0, 0, 0, .18); padding: 0; background: var(--c); position: relative; }
+.plan-snap { fill: #fff; stroke: #e5262d; stroke-width: 1.6; }
+.plan-grip { fill: #1f6fe5; stroke: #fff; stroke-width: 1.2; }
+.plan-lbl { fill: #1f2a44; font-family: var(--ui); font-weight: 600; paint-order: stroke; stroke: #fff; stroke-width: 3px; stroke-linejoin: round; }
+.plan-room { fill: #1f6fe5; fill-opacity: .08; stroke: #1f6fe5; stroke-width: 1.2; stroke-dasharray: 5 3; }
+.plan-mode { padding: 7px 2px; font-size: 12px; font-weight: 600; }
 .brush-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
 .brush { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 6px 2px 5px; border: 1px solid var(--line); border-radius: 9px; background: var(--panel); color: var(--text); font-size: 11px; line-height: 1.15; text-align: center; cursor: pointer; }
 .brush:hover { border-color: var(--grip); }
@@ -674,6 +679,38 @@ kbd { display: inline-block; min-width: 20px; padding: 1px 6px; border: 1px soli
 .al-hint { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); max-width: min(760px, 92%); padding: 8px 14px; border-radius: 10px; background: rgba(20,20,20,.86); color: #fff; font: 500 12.5px/1.4 var(--ui); text-align: center; pointer-events: none; }
 .al-hint b { color: #fff; }
 .al-info { position: absolute; right: 12px; top: 10px; padding: 4px 9px; border-radius: 7px; background: rgba(255,255,255,.9); color: #333; font: 600 11.5px var(--tech); pointer-events: none; }
+
+/* ---- ajuda: cartões por assunto */
+.hp-q { width: 100%; height: 40px; font-size: 14px; margin: 2px 0 8px; }
+.hp-group h3 { display: flex; align-items: center; gap: 8px; color: var(--c) !important; text-transform: uppercase; letter-spacing: .06em; font-size: 12px !important; }
+.hp-group h3::before { content: ""; width: 10px; height: 10px; border-radius: 3px; background: var(--c); }
+.hp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px; }
+.hp-card { --c: #2563eb; display: flex; align-items: center; gap: 11px; text-align: left; padding: 11px 12px; border: 1px solid var(--line); border-left: 5px solid var(--c); border-radius: 11px; background: var(--panel); color: var(--text); cursor: pointer; transition: transform .08s, box-shadow .12s; }
+.hp-card:hover { transform: translateY(-1px); box-shadow: 0 4px 14px rgba(15,23,42,.1); border-color: var(--c); }
+.hp-ic { display: inline-flex; flex: none; width: 40px; height: 40px; align-items: center; justify-content: center; border-radius: 10px; background: color-mix(in srgb, var(--c) 14%, transparent); color: var(--c); }
+.hp-ic.big { width: 52px; height: 52px; border-radius: 13px; }
+.hp-txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+.hp-txt b { font-size: 13.5px; }
+.hp-txt small { color: var(--text-2); font-size: 12px; line-height: 1.35; }
+.hp-tag { display: none; }
+.hp-none { color: var(--text-2); padding: 18px 0; }
+.hp-back { margin-bottom: 10px; }
+.hp-head { --c: #2563eb; display: flex; align-items: center; gap: 14px; padding: 12px 14px; border-radius: 14px; background: color-mix(in srgb, var(--c) 10%, transparent); }
+.hp-head small { color: var(--c); font-weight: 700; text-transform: uppercase; letter-spacing: .06em; font-size: 11px; }
+.hp-head h3 { margin: 0 !important; font-size: 18px !important; }
+.hp-body { display: grid; grid-template-columns: 1fr 230px; gap: 16px; align-items: center; margin: 14px 0 6px; }
+@media (max-width: 640px) { .hp-body { grid-template-columns: 1fr; } }
+.hp-steps { list-style: none; counter-reset: s; margin: 0; padding: 0; }
+.hp-steps li { counter-increment: s; position: relative; padding: 4px 0 10px 40px; font-size: 14px; line-height: 1.5; }
+.hp-steps li::before { content: counter(s); position: absolute; left: 0; top: 1px; width: 28px; height: 28px; border-radius: 50%; background: var(--c); color: #fff; font-weight: 800; display: flex; align-items: center; justify-content: center; font-size: 14px; }
+.hp-pic { background: #f8fafc; border: 1px solid var(--line-soft); border-radius: 12px; padding: 8px; }
+.hp-pic svg { width: 100%; height: auto; display: block; font-family: var(--ui); }
+.hp-tip { margin: 8px 0; padding: 10px 12px; border-radius: 10px; background: #fef9c3; color: #713f12; border: 1px solid #fde68a; font-size: 13.5px; }
+.hp-tip b { color: #854d0e; }
+.hp-more { margin-top: 10px; border-top: 1px solid var(--line-soft); padding-top: 8px; }
+.hp-more summary { cursor: pointer; font-weight: 650; color: var(--text-2); padding: 4px 0; }
+.hp-more ul { margin-top: 6px; }
+.hp { min-height: 430px; }
 </style>
 </head>
 <body class="no-doc">
@@ -784,7 +821,7 @@ kbd { display: inline-block; min-width: 20px; padding: 1px 6px; border: 1px soli
           <div class="tb-cell wide"><small>Programa</small><b>Editor de PDF</b></div>
           <div class="tb-cell wide"><small>Empresa</small><b>Equiper Engenharia</b></div>
           <div class="tb-cell"><small>Uso</small><b>Interno</b></div>
-          <div class="tb-cell"><small>Versão</small><b>3.20</b></div>
+          <div class="tb-cell"><small>Versão</small><b>3.21</b></div>
           <div class="tb-cell"><small>Folha</small><b>01/01</b></div>
         </div>
       </div>
@@ -812,6 +849,600 @@ kbd { display: inline-block; min-width: 20px; padding: 1px 6px; border: 1px soli
 <input type="file" id="imageInput" accept="image/png,image/jpeg,image/webp,image/gif,image/bmp" hidden>
 
 <script type="text/plain" id="engine-src">/*
+ * Editor de PDF · Equiper — croqui de planta (geometria compartilhada)
+ *
+ * Usado pelo motor (para desenhar no PDF), pela tela (prévia enquanto se desenha) e
+ * pela exportação em DXF. Não acessa o PDF nem a tela: só recebe o modelo e devolve
+ * linhas, polígonos, arcos e textos.
+ *
+ * Modelo (tudo em pontos da folha, origem no canto superior esquerdo, y para baixo;
+ * espessuras e larguras reais em metros):
+ *   { v: 1, mpp: metros por ponto (a escala), st: { fill: "hatch"|"solid"|"none", white, color },
+ *     walls: [{ id, a: [x, y], b: [x, y], t: espessura (m) }],
+ *     ops:   [{ id, w: id da parede, s: centro (pt, a partir de a), wd: largura (m), k: door|door2|slide|window|gap, side: 1|-1, hinge: 0|1 }],
+ *     dims:  [{ id, pts: [[x, y], ...], off: afastamento (pt) }],
+ *     lvls:  [{ id, p: [x, y], t: "+0,15" }],
+ *     rooms: [{ id, pts: [[x, y], ...], name }],
+ *     furn:  [{ id, type, p: [x, y], rot: graus, w?: m, h?: m }] }
+ */
+var PLAN = (function () {
+  "use strict";
+
+  const MM = 72 / 25.4;                       // pontos por milímetro do papel
+  const LW = { wall: 0.9, hatch: 0.22, door: 0.45, arc: 0.28, win: 0.35, dim: 0.3, tick: 0.75, furn: 0.4, lvl: 0.4 };
+  const TXT = { dim: 6.5, room: 8, area: 6.5, lvl: 6.5, furn: 5 };
+
+  const sub = (a, b) => [a[0] - b[0], a[1] - b[1]];
+  const add = (a, b) => [a[0] + b[0], a[1] + b[1]];
+  const mul = (a, k) => [a[0] * k, a[1] * k];
+  const dot = (a, b) => a[0] * b[0] + a[1] * b[1];
+  const cross = (a, b) => a[0] * b[1] - a[1] * b[0];
+  const len = (a) => Math.hypot(a[0], a[1]);
+  const unit = (a) => { const l = len(a) || 1; return [a[0] / l, a[1] / l]; };
+  const perp = (a) => [-a[1], a[0]];
+  const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+  const near = (a, b, tol) => dist(a, b) <= (tol == null ? 0.6 : tol);
+
+  function fmtM(m, dec) {
+    const d = dec == null ? 2 : dec;
+    return (Math.round(m * Math.pow(10, d)) / Math.pow(10, d)).toFixed(d).replace(".", ",");
+  }
+  let idSeq = 0;
+  const newId = () => Date.now().toString(36) + (++idSeq).toString(36);
+
+  function empty(mpp) {
+    return { v: 1, mpp: mpp || null, st: { fill: "hatch", white: true, color: [0, 0, 0] }, walls: [], ops: [], dims: [], lvls: [], rooms: [], furn: [] };
+  }
+  function norm(m) {
+    const e = empty(m && m.mpp);
+    const out = Object.assign(e, m || {});
+    out.st = Object.assign({ fill: "hatch", white: true, color: [0, 0, 0] }, (m && m.st) || {});
+    for (const k of ["walls", "ops", "dims", "lvls", "rooms", "furn"]) if (!Array.isArray(out[k])) out[k] = [];
+    return out;
+  }
+
+  // ------------------------------------------------------------------ distâncias
+
+  function distToSeg(p, a, b) {
+    const d = sub(b, a), l2 = dot(d, d);
+    const t = l2 ? Math.max(0, Math.min(1, dot(sub(p, a), d) / l2)) : 0;
+    return dist(p, add(a, mul(d, t)));
+  }
+  /** Parâmetro (0..1) do ponto mais próximo no segmento. */
+  function segParam(p, a, b) {
+    const d = sub(b, a), l2 = dot(d, d);
+    return l2 ? Math.max(0, Math.min(1, dot(sub(p, a), d) / l2)) : 0;
+  }
+
+  // ------------------------------------------------------------------ paredes
+
+  const wallById = (m, id) => m.walls.find((w) => w.id === id);
+  const halfPt = (m, w) => (w.t / m.mpp) / 2;
+
+  /** Como termina a parede `w` na ponta `e` ("a" ou "b"): livre, em esquadria com outra, ou entrando em outras. */
+  function endInfo(m, w, e) {
+    const P = w[e], Q = e === "a" ? w.b : w.a, dIn = unit(sub(Q, P));
+    const coin = [], mids = [];
+    for (const o of m.walls) {
+      if (o === w || o.id === w.id) continue;
+      if (near(o.a, P) || near(o.b, P)) coin.push(o);
+      else if (distToSeg(P, o.a, o.b) <= 0.8) mids.push(o);
+    }
+    if (!coin.length && !mids.length) return { type: "free" };
+    if (coin.length === 1 && !mids.length) {
+      const o = coin[0], oe = near(o.a, P) ? "a" : "b", oIn = unit(sub(oe === "a" ? o.b : o.a, P));
+      const c = Math.abs(cross(dIn, oIn));
+      if (c < 0.17) {
+        if (dot(dIn, oIn) < 0) return { type: "flat" };          // continua reto: sem tampa
+        return { type: "ext", ext: halfPt(m, o) };               // ângulo muito fechado
+      }
+      return { type: "miter", other: o, oIn };
+    }
+    let ext = 0;
+    for (const o of coin.concat(mids)) ext = Math.max(ext, halfPt(m, o));
+    return { type: "ext", ext };
+  }
+
+  /** Ponta de um lado (σ = +1 esquerda, −1 direita, em relação a n = perp(u)) numa esquadria com outra parede. */
+  function miterPoint(m, P, u, n, h, sigma, dA, info) {
+    const o = info.other, hB = halfPt(m, o), dB = info.oIn, nB = perp(dB);
+    const s = Math.sign(dot(n, dB)) || 1, sB = Math.sign(dot(nB, dA)) || 1;
+    const tau = sigma === s ? sB : -sB;
+    const p1 = add(P, mul(n, sigma * h)), p2 = add(P, mul(nB, tau * hB));
+    const den = cross(u, dB);
+    if (Math.abs(den) < 1e-9) return p1;
+    const lam = cross(sub(p2, p1), dB) / den;
+    return add(p1, mul(u, lam));
+  }
+
+  /** Vãos (aberturas) de uma parede, em pt ao longo do eixo, já ordenados e limitados. */
+  function wallGaps(m, w) {
+    const L = dist(w.a, w.b), out = [];
+    for (const o of m.ops) {
+      if (o.w !== w.id) continue;
+      const half = (o.wd / m.mpp) / 2, s = Math.max(half, Math.min(L - half, o.s));
+      if (L < half * 2 + 0.5) continue;
+      out.push({ o, s0: s - half, s1: s + half, s });
+    }
+    return out.sort((x, y) => x.s0 - y.s0);
+  }
+
+  /** Pedaços cheios de cada parede (polígono convexo, lados e tampas). */
+  function wallPieces(m) {
+    const pieces = [];
+    for (const w of m.walls) {
+      const L = dist(w.a, w.b);
+      if (L < 0.5) continue;
+      const u = unit(sub(w.b, w.a)), n = perp(u), h = halfPt(m, w);
+      const ia = endInfo(m, w, "a"), ib = endInfo(m, w, "b");
+      const gaps = wallGaps(m, w);
+      const ivs = [];
+      let cur = 0;
+      for (const g of gaps) { if (g.s0 > cur + 0.01) ivs.push([cur, g.s0]); cur = Math.max(cur, g.s1); }
+      if (cur < L - 0.01) ivs.push([cur, L]);
+      for (const [s0, s1] of ivs) {
+        const P0 = add(w.a, mul(u, s0)), P1 = add(w.a, mul(u, s1));
+        const endPts = (P, info, dIn, isWallEnd) => {
+          if (!isWallEnd || info.type === "free" || info.type === "flat") return { L: add(P, mul(n, h)), R: add(P, mul(n, -h)), cap: !isWallEnd || info.type === "free" };
+          if (info.type === "ext") { const Pe = add(P, mul(dIn, -info.ext)); return { L: add(Pe, mul(n, h)), R: add(Pe, mul(n, -h)), cap: false }; }
+          return { L: miterPoint(m, P, u, n, h, 1, dIn, info), R: miterPoint(m, P, u, n, h, -1, dIn, info), cap: false };
+        };
+        const A = endPts(P0, ia, u, s0 <= 0.01), B = endPts(P1, ib, mul(u, -1), s1 >= L - 0.01);
+        pieces.push({ w, poly: [A.L, B.L, B.R, A.R], sides: [[A.L, B.L], [A.R, B.R]], caps: [A.cap ? [A.L, A.R] : null, B.cap ? [B.L, B.R] : null].filter(Boolean) });
+      }
+    }
+    return pieces;
+  }
+
+  /** Partes do segmento fora (estritamente) do polígono convexo. */
+  function clipOut(seg, poly) {
+    const a = seg[0], d = sub(seg[1], a);
+    let t0 = 0, t1 = 1;
+    let area = 0;
+    for (let k = 0; k < poly.length; k++) area += cross(poly[k], poly[(k + 1) % poly.length]);
+    const sgn = area >= 0 ? 1 : -1, eps = 0.04;
+    for (let k = 0; k < poly.length; k++) {
+      const p = poly[k], q = poly[(k + 1) % poly.length], e = sub(q, p);
+      const el = len(e); if (el < 1e-9) continue;
+      const nin = mul(perp(e), sgn / el);          // normal para dentro
+      const num = dot(nin, sub(a, p)) - eps, den = dot(nin, d);
+      if (Math.abs(den) < 1e-12) { if (num <= 0) return [seg]; continue; }
+      const t = -num / den;
+      if (den > 0) t0 = Math.max(t0, t); else t1 = Math.min(t1, t);
+      if (t0 >= t1) return [seg];
+    }
+    const out = [];
+    if (t0 > 1e-6) out.push([a, add(a, mul(d, t0))]);
+    if (t1 < 1 - 1e-6) out.push([add(a, mul(d, t1)), seg[1]]);
+    return out;
+  }
+  function clipAll(seg, polys, skip) {
+    let parts = [seg];
+    for (const pl of polys) {
+      if (pl === skip) continue;
+      const nx = [];
+      for (const s of parts) for (const r of clipOut(s, pl)) if (dist(r[0], r[1]) > 0.05) nx.push(r);
+      parts = nx;
+      if (!parts.length) break;
+    }
+    return parts;
+  }
+
+  /** Hachura a 45° alinhada na folha inteira (os pedaços que se encostam continuam a mesma linha). */
+  function hatchPoly(poly, gap) {
+    const step = gap * Math.SQRT2, out = [];
+    let cmin = Infinity, cmax = -Infinity;
+    for (const p of poly) { const c = p[0] + p[1]; cmin = Math.min(cmin, c); cmax = Math.max(cmax, c); }
+    for (let c = Math.ceil(cmin / step) * step; c <= cmax; c += step) {
+      const hits = [];
+      for (let k = 0; k < poly.length; k++) {
+        const p = poly[k], q = poly[(k + 1) % poly.length], fp = p[0] + p[1] - c, fq = q[0] + q[1] - c;
+        if ((fp <= 0 && fq > 0) || (fp > 0 && fq <= 0)) { const t = fp / (fp - fq); hits.push(add(p, mul(sub(q, p), t))); }
+      }
+      if (hits.length >= 2) { hits.sort((x, y) => x[0] - y[0]); out.push([hits[0], hits[hits.length - 1]]); }
+    }
+    return out;
+  }
+
+  // ------------------------------------------------------------------ móveis e louças (em metros, centro na origem, y para baixo = frente)
+
+  const FURN = {
+    vaso: { name: "Vaso sanitário", w: 0.38, h: 0.7, draw: (W, H) => [["rrect", -W / 2, -H / 2, W / 2, -H / 2 + 0.18, 0.03], ["ell", 0, 0.08, W * 0.46, H * 0.36]] },
+    lavatorio: { name: "Lavatório", w: 0.5, h: 0.42, draw: (W, H) => [["rect", -W / 2, -H / 2, W / 2, H / 2], ["ell", 0, 0.02, W * 0.36, H * 0.32], ["circ", 0, -H / 2 + 0.06, 0.015]] },
+    chuveiro: { name: "Box / chuveiro", w: 0.9, h: 0.9, draw: (W, H) => [["rect", -W / 2, -H / 2, W / 2, H / 2], ["line", -W / 2, -H / 2, W / 2, H / 2], ["line", W / 2, -H / 2, -W / 2, H / 2], ["circ", 0, 0, 0.05]] },
+    banheira: { name: "Banheira", w: 1.7, h: 0.75, draw: (W, H) => [["rrect", -W / 2, -H / 2, W / 2, H / 2, 0.06], ["rrect", -W / 2 + 0.08, -H / 2 + 0.08, W / 2 - 0.08, H / 2 - 0.08, 0.2], ["circ", W / 2 - 0.22, 0, 0.035]] },
+    pia: { name: "Pia de cozinha", w: 1.2, h: 0.6, draw: (W, H) => [["rect", -W / 2, -H / 2, W / 2, H / 2], ["rrect", -0.25, -H / 2 + 0.1, 0.25, H / 2 - 0.12, 0.04], ["circ", 0, -H / 2 + 0.05, 0.02]] },
+    fogao: { name: "Fogão", w: 0.6, h: 0.6, draw: (W, H) => [["rect", -W / 2, -H / 2, W / 2, H / 2], ["circ", -0.14, -0.12, 0.08], ["circ", 0.14, -0.12, 0.08], ["circ", -0.14, 0.14, 0.08], ["circ", 0.14, 0.14, 0.08]] },
+    geladeira: { name: "Geladeira", w: 0.7, h: 0.7, draw: (W, H) => [["rect", -W / 2, -H / 2, W / 2, H / 2], ["line", -W / 2, H / 2 - 0.06, W / 2, H / 2 - 0.06], ["text", 0, 0.04, "GEL"]] },
+    maquina: { name: "Máquina de lavar", w: 0.6, h: 0.6, draw: (W, H) => [["rect", -W / 2, -H / 2, W / 2, H / 2], ["circ", 0, 0.03, 0.2], ["text", 0, -H / 2 + 0.1, "MLR"]] },
+    tanque: { name: "Tanque", w: 0.6, h: 0.55, draw: (W, H) => [["rect", -W / 2, -H / 2, W / 2, H / 2], ["rrect", -W / 2 + 0.06, -H / 2 + 0.1, W / 2 - 0.06, H / 2 - 0.06, 0.03], ["circ", 0, -H / 2 + 0.05, 0.02]] },
+    camaCasal: { name: "Cama de casal", w: 1.38, h: 1.88, draw: (W, H) => [["rect", -W / 2, -H / 2, W / 2, H / 2], ["rrect", -W / 2 + 0.08, -H / 2 + 0.08, -0.04, -H / 2 + 0.4, 0.06], ["rrect", 0.04, -H / 2 + 0.08, W / 2 - 0.08, -H / 2 + 0.4, 0.06], ["line", -W / 2, -H / 2 + 0.55, W / 2, -H / 2 + 0.55]] },
+    camaSolteiro: { name: "Cama de solteiro", w: 0.88, h: 1.88, draw: (W, H) => [["rect", -W / 2, -H / 2, W / 2, H / 2], ["rrect", -W / 2 + 0.08, -H / 2 + 0.08, W / 2 - 0.08, -H / 2 + 0.4, 0.06], ["line", -W / 2, -H / 2 + 0.55, W / 2, -H / 2 + 0.55]] },
+    sofa: { name: "Sofá", w: 2.0, h: 0.85, draw: (W, H) => [["rrect", -W / 2, -H / 2, W / 2, H / 2, 0.05], ["line", -W / 2, -H / 2 + 0.22, W / 2, -H / 2 + 0.22], ["line", -W / 2 + 0.2, -H / 2 + 0.22, -W / 2 + 0.2, H / 2], ["line", W / 2 - 0.2, -H / 2 + 0.22, W / 2 - 0.2, H / 2], ["line", 0, -H / 2 + 0.22, 0, H / 2]] },
+    mesa4: { name: "Mesa com 4 cadeiras", w: 0.9, h: 0.9, draw: (W, H) => [["rect", -W / 2, -H / 2, W / 2, H / 2], ["rect", -0.2, -H / 2 - 0.42, 0.2, -H / 2 - 0.04], ["rect", -0.2, H / 2 + 0.04, 0.2, H / 2 + 0.42], ["rect", -W / 2 - 0.42, -0.2, -W / 2 - 0.04, 0.2], ["rect", W / 2 + 0.04, -0.2, W / 2 + 0.42, 0.2]] },
+    mesa6: { name: "Mesa com 6 cadeiras", w: 1.6, h: 0.9, draw: (W, H) => [["rect", -W / 2, -H / 2, W / 2, H / 2], ...[-0.45, 0.45].flatMap((x) => [["rect", x - 0.2, -H / 2 - 0.42, x + 0.2, -H / 2 - 0.04], ["rect", x - 0.2, H / 2 + 0.04, x + 0.2, H / 2 + 0.42]]), ["rect", -W / 2 - 0.42, -0.2, -W / 2 - 0.04, 0.2], ["rect", W / 2 + 0.04, -0.2, W / 2 + 0.42, 0.2]] },
+    armario: { name: "Armário / guarda-roupa", w: 1.6, h: 0.6, draw: (W, H) => [["rect", -W / 2, -H / 2, W / 2, H / 2], ["line", -W / 2, -H / 2, W / 2, H / 2], ["line", W / 2, -H / 2, -W / 2, H / 2]] },
+    bancada: { name: "Bancada", w: 1.5, h: 0.6, draw: (W, H) => [["rect", -W / 2, -H / 2, W / 2, H / 2]] },
+    escada: { name: "Escada", w: 1.0, h: 2.8, draw: (W, H) => { const out = [["rect", -W / 2, -H / 2, W / 2, H / 2]], n = Math.max(3, Math.round(H / 0.28)); for (let k = 1; k < n; k++) { const y = -H / 2 + k * H / n; out.push(["line", -W / 2, y, W / 2, y]); } out.push(["line", 0, H / 2 - 0.1, 0, -H / 2 + 0.25], ["line", -0.08, -H / 2 + 0.4, 0, -H / 2 + 0.25], ["line", 0.08, -H / 2 + 0.4, 0, -H / 2 + 0.25]); return out; } },
+    carro: { name: "Carro", w: 1.8, h: 4.5, draw: (W, H) => [["rrect", -W / 2, -H / 2, W / 2, H / 2, 0.35], ["rrect", -W / 2 + 0.15, -H / 2 + 1.1, W / 2 - 0.15, H / 2 - 1.0, 0.15], ["line", -W / 2 + 0.15, -H / 2 + 1.7, W / 2 - 0.15, -H / 2 + 1.7]] },
+  };
+
+  // ------------------------------------------------------------------ geometria completa
+
+  /**
+   * Linhas, polígonos, arcos e textos do croqui.
+   * Devolve { white, solid, lines, polys, arcs, texts, rect }.
+   * lines: { a, b, w, L } · polys: { pts, w, closed, L } · arcs: { c, r, a0, a1, w, L } (de a0 até a1, pelo lado menor)
+   * texts: { s, p, r: direção de leitura, size, bold, align: "c"|"l", L }
+   */
+  function geom(model) {
+    const m = norm(model);
+    const out = { white: [], solid: [], lines: [], polys: [], arcs: [], texts: [] };
+    if (!m.mpp || !(m.mpp > 0)) return finish(out);
+    const st = m.st, line = (a, b, w, L) => out.lines.push({ a, b, w, L });
+
+    // paredes
+    const pieces = wallPieces(m), polys = pieces.map((p) => p.poly);
+    for (const pc of pieces) {
+      if (st.white !== false) out.white.push(pc.poly);
+      if (st.fill === "solid") out.solid.push({ pts: pc.poly, L: "PAREDES" });
+      else if (st.fill !== "none") for (const s of hatchPoly(pc.poly, 2.4)) line(s[0], s[1], LW.hatch, "HACHURA");
+    }
+    for (const pc of pieces) {
+      for (const s of pc.sides.concat(pc.caps)) for (const r of clipAll(s, polys, pc.poly)) line(r[0], r[1], LW.wall, "PAREDES");
+    }
+
+    // portas e janelas
+    for (const w of m.walls) {
+      const L = dist(w.a, w.b);
+      if (L < 0.5) continue;
+      const u = unit(sub(w.b, w.a)), n = perp(u), h = halfPt(m, w);
+      for (const g of wallGaps(m, w)) {
+        const o = g.o, side = o.side === -1 ? -1 : 1, wd = o.wd / m.mpp;
+        const A0 = add(w.a, mul(u, g.s0)), A1 = add(w.a, mul(u, g.s1)), f = mul(n, side * h);
+        if (st.white !== false) out.white.push([add(A0, mul(n, h)), add(A1, mul(n, h)), add(A1, mul(n, -h)), add(A0, mul(n, -h))]);
+        if (o.k === "window") {
+          for (const off of [h, -h]) line(add(A0, mul(n, off)), add(A1, mul(n, off)), LW.win, "ESQUADRIAS");
+          for (const off of [h * 0.18, -h * 0.18]) line(add(A0, mul(n, off)), add(A1, mul(n, off)), LW.win, "ESQUADRIAS");
+        } else if (o.k === "slide") {
+          const mid = add(A0, mul(u, wd / 2)), ov = Math.min(0.05 / m.mpp, wd * 0.1);
+          line(add(A0, mul(n, h * 0.3)), add(add(mid, mul(u, ov)), mul(n, h * 0.3)), LW.door * 1.6, "ESQUADRIAS");
+          line(add(add(mid, mul(u, -ov)), mul(n, -h * 0.3)), add(A1, mul(n, -h * 0.3)), LW.door * 1.6, "ESQUADRIAS");
+        } else if (o.k === "door" || o.k === "door2") {
+          const leaves = o.k === "door2" ? [[A0, add(A0, mul(u, wd / 2))], [A1, add(A1, mul(u, -wd / 2))]]
+            : [o.hinge === 1 ? [A1, A0] : [A0, A1]];
+          for (const [hp, op] of leaves) {
+            const H = add(hp, f), O = add(op, f), r = dist(hp, op);
+            const tip = add(H, mul(n, side * r));
+            line(H, tip, LW.door, "ESQUADRIAS");
+            out.arcs.push({ c: H, r, a0: Math.atan2(O[1] - H[1], O[0] - H[0]), a1: Math.atan2(tip[1] - H[1], tip[0] - H[0]), w: LW.arc, L: "ESQUADRIAS" });
+          }
+        }
+      }
+    }
+
+    // ambientes: nome e área
+    for (const rm of m.rooms) {
+      if (!rm.pts || rm.pts.length < 3) continue;
+      let A = 0, cx = 0, cy = 0;
+      for (let k = 0; k < rm.pts.length; k++) {
+        const p = rm.pts[k], q = rm.pts[(k + 1) % rm.pts.length], c = cross(p, q);
+        A += c; cx += (p[0] + q[0]) * c; cy += (p[1] + q[1]) * c;
+      }
+      if (Math.abs(A) < 1e-6) continue;
+      cx /= 3 * A; cy /= 3 * A;
+      const area = Math.abs(A / 2) * m.mpp * m.mpp;
+      const r = [1, 0];
+      if (rm.name) out.texts.push({ s: String(rm.name).toUpperCase(), p: [cx, cy - 1], r, size: TXT.room, bold: true, align: "c", L: "AMBIENTES" });
+      out.texts.push({ s: "A = " + fmtM(area) + " m²", p: [cx, cy + TXT.area + (rm.name ? 1.5 : -2)], r, size: TXT.area, bold: false, align: "c", L: "AMBIENTES" });
+    }
+
+    // cotas
+    for (const d of m.dims) dimGeom(m, d, out);
+
+    // níveis
+    for (const lv of m.lvls) {
+      const p = lv.p, R = 4.2;
+      const circ = [];
+      for (let k = 0; k < 32; k++) { const t = k / 32 * Math.PI * 2; circ.push([p[0] + R * Math.cos(t), p[1] + R * Math.sin(t)]); }
+      out.polys.push({ pts: circ, w: LW.lvl, closed: true, L: "NIVEIS" });
+      for (const q0 of [0, 2]) {
+        const sec = [[p[0], p[1]]];
+        for (let k = 0; k <= 8; k++) { const t = (q0 * 0.5 + k / 16) * Math.PI - Math.PI / 2; sec.push([p[0] + R * Math.cos(t), p[1] + R * Math.sin(t)]); }
+        out.solid.push({ pts: sec, L: "NIVEIS" });
+      }
+      line([p[0] - R, p[1]], [p[0] + R, p[1]], LW.lvl, "NIVEIS");
+      line([p[0], p[1] - R], [p[0], p[1] + R], LW.lvl, "NIVEIS");
+      out.texts.push({ s: String(lv.t || ""), p: [p[0] + R + 2, p[1] + TXT.lvl * 0.35], r: [1, 0], size: TXT.lvl, bold: false, align: "l", L: "NIVEIS" });
+    }
+
+    // móveis e louças
+    for (const f of m.furn) furnGeom(m, f, out);
+
+    return finish(out);
+  }
+
+  function furnGeom(m, f, out) {
+    const def = FURN[f.type];
+    if (!def) return;
+    const W = f.w || def.w, H = f.h || def.h, a = (f.rot || 0) * Math.PI / 180, ca = Math.cos(a), sa = Math.sin(a);
+    const T = (x, y) => [f.p[0] + (x * ca - y * sa) / m.mpp, f.p[1] + (x * sa + y * ca) / m.mpp];
+    const poly = (pts, closed) => out.polys.push({ pts: pts.map((q) => T(q[0], q[1])), w: LW.furn, closed, L: "MOBILIARIO" });
+    for (const pr of def.draw(W, H)) {
+      const k = pr[0];
+      if (k === "rect") poly([[pr[1], pr[2]], [pr[3], pr[2]], [pr[3], pr[4]], [pr[1], pr[4]]], true);
+      else if (k === "rrect") {
+        const [x0, y0, x1, y1] = [pr[1], pr[2], pr[3], pr[4]], r = Math.min(pr[5], (x1 - x0) / 2, (y1 - y0) / 2), pts = [];
+        const corner = (cx, cy, t0) => { for (let j = 0; j <= 4; j++) { const t = t0 + j / 4 * Math.PI / 2; pts.push([cx + r * Math.cos(t), cy + r * Math.sin(t)]); } };
+        corner(x1 - r, y0 + r, -Math.PI / 2); corner(x1 - r, y1 - r, 0); corner(x0 + r, y1 - r, Math.PI / 2); corner(x0 + r, y0 + r, Math.PI);
+        poly(pts, true);
+      } else if (k === "ell" || k === "circ") {
+        const rx = pr[3], ry = k === "ell" ? pr[4] : pr[3], pts = [];
+        for (let j = 0; j < 28; j++) { const t = j / 28 * Math.PI * 2; pts.push([pr[1] + rx * Math.cos(t), pr[2] + ry * Math.sin(t)]); }
+        poly(pts, true);
+      } else if (k === "line") poly([[pr[1], pr[2]], [pr[3], pr[4]]], false);
+      else if (k === "text") {
+        let r = [ca, sa]; if (r[0] < -1e-6 || (Math.abs(r[0]) <= 1e-6 && r[1] > 0)) r = [-r[0], -r[1]];
+        out.texts.push({ s: pr[3], p: T(pr[1], pr[2]), r, size: TXT.furn, bold: false, align: "c", L: "MOBILIARIO" });
+      }
+    }
+  }
+
+  /** Cota (simples ou em cadeia): linhas de chamada, linha de cota, traços a 45° e os valores. */
+  function dimGeom(m, d, out) {
+    const P = (d.pts || []).filter(Boolean);
+    if (P.length < 2) return;
+    let u = unit(sub(P[P.length - 1], P[0]));
+    if (!isFinite(u[0]) || len(sub(P[P.length - 1], P[0])) < 0.5) return;
+    // cota horizontal/vertical: mede só a projeção
+    if (d.ax === "h") u = [u[0] < 0 ? -1 : 1, 0];
+    else if (d.ax === "v") u = [0, u[1] < 0 ? -1 : 1];
+    const n = perp(u), off = +d.off || 0, base = add(P[0], mul(n, off));
+    const proj = P.map((p) => ({ p, s: dot(sub(p, P[0]), u) }));
+    proj.sort((x, y) => x.s - y.s);
+    const Q = proj.map((x) => add(base, mul(u, x.s)));
+    const gap = 1.2, over = 1.6, tk = 1.5;
+    for (let k = 0; k < proj.length; k++) {
+      const p = proj[k].p, q = Q[k], dv = sub(q, p), dl = len(dv);
+      if (dl > gap + 0.2) { const dir = mul(dv, 1 / dl); out.lines.push({ a: add(p, mul(dir, gap)), b: add(q, mul(dir, over)), w: LW.dim, L: "COTAS" }); }
+      const t = unit(add(u, n));
+      out.lines.push({ a: add(q, mul(t, -tk)), b: add(q, mul(t, tk)), w: LW.tick, L: "COTAS" });
+    }
+    out.lines.push({ a: add(Q[0], mul(u, -over)), b: add(Q[Q.length - 1], mul(u, over)), w: LW.dim, L: "COTAS" });
+    let r = u.slice();
+    if (r[0] < -1e-6 || (Math.abs(r[0]) <= 1e-6 && r[1] > 0)) r = [-r[0], -r[1]];
+    const up = [r[1], -r[0]];
+    for (let k = 1; k < Q.length; k++) {
+      const meters = (proj[k].s - proj[k - 1].s) * m.mpp;
+      if (meters < 0.005) continue;
+      const mid = mul(add(Q[k - 1], Q[k]), 0.5);
+      out.texts.push({ s: fmtM(meters), p: add(mid, mul(up, 1.3)), r, size: TXT.dim, bold: false, align: "c", L: "COTAS" });
+    }
+  }
+
+  function finish(out) {
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    const g = (p, r) => { if (p[0] - r < x0) x0 = p[0] - r; if (p[1] - r < y0) y0 = p[1] - r; if (p[0] + r > x1) x1 = p[0] + r; if (p[1] + r > y1) y1 = p[1] + r; };
+    for (const pl of out.white) for (const p of pl) g(p, 1);
+    for (const s of out.solid) for (const p of s.pts) g(p, 1);
+    for (const l of out.lines) { g(l.a, l.w + 1); g(l.b, l.w + 1); }
+    for (const p of out.polys) for (const q of p.pts) g(q, p.w + 1);
+    for (const a of out.arcs) { g([a.c[0], a.c[1]], a.r + 1); }
+    for (const t of out.texts) {
+      const w = t.s.length * t.size * 0.62 + 2, up = [t.r[1], -t.r[0]];
+      const o = t.align === "l" ? t.p : add(t.p, mul(t.r, -w / 2));
+      for (const c of [o, add(o, mul(t.r, w)), add(o, mul(up, t.size * 1.1)), add(add(o, mul(t.r, w)), mul(up, t.size * 1.1)), add(o, mul(up, -t.size * 0.35))]) g(c, 1);
+    }
+    out.rect = isFinite(x0) ? [x0, y0, x1, y1] : null;
+    return out;
+  }
+
+  /** Pontos de um arco (para desenhar como linha). */
+  function arcPts(a, steps) {
+    let s = a.a1 - a.a0;
+    while (s > Math.PI) s -= 2 * Math.PI;
+    while (s < -Math.PI) s += 2 * Math.PI;
+    const n = steps || Math.max(6, Math.ceil(Math.abs(s) / (Math.PI / 24))), out = [];
+    for (let k = 0; k <= n; k++) { const t = a.a0 + s * k / n; out.push([a.c[0] + a.r * Math.cos(t), a.c[1] + a.r * Math.sin(t)]); }
+    return out;
+  }
+
+  // ------------------------------------------------------------------ SVG (prévia na tela, em pontos da folha)
+
+  function svg(g, color, extraCls) {
+    const c = color || "#000", parts = [], f = (v) => Math.round(v * 100) / 100;
+    const cls = extraCls ? ` class="${extraCls}"` : "";
+    for (const pl of g.white) parts.push(`<polygon points="${pl.map((p) => f(p[0]) + "," + f(p[1])).join(" ")}" fill="#fff" stroke="none"/>`);
+    for (const s of g.solid) parts.push(`<polygon points="${s.pts.map((p) => f(p[0]) + "," + f(p[1])).join(" ")}" fill="${c}" stroke="none"/>`);
+    const byW = new Map();
+    for (const l of g.lines) { const k = l.w; if (!byW.has(k)) byW.set(k, []); byW.get(k).push(`M${f(l.a[0])} ${f(l.a[1])}L${f(l.b[0])} ${f(l.b[1])}`); }
+    for (const p of g.polys) { const k = p.w; if (!byW.has(k)) byW.set(k, []); byW.get(k).push("M" + p.pts.map((q) => f(q[0]) + " " + f(q[1])).join("L") + (p.closed ? "Z" : "")); }
+    for (const a of g.arcs) { const k = a.w; if (!byW.has(k)) byW.set(k, []); byW.get(k).push("M" + arcPts(a).map((q) => f(q[0]) + " " + f(q[1])).join("L")); }
+    for (const [w, ds] of byW) parts.push(`<path d="${ds.join("")}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" style="vector-effect:none"/>`);
+    for (const t of g.texts) {
+      const ang = Math.atan2(t.r[1], t.r[0]) * 180 / Math.PI;
+      parts.push(`<text x="0" y="0" transform="translate(${f(t.p[0])} ${f(t.p[1])}) rotate(${f(ang)})" font-size="${t.size}" font-family="Arial, Helvetica, sans-serif"${t.bold ? ' font-weight="700"' : ""} text-anchor="${t.align === "l" ? "start" : "middle"}" fill="${c}" stroke="none">${String(t.s).replace(/&/g, "&amp;").replace(/</g, "&lt;")}</text>`);
+    }
+    return `<g${cls}>${parts.join("")}</g>`;
+  }
+
+  // ------------------------------------------------------------------ DXF (AutoCAD R12, em metros)
+
+  const DXF_LAYERS = { PAREDES: 7, HACHURA: 8, ESQUADRIAS: 4, COTAS: 3, NIVEIS: 6, AMBIENTES: 5, MOBILIARIO: 9 };
+  function dxf(model) {
+    const m = norm(model), g = geom(m), k = m.mpp, out = [];
+    const X = (p) => p[0] * k, Y = (p) => -p[1] * k, num = (v) => (Math.round(v * 1e6) / 1e6).toString();
+    const put = (code, v) => { out.push(String(code)); out.push(typeof v === "number" ? num(v) : String(v)); };
+    put(0, "SECTION"); put(2, "HEADER"); put(9, "$ACADVER"); put(1, "AC1009"); put(9, "$INSUNITS"); put(70, 6); put(0, "ENDSEC");
+    put(0, "SECTION"); put(2, "TABLES");
+    put(0, "TABLE"); put(2, "LTYPE"); put(70, 1);
+    put(0, "LTYPE"); put(2, "CONTINUOUS"); put(70, 0); put(3, "Solid line"); put(72, 65); put(73, 0); put(40, 0);
+    put(0, "ENDTAB");
+    put(0, "TABLE"); put(2, "LAYER"); put(70, Object.keys(DXF_LAYERS).length);
+    for (const [name, color] of Object.entries(DXF_LAYERS)) { put(0, "LAYER"); put(2, name); put(70, 0); put(62, color); put(6, "CONTINUOUS"); }
+    put(0, "ENDTAB"); put(0, "ENDSEC");
+    put(0, "SECTION"); put(2, "ENTITIES");
+    const LINE = (a, b, L) => { put(0, "LINE"); put(8, L); put(10, X(a)); put(20, Y(a)); put(30, 0); put(11, X(b)); put(21, Y(b)); put(31, 0); };
+    for (const l of g.lines) LINE(l.a, l.b, l.L);
+    for (const p of g.polys) { for (let j = 1; j < p.pts.length; j++) LINE(p.pts[j - 1], p.pts[j], p.L); if (p.closed && p.pts.length > 2) LINE(p.pts[p.pts.length - 1], p.pts[0], p.L); }
+    for (const a of g.arcs) {
+      let s = a.a1 - a.a0;
+      while (s > Math.PI) s -= 2 * Math.PI;
+      while (s < -Math.PI) s += 2 * Math.PI;
+      const deg = (r) => ((r * 180 / Math.PI) % 360 + 360) % 360;
+      const st = s > 0 ? -(a.a0 + s) : -a.a0, en = s > 0 ? -a.a0 : -(a.a0 + s);
+      put(0, "ARC"); put(8, a.L); put(10, X(a.c)); put(20, Y(a.c)); put(30, 0); put(40, a.r * k); put(50, deg(st)); put(51, deg(en));
+    }
+    for (const s of g.solid) {
+      const P = s.pts;
+      for (let j = 1; j + 1 < P.length; j++) {
+        put(0, "SOLID"); put(8, s.L);
+        put(10, X(P[0])); put(20, Y(P[0])); put(30, 0); put(11, X(P[j])); put(21, Y(P[j])); put(31, 0);
+        put(12, X(P[j + 1])); put(22, Y(P[j + 1])); put(32, 0); put(13, X(P[j + 1])); put(23, Y(P[j + 1])); put(33, 0);
+      }
+    }
+    for (const t of g.texts) {
+      const rot = -Math.atan2(t.r[1], t.r[0]) * 180 / Math.PI, h = t.size * 0.72 * k;
+      put(0, "TEXT"); put(8, t.L); put(10, X(t.p)); put(20, Y(t.p)); put(30, 0); put(40, h); put(1, t.s);
+      if (Math.abs(rot) > 1e-6) put(50, (rot + 360) % 360);
+      if (t.align !== "l") { put(72, 1); put(11, X(t.p)); put(21, Y(t.p)); put(31, 0); }
+    }
+    put(0, "ENDSEC"); put(0, "EOF");
+    return out.join("\r\n") + "\r\n";
+  }
+
+  // ------------------------------------------------------------------ edição (usado pela tela)
+
+  /** Desloca o croqui inteiro. */
+  function moveAll(model, dx, dy) {
+    const m = JSON.parse(JSON.stringify(norm(model))), mv = (p) => [p[0] + dx, p[1] + dy];
+    for (const w of m.walls) { w.a = mv(w.a); w.b = mv(w.b); }
+    for (const d of m.dims) d.pts = d.pts.map(mv);
+    for (const l of m.lvls) l.p = mv(l.p);
+    for (const r of m.rooms) r.pts = r.pts.map(mv);
+    for (const f of m.furn) f.p = mv(f.p);
+    return m;
+  }
+
+  /**
+   * Move a ponta `e` da parede `id` para `to`. As pontas de outras paredes no mesmo ponto vão junto,
+   * e as paredes que chegavam no meio desta continuam encostadas (deslizam pela própria direção).
+   */
+  function moveWallEnd(m, id, e, to) {
+    const w = wallById(m, id); if (!w) return;
+    const from = w[e].slice();
+    const attached = tJoins(m, w);
+    for (const o of m.walls) for (const k of ["a", "b"]) if (near(o[k], from)) o[k] = to.slice();
+    reattach(m, w, attached);
+  }
+  /** Move a parede inteira (as vizinhas acompanham). */
+  function moveWall(m, id, dx, dy) {
+    const w = wallById(m, id); if (!w) return;
+    const A = w.a.slice(), B = w.b.slice(), attached = tJoins(m, w);
+    for (const o of m.walls) for (const k of ["a", "b"]) { if (near(o[k], A)) o[k] = [A[0] + dx, A[1] + dy]; else if (near(o[k], B)) o[k] = [B[0] + dx, B[1] + dy]; }
+    reattach(m, w, attached);
+  }
+  /** Paredes que terminam no meio de `w`. */
+  function tJoins(m, w) {
+    const out = [];
+    for (const o of m.walls) {
+      if (o === w) continue;
+      for (const k of ["a", "b"]) if (!near(o[k], w.a) && !near(o[k], w.b) && distToSeg(o[k], w.a, w.b) <= 0.8) out.push({ o, k });
+    }
+    return out;
+  }
+  function reattach(m, w, attached) {
+    const u = sub(w.b, w.a);
+    for (const { o, k } of attached) {
+      const P = o[k], Q = k === "a" ? o.b : o.a, d = sub(P, Q), den = cross(d, u);
+      if (Math.abs(den) < 1e-9) continue;
+      const t = cross(sub(w.a, Q), u) / den;
+      o[k] = add(Q, mul(d, t));
+    }
+  }
+  /** Muda o comprimento de uma parede pela ponta b (mantém a direção). */
+  function setWallLength(m, id, meters) {
+    const w = wallById(m, id); if (!w || !(meters > 0)) return;
+    const u = unit(sub(w.b, w.a));
+    moveWallEnd(m, id, "b", add(w.a, mul(u, meters / m.mpp)));
+  }
+  /** Divide a parede no ponto (para uma parede nova chegar ali em T, não é preciso; serve para editar). */
+  function removeItem(m, kind, id) {
+    const key = { wall: "walls", op: "ops", dim: "dims", lvl: "lvls", room: "rooms", furn: "furn" }[kind];
+    if (!key) return;
+    m[key] = m[key].filter((x) => x.id !== id);
+    if (kind === "wall") m.ops = m.ops.filter((o) => o.w !== id);
+  }
+
+  /** O que há sob o ponto: { kind, id, part } (part: "a"/"b" nas pontas de parede, índice do ponto em cotas/ambientes). */
+  function hit(model, p, tol) {
+    const m = norm(model);
+    if (!m.mpp) return null;
+    const T = tol || 4;
+    // portas e janelas primeiro (ficam sobre as paredes)
+    for (const o of m.ops) {
+      const w = wallById(m, o.w); if (!w) continue;
+      const u = unit(sub(w.b, w.a)), c = add(w.a, mul(u, o.s)), half = o.wd / m.mpp / 2;
+      const rel = sub(p, c), along = dot(rel, u), across = dot(rel, perp(u));
+      if (Math.abs(along) <= half + T && Math.abs(across) <= Math.max(halfPt(m, w), (o.k === "door" || o.k === "door2") ? o.wd / m.mpp : 0) + T) return { kind: "op", id: o.id };
+    }
+    for (const lv of m.lvls) if (dist(p, lv.p) <= 6 + T) return { kind: "lvl", id: lv.id };
+    for (const f of m.furn) {
+      const def = FURN[f.type]; if (!def) continue;
+      const a = -(f.rot || 0) * Math.PI / 180, rel = sub(p, f.p), x = (rel[0] * Math.cos(a) - rel[1] * Math.sin(a)) * m.mpp, y = (rel[0] * Math.sin(a) + rel[1] * Math.cos(a)) * m.mpp;
+      if (Math.abs(x) <= (f.w || def.w) / 2 + T * m.mpp && Math.abs(y) <= (f.h || def.h) / 2 + T * m.mpp) return { kind: "furn", id: f.id };
+    }
+    for (const d of m.dims) {
+      const P = d.pts; if (!P || P.length < 2) continue;
+      const u = unit(sub(P[P.length - 1], P[0])), n = perp(u), base = add(P[0], mul(n, +d.off || 0));
+      const ss = P.map((q) => dot(sub(q, P[0]), u));
+      const a = add(base, mul(u, Math.min(...ss))), b = add(base, mul(u, Math.max(...ss)));
+      if (distToSeg(p, a, b) <= T + 3) return { kind: "dim", id: d.id };
+    }
+    for (const w of m.walls) {
+      const h = halfPt(m, w);
+      for (const k of ["a", "b"]) if (dist(p, w[k]) <= Math.max(h, T)) return { kind: "wall", id: w.id, part: k };
+      if (distToSeg(p, w.a, w.b) <= h + T * 0.5) return { kind: "wall", id: w.id };
+    }
+    for (const rm of m.rooms) if (rm.pts && rm.pts.length >= 3 && inPoly(p, rm.pts)) return { kind: "room", id: rm.id };
+    return null;
+  }
+  function inPoly(p, pts) {
+    let c = false;
+    for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+      const a = pts[i], b = pts[j];
+      if ((a[1] > p[1]) !== (b[1] > p[1]) && p[0] < (b[0] - a[0]) * (p[1] - a[1]) / (b[1] - a[1]) + a[0]) c = !c;
+    }
+    return c;
+  }
+
+  /** Pontos de encaixe do próprio croqui: pontas e cantos das paredes. */
+  function snapPoints(model) {
+    const m = norm(model), out = [];
+    if (!m.mpp) return out;
+    for (const w of m.walls) { out.push(w.a, w.b); }
+    for (const pc of wallPieces(m)) for (const q of pc.poly) out.push(q);
+    for (const r of m.rooms) for (const q of r.pts || []) out.push(q);
+    return out;
+  }
+  /** Linhas de encaixe: eixos e faces das paredes. */
+  function snapLines(model) {
+    const m = norm(model), out = [];
+    if (!m.mpp) return out;
+    for (const w of m.walls) {
+      const u = unit(sub(w.b, w.a)), n = perp(u), h = halfPt(m, w);
+      out.push({ a: w.a, b: w.b, axis: true, w });
+      out.push({ a: add(w.a, mul(n, h)), b: add(w.b, mul(n, h)) }, { a: add(w.a, mul(n, -h)), b: add(w.b, mul(n, -h)) });
+    }
+    return out;
+  }
+
+  return { MM, FURN, empty, norm, geom, svg, dxf, arcPts, fmtM, newId, hit, moveAll, moveWall, moveWallEnd, setWallLength, removeItem, snapPoints, snapLines, distToSeg, segParam, wallPieces, inPoly };
+})();
+
+if (typeof module !== "undefined" && module.exports) module.exports = PLAN;
+
+/*
  * Editor de PDF · Equiper — motor
  *
  * Este arquivo roda dentro de um Web Worker (fora da tela principal) e usa o MuPDF
@@ -1462,6 +2093,56 @@ function createEngine(mupdf, options) {
     return { list, w, h };
   }
 
+  // ---- croqui de planta (kind "plan"): a geometria vem de plan.js (a mesma da tela e do DXF)
+
+  const PL = typeof PLAN !== "undefined" ? PLAN : (typeof require === "function" ? require("./plan.js") : null);
+
+  function buildPlan(model) {
+    const g = PL.geom(model);
+    if (!g.rect) fail("O croqui está vazio.");
+    const r = g.rect, color = (model.st && model.st.color) || [0, 0, 0];
+    const T = [1, 0, 0, 1, -r[0], -r[1]];
+    const list = new mupdf.DisplayList([0, 0, r[2] - r[0], r[3] - r[1]]);
+    const dev = new mupdf.DisplayListDevice(list);
+    const polyPath = (polys, close) => {
+      const path = new mupdf.Path();
+      for (const pl of polys) { if (pl.length < 2) continue; path.moveTo(pl[0][0], pl[0][1]); for (let k = 1; k < pl.length; k++) path.lineTo(pl[k][0], pl[k][1]); if (close) path.closePath(); }
+      return path;
+    };
+    try {
+      if (g.white.length) { const path = polyPath(g.white, true); dev.fillPath(path, false, T, RGB, [1, 1, 1], 1); path.destroy(); }
+      if (g.solid.length) { const path = polyPath(g.solid.map((x) => x.pts), true); dev.fillPath(path, false, T, RGB, color, 1); path.destroy(); }
+      const byW = new Map(), put = (w, pl, closed) => { if (!byW.has(w)) byW.set(w, []); byW.get(w).push(closed ? pl.concat([pl[0]]) : pl); };
+      for (const l of g.lines) put(l.w, [l.a, l.b], false);
+      for (const pl of g.polys) put(pl.w, pl.pts, pl.closed);
+      for (const a of g.arcs) put(a.w, PL.arcPts(a), false);
+      for (const [w, pls] of byW) {
+        const path = polyPath(pls, false), st = new mupdf.StrokeState({ lineCap: "Round", lineJoin: "Round", lineWidth: w, miterLimit: 10 });
+        dev.strokePath(path, st, T, RGB, color, 1);
+        st.destroy(); path.destroy();
+      }
+      for (const t of g.texts) {
+        const rec = fontFor("sans", !!t.bold, false), tw = measure(rec, t.s, t.size, 1);
+        const ox = t.align === "l" ? t.p[0] : t.p[0] - t.r[0] * tw / 2, oy = t.align === "l" ? t.p[1] : t.p[1] - t.r[1] * tw / 2;
+        showLine(dev, [t.r[0], t.r[1], -t.r[1], t.r[0], ox - r[0], oy - r[1]], rec, t.s, t.size, 1, 0, 0, color);
+      }
+      dev.close();
+    } finally { dev.destroy(); }
+    return { list, rect: r };
+  }
+  function placePlan(pg, an, props) {
+    const b = buildPlan(props.m);
+    setCustom(pg, an, b.rect, b.list);
+    writeMark(an, props);
+    applyCustom(pg, an, b.list);
+  }
+  function cleanPlanProps(s) {
+    const p = { k: "plan", m: PL.norm(s.m || s.model) };
+    if (!(p.m.mpp > 0)) fail("O croqui precisa de uma escala.");
+    p.layer = s.layer || "Croqui";
+    return p;
+  }
+
   // ---- traço à mão livre com aparência própria (kind "pen"): pincéis, tracejados, seta e nome no traço
 
   const PEN_BRUSHES = { pen: 1, marker: 1, brush: 1, sketch: 1, dash: 1, dot: 1, axis: 1 };
@@ -1849,7 +2530,7 @@ function createEngine(mupdf, options) {
 
   function addObject(i, s) {
     need();
-    const names = { pen: "Desenho", ink: "Desenho", rect: "Retângulo", cloud: "Nuvem de revisão", arrow: "Seta", highlight: "Marca-texto", text: "Texto", note: "Nota", image: "Imagem", stamp: "Carimbo" };
+    const names = { plan: "Croqui", pen: "Desenho", ink: "Desenho", rect: "Retângulo", cloud: "Nuvem de revisão", arrow: "Seta", highlight: "Marca-texto", text: "Texto", note: "Nota", image: "Imagem", stamp: "Carimbo" };
     return op("Inserir " + (names[s.kind] || "objeto").toLowerCase(), [i], () => {
       const pg = P(i);
       let an;
@@ -1878,6 +2559,9 @@ function createEngine(mupdf, options) {
       } else if (s.kind === "pen") {
         an = pg.createAnnotation("Stamp");
         placePen(pg, an, cleanPenProps(s));
+      } else if (s.kind === "plan") {
+        an = pg.createAnnotation("Stamp");
+        placePlan(pg, an, cleanPlanProps(s));
       } else {
         an = createShape(pg, s);
       }
@@ -1944,6 +2628,14 @@ function createEngine(mupdf, options) {
         } else {
           putRectDirect(pg, an, r);
         }
+      } else if (k === "plan") {
+        let model = patch.m ? PL.norm(patch.m) : PL.norm(data.m);
+        if (mv) model = PL.moveAll(model, mv[0], mv[1]);
+        if (patch.rect) { const o = an.getRect(), r = normRect(patch.rect); model = PL.moveAll(model, r[0] - o[0], r[1] - o[1]); }
+        if (patch.color) model.st = Object.assign({}, model.st, { color: patch.color });
+        const hasAny = model.walls.length + model.dims.length + model.lvls.length + model.rooms.length + model.furn.length;
+        if (!hasAny) { pg.deleteAnnotation(an); return { id, deleted: true }; }
+        placePlan(pg, an, Object.assign({}, data, { m: model }));
       } else if (k === "pen") {
         const props = Object.assign({}, data);
         for (const key of ["brush", "width", "color", "opacity", "smooth", "arrow", "label", "lsize", "lrep"]) if (patch[key] !== undefined) props[key] = patch[key];
@@ -2041,6 +2733,9 @@ function createEngine(mupdf, options) {
       if (data.k === "text" || data.k === "note") {
         an = pg.createAnnotation("FreeText");
         placeText(pg, an, Object.assign({}, data, { px: data.px + dx, py: data.py + dy }));
+      } else if (data.k === "plan") {
+        an = pg.createAnnotation("Stamp");
+        placePlan(pg, an, Object.assign({}, data, { m: PL.moveAll(data.m, dx, dy) }));
       } else if (data.k === "pen") {
         an = pg.createAnnotation("Stamp");
         placePen(pg, an, cleanPenProps(Object.assign({}, data, { pts: (data.pts || []).map((q) => [q[0] + dx, q[1] + dy]) })));
@@ -2701,6 +3396,20 @@ function createEngine(mupdf, options) {
   ];
 
   /** Ângulos (entre 0 e 90, sem contar 0) em que estão as linhas longas da folha, ex.: [45] numa ala girada. */
+  /** Segmentos do desenho da folha dentro de um retângulo (para o croqui encaixar nas linhas da planta). */
+  function segsNear(i, rect, max) {
+    need();
+    const g = pageGeom(i), S = g.segs, n = S.length / 4, out = [], lim = max || 3000;
+    const [x0, y0, x1, y1] = rect;
+    for (let k = 0; k < n && out.length < lim; k++) {
+      const a = S[4 * k], b = S[4 * k + 1], c = S[4 * k + 2], d = S[4 * k + 3];
+      if (Math.max(a, c) < x0 || Math.min(a, c) > x1 || Math.max(b, d) < y0 || Math.min(b, d) > y1) continue;
+      if (Math.hypot(c - a, d - b) < 0.8) continue;
+      out.push([a, b, c, d]);
+    }
+    return { segs: out, full: out.length >= lim };
+  }
+
   function pageAngles(i) {
     need();
     const g = pageGeom(i), segs = g.segs, n = segs.length / 4, hist = new Float64Array(90);
@@ -3313,7 +4022,7 @@ function createEngine(mupdf, options) {
     version: ENGINE_VERSION,
     open, unlock, close, info, undo, redo, journal: journalState,
     renderRegion, renderObject,
-    words, lines, searchPages, textInAreas, findSimilar, similarBegin, similarStep, similarEnd, pageAngles,
+    words, lines, searchPages, textInAreas, findSimilar, segsNear, similarBegin, similarStep, similarEnd, pageAngles,
     objects, addObject, updateObject, deleteObjects, duplicateObject, countOurs, countPlaced,
     erase, replaceText, replaceAll, shiftContent,
     pageOp, merge, extract, exportDoc,
@@ -3422,9 +4131,605 @@ if (typeof module !== "undefined" && module.exports) module.exports = { createEn
 })();
 </script>
 <script type="module">
-const APP_VERSION = "3.20";
-const APP_BUILD = "2026-12-11 23:14";
+const APP_VERSION = "3.21";
+const APP_BUILD = "2026-12-11 23:43";
 const MUPDF_VERSION = "1.28.1";
+// ===== plan.js =====
+/*
+ * Editor de PDF · Equiper — croqui de planta (geometria compartilhada)
+ *
+ * Usado pelo motor (para desenhar no PDF), pela tela (prévia enquanto se desenha) e
+ * pela exportação em DXF. Não acessa o PDF nem a tela: só recebe o modelo e devolve
+ * linhas, polígonos, arcos e textos.
+ *
+ * Modelo (tudo em pontos da folha, origem no canto superior esquerdo, y para baixo;
+ * espessuras e larguras reais em metros):
+ *   { v: 1, mpp: metros por ponto (a escala), st: { fill: "hatch"|"solid"|"none", white, color },
+ *     walls: [{ id, a: [x, y], b: [x, y], t: espessura (m) }],
+ *     ops:   [{ id, w: id da parede, s: centro (pt, a partir de a), wd: largura (m), k: door|door2|slide|window|gap, side: 1|-1, hinge: 0|1 }],
+ *     dims:  [{ id, pts: [[x, y], ...], off: afastamento (pt) }],
+ *     lvls:  [{ id, p: [x, y], t: "+0,15" }],
+ *     rooms: [{ id, pts: [[x, y], ...], name }],
+ *     furn:  [{ id, type, p: [x, y], rot: graus, w?: m, h?: m }] }
+ */
+var PLAN = (function () {
+  "use strict";
+
+  const MM = 72 / 25.4;                       // pontos por milímetro do papel
+  const LW = { wall: 0.9, hatch: 0.22, door: 0.45, arc: 0.28, win: 0.35, dim: 0.3, tick: 0.75, furn: 0.4, lvl: 0.4 };
+  const TXT = { dim: 6.5, room: 8, area: 6.5, lvl: 6.5, furn: 5 };
+
+  const sub = (a, b) => [a[0] - b[0], a[1] - b[1]];
+  const add = (a, b) => [a[0] + b[0], a[1] + b[1]];
+  const mul = (a, k) => [a[0] * k, a[1] * k];
+  const dot = (a, b) => a[0] * b[0] + a[1] * b[1];
+  const cross = (a, b) => a[0] * b[1] - a[1] * b[0];
+  const len = (a) => Math.hypot(a[0], a[1]);
+  const unit = (a) => { const l = len(a) || 1; return [a[0] / l, a[1] / l]; };
+  const perp = (a) => [-a[1], a[0]];
+  const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+  const near = (a, b, tol) => dist(a, b) <= (tol == null ? 0.6 : tol);
+
+  function fmtM(m, dec) {
+    const d = dec == null ? 2 : dec;
+    return (Math.round(m * Math.pow(10, d)) / Math.pow(10, d)).toFixed(d).replace(".", ",");
+  }
+  let idSeq = 0;
+  const newId = () => Date.now().toString(36) + (++idSeq).toString(36);
+
+  function empty(mpp) {
+    return { v: 1, mpp: mpp || null, st: { fill: "hatch", white: true, color: [0, 0, 0] }, walls: [], ops: [], dims: [], lvls: [], rooms: [], furn: [] };
+  }
+  function norm(m) {
+    const e = empty(m && m.mpp);
+    const out = Object.assign(e, m || {});
+    out.st = Object.assign({ fill: "hatch", white: true, color: [0, 0, 0] }, (m && m.st) || {});
+    for (const k of ["walls", "ops", "dims", "lvls", "rooms", "furn"]) if (!Array.isArray(out[k])) out[k] = [];
+    return out;
+  }
+
+  // ------------------------------------------------------------------ distâncias
+
+  function distToSeg(p, a, b) {
+    const d = sub(b, a), l2 = dot(d, d);
+    const t = l2 ? Math.max(0, Math.min(1, dot(sub(p, a), d) / l2)) : 0;
+    return dist(p, add(a, mul(d, t)));
+  }
+  /** Parâmetro (0..1) do ponto mais próximo no segmento. */
+  function segParam(p, a, b) {
+    const d = sub(b, a), l2 = dot(d, d);
+    return l2 ? Math.max(0, Math.min(1, dot(sub(p, a), d) / l2)) : 0;
+  }
+
+  // ------------------------------------------------------------------ paredes
+
+  const wallById = (m, id) => m.walls.find((w) => w.id === id);
+  const halfPt = (m, w) => (w.t / m.mpp) / 2;
+
+  /** Como termina a parede `w` na ponta `e` ("a" ou "b"): livre, em esquadria com outra, ou entrando em outras. */
+  function endInfo(m, w, e) {
+    const P = w[e], Q = e === "a" ? w.b : w.a, dIn = unit(sub(Q, P));
+    const coin = [], mids = [];
+    for (const o of m.walls) {
+      if (o === w || o.id === w.id) continue;
+      if (near(o.a, P) || near(o.b, P)) coin.push(o);
+      else if (distToSeg(P, o.a, o.b) <= 0.8) mids.push(o);
+    }
+    if (!coin.length && !mids.length) return { type: "free" };
+    if (coin.length === 1 && !mids.length) {
+      const o = coin[0], oe = near(o.a, P) ? "a" : "b", oIn = unit(sub(oe === "a" ? o.b : o.a, P));
+      const c = Math.abs(cross(dIn, oIn));
+      if (c < 0.17) {
+        if (dot(dIn, oIn) < 0) return { type: "flat" };          // continua reto: sem tampa
+        return { type: "ext", ext: halfPt(m, o) };               // ângulo muito fechado
+      }
+      return { type: "miter", other: o, oIn };
+    }
+    let ext = 0;
+    for (const o of coin.concat(mids)) ext = Math.max(ext, halfPt(m, o));
+    return { type: "ext", ext };
+  }
+
+  /** Ponta de um lado (σ = +1 esquerda, −1 direita, em relação a n = perp(u)) numa esquadria com outra parede. */
+  function miterPoint(m, P, u, n, h, sigma, dA, info) {
+    const o = info.other, hB = halfPt(m, o), dB = info.oIn, nB = perp(dB);
+    const s = Math.sign(dot(n, dB)) || 1, sB = Math.sign(dot(nB, dA)) || 1;
+    const tau = sigma === s ? sB : -sB;
+    const p1 = add(P, mul(n, sigma * h)), p2 = add(P, mul(nB, tau * hB));
+    const den = cross(u, dB);
+    if (Math.abs(den) < 1e-9) return p1;
+    const lam = cross(sub(p2, p1), dB) / den;
+    return add(p1, mul(u, lam));
+  }
+
+  /** Vãos (aberturas) de uma parede, em pt ao longo do eixo, já ordenados e limitados. */
+  function wallGaps(m, w) {
+    const L = dist(w.a, w.b), out = [];
+    for (const o of m.ops) {
+      if (o.w !== w.id) continue;
+      const half = (o.wd / m.mpp) / 2, s = Math.max(half, Math.min(L - half, o.s));
+      if (L < half * 2 + 0.5) continue;
+      out.push({ o, s0: s - half, s1: s + half, s });
+    }
+    return out.sort((x, y) => x.s0 - y.s0);
+  }
+
+  /** Pedaços cheios de cada parede (polígono convexo, lados e tampas). */
+  function wallPieces(m) {
+    const pieces = [];
+    for (const w of m.walls) {
+      const L = dist(w.a, w.b);
+      if (L < 0.5) continue;
+      const u = unit(sub(w.b, w.a)), n = perp(u), h = halfPt(m, w);
+      const ia = endInfo(m, w, "a"), ib = endInfo(m, w, "b");
+      const gaps = wallGaps(m, w);
+      const ivs = [];
+      let cur = 0;
+      for (const g of gaps) { if (g.s0 > cur + 0.01) ivs.push([cur, g.s0]); cur = Math.max(cur, g.s1); }
+      if (cur < L - 0.01) ivs.push([cur, L]);
+      for (const [s0, s1] of ivs) {
+        const P0 = add(w.a, mul(u, s0)), P1 = add(w.a, mul(u, s1));
+        const endPts = (P, info, dIn, isWallEnd) => {
+          if (!isWallEnd || info.type === "free" || info.type === "flat") return { L: add(P, mul(n, h)), R: add(P, mul(n, -h)), cap: !isWallEnd || info.type === "free" };
+          if (info.type === "ext") { const Pe = add(P, mul(dIn, -info.ext)); return { L: add(Pe, mul(n, h)), R: add(Pe, mul(n, -h)), cap: false }; }
+          return { L: miterPoint(m, P, u, n, h, 1, dIn, info), R: miterPoint(m, P, u, n, h, -1, dIn, info), cap: false };
+        };
+        const A = endPts(P0, ia, u, s0 <= 0.01), B = endPts(P1, ib, mul(u, -1), s1 >= L - 0.01);
+        pieces.push({ w, poly: [A.L, B.L, B.R, A.R], sides: [[A.L, B.L], [A.R, B.R]], caps: [A.cap ? [A.L, A.R] : null, B.cap ? [B.L, B.R] : null].filter(Boolean) });
+      }
+    }
+    return pieces;
+  }
+
+  /** Partes do segmento fora (estritamente) do polígono convexo. */
+  function clipOut(seg, poly) {
+    const a = seg[0], d = sub(seg[1], a);
+    let t0 = 0, t1 = 1;
+    let area = 0;
+    for (let k = 0; k < poly.length; k++) area += cross(poly[k], poly[(k + 1) % poly.length]);
+    const sgn = area >= 0 ? 1 : -1, eps = 0.04;
+    for (let k = 0; k < poly.length; k++) {
+      const p = poly[k], q = poly[(k + 1) % poly.length], e = sub(q, p);
+      const el = len(e); if (el < 1e-9) continue;
+      const nin = mul(perp(e), sgn / el);          // normal para dentro
+      const num = dot(nin, sub(a, p)) - eps, den = dot(nin, d);
+      if (Math.abs(den) < 1e-12) { if (num <= 0) return [seg]; continue; }
+      const t = -num / den;
+      if (den > 0) t0 = Math.max(t0, t); else t1 = Math.min(t1, t);
+      if (t0 >= t1) return [seg];
+    }
+    const out = [];
+    if (t0 > 1e-6) out.push([a, add(a, mul(d, t0))]);
+    if (t1 < 1 - 1e-6) out.push([add(a, mul(d, t1)), seg[1]]);
+    return out;
+  }
+  function clipAll(seg, polys, skip) {
+    let parts = [seg];
+    for (const pl of polys) {
+      if (pl === skip) continue;
+      const nx = [];
+      for (const s of parts) for (const r of clipOut(s, pl)) if (dist(r[0], r[1]) > 0.05) nx.push(r);
+      parts = nx;
+      if (!parts.length) break;
+    }
+    return parts;
+  }
+
+  /** Hachura a 45° alinhada na folha inteira (os pedaços que se encostam continuam a mesma linha). */
+  function hatchPoly(poly, gap) {
+    const step = gap * Math.SQRT2, out = [];
+    let cmin = Infinity, cmax = -Infinity;
+    for (const p of poly) { const c = p[0] + p[1]; cmin = Math.min(cmin, c); cmax = Math.max(cmax, c); }
+    for (let c = Math.ceil(cmin / step) * step; c <= cmax; c += step) {
+      const hits = [];
+      for (let k = 0; k < poly.length; k++) {
+        const p = poly[k], q = poly[(k + 1) % poly.length], fp = p[0] + p[1] - c, fq = q[0] + q[1] - c;
+        if ((fp <= 0 && fq > 0) || (fp > 0 && fq <= 0)) { const t = fp / (fp - fq); hits.push(add(p, mul(sub(q, p), t))); }
+      }
+      if (hits.length >= 2) { hits.sort((x, y) => x[0] - y[0]); out.push([hits[0], hits[hits.length - 1]]); }
+    }
+    return out;
+  }
+
+  // ------------------------------------------------------------------ móveis e louças (em metros, centro na origem, y para baixo = frente)
+
+  const FURN = {
+    vaso: { name: "Vaso sanitário", w: 0.38, h: 0.7, draw: (W, H) => [["rrect", -W / 2, -H / 2, W / 2, -H / 2 + 0.18, 0.03], ["ell", 0, 0.08, W * 0.46, H * 0.36]] },
+    lavatorio: { name: "Lavatório", w: 0.5, h: 0.42, draw: (W, H) => [["rect", -W / 2, -H / 2, W / 2, H / 2], ["ell", 0, 0.02, W * 0.36, H * 0.32], ["circ", 0, -H / 2 + 0.06, 0.015]] },
+    chuveiro: { name: "Box / chuveiro", w: 0.9, h: 0.9, draw: (W, H) => [["rect", -W / 2, -H / 2, W / 2, H / 2], ["line", -W / 2, -H / 2, W / 2, H / 2], ["line", W / 2, -H / 2, -W / 2, H / 2], ["circ", 0, 0, 0.05]] },
+    banheira: { name: "Banheira", w: 1.7, h: 0.75, draw: (W, H) => [["rrect", -W / 2, -H / 2, W / 2, H / 2, 0.06], ["rrect", -W / 2 + 0.08, -H / 2 + 0.08, W / 2 - 0.08, H / 2 - 0.08, 0.2], ["circ", W / 2 - 0.22, 0, 0.035]] },
+    pia: { name: "Pia de cozinha", w: 1.2, h: 0.6, draw: (W, H) => [["rect", -W / 2, -H / 2, W / 2, H / 2], ["rrect", -0.25, -H / 2 + 0.1, 0.25, H / 2 - 0.12, 0.04], ["circ", 0, -H / 2 + 0.05, 0.02]] },
+    fogao: { name: "Fogão", w: 0.6, h: 0.6, draw: (W, H) => [["rect", -W / 2, -H / 2, W / 2, H / 2], ["circ", -0.14, -0.12, 0.08], ["circ", 0.14, -0.12, 0.08], ["circ", -0.14, 0.14, 0.08], ["circ", 0.14, 0.14, 0.08]] },
+    geladeira: { name: "Geladeira", w: 0.7, h: 0.7, draw: (W, H) => [["rect", -W / 2, -H / 2, W / 2, H / 2], ["line", -W / 2, H / 2 - 0.06, W / 2, H / 2 - 0.06], ["text", 0, 0.04, "GEL"]] },
+    maquina: { name: "Máquina de lavar", w: 0.6, h: 0.6, draw: (W, H) => [["rect", -W / 2, -H / 2, W / 2, H / 2], ["circ", 0, 0.03, 0.2], ["text", 0, -H / 2 + 0.1, "MLR"]] },
+    tanque: { name: "Tanque", w: 0.6, h: 0.55, draw: (W, H) => [["rect", -W / 2, -H / 2, W / 2, H / 2], ["rrect", -W / 2 + 0.06, -H / 2 + 0.1, W / 2 - 0.06, H / 2 - 0.06, 0.03], ["circ", 0, -H / 2 + 0.05, 0.02]] },
+    camaCasal: { name: "Cama de casal", w: 1.38, h: 1.88, draw: (W, H) => [["rect", -W / 2, -H / 2, W / 2, H / 2], ["rrect", -W / 2 + 0.08, -H / 2 + 0.08, -0.04, -H / 2 + 0.4, 0.06], ["rrect", 0.04, -H / 2 + 0.08, W / 2 - 0.08, -H / 2 + 0.4, 0.06], ["line", -W / 2, -H / 2 + 0.55, W / 2, -H / 2 + 0.55]] },
+    camaSolteiro: { name: "Cama de solteiro", w: 0.88, h: 1.88, draw: (W, H) => [["rect", -W / 2, -H / 2, W / 2, H / 2], ["rrect", -W / 2 + 0.08, -H / 2 + 0.08, W / 2 - 0.08, -H / 2 + 0.4, 0.06], ["line", -W / 2, -H / 2 + 0.55, W / 2, -H / 2 + 0.55]] },
+    sofa: { name: "Sofá", w: 2.0, h: 0.85, draw: (W, H) => [["rrect", -W / 2, -H / 2, W / 2, H / 2, 0.05], ["line", -W / 2, -H / 2 + 0.22, W / 2, -H / 2 + 0.22], ["line", -W / 2 + 0.2, -H / 2 + 0.22, -W / 2 + 0.2, H / 2], ["line", W / 2 - 0.2, -H / 2 + 0.22, W / 2 - 0.2, H / 2], ["line", 0, -H / 2 + 0.22, 0, H / 2]] },
+    mesa4: { name: "Mesa com 4 cadeiras", w: 0.9, h: 0.9, draw: (W, H) => [["rect", -W / 2, -H / 2, W / 2, H / 2], ["rect", -0.2, -H / 2 - 0.42, 0.2, -H / 2 - 0.04], ["rect", -0.2, H / 2 + 0.04, 0.2, H / 2 + 0.42], ["rect", -W / 2 - 0.42, -0.2, -W / 2 - 0.04, 0.2], ["rect", W / 2 + 0.04, -0.2, W / 2 + 0.42, 0.2]] },
+    mesa6: { name: "Mesa com 6 cadeiras", w: 1.6, h: 0.9, draw: (W, H) => [["rect", -W / 2, -H / 2, W / 2, H / 2], ...[-0.45, 0.45].flatMap((x) => [["rect", x - 0.2, -H / 2 - 0.42, x + 0.2, -H / 2 - 0.04], ["rect", x - 0.2, H / 2 + 0.04, x + 0.2, H / 2 + 0.42]]), ["rect", -W / 2 - 0.42, -0.2, -W / 2 - 0.04, 0.2], ["rect", W / 2 + 0.04, -0.2, W / 2 + 0.42, 0.2]] },
+    armario: { name: "Armário / guarda-roupa", w: 1.6, h: 0.6, draw: (W, H) => [["rect", -W / 2, -H / 2, W / 2, H / 2], ["line", -W / 2, -H / 2, W / 2, H / 2], ["line", W / 2, -H / 2, -W / 2, H / 2]] },
+    bancada: { name: "Bancada", w: 1.5, h: 0.6, draw: (W, H) => [["rect", -W / 2, -H / 2, W / 2, H / 2]] },
+    escada: { name: "Escada", w: 1.0, h: 2.8, draw: (W, H) => { const out = [["rect", -W / 2, -H / 2, W / 2, H / 2]], n = Math.max(3, Math.round(H / 0.28)); for (let k = 1; k < n; k++) { const y = -H / 2 + k * H / n; out.push(["line", -W / 2, y, W / 2, y]); } out.push(["line", 0, H / 2 - 0.1, 0, -H / 2 + 0.25], ["line", -0.08, -H / 2 + 0.4, 0, -H / 2 + 0.25], ["line", 0.08, -H / 2 + 0.4, 0, -H / 2 + 0.25]); return out; } },
+    carro: { name: "Carro", w: 1.8, h: 4.5, draw: (W, H) => [["rrect", -W / 2, -H / 2, W / 2, H / 2, 0.35], ["rrect", -W / 2 + 0.15, -H / 2 + 1.1, W / 2 - 0.15, H / 2 - 1.0, 0.15], ["line", -W / 2 + 0.15, -H / 2 + 1.7, W / 2 - 0.15, -H / 2 + 1.7]] },
+  };
+
+  // ------------------------------------------------------------------ geometria completa
+
+  /**
+   * Linhas, polígonos, arcos e textos do croqui.
+   * Devolve { white, solid, lines, polys, arcs, texts, rect }.
+   * lines: { a, b, w, L } · polys: { pts, w, closed, L } · arcs: { c, r, a0, a1, w, L } (de a0 até a1, pelo lado menor)
+   * texts: { s, p, r: direção de leitura, size, bold, align: "c"|"l", L }
+   */
+  function geom(model) {
+    const m = norm(model);
+    const out = { white: [], solid: [], lines: [], polys: [], arcs: [], texts: [] };
+    if (!m.mpp || !(m.mpp > 0)) return finish(out);
+    const st = m.st, line = (a, b, w, L) => out.lines.push({ a, b, w, L });
+
+    // paredes
+    const pieces = wallPieces(m), polys = pieces.map((p) => p.poly);
+    for (const pc of pieces) {
+      if (st.white !== false) out.white.push(pc.poly);
+      if (st.fill === "solid") out.solid.push({ pts: pc.poly, L: "PAREDES" });
+      else if (st.fill !== "none") for (const s of hatchPoly(pc.poly, 2.4)) line(s[0], s[1], LW.hatch, "HACHURA");
+    }
+    for (const pc of pieces) {
+      for (const s of pc.sides.concat(pc.caps)) for (const r of clipAll(s, polys, pc.poly)) line(r[0], r[1], LW.wall, "PAREDES");
+    }
+
+    // portas e janelas
+    for (const w of m.walls) {
+      const L = dist(w.a, w.b);
+      if (L < 0.5) continue;
+      const u = unit(sub(w.b, w.a)), n = perp(u), h = halfPt(m, w);
+      for (const g of wallGaps(m, w)) {
+        const o = g.o, side = o.side === -1 ? -1 : 1, wd = o.wd / m.mpp;
+        const A0 = add(w.a, mul(u, g.s0)), A1 = add(w.a, mul(u, g.s1)), f = mul(n, side * h);
+        if (st.white !== false) out.white.push([add(A0, mul(n, h)), add(A1, mul(n, h)), add(A1, mul(n, -h)), add(A0, mul(n, -h))]);
+        if (o.k === "window") {
+          for (const off of [h, -h]) line(add(A0, mul(n, off)), add(A1, mul(n, off)), LW.win, "ESQUADRIAS");
+          for (const off of [h * 0.18, -h * 0.18]) line(add(A0, mul(n, off)), add(A1, mul(n, off)), LW.win, "ESQUADRIAS");
+        } else if (o.k === "slide") {
+          const mid = add(A0, mul(u, wd / 2)), ov = Math.min(0.05 / m.mpp, wd * 0.1);
+          line(add(A0, mul(n, h * 0.3)), add(add(mid, mul(u, ov)), mul(n, h * 0.3)), LW.door * 1.6, "ESQUADRIAS");
+          line(add(add(mid, mul(u, -ov)), mul(n, -h * 0.3)), add(A1, mul(n, -h * 0.3)), LW.door * 1.6, "ESQUADRIAS");
+        } else if (o.k === "door" || o.k === "door2") {
+          const leaves = o.k === "door2" ? [[A0, add(A0, mul(u, wd / 2))], [A1, add(A1, mul(u, -wd / 2))]]
+            : [o.hinge === 1 ? [A1, A0] : [A0, A1]];
+          for (const [hp, op] of leaves) {
+            const H = add(hp, f), O = add(op, f), r = dist(hp, op);
+            const tip = add(H, mul(n, side * r));
+            line(H, tip, LW.door, "ESQUADRIAS");
+            out.arcs.push({ c: H, r, a0: Math.atan2(O[1] - H[1], O[0] - H[0]), a1: Math.atan2(tip[1] - H[1], tip[0] - H[0]), w: LW.arc, L: "ESQUADRIAS" });
+          }
+        }
+      }
+    }
+
+    // ambientes: nome e área
+    for (const rm of m.rooms) {
+      if (!rm.pts || rm.pts.length < 3) continue;
+      let A = 0, cx = 0, cy = 0;
+      for (let k = 0; k < rm.pts.length; k++) {
+        const p = rm.pts[k], q = rm.pts[(k + 1) % rm.pts.length], c = cross(p, q);
+        A += c; cx += (p[0] + q[0]) * c; cy += (p[1] + q[1]) * c;
+      }
+      if (Math.abs(A) < 1e-6) continue;
+      cx /= 3 * A; cy /= 3 * A;
+      const area = Math.abs(A / 2) * m.mpp * m.mpp;
+      const r = [1, 0];
+      if (rm.name) out.texts.push({ s: String(rm.name).toUpperCase(), p: [cx, cy - 1], r, size: TXT.room, bold: true, align: "c", L: "AMBIENTES" });
+      out.texts.push({ s: "A = " + fmtM(area) + " m²", p: [cx, cy + TXT.area + (rm.name ? 1.5 : -2)], r, size: TXT.area, bold: false, align: "c", L: "AMBIENTES" });
+    }
+
+    // cotas
+    for (const d of m.dims) dimGeom(m, d, out);
+
+    // níveis
+    for (const lv of m.lvls) {
+      const p = lv.p, R = 4.2;
+      const circ = [];
+      for (let k = 0; k < 32; k++) { const t = k / 32 * Math.PI * 2; circ.push([p[0] + R * Math.cos(t), p[1] + R * Math.sin(t)]); }
+      out.polys.push({ pts: circ, w: LW.lvl, closed: true, L: "NIVEIS" });
+      for (const q0 of [0, 2]) {
+        const sec = [[p[0], p[1]]];
+        for (let k = 0; k <= 8; k++) { const t = (q0 * 0.5 + k / 16) * Math.PI - Math.PI / 2; sec.push([p[0] + R * Math.cos(t), p[1] + R * Math.sin(t)]); }
+        out.solid.push({ pts: sec, L: "NIVEIS" });
+      }
+      line([p[0] - R, p[1]], [p[0] + R, p[1]], LW.lvl, "NIVEIS");
+      line([p[0], p[1] - R], [p[0], p[1] + R], LW.lvl, "NIVEIS");
+      out.texts.push({ s: String(lv.t || ""), p: [p[0] + R + 2, p[1] + TXT.lvl * 0.35], r: [1, 0], size: TXT.lvl, bold: false, align: "l", L: "NIVEIS" });
+    }
+
+    // móveis e louças
+    for (const f of m.furn) furnGeom(m, f, out);
+
+    return finish(out);
+  }
+
+  function furnGeom(m, f, out) {
+    const def = FURN[f.type];
+    if (!def) return;
+    const W = f.w || def.w, H = f.h || def.h, a = (f.rot || 0) * Math.PI / 180, ca = Math.cos(a), sa = Math.sin(a);
+    const T = (x, y) => [f.p[0] + (x * ca - y * sa) / m.mpp, f.p[1] + (x * sa + y * ca) / m.mpp];
+    const poly = (pts, closed) => out.polys.push({ pts: pts.map((q) => T(q[0], q[1])), w: LW.furn, closed, L: "MOBILIARIO" });
+    for (const pr of def.draw(W, H)) {
+      const k = pr[0];
+      if (k === "rect") poly([[pr[1], pr[2]], [pr[3], pr[2]], [pr[3], pr[4]], [pr[1], pr[4]]], true);
+      else if (k === "rrect") {
+        const [x0, y0, x1, y1] = [pr[1], pr[2], pr[3], pr[4]], r = Math.min(pr[5], (x1 - x0) / 2, (y1 - y0) / 2), pts = [];
+        const corner = (cx, cy, t0) => { for (let j = 0; j <= 4; j++) { const t = t0 + j / 4 * Math.PI / 2; pts.push([cx + r * Math.cos(t), cy + r * Math.sin(t)]); } };
+        corner(x1 - r, y0 + r, -Math.PI / 2); corner(x1 - r, y1 - r, 0); corner(x0 + r, y1 - r, Math.PI / 2); corner(x0 + r, y0 + r, Math.PI);
+        poly(pts, true);
+      } else if (k === "ell" || k === "circ") {
+        const rx = pr[3], ry = k === "ell" ? pr[4] : pr[3], pts = [];
+        for (let j = 0; j < 28; j++) { const t = j / 28 * Math.PI * 2; pts.push([pr[1] + rx * Math.cos(t), pr[2] + ry * Math.sin(t)]); }
+        poly(pts, true);
+      } else if (k === "line") poly([[pr[1], pr[2]], [pr[3], pr[4]]], false);
+      else if (k === "text") {
+        let r = [ca, sa]; if (r[0] < -1e-6 || (Math.abs(r[0]) <= 1e-6 && r[1] > 0)) r = [-r[0], -r[1]];
+        out.texts.push({ s: pr[3], p: T(pr[1], pr[2]), r, size: TXT.furn, bold: false, align: "c", L: "MOBILIARIO" });
+      }
+    }
+  }
+
+  /** Cota (simples ou em cadeia): linhas de chamada, linha de cota, traços a 45° e os valores. */
+  function dimGeom(m, d, out) {
+    const P = (d.pts || []).filter(Boolean);
+    if (P.length < 2) return;
+    let u = unit(sub(P[P.length - 1], P[0]));
+    if (!isFinite(u[0]) || len(sub(P[P.length - 1], P[0])) < 0.5) return;
+    // cota horizontal/vertical: mede só a projeção
+    if (d.ax === "h") u = [u[0] < 0 ? -1 : 1, 0];
+    else if (d.ax === "v") u = [0, u[1] < 0 ? -1 : 1];
+    const n = perp(u), off = +d.off || 0, base = add(P[0], mul(n, off));
+    const proj = P.map((p) => ({ p, s: dot(sub(p, P[0]), u) }));
+    proj.sort((x, y) => x.s - y.s);
+    const Q = proj.map((x) => add(base, mul(u, x.s)));
+    const gap = 1.2, over = 1.6, tk = 1.5;
+    for (let k = 0; k < proj.length; k++) {
+      const p = proj[k].p, q = Q[k], dv = sub(q, p), dl = len(dv);
+      if (dl > gap + 0.2) { const dir = mul(dv, 1 / dl); out.lines.push({ a: add(p, mul(dir, gap)), b: add(q, mul(dir, over)), w: LW.dim, L: "COTAS" }); }
+      const t = unit(add(u, n));
+      out.lines.push({ a: add(q, mul(t, -tk)), b: add(q, mul(t, tk)), w: LW.tick, L: "COTAS" });
+    }
+    out.lines.push({ a: add(Q[0], mul(u, -over)), b: add(Q[Q.length - 1], mul(u, over)), w: LW.dim, L: "COTAS" });
+    let r = u.slice();
+    if (r[0] < -1e-6 || (Math.abs(r[0]) <= 1e-6 && r[1] > 0)) r = [-r[0], -r[1]];
+    const up = [r[1], -r[0]];
+    for (let k = 1; k < Q.length; k++) {
+      const meters = (proj[k].s - proj[k - 1].s) * m.mpp;
+      if (meters < 0.005) continue;
+      const mid = mul(add(Q[k - 1], Q[k]), 0.5);
+      out.texts.push({ s: fmtM(meters), p: add(mid, mul(up, 1.3)), r, size: TXT.dim, bold: false, align: "c", L: "COTAS" });
+    }
+  }
+
+  function finish(out) {
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    const g = (p, r) => { if (p[0] - r < x0) x0 = p[0] - r; if (p[1] - r < y0) y0 = p[1] - r; if (p[0] + r > x1) x1 = p[0] + r; if (p[1] + r > y1) y1 = p[1] + r; };
+    for (const pl of out.white) for (const p of pl) g(p, 1);
+    for (const s of out.solid) for (const p of s.pts) g(p, 1);
+    for (const l of out.lines) { g(l.a, l.w + 1); g(l.b, l.w + 1); }
+    for (const p of out.polys) for (const q of p.pts) g(q, p.w + 1);
+    for (const a of out.arcs) { g([a.c[0], a.c[1]], a.r + 1); }
+    for (const t of out.texts) {
+      const w = t.s.length * t.size * 0.62 + 2, up = [t.r[1], -t.r[0]];
+      const o = t.align === "l" ? t.p : add(t.p, mul(t.r, -w / 2));
+      for (const c of [o, add(o, mul(t.r, w)), add(o, mul(up, t.size * 1.1)), add(add(o, mul(t.r, w)), mul(up, t.size * 1.1)), add(o, mul(up, -t.size * 0.35))]) g(c, 1);
+    }
+    out.rect = isFinite(x0) ? [x0, y0, x1, y1] : null;
+    return out;
+  }
+
+  /** Pontos de um arco (para desenhar como linha). */
+  function arcPts(a, steps) {
+    let s = a.a1 - a.a0;
+    while (s > Math.PI) s -= 2 * Math.PI;
+    while (s < -Math.PI) s += 2 * Math.PI;
+    const n = steps || Math.max(6, Math.ceil(Math.abs(s) / (Math.PI / 24))), out = [];
+    for (let k = 0; k <= n; k++) { const t = a.a0 + s * k / n; out.push([a.c[0] + a.r * Math.cos(t), a.c[1] + a.r * Math.sin(t)]); }
+    return out;
+  }
+
+  // ------------------------------------------------------------------ SVG (prévia na tela, em pontos da folha)
+
+  function svg(g, color, extraCls) {
+    const c = color || "#000", parts = [], f = (v) => Math.round(v * 100) / 100;
+    const cls = extraCls ? ` class="${extraCls}"` : "";
+    for (const pl of g.white) parts.push(`<polygon points="${pl.map((p) => f(p[0]) + "," + f(p[1])).join(" ")}" fill="#fff" stroke="none"/>`);
+    for (const s of g.solid) parts.push(`<polygon points="${s.pts.map((p) => f(p[0]) + "," + f(p[1])).join(" ")}" fill="${c}" stroke="none"/>`);
+    const byW = new Map();
+    for (const l of g.lines) { const k = l.w; if (!byW.has(k)) byW.set(k, []); byW.get(k).push(`M${f(l.a[0])} ${f(l.a[1])}L${f(l.b[0])} ${f(l.b[1])}`); }
+    for (const p of g.polys) { const k = p.w; if (!byW.has(k)) byW.set(k, []); byW.get(k).push("M" + p.pts.map((q) => f(q[0]) + " " + f(q[1])).join("L") + (p.closed ? "Z" : "")); }
+    for (const a of g.arcs) { const k = a.w; if (!byW.has(k)) byW.set(k, []); byW.get(k).push("M" + arcPts(a).map((q) => f(q[0]) + " " + f(q[1])).join("L")); }
+    for (const [w, ds] of byW) parts.push(`<path d="${ds.join("")}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" style="vector-effect:none"/>`);
+    for (const t of g.texts) {
+      const ang = Math.atan2(t.r[1], t.r[0]) * 180 / Math.PI;
+      parts.push(`<text x="0" y="0" transform="translate(${f(t.p[0])} ${f(t.p[1])}) rotate(${f(ang)})" font-size="${t.size}" font-family="Arial, Helvetica, sans-serif"${t.bold ? ' font-weight="700"' : ""} text-anchor="${t.align === "l" ? "start" : "middle"}" fill="${c}" stroke="none">${String(t.s).replace(/&/g, "&amp;").replace(/</g, "&lt;")}</text>`);
+    }
+    return `<g${cls}>${parts.join("")}</g>`;
+  }
+
+  // ------------------------------------------------------------------ DXF (AutoCAD R12, em metros)
+
+  const DXF_LAYERS = { PAREDES: 7, HACHURA: 8, ESQUADRIAS: 4, COTAS: 3, NIVEIS: 6, AMBIENTES: 5, MOBILIARIO: 9 };
+  function dxf(model) {
+    const m = norm(model), g = geom(m), k = m.mpp, out = [];
+    const X = (p) => p[0] * k, Y = (p) => -p[1] * k, num = (v) => (Math.round(v * 1e6) / 1e6).toString();
+    const put = (code, v) => { out.push(String(code)); out.push(typeof v === "number" ? num(v) : String(v)); };
+    put(0, "SECTION"); put(2, "HEADER"); put(9, "$ACADVER"); put(1, "AC1009"); put(9, "$INSUNITS"); put(70, 6); put(0, "ENDSEC");
+    put(0, "SECTION"); put(2, "TABLES");
+    put(0, "TABLE"); put(2, "LTYPE"); put(70, 1);
+    put(0, "LTYPE"); put(2, "CONTINUOUS"); put(70, 0); put(3, "Solid line"); put(72, 65); put(73, 0); put(40, 0);
+    put(0, "ENDTAB");
+    put(0, "TABLE"); put(2, "LAYER"); put(70, Object.keys(DXF_LAYERS).length);
+    for (const [name, color] of Object.entries(DXF_LAYERS)) { put(0, "LAYER"); put(2, name); put(70, 0); put(62, color); put(6, "CONTINUOUS"); }
+    put(0, "ENDTAB"); put(0, "ENDSEC");
+    put(0, "SECTION"); put(2, "ENTITIES");
+    const LINE = (a, b, L) => { put(0, "LINE"); put(8, L); put(10, X(a)); put(20, Y(a)); put(30, 0); put(11, X(b)); put(21, Y(b)); put(31, 0); };
+    for (const l of g.lines) LINE(l.a, l.b, l.L);
+    for (const p of g.polys) { for (let j = 1; j < p.pts.length; j++) LINE(p.pts[j - 1], p.pts[j], p.L); if (p.closed && p.pts.length > 2) LINE(p.pts[p.pts.length - 1], p.pts[0], p.L); }
+    for (const a of g.arcs) {
+      let s = a.a1 - a.a0;
+      while (s > Math.PI) s -= 2 * Math.PI;
+      while (s < -Math.PI) s += 2 * Math.PI;
+      const deg = (r) => ((r * 180 / Math.PI) % 360 + 360) % 360;
+      const st = s > 0 ? -(a.a0 + s) : -a.a0, en = s > 0 ? -a.a0 : -(a.a0 + s);
+      put(0, "ARC"); put(8, a.L); put(10, X(a.c)); put(20, Y(a.c)); put(30, 0); put(40, a.r * k); put(50, deg(st)); put(51, deg(en));
+    }
+    for (const s of g.solid) {
+      const P = s.pts;
+      for (let j = 1; j + 1 < P.length; j++) {
+        put(0, "SOLID"); put(8, s.L);
+        put(10, X(P[0])); put(20, Y(P[0])); put(30, 0); put(11, X(P[j])); put(21, Y(P[j])); put(31, 0);
+        put(12, X(P[j + 1])); put(22, Y(P[j + 1])); put(32, 0); put(13, X(P[j + 1])); put(23, Y(P[j + 1])); put(33, 0);
+      }
+    }
+    for (const t of g.texts) {
+      const rot = -Math.atan2(t.r[1], t.r[0]) * 180 / Math.PI, h = t.size * 0.72 * k;
+      put(0, "TEXT"); put(8, t.L); put(10, X(t.p)); put(20, Y(t.p)); put(30, 0); put(40, h); put(1, t.s);
+      if (Math.abs(rot) > 1e-6) put(50, (rot + 360) % 360);
+      if (t.align !== "l") { put(72, 1); put(11, X(t.p)); put(21, Y(t.p)); put(31, 0); }
+    }
+    put(0, "ENDSEC"); put(0, "EOF");
+    return out.join("\r\n") + "\r\n";
+  }
+
+  // ------------------------------------------------------------------ edição (usado pela tela)
+
+  /** Desloca o croqui inteiro. */
+  function moveAll(model, dx, dy) {
+    const m = JSON.parse(JSON.stringify(norm(model))), mv = (p) => [p[0] + dx, p[1] + dy];
+    for (const w of m.walls) { w.a = mv(w.a); w.b = mv(w.b); }
+    for (const d of m.dims) d.pts = d.pts.map(mv);
+    for (const l of m.lvls) l.p = mv(l.p);
+    for (const r of m.rooms) r.pts = r.pts.map(mv);
+    for (const f of m.furn) f.p = mv(f.p);
+    return m;
+  }
+
+  /**
+   * Move a ponta `e` da parede `id` para `to`. As pontas de outras paredes no mesmo ponto vão junto,
+   * e as paredes que chegavam no meio desta continuam encostadas (deslizam pela própria direção).
+   */
+  function moveWallEnd(m, id, e, to) {
+    const w = wallById(m, id); if (!w) return;
+    const from = w[e].slice();
+    const attached = tJoins(m, w);
+    for (const o of m.walls) for (const k of ["a", "b"]) if (near(o[k], from)) o[k] = to.slice();
+    reattach(m, w, attached);
+  }
+  /** Move a parede inteira (as vizinhas acompanham). */
+  function moveWall(m, id, dx, dy) {
+    const w = wallById(m, id); if (!w) return;
+    const A = w.a.slice(), B = w.b.slice(), attached = tJoins(m, w);
+    for (const o of m.walls) for (const k of ["a", "b"]) { if (near(o[k], A)) o[k] = [A[0] + dx, A[1] + dy]; else if (near(o[k], B)) o[k] = [B[0] + dx, B[1] + dy]; }
+    reattach(m, w, attached);
+  }
+  /** Paredes que terminam no meio de `w`. */
+  function tJoins(m, w) {
+    const out = [];
+    for (const o of m.walls) {
+      if (o === w) continue;
+      for (const k of ["a", "b"]) if (!near(o[k], w.a) && !near(o[k], w.b) && distToSeg(o[k], w.a, w.b) <= 0.8) out.push({ o, k });
+    }
+    return out;
+  }
+  function reattach(m, w, attached) {
+    const u = sub(w.b, w.a);
+    for (const { o, k } of attached) {
+      const P = o[k], Q = k === "a" ? o.b : o.a, d = sub(P, Q), den = cross(d, u);
+      if (Math.abs(den) < 1e-9) continue;
+      const t = cross(sub(w.a, Q), u) / den;
+      o[k] = add(Q, mul(d, t));
+    }
+  }
+  /** Muda o comprimento de uma parede pela ponta b (mantém a direção). */
+  function setWallLength(m, id, meters) {
+    const w = wallById(m, id); if (!w || !(meters > 0)) return;
+    const u = unit(sub(w.b, w.a));
+    moveWallEnd(m, id, "b", add(w.a, mul(u, meters / m.mpp)));
+  }
+  /** Divide a parede no ponto (para uma parede nova chegar ali em T, não é preciso; serve para editar). */
+  function removeItem(m, kind, id) {
+    const key = { wall: "walls", op: "ops", dim: "dims", lvl: "lvls", room: "rooms", furn: "furn" }[kind];
+    if (!key) return;
+    m[key] = m[key].filter((x) => x.id !== id);
+    if (kind === "wall") m.ops = m.ops.filter((o) => o.w !== id);
+  }
+
+  /** O que há sob o ponto: { kind, id, part } (part: "a"/"b" nas pontas de parede, índice do ponto em cotas/ambientes). */
+  function hit(model, p, tol) {
+    const m = norm(model);
+    if (!m.mpp) return null;
+    const T = tol || 4;
+    // portas e janelas primeiro (ficam sobre as paredes)
+    for (const o of m.ops) {
+      const w = wallById(m, o.w); if (!w) continue;
+      const u = unit(sub(w.b, w.a)), c = add(w.a, mul(u, o.s)), half = o.wd / m.mpp / 2;
+      const rel = sub(p, c), along = dot(rel, u), across = dot(rel, perp(u));
+      if (Math.abs(along) <= half + T && Math.abs(across) <= Math.max(halfPt(m, w), (o.k === "door" || o.k === "door2") ? o.wd / m.mpp : 0) + T) return { kind: "op", id: o.id };
+    }
+    for (const lv of m.lvls) if (dist(p, lv.p) <= 6 + T) return { kind: "lvl", id: lv.id };
+    for (const f of m.furn) {
+      const def = FURN[f.type]; if (!def) continue;
+      const a = -(f.rot || 0) * Math.PI / 180, rel = sub(p, f.p), x = (rel[0] * Math.cos(a) - rel[1] * Math.sin(a)) * m.mpp, y = (rel[0] * Math.sin(a) + rel[1] * Math.cos(a)) * m.mpp;
+      if (Math.abs(x) <= (f.w || def.w) / 2 + T * m.mpp && Math.abs(y) <= (f.h || def.h) / 2 + T * m.mpp) return { kind: "furn", id: f.id };
+    }
+    for (const d of m.dims) {
+      const P = d.pts; if (!P || P.length < 2) continue;
+      const u = unit(sub(P[P.length - 1], P[0])), n = perp(u), base = add(P[0], mul(n, +d.off || 0));
+      const ss = P.map((q) => dot(sub(q, P[0]), u));
+      const a = add(base, mul(u, Math.min(...ss))), b = add(base, mul(u, Math.max(...ss)));
+      if (distToSeg(p, a, b) <= T + 3) return { kind: "dim", id: d.id };
+    }
+    for (const w of m.walls) {
+      const h = halfPt(m, w);
+      for (const k of ["a", "b"]) if (dist(p, w[k]) <= Math.max(h, T)) return { kind: "wall", id: w.id, part: k };
+      if (distToSeg(p, w.a, w.b) <= h + T * 0.5) return { kind: "wall", id: w.id };
+    }
+    for (const rm of m.rooms) if (rm.pts && rm.pts.length >= 3 && inPoly(p, rm.pts)) return { kind: "room", id: rm.id };
+    return null;
+  }
+  function inPoly(p, pts) {
+    let c = false;
+    for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+      const a = pts[i], b = pts[j];
+      if ((a[1] > p[1]) !== (b[1] > p[1]) && p[0] < (b[0] - a[0]) * (p[1] - a[1]) / (b[1] - a[1]) + a[0]) c = !c;
+    }
+    return c;
+  }
+
+  /** Pontos de encaixe do próprio croqui: pontas e cantos das paredes. */
+  function snapPoints(model) {
+    const m = norm(model), out = [];
+    if (!m.mpp) return out;
+    for (const w of m.walls) { out.push(w.a, w.b); }
+    for (const pc of wallPieces(m)) for (const q of pc.poly) out.push(q);
+    for (const r of m.rooms) for (const q of r.pts || []) out.push(q);
+    return out;
+  }
+  /** Linhas de encaixe: eixos e faces das paredes. */
+  function snapLines(model) {
+    const m = norm(model), out = [];
+    if (!m.mpp) return out;
+    for (const w of m.walls) {
+      const u = unit(sub(w.b, w.a)), n = perp(u), h = halfPt(m, w);
+      out.push({ a: w.a, b: w.b, axis: true, w });
+      out.push({ a: add(w.a, mul(n, h)), b: add(w.b, mul(n, h)) }, { a: add(w.a, mul(n, -h)), b: add(w.b, mul(n, -h)) });
+    }
+    return out;
+  }
+
+  return { MM, FURN, empty, norm, geom, svg, dxf, arcPts, fmtM, newId, hit, moveAll, moveWall, moveWallEnd, setWallLength, removeItem, snapPoints, snapLines, distToSeg, segParam, wallPieces, inPoly };
+})();
+
+if (typeof module !== "undefined" && module.exports) module.exports = PLAN;
+
+
 // ===== 00_util.js =====
 /*
  * Utilidades da interface: DOM, ícones, diálogos, menus, avisos e armazenamento local.
@@ -3523,6 +4828,7 @@ const ICONS = {
   down: '<path d="M12 5v14"/><path d="m6 13 6 6 6-6"/>',
   panelLeft: '<rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M9 4v16"/>',
   panelRight: '<rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M15 4v16"/>',
+  plan: '<path d="M3.5 4h17v16h-17z"/><path d="M3.5 12h6.5M14 4v5M14 13v7M14 13h6.5"/><path d="M10 12a3.5 3.5 0 0 0 3.5-3.5"/>',
   cursor: '<path d="M5 3.5 11 20l2.2-6.8L20 11z"/>',
   target: '<circle cx="12" cy="12" r="7"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/>',
   compare: '<rect x="3" y="3" width="11" height="14" rx="1.5"/><rect x="10" y="7" width="11" height="14" rx="1.5" stroke-dasharray="3 2"/>',
@@ -4875,7 +6181,7 @@ bus.on("page:hide", (i) => { if (Editor && Editor.opt.page === i) Editor.cancel(
  */
 
 const Tools = {};
-const TOOL_ORDER = ["select", "textsel", "|", "erase", "replace", "search", "areas", "compare", "|", "text", "note", "library", "|", "draw", "cloud", "arrow", "rect", "highlight", "|", "space", "pages"];
+const TOOL_ORDER = ["select", "textsel", "|", "erase", "replace", "search", "areas", "compare", "|", "text", "note", "library", "|", "draw", "cloud", "arrow", "rect", "highlight", "plan", "|", "space", "pages"];
 let Tool = null;
 
 function railBuild() {
@@ -7432,6 +8738,693 @@ bus.on("doc:pages", (pages) => {
   for (const i of pages) { const t = Thumbs.items[i]; if (t) { t.rev = -1; if (t.visible) thumbRender(t); } }
 });
 bus.on("view:page", (i) => thumbsMarkCur(i));
+
+
+// ===== 63_plan.js =====
+/*
+ * Croqui de planta: paredes com hachura, portas, janelas, cotas, níveis, ambientes e móveis.
+ * A geometria fica em plan.js (a mesma que o motor usa para gravar no PDF e a do DXF).
+ * Cada folha tem um croqui (um objeto "plan", camada "Croqui"); cada alteração é um passo do Desfazer.
+ */
+
+const PLAN_DEF = { mode: "wall", t: 0.15, align: "axis", door: "door", doorW: 0.8, winW: 1.2, chain: false, lvl: "+0,00", room: "", furn: "camaCasal", fill: "hatch", white: true, color: [0, 0, 0], snapPdf: true, denom: 0 };
+const PlanCfg = Object.assign({}, PLAN_DEF, prefs.get("plan", {}) || {});
+function planSaveCfg() { prefs.set("plan", PlanCfg); }
+
+const Plan = {
+  cache: new Map(),   // página -> { rev, obj: { id, m } | null }
+  draft: null,        // desenho em andamento
+  sel: null,          // { page, kind, id } no modo Editar
+  hinge: 0, rot: 0,   // porta: lado da dobradiça · móvel: giro
+  typed: "",          // comprimento digitado
+  last: null,         // último ponto do mouse { page, p, raw }
+  segs: new Map(),    // linhas da planta (PDF) por página: { rect, segs, loading }
+};
+
+const PLAN_MODES = [
+  { v: "wall", label: "Parede" }, { v: "door", label: "Porta" }, { v: "window", label: "Janela" }, { v: "dim", label: "Cota" },
+  { v: "lvl", label: "Nível" }, { v: "room", label: "Ambiente" }, { v: "furn", label: "Móveis" }, { v: "edit", label: "Editar" },
+];
+const DOOR_KINDS = [{ v: "door", label: "De abrir" }, { v: "door2", label: "Dupla" }, { v: "slide", label: "De correr" }, { v: "gap", label: "Só o vão" }];
+const OP_NAMES = { door: "Porta de abrir", door2: "Porta dupla", slide: "Porta de correr", gap: "Vão", window: "Janela" };
+
+// ------------------------------------------------------------------ o croqui da folha
+
+function planObj(i) {
+  const c = Plan.cache.get(i);
+  if (c && c.rev === Doc.rev[i]) return c.obj;
+  if (!c || c.rev !== Doc.rev[i]) planLoad(i);
+  return c ? c.obj : null;
+}
+async function planLoad(i) {
+  const rev = Doc.rev[i];
+  const entry = { rev, obj: null, loading: true };
+  const prev = Plan.cache.get(i);
+  if (prev) entry.obj = prev.obj;
+  Plan.cache.set(i, entry);
+  try {
+    const list = await Engine.call("objects", i);
+    const o = list.find((x) => x.kind === "plan");
+    entry.obj = o ? { id: o.id, m: PLAN.norm(o.props.m) } : null;
+  } catch (e) { entry.obj = null; }
+  entry.loading = false;
+  return entry.obj;
+}
+bus.on("doc:open", () => { Plan.cache.clear(); Plan.segs.clear(); Plan.sel = null; Plan.draft = null; });
+bus.on("doc:struct", () => { Plan.cache.clear(); Plan.segs.clear(); Plan.sel = null; });
+bus.on("doc:pages", (pages) => { for (const i of pages) Plan.segs.delete(i); if (Tool && Tool.id === "plan") renderPanel(); });
+
+/** Escala de um croqui novo nesta folha: a do Medir / a escrita na folha / a escolhida no painel / 1:50. */
+function planMppFor(i) {
+  if (PlanCfg.denom) return PT_MM * PlanCfg.denom / 1000;
+  return areaMpp(i) || PT_MM * 50 / 1000;
+}
+function planModel(i) {
+  const o = planObj(i);
+  if (o) return JSON.parse(JSON.stringify(o.m));
+  const m = PLAN.empty(planMppFor(i));
+  m.st = { fill: PlanCfg.fill, white: PlanCfg.white, color: PlanCfg.color.slice() };
+  return m;
+}
+/** Grava o croqui da folha (um passo do Desfazer). */
+async function planCommit(i, m, label) {
+  const o = await planLoad(i);
+  let ok;
+  if (o) ok = await objUpdate(i, o.id, { m });
+  else ok = await objAdd(i, { kind: "plan", m, layer: "Croqui" }, label || "croqui");
+  await planLoad(i);
+  if (ok) logAction((label ? label[0].toUpperCase() + label.slice(1) : "Croqui") + " na folha " + (i + 1));
+  if (Tool && Tool.id === "plan") renderPanel();
+  return ok;
+}
+function planHideReal(i, hide) {
+  const o = planObj(i), st = PV[i];
+  if (!o || !st) return;
+  const rec = st.objs.get(o.id);
+  if (rec && rec.canvas) rec.canvas.style.opacity = hide ? "0.12" : "";
+}
+
+// ------------------------------------------------------------------ encaixe
+
+/** Linhas da planta perto do ponto (pedidas ao motor aos poucos, por janelas de 240 pt). */
+function planPdfSegs(i, p) {
+  if (!PlanCfg.snapPdf) return [];
+  const c = Plan.segs.get(i), R = 120;
+  if (c && c.rect && p[0] > c.rect[0] + 20 && p[0] < c.rect[2] - 20 && p[1] > c.rect[1] + 20 && p[1] < c.rect[3] - 20) return c.segs || [];
+  if (!c || !c.loading) {
+    const rect = [p[0] - R, p[1] - R, p[0] + R, p[1] + R], entry = { rect: c && c.segs ? c.rect : null, segs: c ? c.segs : [], loading: true };
+    Plan.segs.set(i, entry);
+    Engine.call("segsNear", i, rect, 4000).then((r) => { entry.rect = rect; entry.segs = r.segs; entry.loading = false; }).catch(() => { entry.loading = false; });
+  }
+  return (c && c.segs) || [];
+}
+
+/**
+ * Ponto com encaixe: pontas e cantos do croqui, pontas das linhas da planta, eixos e faces das paredes,
+ * linhas da planta e, desenhando a partir de um ponto, ângulos de 0/45/90° (Shift força) e comprimento redondo (1 cm).
+ */
+function planSnap(i, raw, opt) {
+  opt = opt || {};
+  const tol = 9 / View.S(), m = opt.model || planModel(i);
+  let best = null, bd = tol;
+  const cand = (p, kind, d) => { if (d < bd) { bd = d; best = { p: [p[0], p[1]], kind }; } };
+  if (m.mpp) for (const q of PLAN.snapPoints(m)) cand(q, "ponto", Math.hypot(q[0] - raw[0], q[1] - raw[1]));
+  if (opt.extra) for (const q of opt.extra) cand(q, "ponto", Math.hypot(q[0] - raw[0], q[1] - raw[1]));
+  const segs = planPdfSegs(i, raw);
+  if (!best) for (const s of segs) { cand([s[0], s[1]], "ponta", Math.hypot(s[0] - raw[0], s[1] - raw[1])); cand([s[2], s[3]], "ponta", Math.hypot(s[2] - raw[0], s[3] - raw[1])); }
+  if (best) return best;
+  // ângulo a partir do ponto anterior
+  const from = opt.from;
+  if (from) {
+    const dx = raw[0] - from[0], dy = raw[1] - from[1], L = Math.hypot(dx, dy);
+    if (L > 0.5) {
+      const ang = Math.atan2(dy, dx), step = Math.PI / 4, k = Math.round(ang / step), snapA = k * step;
+      const diff = Math.abs(ang - snapA);
+      if (opt.shift || diff < 4 * Math.PI / 180) {
+        let len = L * Math.cos(diff);
+        const mpp = m.mpp || planMppFor(i);
+        // encaixa também numa linha (ex.: a parede termina na face de outra)
+        const dir = [Math.cos(snapA), Math.sin(snapA)];
+        let hitLine = null, hd = tol;
+        const lines = (m.mpp ? PLAN.snapLines(m) : []).map((l) => [l.a, l.b]).concat(segs.map((s) => [[s[0], s[1]], [s[2], s[3]]]));
+        for (const [a, b] of lines) {
+          const e = [b[0] - a[0], b[1] - a[1]], den = dir[0] * e[1] - dir[1] * e[0];
+          if (Math.abs(den) < 1e-9) continue;
+          const t = ((a[0] - from[0]) * e[1] - (a[1] - from[1]) * e[0]) / den, u = ((a[0] - from[0]) * dir[1] - (a[1] - from[1]) * dir[0]) / den;
+          if (u < -0.001 || u > 1.001 || t <= 0) continue;
+          if (Math.abs(t - len) < hd) { hd = Math.abs(t - len); hitLine = t; }
+        }
+        if (hitLine != null) return { p: [from[0] + dir[0] * hitLine, from[1] + dir[1] * hitLine], kind: "linha" };
+        len = Math.round(len * mpp * 100) / 100 / mpp;
+        return { p: [from[0] + dir[0] * len, from[1] + dir[1] * len], kind: "ângulo" };
+      }
+      const mpp = m.mpp || planMppFor(i), len = Math.round(L * mpp * 100) / 100 / mpp;
+      return { p: [from[0] + dx / L * len, from[1] + dy / L * len], kind: "" };
+    }
+  }
+  // perto de uma linha (eixo/face de parede ou linha da planta)
+  let lb = null, ld = tol * 0.7;
+  const tryLine = (a, b, kind) => { const d = PLAN.distToSeg(raw, a, b); if (d < ld) { ld = d; const t = PLAN.segParam(raw, a, b); lb = { p: [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t], kind }; } };
+  if (m.mpp) for (const l of PLAN.snapLines(m)) tryLine(l.a, l.b, l.axis ? "eixo" : "face");
+  for (const s of segs) tryLine([s[0], s[1]], [s[2], s[3]], "linha");
+  return lb || { p: raw.slice(), kind: "" };
+}
+
+/** Desloca uma linha com várias pontas (parede pela face): cantos em esquadria. */
+function offsetPolyline(pts, d, closed) {
+  const n = pts.length, out = [];
+  const nrm = (a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1; return [-dy / l, dx / l]; };
+  for (let k = 0; k < n; k++) {
+    const prev = closed ? pts[(k - 1 + n) % n] : k > 0 ? pts[k - 1] : null, next = closed ? pts[(k + 1) % n] : k < n - 1 ? pts[k + 1] : null;
+    const p = pts[k];
+    if (!prev) { const q = nrm(p, next); out.push([p[0] + q[0] * d, p[1] + q[1] * d]); continue; }
+    if (!next) { const q = nrm(prev, p); out.push([p[0] + q[0] * d, p[1] + q[1] * d]); continue; }
+    const n1 = nrm(prev, p), n2 = nrm(p, next), b = [n1[0] + n2[0], n1[1] + n2[1]], bl = Math.hypot(b[0], b[1]);
+    if (bl < 1e-6) { out.push([p[0] + n1[0] * d, p[1] + n1[1] * d]); continue; }
+    const cos = (n1[0] * b[0] + n1[1] * b[1]) / bl, k2 = d / Math.max(0.2, cos);
+    out.push([p[0] + b[0] / bl * k2, p[1] + b[1] / bl * k2]);
+  }
+  return out;
+}
+
+// ------------------------------------------------------------------ desenho na tela
+
+function planDraw(i, m, extraSvg, hl) {
+  let html = "";
+  if (m) {
+    try { html = PLAN.svg(PLAN.geom(m), rgbCss((m.st && m.st.color) || [0, 0, 0]), "plan-prev"); } catch (e) { html = ""; }
+  }
+  ovSet(i, "tool", html + (extraSvg || ""));
+  ovSet(i, "hover", hl || "");
+}
+const svgDot = (p, cls) => `<circle class="${cls || "plan-snap"}" cx="${p[0]}" cy="${p[1]}" r="${4 / View.S()}"/>`;
+function svgLabel(p, text) {
+  const s = 11 / View.S();
+  return `<text class="plan-lbl" x="${p[0] + 8 / View.S()}" y="${p[1] - 8 / View.S()}" font-size="${s}">${text}</text>`;
+}
+
+// ------------------------------------------------------------------ ferramenta
+
+Tools.plan = {
+  id: "plan", label: "Croqui de planta", short: "Croqui", icon: "plan", key: "W", cursor: "cross", title: "Croqui de planta",
+  enter() { Plan.draft = null; Plan.typed = ""; const i = View.page; if (Doc.open) planLoad(i).then(() => { if (Tool && Tool.id === "plan") renderPanel(); }); },
+  leave() { planFinish(); Plan.sel = null; ovClear("tool"); ovClear("hover"); for (let i = 0; i < Doc.count; i++) planHideReal(i, false); },
+  panel() { return planPanel(); },
+  hover(e, at) {
+    if (!e || !at || !at.inside) { if (!Plan.draft) ovClear("hover"); return; }
+    Plan.last = { page: at.page, raw: [at.x, at.y], shift: e.shiftKey };
+    planHover(at.page, [at.x, at.y], e);
+  },
+  down(e, at) {
+    if (!at || !at.inside) return null;
+    return planDown(e, at);
+  },
+  dblclick() { if (Plan.draft) { planFinish(); return true; } return false; },
+  escape() {
+    if (Plan.draft) { planFinish(); return true; }
+    if (Plan.sel) { Plan.sel = null; ovClear("hover"); renderPanel(); return true; }
+    return false;
+  },
+  rightclick(e, at) {
+    if (Plan.draft) { planUndoPoint(); return true; }
+    return false;
+  },
+  keydown(e) { return planKey(e); },
+};
+
+function planSetMode(v) {
+  planFinish();
+  PlanCfg.mode = v; planSaveCfg();
+  Plan.sel = null; Plan.typed = "";
+  ovClear("tool"); ovClear("hover");
+  renderPanel();
+}
+
+// ---- passar o mouse: prévia do que o clique vai fazer
+
+function planHover(i, raw, e) {
+  const mode = PlanCfg.mode, d = Plan.draft;
+  if (d && d.page !== i) return;
+  if (mode === "wall" || mode === "room" || mode === "dim") {
+    const from = d && d.pts.length ? (d.stage === "off" ? null : d.pts[d.pts.length - 1]) : null;
+    if (d && d.stage === "off") { planDimOffsetPreview(i, raw); return; }
+    const sn = planSnap(i, raw, { from, shift: e && e.shiftKey, extra: d ? d.pts : null });
+    let p = sn.p;
+    if (from && Plan.typed) {
+      const L = parseFloat(Plan.typed.replace(",", "."));
+      if (L > 0) { const m = planModel(i), dx = p[0] - from[0], dy = p[1] - from[1], l = Math.hypot(dx, dy) || 1; p = [from[0] + dx / l * L / m.mpp, from[1] + dy / l * L / m.mpp]; }
+    }
+    Plan.cursor = p;
+    planDraftPreview(i, p, sn.kind);
+    return;
+  }
+  if (mode === "door" || mode === "window") {
+    const m = planModel(i), op = planOpAt(m, raw, mode === "window" ? "window" : PlanCfg.door, mode === "window" ? PlanCfg.winW : PlanCfg.doorW);
+    if (!op) { planHideReal(i, false); planDraw(i, null, svgLabel(raw, m.walls.length ? "Passe sobre uma parede" : "Desenhe as paredes primeiro")); setCursor("cross"); return; }
+    const mm = JSON.parse(JSON.stringify(m)); mm.ops.push(op);
+    planHideReal(i, true);
+    planDraw(i, mm, svgLabel(raw, (OP_NAMES[op.k] || "") + " " + PLAN.fmtM(op.wd) + " m" + (op.k === "door" ? " · F troca a dobradiça" : "")));
+    Plan.cursorOp = op;
+    return;
+  }
+  if (mode === "lvl") {
+    const sn = planSnap(i, raw, {});
+    const m = planModel(i), mm = JSON.parse(JSON.stringify(m)); mm.lvls.push({ id: "x", p: sn.p, t: PlanCfg.lvl || "+0,00" });
+    planDraw(i, m.mpp ? mm : null, "");
+    return;
+  }
+  if (mode === "furn") {
+    const m = planModel(i), mm = JSON.parse(JSON.stringify(m));
+    mm.furn.push({ id: "x", type: PlanCfg.furn, p: raw, rot: Plan.rot });
+    planDraw(i, mm, svgLabel(raw, (PLAN.FURN[PlanCfg.furn] || {}).name + " · R gira"));
+    return;
+  }
+  if (mode === "edit") {
+    const o = planObj(i);
+    if (!o) { ovClear("hover"); return; }
+    const h = PLAN.hit(o.m, raw, 6 / View.S());
+    setCursor(h ? (h.part ? "cross" : "move") : "");
+    ovSet(i, "hover", h ? planHl(o.m, h) : "");
+  }
+}
+
+/** Realce de um item (modo Editar). */
+function planHl(m, h) {
+  const one = PLAN.empty(m.mpp); one.st = { fill: "none", white: false, color: [0, 0, 0] };
+  const pick = (key) => m[key].filter((x) => x.id === h.id);
+  if (h.kind === "wall") { one.walls = pick("walls"); }
+  else if (h.kind === "op") { const o = pick("ops")[0]; one.ops = [o]; one.walls = m.walls.filter((w) => o && w.id === o.w); }
+  else if (h.kind === "dim") one.dims = pick("dims");
+  else if (h.kind === "lvl") one.lvls = pick("lvls");
+  else if (h.kind === "room") one.rooms = pick("rooms");
+  else if (h.kind === "furn") one.furn = pick("furn");
+  let svg = "";
+  try { svg = PLAN.svg(PLAN.geom(one), "#1f6fe5", "plan-hl"); } catch (e) { /* segue */ }
+  if (h.kind === "room") { const r = pick("rooms")[0]; if (r) svg += `<polygon class="plan-room" points="${r.pts.map((q) => q.join(",")).join(" ")}"/>`; }
+  if (h.kind === "wall") { const w = pick("walls")[0]; if (w) svg += svgDot(w.a, "plan-grip") + svgDot(w.b, "plan-grip"); }
+  return svg;
+}
+
+/** Porta/janela que o clique colocaria sob o ponto (na parede mais próxima). */
+function planOpAt(m, raw, kind, wd) {
+  if (!m.mpp) return null;
+  let best = null, bd = Infinity;
+  for (const w of m.walls) {
+    const h = w.t / m.mpp / 2, d = PLAN.distToSeg(raw, w.a, w.b);
+    if (d > h + 10 / View.S() || d >= bd) continue;
+    const L = Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]);
+    if (L < wd / m.mpp + 0.5) continue;
+    bd = d; best = { w, L };
+  }
+  if (!best) return null;
+  const { w, L } = best, u = [(w.b[0] - w.a[0]) / L, (w.b[1] - w.a[1]) / L];
+  const half = wd / m.mpp / 2;
+  let s = (raw[0] - w.a[0]) * u[0] + (raw[1] - w.a[1]) * u[1];
+  s = Math.max(half, Math.min(L - half, s));
+  // encaixa em 5 cm a partir da ponta
+  s = (Math.round((s - half) * m.mpp / 0.05) * 0.05) / m.mpp + half;
+  const cr = u[0] * (raw[1] - w.a[1]) - u[1] * (raw[0] - w.a[0]);
+  return { id: PLAN.newId(), w: w.id, s, wd, k: kind, side: cr >= 0 ? 1 : -1, hinge: Plan.hinge };
+}
+
+function planDraftPreview(i, p, kind) {
+  const mode = PlanCfg.mode, d = Plan.draft, m = planModel(i);
+  let extra = "";
+  const pts = d ? d.pts.concat([p]) : [p];
+  if (mode === "wall" && d) {
+    const mm = planWithDraft(m, pts, false);
+    planHideReal(i, true);
+    const a = d.pts[d.pts.length - 1], L = Math.hypot(p[0] - a[0], p[1] - a[1]) * m.mpp;
+    extra += svgDot(p) + svgLabel(p, PLAN.fmtM(L) + " m" + (Plan.typed ? " (digitado: " + Plan.typed + ")" : "") + (kind ? " · " + kind : ""));
+    planDraw(i, mm, extra);
+    return;
+  }
+  if (mode === "room" && d) {
+    extra += `<polygon class="plan-room" points="${pts.map((q) => q.join(",")).join(" ")}"/>` + svgDot(p);
+    if (pts.length >= 3) {
+      let A = 0; for (let k = 0; k < pts.length; k++) { const a = pts[k], b = pts[(k + 1) % pts.length]; A += a[0] * b[1] - b[0] * a[1]; }
+      extra += svgLabel(p, PLAN.fmtM(Math.abs(A / 2) * m.mpp * m.mpp) + " m²");
+    }
+    planDraw(i, null, extra);
+    return;
+  }
+  if (mode === "dim" && d) {
+    const mm = PLAN.empty(m.mpp); mm.dims.push({ id: "x", pts, off: -18 / View.S() });
+    planDraw(i, mm, svgDot(p));
+    return;
+  }
+  planDraw(i, null, svgDot(p) + (kind ? svgLabel(p, kind) : ""));
+}
+
+/** Modelo com as paredes do desenho em andamento (alinhadas pelo eixo ou por uma das faces). */
+function planWithDraft(m, pts, closed) {
+  const mm = JSON.parse(JSON.stringify(m)), t = PlanCfg.t, h = t / mm.mpp / 2;
+  let axis = pts;
+  if (PlanCfg.align !== "axis" && pts.length >= 2) axis = offsetPolyline(pts, PlanCfg.align === "left" ? -h : h, closed);
+  const n = axis.length;
+  for (let k = 1; k < n; k++) if (Math.hypot(axis[k][0] - axis[k - 1][0], axis[k][1] - axis[k - 1][1]) > 0.5) mm.walls.push({ id: PLAN.newId(), a: axis[k - 1].slice(), b: axis[k].slice(), t });
+  if (closed && n > 2) mm.walls.push({ id: PLAN.newId(), a: axis[n - 1].slice(), b: axis[0].slice(), t });
+  return mm;
+}
+
+/** Cota quase horizontal ou quase vertical (até 12°) mede só nessa direção. */
+function planDimAx(P) {
+  const a = P[0], b = P[P.length - 1], ang = Math.abs(Math.atan2(b[1] - a[1], b[0] - a[0])) * 180 / Math.PI;
+  if (ang < 12 || ang > 168) return { ax: "h" };
+  if (Math.abs(ang - 90) < 12) return { ax: "v" };
+  return {};
+}
+function planDimOffsetPreview(i, raw) {
+  const d = Plan.draft, m = planModel(i), P = d.pts, a = P[0], b = P[P.length - 1], ax = planDimAx(P).ax;
+  let u = [b[0] - a[0], b[1] - a[1]];
+  if (ax === "h") u = [u[0] < 0 ? -1 : 1, 0]; else if (ax === "v") u = [0, u[1] < 0 ? -1 : 1];
+  const L = Math.hypot(u[0], u[1]) || 1, n = [-u[1] / L, u[0] / L];
+  d.off = (raw[0] - a[0]) * n[0] + (raw[1] - a[1]) * n[1];
+  const mm = PLAN.empty(m.mpp); mm.dims.push(Object.assign({ id: "x", pts: P, off: d.off }, planDimAx(P)));
+  planDraw(i, mm, "");
+}
+
+// ---- clique
+
+function planDown(e, at) {
+  const i = at.page, raw = [at.x, at.y], mode = PlanCfg.mode;
+  if (mode === "edit") return planEditDown(e, i, raw);
+  const m = planModel(i);
+  if (!m.mpp) { toast("Escolha a escala do croqui no painel."); return null; }
+  if (mode === "wall" || mode === "room" || mode === "dim") {
+    let d = Plan.draft;
+    if (d && d.page !== i) { planFinish(); d = null; }
+    if (d && d.stage === "off") { planFinish(); return { up() {} }; }
+    const p = Plan.cursor && Plan.last && Plan.last.page === i ? Plan.cursor : planSnap(i, raw, { from: d ? d.pts[d.pts.length - 1] : null, shift: e.shiftKey }).p;
+    if (!d) { Plan.draft = d = { page: i, pts: [p.slice()] }; Plan.typed = ""; planDraftPreview(i, p, ""); return { up() {} }; }
+    // clicou no primeiro ponto: fecha
+    if (d.pts.length >= 2 && Math.hypot(p[0] - d.pts[0][0], p[1] - d.pts[0][1]) < 6 / View.S() && mode !== "dim") { d.closed = true; planFinish(); return { up() {} }; }
+    const last = d.pts[d.pts.length - 1];
+    if (Math.hypot(p[0] - last[0], p[1] - last[1]) < 0.5) return { up() {} };
+    d.pts.push(p.slice()); Plan.typed = "";
+    if (mode === "dim" && !PlanCfg.chain && d.pts.length === 2) { d.stage = "off"; planDimOffsetPreview(i, raw); }
+    else planDraftPreview(i, p, "");
+    return { up() {} };
+  }
+  if (mode === "door" || mode === "window") {
+    const op = planOpAt(m, raw, mode === "window" ? "window" : PlanCfg.door, mode === "window" ? PlanCfg.winW : PlanCfg.doorW);
+    if (!op) { toast(m.walls.length ? "Clique em cima de uma parede do croqui." : "Desenhe as paredes primeiro (modo Parede)."); return null; }
+    m.ops.push(op);
+    planCommit(i, m, mode === "window" ? "janela" : "porta").then(() => planHideReal(i, false));
+    return { up() {} };
+  }
+  if (mode === "lvl") {
+    const p = planSnap(i, raw, {}).p;
+    m.lvls.push({ id: PLAN.newId(), p, t: PlanCfg.lvl || "+0,00" });
+    planCommit(i, m, "nível").then(() => ovClear("tool"));
+    return { up() {} };
+  }
+  if (mode === "furn") {
+    m.furn.push({ id: PLAN.newId(), type: PlanCfg.furn, p: raw, rot: Plan.rot });
+    planCommit(i, m, "móvel").then(() => ovClear("tool"));
+    return { up() {} };
+  }
+  return null;
+}
+
+/** Termina o desenho em andamento e grava. */
+function planFinish() {
+  const d = Plan.draft;
+  Plan.draft = null; Plan.typed = "";
+  if (!d) return;
+  const i = d.page, m = planModel(i), mode = PlanCfg.mode;
+  ovClear("tool"); ovClear("hover");
+  planHideReal(i, false);
+  if (mode === "wall" && d.pts.length >= 2) { planCommit(i, planWithDraft(m, d.pts, !!d.closed), "parede"); return; }
+  if (mode === "room" && d.pts.length >= 3) {
+    const name = (PlanCfg.room || "").trim();
+    m.rooms.push({ id: PLAN.newId(), pts: d.pts, name });
+    planCommit(i, m, "ambiente");
+    return;
+  }
+  if (mode === "dim" && d.pts.length >= 2) {
+    if (d.off == null) { d.stage = "off"; d.off = -18 / View.S(); }
+    m.dims.push(Object.assign({ id: PLAN.newId(), pts: d.pts, off: d.off }, planDimAx(d.pts)));
+    planCommit(i, m, "cota");
+  }
+}
+function planUndoPoint() {
+  const d = Plan.draft;
+  if (!d) return;
+  if (d.stage === "off") { d.stage = null; d.pts.pop(); }
+  else if (d.pts.length > 1) d.pts.pop();
+  else { Plan.draft = null; ovClear("tool"); planHideReal(d.page, false); return; }
+  if (Plan.last) planHover(d.page, Plan.last.raw, null);
+}
+
+// ---- teclado: comprimento digitado, Enter, Backspace, F, R, Delete
+
+function planKey(e) {
+  const k = e.key, d = Plan.draft;
+  if (d && PlanCfg.mode === "wall") {
+    if (/^[0-9]$/.test(k) || ((k === "," || k === ".") && !/[,.]/.test(Plan.typed))) { Plan.typed += k === "." ? "," : k; planRefresh(); return true; }
+    if (k === "Backspace") { if (Plan.typed) Plan.typed = Plan.typed.slice(0, -1); else planUndoPoint(); planRefresh(); return true; }
+    if (k === "Enter") {
+      if (Plan.typed && Plan.cursor) { d.pts.push(Plan.cursor.slice()); Plan.typed = ""; planRefresh(); return true; }
+      planFinish(); return true;
+    }
+  }
+  if (d && k === "Enter") { planFinish(); return true; }
+  if (d && k === "Backspace") { planUndoPoint(); return true; }
+  const lower = k.toLowerCase();
+  if (!e.ctrlKey && !e.metaKey && !e.altKey) {
+    if (lower === "f" && (PlanCfg.mode === "door")) { Plan.hinge = Plan.hinge ? 0 : 1; planRefresh(); return true; }
+    if (lower === "r" && PlanCfg.mode === "furn") { Plan.rot = (Plan.rot + 90) % 360; planRefresh(); return true; }
+    if (lower === "r" && Plan.sel && Plan.sel.kind === "furn") { planEditSel((it) => { it.rot = ((it.rot || 0) + 90) % 360; }); return true; }
+    if ((k === "Delete" || k === "Backspace") && Plan.sel) { planDeleteSel(); return true; }
+  }
+  return false;
+}
+function planRefresh() { if (Plan.last) planHover(Plan.last.page, Plan.last.raw, { shiftKey: Plan.last.shift }); }
+
+// ---- Editar: arrastar e escolher itens
+
+function planEditDown(e, i, raw) {
+  const o = planObj(i);
+  if (!o) return null;
+  const h = PLAN.hit(o.m, raw, 6 / View.S());
+  if (!h) { if (Plan.sel) { Plan.sel = null; ovClear("hover"); renderPanel(); } return null; }
+  Plan.sel = { page: i, kind: h.kind, id: h.id };
+  renderPanel();
+  const base = o.m;
+  let cur = null;
+  planHideReal(i, true);
+  return {
+    move(ev) {
+      const p = ptOn(i, ev), dx = p[0] - raw[0], dy = p[1] - raw[1];
+      const m = JSON.parse(JSON.stringify(base));
+      if (h.kind === "wall" && h.part) {
+        const w = m.walls.find((x) => x.id === h.id), other = h.part === "a" ? w.b : w.a;
+        const sn = planSnap(i, p, { from: other, shift: ev.shiftKey, model: planWithoutWall(base, h.id) });
+        PLAN.moveWallEnd(m, h.id, h.part, sn.p);
+      } else if (h.kind === "wall") {
+        const w = base.walls.find((x) => x.id === h.id), u = [w.b[0] - w.a[0], w.b[1] - w.a[1]], L = Math.hypot(u[0], u[1]) || 1, n = [-u[1] / L, u[0] / L];
+        // a parede anda de lado (as vizinhas acompanham); com Shift anda livre
+        const k = ev.shiftKey ? null : dx * n[0] + dy * n[1];
+        const mpp = base.mpp, kk = k == null ? null : Math.round(k * mpp * 100) / 100 / mpp;
+        PLAN.moveWall(m, h.id, kk == null ? dx : n[0] * kk, kk == null ? dy : n[1] * kk);
+      } else if (h.kind === "op") {
+        const op = m.ops.find((x) => x.id === h.id), w = m.walls.find((x) => x.id === op.w);
+        const L = Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]), u = [(w.b[0] - w.a[0]) / L, (w.b[1] - w.a[1]) / L], half = op.wd / m.mpp / 2;
+        let s = (p[0] - w.a[0]) * u[0] + (p[1] - w.a[1]) * u[1];
+        s = Math.max(half, Math.min(L - half, s));
+        op.s = (Math.round((s - half) * m.mpp / 0.05) * 0.05) / m.mpp + half;
+      } else if (h.kind === "dim") {
+        const dm = m.dims.find((x) => x.id === h.id), P = dm.pts, a = P[0], b = P[P.length - 1];
+        let u = [b[0] - a[0], b[1] - a[1]];
+        if (dm.ax === "h") u = [u[0] < 0 ? -1 : 1, 0]; else if (dm.ax === "v") u = [0, u[1] < 0 ? -1 : 1];
+        const L = Math.hypot(u[0], u[1]) || 1;
+        dm.off = (p[0] - a[0]) * (-u[1] / L) + (p[1] - a[1]) * (u[0] / L);
+      } else if (h.kind === "lvl") { const lv = m.lvls.find((x) => x.id === h.id); lv.p = planSnap(i, p, {}).p; }
+      else if (h.kind === "room") { const r = m.rooms.find((x) => x.id === h.id); r.pts = r.pts.map((q) => [q[0] + dx, q[1] + dy]); }
+      else if (h.kind === "furn") { const f = m.furn.find((x) => x.id === h.id); const f0 = base.furn.find((x) => x.id === h.id); f.p = [f0.p[0] + dx, f0.p[1] + dy]; }
+      cur = m;
+      planDraw(i, m, "", planHl(m, h));
+    },
+    up(ev, moved) {
+      if (!moved || !cur) { planHideReal(i, false); ovClear("tool"); ovSet(i, "hover", planHl(base, h)); return; }
+      planCommit(i, cur, "croqui alterado").then(() => { planHideReal(i, false); ovClear("tool"); const o2 = planObj(i); ovSet(i, "hover", o2 ? planHl(o2.m, h) : ""); });
+    },
+    cancel() { planHideReal(i, false); ovClear("tool"); },
+  };
+}
+function planWithoutWall(m, id) { const mm = JSON.parse(JSON.stringify(m)); mm.walls = mm.walls.filter((w) => w.id !== id); return mm; }
+
+function planSelItem() {
+  const s = Plan.sel;
+  if (!s) return null;
+  const o = planObj(s.page);
+  if (!o) return null;
+  const key = { wall: "walls", op: "ops", dim: "dims", lvl: "lvls", room: "rooms", furn: "furn" }[s.kind];
+  return { o, item: o.m[key].find((x) => x.id === s.id) };
+}
+function planEditSel(fn, label) {
+  const s = Plan.sel, r = planSelItem();
+  if (!r || !r.item) return;
+  const m = JSON.parse(JSON.stringify(r.o.m));
+  const key = { wall: "walls", op: "ops", dim: "dims", lvl: "lvls", room: "rooms", furn: "furn" }[s.kind];
+  const it = m[key].find((x) => x.id === s.id);
+  if (fn(it, m) === false) return;
+  planCommit(s.page, m, label || "croqui alterado").then(() => { const o2 = planObj(s.page); ovSet(s.page, "hover", o2 ? planHl(o2.m, s) : ""); });
+}
+function planDeleteSel() {
+  const s = Plan.sel, r = planSelItem();
+  if (!r) return;
+  const m = JSON.parse(JSON.stringify(r.o.m));
+  PLAN.removeItem(m, s.kind, s.id);
+  Plan.sel = null; ovClear("hover");
+  planCommit(s.page, m, "item do croqui excluído");
+}
+
+// ------------------------------------------------------------------ painel
+
+function planFurnTile(key, on) {
+  const def = PLAN.FURN[key], mpp = Math.max(def.w, def.h) * 1.3 / 40;
+  const m = PLAN.empty(mpp); m.furn.push({ id: "t", type: key, p: [22, 22], rot: 0 });
+  let svg = "";
+  try { svg = PLAN.svg(PLAN.geom(m), "currentColor"); } catch (e) { /* segue */ }
+  return el("button", { class: "brush" + (on ? " on" : ""), title: def.name + " (" + PLAN.fmtM(def.w) + " × " + PLAN.fmtM(def.h) + " m)", "aria-label": def.name, onclick: () => { PlanCfg.furn = key; planSaveCfg(); renderPanel(); } },
+    [el("span", { class: "brush-ico", html: `<svg viewBox="0 0 44 44" style="height:34px">${svg.replace(/vector-effect:none/g, "")}</svg>` }), el("span", { text: def.name.replace(/ \/.*$/, "") })]);
+}
+
+function planPanel() {
+  const i = View.page, o = Doc.open ? planObj(i) : null, mode = PlanCfg.mode, set = (k, v) => { PlanCfg[k] = v; planSaveCfg(); renderPanel(); };
+  const mpp = o ? o.m.mpp : (Doc.open ? planMppFor(i) : null);
+  const denom = mpp ? Math.round(mpp * 1000 / PT_MM) : 50;
+  const scaleSel = el("select", { class: "field", "aria-label": "Escala do croqui" }, SCALES.map((s) => el("option", { value: s, text: "1:" + s })));
+  if (!SCALES.includes(denom)) scaleSel.prepend(el("option", { value: denom, text: "1:" + denom }));
+  scaleSel.value = String(denom);
+  scaleSel.addEventListener("change", async () => {
+    const v = +scaleSel.value;
+    if (o) {
+      if (!(await confirmDialog("Mudar a escala do croqui?", "O desenho continua do mesmo tamanho na folha; mudam as medidas (cotas, áreas) e a espessura das paredes.", "Mudar a escala"))) { renderPanel(); return; }
+      const m = JSON.parse(JSON.stringify(o.m)); m.mpp = PT_MM * v / 1000;
+      await planCommit(i, m, "escala do croqui");
+    } else { PlanCfg.denom = v; planSaveCfg(); renderPanel(); }
+  });
+  const scaleSrc = o ? "" : PlanCfg.denom ? "escolhida" : areaMpp(i) ? "a da folha" : "padrão";
+  const nodes = [];
+  nodes.push(P_.sec(null, [P_.hint("Desenhe um croqui em escala por cima da planta ou numa folha em branco. Cada clique entra no <b>Desfazer</b> (<kbd>Ctrl+Z</kbd>). Fica na camada <b>Croqui</b>.")]));
+  nodes.push(P_.sec("Escala", [el("div", { class: "row" }, [scaleSel, scaleSrc ? el("span", { class: "unit", text: scaleSrc }) : null])]));
+  nodes.push(P_.sec("Desenhar", [el("div", { class: "brush-grid" }, PLAN_MODES.map((md) => el("button", { class: "brush plan-mode" + (mode === md.v ? " on" : ""), "aria-pressed": String(mode === md.v), onclick: () => planSetMode(md.v) }, [el("span", { text: md.label })])))]));
+
+  if (mode === "wall") {
+    nodes.push(P_.sec("Parede", [
+      P_.seg([0.1, 0.12, 0.15, 0.2, 0.25].map((v) => ({ v, label: PLAN.fmtM(v) })), PlanCfg.t, (v) => set("t", v)),
+      el("div", { class: "row" }, [P_.num(PlanCfg.t, { min: 0.02, max: 2, step: 0.01, unit: "m de espessura", label: "Espessura", onChange: (v) => set("t", v) })]),
+      P_.seg([{ v: "axis", label: "Pelo eixo" }, { v: "left", label: "Face esq." }, { v: "right", label: "Face dir." }], PlanCfg.align, (v) => set("align", v)),
+      P_.hint("Clique ponto a ponto. Para dar a medida, <b>digite o comprimento</b> (ex.: 4,20) e <kbd>Enter</kbd>. <kbd>Shift</kbd> trava em 0°/45°/90°. Termine com <kbd>Enter</kbd>, duplo clique ou <kbd>Esc</kbd>; clicar no primeiro ponto fecha o contorno. <kbd>Backspace</kbd> ou botão direito volta um ponto. As paredes que se encontram se juntam sozinhas (L, T e cruz)."),
+    ]));
+  } else if (mode === "door") {
+    nodes.push(P_.sec("Porta", [
+      P_.seg(DOOR_KINDS, PlanCfg.door, (v) => set("door", v)),
+      P_.seg([0.6, 0.7, 0.8, 0.9, 1.2].map((v) => ({ v, label: PLAN.fmtM(v) })), PlanCfg.doorW, (v) => set("doorW", v)),
+      el("div", { class: "row" }, [P_.num(PlanCfg.doorW, { min: 0.3, max: 6, step: 0.05, unit: "m de largura", label: "Largura", onChange: (v) => set("doorW", v) })]),
+      P_.hint("Passe sobre uma parede e clique: a porta abre o vão sozinha. Ela abre para o lado onde está o mouse; <kbd>F</kbd> troca a dobradiça."),
+    ]));
+  } else if (mode === "window") {
+    nodes.push(P_.sec("Janela", [
+      P_.seg([0.6, 1.0, 1.2, 1.5, 2.0].map((v) => ({ v, label: PLAN.fmtM(v) })), PlanCfg.winW, (v) => set("winW", v)),
+      el("div", { class: "row" }, [P_.num(PlanCfg.winW, { min: 0.3, max: 8, step: 0.05, unit: "m de largura", label: "Largura", onChange: (v) => set("winW", v) })]),
+      P_.hint("Passe sobre uma parede e clique para pôr a janela."),
+    ]));
+  } else if (mode === "dim") {
+    nodes.push(P_.sec("Cota", [
+      P_.seg([{ v: false, label: "Simples" }, { v: true, label: "Em cadeia" }], !!PlanCfg.chain, (v) => set("chain", v)),
+      P_.hint(PlanCfg.chain ? "Clique os pontos em sequência; termine com <kbd>Enter</kbd> ou duplo clique e, depois, leve o mouse para afastar a cota e clique." : "Clique o primeiro e o segundo ponto, leve o mouse para afastar a cota e clique. Os pontos encaixam nas pontas e cantos das paredes e nas linhas da planta."),
+    ]));
+  } else if (mode === "lvl") {
+    const f = el("input", { class: "field", type: "text", maxlength: 12, value: PlanCfg.lvl, "aria-label": "Nível", placeholder: "+0,15" });
+    f.addEventListener("input", () => { PlanCfg.lvl = f.value; planSaveCfg(); });
+    nodes.push(P_.sec("Nível", [f, P_.hint("Escreva o nível (ex.: +0,15 ou −0,30) e clique onde ele fica.")]));
+  } else if (mode === "room") {
+    const f = el("input", { class: "field", type: "text", maxlength: 40, value: PlanCfg.room, "aria-label": "Nome do ambiente", placeholder: "Ex.: Sala, Cozinha, Suíte" });
+    f.addEventListener("input", () => { PlanCfg.room = f.value; planSaveCfg(); });
+    nodes.push(P_.sec("Ambiente", [f, P_.hint("Clique os cantos do ambiente (encaixam nos cantos das paredes) e termine com <kbd>Enter</kbd>, duplo clique ou clicando no primeiro canto. O nome e a área (m²) entram no meio.")]));
+  } else if (mode === "furn") {
+    nodes.push(P_.sec("Móveis e louças", [el("div", { class: "brush-grid" }, Object.keys(PLAN.FURN).map((k) => planFurnTile(k, PlanCfg.furn === k))),
+      P_.hint("Clique para pôr, no tamanho real. <kbd>R</kbd> gira 90°. Depois, no modo <b>Editar</b>, dá para mover, girar e mudar as medidas.")]));
+  } else if (mode === "edit") {
+    nodes.push(planEditPanel());
+  }
+
+  // aparência e arquivo
+  const st = o ? o.m.st : { fill: PlanCfg.fill, white: PlanCfg.white, color: PlanCfg.color };
+  const setSt = (k, v) => {
+    PlanCfg[k] = v; planSaveCfg();
+    if (o) { const m = JSON.parse(JSON.stringify(o.m)); m.st = Object.assign({}, m.st, { [k]: v }); planCommit(i, m, "aparência do croqui"); } else renderPanel();
+  };
+  nodes.push(P_.sec("Aparência das paredes", [
+    P_.seg([{ v: "hatch", label: "Hachura" }, { v: "solid", label: "Cheia" }, { v: "none", label: "Vazia" }], st.fill, (v) => setSt("fill", v)),
+    P_.check("Cobrir o que está embaixo", st.white !== false, (v) => setSt("white", v), "As paredes ficam com fundo branco por cima da planta."),
+    P_.swatches(PALETTE, st.color, (c) => setSt("color", c)),
+  ]));
+  nodes.push(P_.sec(null, [P_.check("Encaixar nas linhas da planta", PlanCfg.snapPdf, (v) => set("snapPdf", v), "Os cliques puxam para as pontas e linhas do desenho do PDF.")]));
+  if (o) nodes.push(P_.sec("Arquivo", [
+    P_.btn("Exportar o croqui em DXF (AutoCAD)", "save", () => planExportDxf(i)),
+    P_.btn("Apagar o croqui desta folha", "trash", async () => {
+      if (!(await confirmDialog("Apagar o croqui da folha " + (i + 1) + "?", "Paredes, portas, cotas e tudo do croqui desta folha saem. Dá para voltar com Ctrl+Z.", "Apagar", true))) return;
+      await objDelete(i, [o.id]); Plan.sel = null; await planLoad(i); renderPanel();
+    }, "danger"),
+  ]));
+  return nodes;
+}
+
+function planEditPanel() {
+  const r = planSelItem();
+  if (!r || !r.item) return P_.sec("Editar", [P_.hint("Clique numa parede, porta, janela, cota, nível, ambiente ou móvel para escolher. Arraste para mover: a parede anda de lado e as vizinhas acompanham; arraste a <b>ponta</b> da parede para esticar. <kbd>Delete</kbd> exclui o escolhido.")]);
+  const s = Plan.sel, it = r.item, m = r.o.m, rows = [];
+  const del = P_.btn("Excluir", "trash", () => planDeleteSel(), "danger");
+  if (s.kind === "wall") {
+    const L = Math.hypot(it.b[0] - it.a[0], it.b[1] - it.a[1]) * m.mpp;
+    rows.push(el("div", { class: "row" }, [P_.num(Math.round(it.t * 100) / 100, { min: 0.02, max: 2, step: 0.01, unit: "m de espessura", label: "Espessura", onChange: (v) => planEditSel((w) => { w.t = v; }) })]));
+    rows.push(el("div", { class: "row" }, [P_.num(Math.round(L * 100) / 100, { min: 0.05, max: 500, step: 0.01, unit: "m de comprimento", label: "Comprimento", onChange: (v) => planEditSel((w, mm) => { PLAN.setWallLength(mm, w.id, v); }) })]));
+    rows.push(P_.hint("O comprimento muda pela ponta final; as paredes ligadas nela acompanham."));
+    return P_.sec("Parede", [...rows, del]);
+  }
+  if (s.kind === "op") {
+    const isDoor = it.k !== "window";
+    if (isDoor) rows.push(P_.seg(DOOR_KINDS, it.k, (v) => planEditSel((x) => { x.k = v; })));
+    rows.push(el("div", { class: "row" }, [P_.num(it.wd, { min: 0.3, max: 8, step: 0.05, unit: "m de largura", label: "Largura", onChange: (v) => planEditSel((x) => { x.wd = v; }) })]));
+    if (isDoor) rows.push(el("div", { class: "row" }, [
+      P_.btn("Abrir para o outro lado", "refresh", () => planEditSel((x) => { x.side = x.side === -1 ? 1 : -1; })),
+      it.k === "door" ? P_.btn("Trocar a dobradiça", "refresh", () => planEditSel((x) => { x.hinge = x.hinge ? 0 : 1; })) : null,
+    ]));
+    return P_.sec(OP_NAMES[it.k] || "Abertura", [...rows, P_.hint("Arraste para mudar a posição na parede."), del]);
+  }
+  if (s.kind === "lvl") {
+    const f = el("input", { class: "field", type: "text", maxlength: 12, value: it.t, "aria-label": "Nível" });
+    f.addEventListener("change", () => planEditSel((x) => { x.t = f.value; }));
+    return P_.sec("Nível", [f, del]);
+  }
+  if (s.kind === "room") {
+    const f = el("input", { class: "field", type: "text", maxlength: 40, value: it.name || "", "aria-label": "Nome do ambiente" });
+    f.addEventListener("change", () => planEditSel((x) => { x.name = f.value; }));
+    return P_.sec("Ambiente", [f, del]);
+  }
+  if (s.kind === "furn") {
+    const def = PLAN.FURN[it.type] || { w: 1, h: 1, name: "Móvel" };
+    rows.push(el("div", { class: "row" }, [P_.num(it.w || def.w, { min: 0.1, max: 20, step: 0.01, unit: "m de largura", label: "Largura", onChange: (v) => planEditSel((x) => { x.w = v; }) })]));
+    rows.push(el("div", { class: "row" }, [P_.num(it.h || def.h, { min: 0.1, max: 20, step: 0.01, unit: "m de profundidade", label: "Profundidade", onChange: (v) => planEditSel((x) => { x.h = v; }) })]));
+    rows.push(P_.btn("Girar 90° (R)", "refresh", () => planEditSel((x) => { x.rot = ((x.rot || 0) + 90) % 360; })));
+    return P_.sec(def.name, [...rows, del]);
+  }
+  return P_.sec("Cota", [P_.hint("Arraste a cota para afastar ou aproximar."), del]);
+}
+
+async function planExportDxf(i) {
+  const o = await planLoad(i);
+  if (!o) return;
+  const txt = PLAN.dxf(o.m), bytes = new TextEncoder().encode(txt);
+  const base = (Doc.name || "croqui").replace(/\.pdf$/i, "");
+  const r = await saveBytesAs(bytes, base + "_croqui_folha" + (i + 1) + ".dxf", [{ description: "Desenho DXF (AutoCAD)", accept: { "application/dxf": [".dxf"] } }]);
+  if (r) toast("Croqui exportado em DXF (em metros, com camadas: paredes, hachura, esquadrias, cotas…).");
+}
 
 
 // ===== 64_areas.js =====
@@ -10736,7 +12729,7 @@ const CALC_BASE = [['mc','MC','m','Zera a memória'],['mr','MR','m','Traz o valo
   ['7','7'],['8','8'],['9','9'],['*','×','o'],['4','4'],['5','5'],['6','6'],['-','−','o'],['1','1'],['2','2'],['3','3'],['+','+','o'],
   ['±','±','f','Troca o sinal'],['0','0'],[',',','],['=','=','ig']];
 const CALC_RPN = [['mc','MC','m','Zera a memória'],['mr','MR','m','Traz o valor da memória para X'],['m+','M+','m','Soma X na memória'],['m-','M−','m','Tira X da memória'],
-  ['pct','%','f','Y × X ÷ 100 (o Y continua na pilha)'],['dpct','Δ%','f','Diferença em % de Y para X'],['tpct','%T','f','Quanto X é de Y, em %'],['⌫','⌫','f','Apaga o último número (CLx)'],
+  ['pct','%','f','Y × X ÷ 100 (o Y continua na pilha)'],['sqrt','√x','f','Raiz quadrada de X'],['inv','1/x','f','1 dividido por X'],['⌫','⌫','f','Apaga o último número (CLx)'],
   ['C','C','f','Limpa a pilha toda'],['swap','x↔y','f','Troca X e Y'],['rdown','R↓','f','Gira a pilha para baixo'],['/','÷','o'],
   ['7','7'],['8','8'],['9','9'],['*','×','o'],['4','4'],['5','5'],['6','6'],['-','−','o'],['1','1'],['2','2'],['3','3'],['+','+','o'],
   ['0','0'],[',',','],['±','CHS','f','Troca o sinal de X'],['enter','ENTER','ig','Põe X na pilha']];
@@ -10744,7 +12737,9 @@ const calcCient = () => [['ang', CALC.ang === 'deg' ? 'DEG' : 'RAD', 'a', 'Ângu
   CALC.rpn ? ['rup','R↑','','Gira a pilha para cima'] : ['(','('], CALC.rpn ? ['lastx','LSTx','','Traz o X de antes da última conta'] : [')',')'], ['fat','n!'], ['abs','|x|'],
   ['sin','sin'],['cos','cos'],['tan','tan'],['pi','π'],['e','e'],
   ['asin','sin⁻¹'],['acos','cos⁻¹'],['atan','tan⁻¹'],['ln','ln'],['log','log'],
-  ['x2','x²'],['^','xʸ','',CALC.rpn ? 'Y elevado a X' : 'Elevado a'],['sqrt','√x'],['yroot','ʸ√x','',CALC.rpn ? 'Raiz X de Y' : 'Raiz: 27 ʸ√x 3 = 3'],['inv','1/x'],
+  // (11/12, Marcelo) em RPN, √x e 1/x ficam na básica, ao lado do %; aqui entram no lugar deles o Δ% e o %T (que saíram da básica)
+  ['x2','x²'],['^','xʸ','',CALC.rpn ? 'Y elevado a X' : 'Elevado a'], CALC.rpn ? ['dpct','Δ%','','Diferença em % de Y para X'] : ['sqrt','√x'],
+  ['yroot','ʸ√x','',CALC.rpn ? 'Raiz X de Y' : 'Raiz: 27 ʸ√x 3 = 3'], CALC.rpn ? ['tpct','%T','','Quanto X é de Y, em %'] : ['inv','1/x'],
   ['ex','eˣ'],['10x','10ˣ'],['exp','EXP','',CALC.rpn ? 'Y × 10^X' : '× 10 elevado a'],['x3','x³'],['cbrt','∛x']];
 const calcTecla = ([k, r, c = '', t = '']) => `<button class="calc-k ${c}" data-k="${esc(k)}"${t ? ` title="${esc(t)}"` : ''}>${esc(r)}</button>`;
 
@@ -10764,6 +12759,23 @@ const CALC_CSS_FORA = `html,body{margin:0;background:#121214;min-height:100%}
 #calc.fora .calc-cient{grid-template-rows:repeat(5,1fr)}#calc.fora .calc-cient .calc-k{min-height:0;font-size:14px}#calc.fora .calc-k{min-height:46px}
 #calc.fora .calc-base .calc-k.m{min-height:30px}#calc.fora .calc-visor{min-height:104px}
 .calc-msg{margin:6px 0 0;padding:6px 10px;border-radius:10px;background:#1f3d27;color:#c9f2d3;font-size:12px;text-align:center}`;
+// (10/12, Marcelo: "quando arrasto para a outra tela aparece essas barras laterais, parece que ela ficou maior do que a janela")
+// Na janela própria do ERP a calculadora ocupa a janela e as teclas acompanham o tamanho dela. Antes as teclas tinham tamanho fixo:
+// noutra tela (outra escala do Windows, ou o Chrome limitando a janela por cima) a janela ficava menor que a calculadora e surgiam barras de rolagem.
+const CALC_CSS_ENCHE = `html,body{height:100%;overflow:hidden}
+#calc.fora.enche{height:100vh;display:flex;flex-direction:column;overflow:hidden!important}
+#calc.fora.enche .calc-corpo{flex:1 1 auto;min-height:0}
+#calc.fora.enche .calc-base{flex:1 1 0;width:auto;min-width:0;grid-template-rows:auto;grid-auto-rows:minmax(0,1fr)}
+#calc.fora.enche.cient .calc-cient{flex:1 1 0;min-width:0;grid-template-rows:repeat(5,minmax(0,1fr))}
+#calc.fora.enche.cient .calc-base{flex:1.25 1 0}
+#calc.fora.enche .calc-k,#calc.fora.enche .calc-cient .calc-k,#calc.fora.enche.cient .calc-base .calc-k:not(.m){min-height:0}
+#calc.fora.enche .calc-base .calc-k.m{min-height:24px}
+#calc.fora.enche .calc-visor{flex:none;min-height:min(104px,18vh)}
+#calc.fora.enche .calc-hist{flex:none;max-height:min(170px,24vh)}
+#calc.fora.enche .calc-cab{min-width:0;gap:min(6px,1.8vw)}
+#calc.fora.enche .calc-seg button,#calc.fora.enche .calc-rpn{padding-left:min(10px,2.2vw);padding-right:min(10px,2.2vw);font-size:min(12px,4.2vw)}
+#calc.fora.enche .calc-bt{width:min(30px,9vw);min-width:0}
+#calc.fora.enche .calc-acoes button{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;font-size:min(12px,4vw)}`;
 function montaCalc(){
   calcCarrega();
   const b = $('#btnCalc'); if(!b) return;
@@ -10800,9 +12812,9 @@ async function calcSolta(){
   if(!CALC.aberta){ try{ win.close(); }catch(e){} return false; }   // fechou enquanto a janela abria
   const d = win.document; d.title = 'Calculadora · Equiper';
   document.querySelectorAll('#calcCss').forEach(s => d.head.appendChild(s.cloneNode(true)));
-  const st = d.createElement('style'); st.textContent = CALC_CSS_FORA; d.head.appendChild(st);
+  const st = d.createElement('style'); st.textContent = CALC_CSS_FORA + '\n' + CALC_CSS_ENCHE; d.head.appendChild(st);
   CALC.casa = el.parentNode; CALC.win = win;
-  el.classList.add('fora'); el.style.left = el.style.top = el.style.right = '';
+  el.classList.add('fora', 'enche'); el.style.left = el.style.top = el.style.right = '';
   d.body.appendChild(el);
   win.addEventListener('pagehide', () => calcVolta());
   try{ el.focus({ preventScroll: true }); }catch(e){}
@@ -10811,14 +12823,15 @@ async function calcSolta(){
 function calcVolta(){   // a janela própria fechou: a calculadora volta (escondida) para a página
   if(!CALC.win) return;
   const el = CALC.win.document && CALC.win.document.getElementById('calc'); CALC.win = null;
-  if(el){ el.classList.remove('fora'); (CALC.casa || document.body).appendChild(el); el.classList.add('hidden'); }
+  if(el){ el.classList.remove('fora', 'enche'); (CALC.casa || document.body).appendChild(el); el.classList.add('hidden'); }
   CALC.aberta = false; const b = $('#btnCalc'); if(b) b.classList.remove('on');
 }
 function calcAjustaJanela(){   // trocou básica/científica ou abriu o histórico: a janela própria acompanha o tamanho
   if(CALC.solo) return calcSoloAjusta();
   if(!calcFora()) return; const w = CALC.win, el = calcEl(); if(!el) return;
   const lw = CALC.modo === 'cientifica' ? 646 : 318;
-  el.style.width = lw + 'px'; const lh = el.offsetHeight; el.style.width = '';
+  el.classList.remove('enche'); el.style.setProperty('width', lw + 'px', 'important');   // mede o tamanho natural (sem esticar para a janela)
+  const lh = el.offsetHeight; el.style.removeProperty('width'); el.classList.add('enche');
   const dw = lw - w.innerWidth, dh = lh - w.innerHeight;
   if(Math.abs(dw) > 4 || Math.abs(dh) > 4) try{ w.resizeBy(dw, dh); }catch(e){}
 }
@@ -10982,8 +12995,21 @@ function calcSoloInicia(){
   calcSoloAjusta();
   if('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});
 }
-function calcSoloAjusta(){   // instalada no computador: a janela fica do tamanho da calculadora (se o navegador deixar mudar o tamanho)
-  const el = $('#calc'); if(!el || !el.classList.contains('fora') || !matchMedia('(display-mode: standalone)').matches) return;
+function calcSoloAjusta(){   // instalada no computador: ao trocar básica/científica a janela muda de largura (lembra a de cada modo)
+  const el = $('#calc'); if(!el) return;
+  // (10/12, TAMANHO-AO-TROCAR-MODO) com a classe "janela" (instalada, ocupando a janela) a função saía sem fazer nada:
+  // a troca de modo nunca pedia para a janela mudar de tamanho. Agora guarda a largura que a pessoa deixou em cada modo e muda só a largura.
+  if(el.classList.contains('janela')){
+    let L = {}; try{ L = JSON.parse(localStorage.getItem('erp-calc-larg') || '{}') || {}; }catch(e){}
+    const ant = CALC._modoJan;
+    if(ant && ant !== CALC.modo){
+      L[ant] = outerWidth; try{ localStorage.setItem('erp-calc-larg', JSON.stringify(L)); }catch(e){}
+      const alvo = L[CALC.modo] || Math.round(CALC.modo === 'cientifica' ? outerWidth * 2.03 : outerWidth / 2.03);
+      try{ resizeTo(Math.max(300, Math.min(alvo, screen.availWidth)), outerHeight); }catch(e){}   // o navegador comum recusa; a janela do app instalado deixa
+    }
+    CALC._modoJan = CALC.modo; return;
+  }
+  if(!el.classList.contains('fora') || !matchMedia('(display-mode: standalone)').matches) return;
   const lw = CALC.modo === 'cientifica' ? 646 : 318;
   el.style.setProperty('width', lw + 'px', 'important'); const lh = el.offsetHeight; el.style.removeProperty('width');
   const dw = lw - innerWidth, dh = lh - innerHeight;
@@ -11263,6 +13289,210 @@ function installHelp() {
 }
 
 
+// ===== 89_help.js =====
+/*
+ * Ajuda "Como usar": cartões coloridos por assunto, cada um com passos numerados, um desenho simples,
+ * uma dica e, embaixo, "Mais detalhes" (o texto completo de antes). Procurar filtra por qualquer palavra.
+ */
+
+const HELP_CATS = {
+  arq: { name: "Arquivo", color: "#2563eb" },
+  txt: { name: "Texto", color: "#7c3aed" },
+  rev: { name: "Revisar", color: "#ea580c" },
+  pla: { name: "Planta", color: "#059669" },
+  fol: { name: "Folhas", color: "#64748b" },
+};
+
+// desenhos simples (220 × 120)
+const HP = {
+  open: `<rect x="20" y="30" width="70" height="78" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/><path d="M32 50h46M32 62h46M32 74h30" stroke="#2563eb" stroke-width="3" stroke-linecap="round"/><text x="55" y="100" font-size="12" font-weight="700" fill="#2563eb" text-anchor="middle">PDF</text>
+    <path d="M100 68h28" stroke="#94a3b8" stroke-width="3" stroke-dasharray="5 4"/><path d="M124 61l9 7-9 7" fill="none" stroke="#94a3b8" stroke-width="3"/>
+    <rect x="140" y="22" width="66" height="90" rx="6" fill="#fff" stroke="#cbd5e1" stroke-width="2"/><rect x="140" y="22" width="22" height="10" rx="3" fill="#2563eb"/><rect x="164" y="22" width="20" height="10" rx="3" fill="#cbd5e1"/><rect x="186" y="22" width="20" height="10" rx="3" fill="#cbd5e1"/><path d="M150 48h46M150 60h46M150 72h30" stroke="#cbd5e1" stroke-width="3" stroke-linecap="round"/>`,
+  erase: `<rect x="30" y="16" width="160" height="92" rx="6" fill="#fff" stroke="#cbd5e1" stroke-width="2"/><path d="M46 36h128M46 56h40M150 56h24M46 76h128M46 96h90" stroke="#94a3b8" stroke-width="5" stroke-linecap="round"/><rect x="92" y="47" width="52" height="18" rx="4" fill="#fee2e2" stroke="#dc2626" stroke-width="2" stroke-dasharray="4 3"/><path d="M100 50l36 12M136 50l-36 12" stroke="#dc2626" stroke-width="2.5"/>`,
+  replace: `<rect x="14" y="42" width="78" height="34" rx="8" fill="#ede9fe" stroke="#7c3aed" stroke-width="2"/><text x="53" y="65" font-size="15" fill="#7c3aed" text-anchor="middle" text-decoration="line-through">R$ 100</text><path d="M100 59h26" stroke="#7c3aed" stroke-width="3"/><path d="M121 51l9 8-9 8" fill="none" stroke="#7c3aed" stroke-width="3"/><rect x="136" y="42" width="78" height="34" rx="8" fill="#7c3aed"/><text x="175" y="65" font-size="15" font-weight="700" fill="#fff" text-anchor="middle">R$ 150</text>`,
+  copy: `<rect x="20" y="18" width="110" height="86" rx="6" fill="#fff" stroke="#cbd5e1" stroke-width="2"/><rect x="30" y="34" width="90" height="40" fill="#ede9fe" stroke="#7c3aed" stroke-width="2" stroke-dasharray="5 3"/><path d="M38 46h74M38 60h56" stroke="#7c3aed" stroke-width="4" stroke-linecap="round"/><path d="M138 60h20" stroke="#94a3b8" stroke-width="3"/><path d="M153 53l8 7-8 7" fill="none" stroke="#94a3b8" stroke-width="3"/><rect x="166" y="30" width="44" height="60" rx="4" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/><path d="M166 45h44M166 60h44M166 75h44M188 30v60" stroke="#16a34a" stroke-width="1.5"/>`,
+  review: `<path d="M40 70c-14 0-14-22 0-22 0-14 22-14 26-4 6-10 26-8 26 6 14 0 14 20 0 20-2 12-22 12-26 4-6 8-26 8-26-4z" fill="#ffedd5" stroke="#ea580c" stroke-width="2.5"/><path d="M118 86l50-44" stroke="#ea580c" stroke-width="3"/><path d="M160 40l12-2-3 12z" fill="#ea580c"/><path d="M128 100c12-10 24 6 36-4s22 4 34-6" fill="none" stroke="#2563eb" stroke-width="3" stroke-linecap="round"/><rect x="150" y="16" width="56" height="20" rx="4" fill="#fef9c3" stroke="#ca8a04" stroke-width="1.5"/><text x="178" y="30" font-size="10" fill="#854d0e" text-anchor="middle">nota</text>`,
+  stamp: `<rect x="26" y="30" width="110" height="44" rx="6" fill="none" stroke="#16a34a" stroke-width="3"/><text x="81" y="58" font-size="16" font-weight="800" fill="#16a34a" text-anchor="middle">APROVADO</text><text x="81" y="90" font-size="10" fill="#64748b" text-anchor="middle">11/12/2026</text><path d="M156 50l12 12 26-28" fill="none" stroke="#16a34a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M170 92l5 10 11 1-8 8 2 11-10-5-10 5 2-11-8-8 11-1z" fill="#f59e0b"/>`,
+  measure: `<path d="M30 24h110v40h46v42H30z" fill="#d1fae5" stroke="#059669" stroke-width="2.5"/><circle cx="30" cy="24" r="4" fill="#059669"/><circle cx="140" cy="24" r="4" fill="#059669"/><circle cx="140" cy="64" r="4" fill="#059669"/><circle cx="186" cy="64" r="4" fill="#059669"/><circle cx="186" cy="106" r="4" fill="#059669"/><circle cx="30" cy="106" r="4" fill="#059669"/><rect x="58" y="56" width="74" height="24" rx="12" fill="#059669"/><text x="95" y="73" font-size="13" font-weight="700" fill="#fff" text-anchor="middle">24,5 m²</text>`,
+  count: `<rect x="18" y="16" width="184" height="92" rx="6" fill="#fff" stroke="#cbd5e1" stroke-width="2"/><path d="M18 62h120M138 16v92" stroke="#cbd5e1" stroke-width="2"/>${[[44, 38, 1], [104, 40, 2], [64, 88, 3], [168, 44, 4], [176, 90, 5]].map(([x, y, n]) => `<circle cx="${x}" cy="${y}" r="11" fill="#059669"/><text x="${x}" y="${y + 4.5}" font-size="12" font-weight="700" fill="#fff" text-anchor="middle">${n}</text>`).join("")}`,
+  similar: `<rect x="18" y="16" width="184" height="92" rx="6" fill="#fff" stroke="#cbd5e1" stroke-width="2"/>${[[40, 34], [110, 30], [160, 70], [60, 80]].map(([x, y], k) => `<path d="M${x} ${y + 16}l10-16 10 16z" fill="${k ? "none" : "#ef4444"}" stroke="#ef4444" stroke-width="2"/><rect x="${x - 5}" y="${y - 5}" width="30" height="26" rx="3" fill="none" stroke="${k ? "#059669" : "#2563eb"}" stroke-width="2" ${k ? "" : 'stroke-dasharray="4 3"'}/>`).join("")}<text x="150" y="40" font-size="11" font-weight="700" fill="#059669">3 iguais</text>`,
+  compare: `<path d="M30 30h80v60H30z" fill="none" stroke="#94a3b8" stroke-width="3"/><path d="M110 30h40v60h-40" fill="none" stroke="#16a34a" stroke-width="4"/><path d="M70 30v30" stroke="#dc2626" stroke-width="4"/><rect x="160" y="30" width="12" height="12" fill="#16a34a"/><text x="176" y="40" font-size="10" fill="#334155">entrou</text><rect x="160" y="52" width="12" height="12" fill="#dc2626"/><text x="176" y="62" font-size="10" fill="#334155">saiu</text><rect x="160" y="74" width="12" height="12" fill="#94a3b8"/><text x="176" y="84" font-size="10" fill="#334155">igual</text>`,
+  plan: `<defs><pattern id="hh" width="6" height="6" patternTransform="rotate(45)" patternUnits="userSpaceOnUse"><path d="M0 0v6" stroke="#334155" stroke-width="1.2"/></pattern></defs><path d="M30 20h160v84H30zM38 28v68h144V28z" fill="url(#hh)" fill-rule="evenodd" stroke="#0f172a" stroke-width="2"/><rect x="86" y="18" width="40" height="12" fill="#fff"/><path d="M86 20h40M86 28h40M86 24h40" stroke="#0f172a" stroke-width="1"/><rect x="60" y="94" width="30" height="12" fill="#fff"/><path d="M60 96v-28" stroke="#0f172a" stroke-width="2"/><path d="M60 68a28 28 0 0 1 28 28" fill="none" stroke="#0f172a" stroke-width="1.2"/><path d="M30 12h160" stroke="#059669" stroke-width="1"/><text x="110" y="10" font-size="9" fill="#059669" text-anchor="middle">5,00</text><text x="130" y="66" font-size="11" font-weight="700" fill="#0f172a" text-anchor="middle">SALA</text>`,
+  pages: `${[0, 1, 2].map((k) => `<rect x="${24 + k * 62}" y="${24 + (k === 1 ? -6 : 0)}" width="50" height="70" rx="4" fill="${k === 1 ? "#e2e8f0" : "#fff"}" stroke="${k === 1 ? "#64748b" : "#cbd5e1"}" stroke-width="2"/><text x="${49 + k * 62}" y="${110}" font-size="12" fill="#64748b" text-anchor="middle">${k + 1}</text>`).join("")}<path d="M100 36a14 14 0 1 1 -2 18" fill="none" stroke="#64748b" stroke-width="2.5"/><path d="M95 50l3 6 6-3" fill="none" stroke="#64748b" stroke-width="2.5"/>`,
+  calc: `<rect x="70" y="10" width="80" height="104" rx="10" fill="#1e293b"/><rect x="78" y="18" width="64" height="22" rx="4" fill="#bbf7d0"/><text x="138" y="34" font-size="13" font-weight="700" fill="#14532d" text-anchor="end">1.250</text>${[0, 1, 2].map((r) => [0, 1, 2, 3].map((c) => `<rect x="${78 + c * 16}" y="${48 + r * 20}" width="13" height="15" rx="3" fill="${c === 3 ? "#ea580c" : "#475569"}"/>`).join("")).join("")}`,
+};
+
+const HELP_TOPICS = [
+  { id: "abrir", cat: "arq", ic: "open", pic: "open", title: "Abrir e salvar", sub: "Abrir PDFs em abas, salvar uma cópia ou por cima.",
+    steps: ["Clique em <b>Abrir</b> ou arraste o PDF para a janela. Cada arquivo abre na sua <b>aba</b>.", "Faça as alterações.", "Clique em <b>Salvar como…</b>: sai uma cópia com <b>_editado</b> no nome. Depois, <kbd>Ctrl</kbd>+<kbd>S</kbd> grava de novo nela."],
+    tip: "Os arquivos ficam neste computador. Nada é enviado para a internet.",
+    more: () => HELP_MORE.abrir },
+  { id: "copiar", cat: "txt", ic: "textsel", pic: "copy", title: "Copiar texto e tabelas", sub: "Levar texto ou uma tabela da planta para o Excel.",
+    steps: ["Com <b>Selecionar</b>, arraste sobre o texto.", "Aperte <kbd>Ctrl</kbd>+<kbd>C</kbd> (ou o botão Copiar que aparece).", "Para tabela, use <b>Copiar</b> (<kbd>X</kbd>) › <b>Retângulo</b>: as colunas saem separadas, prontas para o Excel."],
+    tip: "PDF escaneado (só imagem) não tem texto para copiar.", more: () => HELP_MORE.copiar },
+  { id: "apagar", cat: "txt", ic: "eraser", pic: "erase", title: "Apagar de verdade", sub: "Tirar nomes, valores ou áreas do arquivo.",
+    steps: ["Escolha <b>Apagar</b>.", "Clique nas palavras ou arraste uma área.", "Clique em <b>Apagar definitivamente</b>."],
+    tip: "O conteúdo sai do arquivo, não fica só coberto. Para apagar um nome em todas as folhas, use a <b>Busca</b> › Marcar tudo para apagar.", more: () => HELP_MORE.apagar },
+  { id: "trocar", cat: "txt", ic: "replace", pic: "replace", title: "Trocar um texto", sub: "Corrigir uma palavra ou um valor.",
+    steps: ["Escolha <b>Substituir</b>.", "Clique na palavra.", "Digite o texto novo. Letra, tamanho e cor são copiados."],
+    tip: "Para trocar em todas as folhas: <b>Busca</b> › <b>Substituir todos</b>.", more: () => HELP_MORE.trocar },
+  { id: "revisar", cat: "rev", ic: "cloud", pic: "review", title: "Revisar o desenho", sub: "Desenho à mão, nuvem, seta, retângulo, nota.",
+    steps: ["Escolha a ferramenta na barra da esquerda (Desenhar, Nuvem, Seta…).", "Arraste na folha. No <b>Desenhar</b>, escolha o pincel e a cor no painel.", "Para mover ou mudar a cor depois, use <b>Selecionar</b>."],
+    tip: "O pincel <b>Some sozinho</b> aponta algo na tela e desaparece — bom para reuniões.", more: () => HELP_MORE.revisar },
+  { id: "carimbos", cat: "rev", ic: "stamp", pic: "stamp", title: "Carimbos, marcas e assinaturas", sub: "✓ ✕ ★, APROVADO, assinatura, equipamentos em escala.",
+    steps: ["Abra <b>Carimbos</b>.", "Escolha uma marca, um carimbo ou a sua assinatura.", "Clique na folha quantas vezes quiser. <kbd>Esc</kbd> para."],
+    tip: "O número no canto de cada carimbo mostra quantos já estão no PDF.", more: () => HELP_MORE.carimbos },
+  { id: "medir", cat: "pla", ic: "area", pic: "measure", title: "Medir áreas e distâncias", sub: "Área, perímetro, régua e trajeto de tubos.",
+    steps: ["Escolha <b>Medir</b> (<kbd>M</kbd>) e confira a <b>escala</b> no painel.", "Escolha o modo: Ler áreas, Área, Distância ou Trajeto.", "Clique na planta. Termine com duplo clique, <kbd>Enter</kbd> ou botão direito."],
+    tip: "O resultado vai para o Excel pelo botão <b>Copiar</b> ou <b>Excel</b>.", more: () => HELP_MORE.medir },
+  { id: "contar", cat: "pla", ic: "target", pic: "count", title: "Contar pontos", sub: "Tomadas, ralos, pontos de água…",
+    steps: ["Em <b>Medir</b>, escolha <b>Contar</b> e o item.", "Clique em cada ponto da planta.", "Errou? <b>Botão direito</b> tira a marca."],
+    tip: "Shift + arrastar um retângulo tira várias marcas de uma vez.", more: () => HELP_MORE.contar },
+  { id: "iguais", cat: "pla", ic: "search", pic: "similar", title: "Achar símbolos iguais", sub: "O editor conta os desenhos iguais sozinho.",
+    steps: ["Em <b>Contar</b>, clique em <b>Achar iguais</b>.", "Arraste um retângulo em volta de um símbolo de exemplo.", "Confira (clique num quadro para tirar) e confirme."],
+    tip: "Escolha o exemplo na própria planta, não na legenda.", more: () => HELP_MORE.iguais },
+  { id: "croqui", cat: "pla", ic: "plan", pic: "plan", title: "Croqui de planta", sub: "Paredes, portas, janelas, cotas, móveis — em escala.",
+    steps: ["Escolha <b>Croqui</b> (<kbd>W</kbd>) e confira a escala.", "Em <b>Parede</b>, clique ponto a ponto. Para dar a medida, digite (ex.: 4,20) e <kbd>Enter</kbd>.", "Depois, <b>Porta</b> e <b>Janela</b>: passe sobre a parede e clique. Termine com <b>Cota</b>, <b>Ambiente</b> e <b>Móveis</b>."],
+    tip: "Em <b>Editar</b>, arraste uma parede e as vizinhas acompanham. O croqui sai em DXF para o AutoCAD.", more: () => HELP_MORE.croqui },
+  { id: "comparar", cat: "pla", ic: "compare", pic: "compare", title: "Comparar duas versões", sub: "Ver o que entrou e o que saiu na planta.",
+    steps: ["Abra as duas versões (cada uma numa aba).", "Escolha <b>Comparar</b>, a nova e a antiga.", "Clique em <b>Comparar</b>: verde entrou, vermelho saiu, cinza igual."],
+    tip: "Escalas diferentes (1:50 e 1:100)? Escolha a escala de cada uma no painel.", more: () => HELP_MORE.comparar },
+  { id: "folhas", cat: "fol", ic: "pages", pic: "pages", title: "Folhas e espaço", sub: "Girar, excluir, juntar, extrair, abrir espaço.",
+    steps: ["Escolha <b>Páginas</b>.", "Arraste as miniaturas para mudar a ordem; use os botões para girar, duplicar ou excluir.", "<b>Juntar PDF</b> traz outro arquivo; <b>Extrair</b> salva só algumas folhas."],
+    tip: "<b>Espaço</b> abre ou fecha um espaço numa folha e o que está embaixo acompanha.", more: () => HELP_MORE.folhas },
+  { id: "calc", cat: "fol", ic: "plus", pic: "calc", title: "Calculadora", sub: "A mesma do ERP, ao lado das Configurações.",
+    steps: ["Clique no botão da calculadora, no alto.", "Faça a conta pelo teclado ou pelos botões.", "<b>Inserir no campo</b> põe o resultado no último campo em que você clicou."],
+    tip: "No computador ela abre numa janela própria, que pode ir para outra tela.", more: () => HELP_MORE.calc },
+];
+
+/** O texto completo de antes, por assunto (em "Mais detalhes"). */
+const HELP_MORE = {};
+
+function helpTopics() {
+  const wrap = el("div", { class: "hp" });
+  const q = el("input", { class: "field hp-q", type: "search", placeholder: "Procurar na ajuda (ex.: escala, tomada, assinatura)", "aria-label": "Procurar na ajuda" });
+  const list = el("div", { class: "hp-list" });
+  const plain = (s) => String(s).replace(/<[^>]+>/g, " ").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+  const text = (t) => plain([t.title, t.sub, ...t.steps, t.tip, ...(t.more() || [])].join(" "));
+  const card = (t) => {
+    const c = HELP_CATS[t.cat];
+    return el("button", { class: "hp-card", style: `--c:${c.color}`, onclick: () => open(t) }, [
+      el("span", { class: "hp-ic", "data-ic": t.ic, "data-size": 22 }),
+      el("span", { class: "hp-txt" }, [el("b", { text: t.title }), el("small", { text: t.sub })]),
+      el("span", { class: "hp-tag", text: c.name }),
+    ]);
+  };
+  const renderList = () => {
+    const words = plain(q.value).split(/\s+/).filter(Boolean);
+    const hits = HELP_TOPICS.filter((t) => { const s = text(t); return words.every((w) => s.includes(w)); });
+    list.textContent = "";
+    if (!hits.length) { list.append(el("p", { class: "hp-none", text: "Nada encontrado. Tente outra palavra." })); return; }
+    for (const [k, c] of Object.entries(HELP_CATS)) {
+      const ts = hits.filter((t) => t.cat === k);
+      if (!ts.length) continue;
+      list.append(el("div", { class: "hp-group", style: `--c:${c.color}` }, [el("h3", { text: c.name }), el("div", { class: "hp-grid" }, ts.map(card))]));
+    }
+    hydrateIcons(list);
+  };
+  const open = (t) => {
+    const c = HELP_CATS[t.cat];
+    wrap.textContent = "";
+    const back = el("button", { class: "btn hp-back", text: "← Todos os assuntos", onclick: () => { wrap.textContent = ""; wrap.append(q, list); renderList(); } });
+    const more = t.more() || [];
+    wrap.append(
+      back,
+      el("div", { class: "hp-head", style: `--c:${c.color}` }, [el("span", { class: "hp-ic big", "data-ic": t.ic, "data-size": 28 }), el("div", null, [el("small", { text: c.name }), el("h3", { text: t.title })])]),
+      el("div", { class: "hp-body" }, [
+        el("ol", { class: "hp-steps", style: `--c:${c.color}` }, t.steps.map((s) => el("li", { html: s }))),
+        el("div", { class: "hp-pic", html: `<svg viewBox="0 0 220 120" role="img" aria-label="${t.title}">${HP[t.pic] || ""}</svg>` }),
+      ]),
+      t.tip ? el("div", { class: "hp-tip", html: "<b>Dica:</b> " + t.tip }) : null,
+      more.length ? el("details", { class: "hp-more" }, [el("summary", { text: "Mais detalhes" }), el("ul", null, more.map((h) => li(h)))]) : null,
+    );
+    hydrateIcons(wrap);
+    wrap.scrollIntoView({ block: "start" });
+  };
+  q.addEventListener("input", renderList);
+  wrap.append(q, list);
+  renderList();
+  setTimeout(() => q.focus(), 50);
+  return [wrap];
+}
+
+HELP_MORE.abrir = [
+  "Abra pelo botão <b>Abrir</b>, arrastando o PDF para a janela ou, com o programa instalado, por <b>Abrir com</b> no Windows. Dá para escolher vários de uma vez: cada PDF abre na sua <b>aba</b>, na barra de cima.",
+  "Selecionando vários PDFs no Windows e mandando abrir, cada um chega numa janela e elas se juntam sozinhas numa só, em abas (as outras se fecham em um instante). Um PDF aberto pelo Windows mais tarde também vira uma aba na janela já aberta, e fica como aba ativa. Se essa janela estiver atrás de outras (o navegador não deixa ela vir para a frente sozinha), o ícone do editor na barra de tarefas ganha um número e o título avisa “(1 novo)”: é só clicar nela.",
+  "<b>Separar uma aba numa janela:</b> arraste a aba para baixo, para fora da barra de abas, e solte (ou clique nela com o botão direito › <b>Abrir em outra janela</b>). O PDF vai com as alterações ainda não salvas; o histórico de desfazer fica para trás. Bom para pôr duas plantas lado a lado: arraste cada janela para um lado da tela (ou use <kbd>Win</kbd>+<kbd>←</kbd> e <kbd>Win</kbd>+<kbd>→</kbd>).",
+  "Em <b>Configurações</b> (engrenagem na barra de cima) dá para escolher se os PDFs abertos pelo Windows vão sempre para abas, só quando chegam juntos (e com quanto tempo de diferença) ou sempre para janela nova; o texto acrescentado ao nome ao salvar; o zoom ao abrir; o tema; e outros. Fica guardado neste computador.",
+  "Clique numa aba para trocar de arquivo; cada uma guarda o seu zoom, a página e o desfazer. O <b>×</b> (ou o botão do meio do mouse) fecha a aba; o botão direito dá a opção de fechar as outras.",
+  "<b>Salvar como…</b> cria uma cópia com <b>_editado</b> no nome. Depois disso, <kbd>Ctrl</kbd>+<kbd>S</kbd> grava de novo na mesma cópia.",
+  "Na seta ao lado de Salvar dá para <b>salvar por cima do original</b> e escolher se textos e marcações ficam editáveis.",
+  "<b>Arquivos .zip:</b> abrir pelo botão Abrir (ou arrastar para a janela) um .zip abre cada PDF de dentro numa aba. O editor não se cadastra no Windows para abrir .zip: o duplo clique num .zip continua com o Windows. Em <b>Salvar em .zip</b>, na seta ao lado de Salvar, o editor pergunta se vai só o arquivo da aba atual ou todas as abas; o PDF que foi alterado leva <b>_editado</b> no nome dentro do zip.",
+  "Os arquivos são abertos e alterados neste computador. Nada é enviado para a internet.",
+  "Com o editor instalado e definido como padrão para PDF, os arquivos podem aparecer com uma folha em branco no Windows. Para mostrar o ícone da Equiper, <a href=\"ferramentas/Icone_PDF_Equiper.bat\" download>baixe este ajuste</a> e abra-o com dois cliques. Não precisa de administrador. O ajuste fica ligado: quando o Edge ou o Chrome atualiza o programa e tira o ícone, ele volta sozinho em até 10 minutos (ou ao entrar no Windows). Para voltar na hora, ligue em <b>Configurações › Outros</b> a opção “Manter o ícone da Equiper nos PDFs ao atualizar”: o clique em Atualizar já chama o ajuste.",
+];
+HELP_MORE.copiar = [
+  "Com <b>Selecionar</b>, arraste sobre o texto da folha e aperte <kbd>Ctrl</kbd>+<kbd>C</kbd> (ou o botão <b>Copiar</b> que aparece). Duplo clique pega uma palavra.",
+  "A ferramenta <b>Copiar</b> (<kbd>X</kbd>) também tem o modo <b>Retângulo</b>: arraste uma caixa em volta de uma área da planta ou de uma tabela. Cada linha da folha vira uma linha e as colunas vão separadas, prontas para colar no Excel.",
+  "O botão direito na folha tem <b>Copiar todo o texto desta folha</b>. PDF escaneado (só imagem) não tem texto para copiar.",
+];
+HELP_MORE.apagar = [
+  "Em <b>Apagar</b>, clique nas palavras ou arraste uma área; depois, <b>Apagar definitivamente</b>. O conteúdo sai do arquivo: não dá para recuperar copiando ou tirando um retângulo de cima.",
+  "Na <b>Busca</b>, <b>Marcar tudo para apagar</b> pega todas as ocorrências de uma vez (um nome, um CPF, um valor).",
+];
+HELP_MORE.trocar = [
+  "Em <b>Substituir</b>, clique na palavra e digite. A letra, o tamanho e a cor do lugar são copiados.",
+  "Para a mesma troca em todas as folhas, use a <b>Busca</b> e <b>Substituir todos</b>.",
+];
+HELP_MORE.revisar = [
+  "<b>Texto</b> e <b>Nota</b>: clique e digite. <b>Desenhar</b>: segure e desenhe à mão livre (<kbd>Shift</kbd> faz linha reta). Pincéis: caneta, pincel (engrossa com a força da caneta ou a velocidade), marcador, esboço, tracejado, pontilhado, traço e ponto e <b>Some sozinho</b> (aponta e desaparece, não fica no PDF). Dá para pôr <b>ponta de seta</b> e <b>nome no traço</b> (ex.: — AF 25 mm —); 16 cores e outra à escolha. Botão direito em cima de um traço apaga. <b>Nuvem</b>, <b>Seta</b>, <b>Retângulo</b> e <b>Marca-texto</b>: arraste.",
+  "Com <b>Selecionar</b>, mova, mude o tamanho pelos quadradinhos, troque a cor ou exclua. Duplo clique edita um texto.",
+  "Ao salvar, o que foi inserido passa a fazer parte da folha.",
+  "Na <b>Nuvem</b>, marque “Numerar a nuvem” para pôr o triângulo com o número da revisão; depois, <b>Inserir tabela de revisões</b> monta a tabela com data e descrição.",
+  "<b>Camadas</b> (na barra de baixo): cada marcação fica numa camada (Geral, Hidráulica, Elétrica…). Esconda uma camada para ver só o que interessa. Ao salvar com camadas escondidas, o editor pergunta se elas ficam de fora, o que é bom para mandar ao cliente só uma parte. O botão direito numa marcação troca a camada.",
+];
+HELP_MORE.carimbos = [
+  "<b>Carimbos</b> guarda assinaturas (PNG ou JPG; o fundo branco pode sair sozinho) e carimbos de texto com nome e data.",
+  "Em <b>Carimbos</b>, o carimbo escolhido <b>continua escolhido</b>: clique na folha quantas vezes quiser, mesmo depois de desfazer (Ctrl+Z). Esc para parar; para mover um já colocado, use Selecionar. O número no canto de cada carimbo, marca ou equipamento mostra quantos já estão no PDF, e a lista <b>Já colocados neste PDF</b> mostra a contagem com as folhas (o botão Copiar contagem leva para o Excel).",
+  "Em <b>Carimbos</b>, no alto, ficam as <b>marcas</b> (certo, seta, errado, estrela, coração e dúvida): escolha uma e clique na folha quantas vezes quiser; ela continua escolhida. Cada uma vem na sua cor, ou todas na cor que você escolher. O <b>Tamanho</b> (− e +, em mm de altura na folha) vale para as próximas que você colocar; os carimbos de texto têm o seu próprio Tamanho. O que já está na folha muda pelos quadradinhos dos cantos. Os equipamentos têm um filtro por área (Elétrica, Hidráulica, Climatização, Gás, Piscina, Sauna).",
+  "Em <b>Carimbos</b>, os <b>equipamentos</b> (bomba, filtro, boiler, pressurizador, quadro…) entram no tamanho real, na escala da folha, com a identificação numerada sozinha (B-01, B-02…).",
+];
+HELP_MORE.medir = [
+  "<b>Medir</b> (tecla M) tem cinco modos. <b>Ler áreas</b>: clique em cada ambiente e o editor acha a área escrita (ex.: 40,57 m²), o nome e o pé-direito. <b>Área</b>: clique nos cantos; dá a área e o perímetro, e o <b>recorte</b> desconta pilar ou vazio. Com pé-direito, sai o volume. <b>Distância</b>: dois cliques, como uma régua. <b>Trajeto</b>: clique ao longo do tubo, eletroduto ou cabo; soma os trechos por sistema (água fria, quente, esgoto, pluvial, gás, elétrica, piscina), com acréscimo em %. Se quiser, a linha é desenhada na folha, na cor do sistema e com o comprimento escrito, e dá para inserir a legenda. <b>Contar</b>: clique em cada ponto de água, ralo ou tomada (dá para criar outros itens), ou conte quantas vezes um texto como “TUG” aparece nas folhas. <b>Tirar marcas</b>: botão direito em cima de uma marca tira essa; botão direito fora das marcas tira a última do item escolhido; Shift + arrastar um retângulo tira todas as marcas do item dentro dele (o aviso tem “Pôr de volta”). <b>Achar iguais</b>: arraste um retângulo em volta de um símbolo de exemplo e o editor acha os desenhos iguais na folha aberta, também em pé, de cabeça para baixo e espelhados. Em plantas com alas inclinadas, marque <b>Também desenhos girados em outro ângulo</b> e escreva o ângulo (ex.: 45); o editor já sugere o ângulo das paredes da folha. Um desenho encostado no outro (tomada dupla, uma sobre a outra) conta separado. A cor também conta: um símbolo vermelho não é achado numa grelha cinza. O editor diferencia tomada baixa, média e alta (vazia, meio cheia, cheia) e com ou sem círculo em volta. Símbolos de desenho igual que mudam só pelo texto ao lado (ex.: 20A) se separam em <b>Texto junto do símbolo</b>: “Só com” ou “Só sem” o texto. Confira (clique num quadro para tirar) e confirme. Funciona em plantas exportadas do CAD, não em plantas escaneadas. Enquanto procura, o botão <b>Interromper</b> (ou <kbd>Esc</kbd>) para a procura a qualquer momento. Se a procura passar de 1 minuto, ele pergunta se continua ou interrompe (dá para marcar “Não perguntar de novo nesta procura”). Interrompendo, você confere e conta os que já foram achados.",
+  "A escala é lida da folha (“ESC.: 1/50”), escolhida na lista ou calibrada clicando numa cota conhecida. <kbd>Shift</kbd> deixa o trecho reto. Na Área e no Trajeto, o <b>botão direito</b> do mouse termina o traço (o mesmo que duplo clique ou <kbd>Enter</kbd>). Ao calibrar ou trocar a escala, tudo é refeito: as medidas da lista, o comprimento escrito nos trajetos, a legenda, o quadro e os equipamentos colocados em escala (o que você editou ou redimensionou à mão fica como está). Calibrando numa folha que tem a escala escrita, as outras folhas recebem a mesma correção, proporcional à escala de cada uma.",
+  "O resultado sai em <b>Copiar</b> (cola no Excel), <b>Excel</b> (.xlsx), <b>Relatório PDF</b> no padrão Equiper, com as folhas marcadas (na janela de impressão, escolha “Salvar como PDF”), ou <b>Inserir na folha</b>.",
+  "<b>Lupa</b> (tecla <kbd>Z</kbd> ou o botão ao lado do zoom): mostra a folha 4× maior em volta do mouse, para conferir uma cota sem mudar o zoom.",
+];
+HELP_MORE.contar = [
+  "<b>Medir</b> (tecla M) tem cinco modos. <b>Ler áreas</b>: clique em cada ambiente e o editor acha a área escrita (ex.: 40,57 m²), o nome e o pé-direito. <b>Área</b>: clique nos cantos; dá a área e o perímetro, e o <b>recorte</b> desconta pilar ou vazio. Com pé-direito, sai o volume. <b>Distância</b>: dois cliques, como uma régua. <b>Trajeto</b>: clique ao longo do tubo, eletroduto ou cabo; soma os trechos por sistema (água fria, quente, esgoto, pluvial, gás, elétrica, piscina), com acréscimo em %. Se quiser, a linha é desenhada na folha, na cor do sistema e com o comprimento escrito, e dá para inserir a legenda. <b>Contar</b>: clique em cada ponto de água, ralo ou tomada (dá para criar outros itens), ou conte quantas vezes um texto como “TUG” aparece nas folhas. <b>Tirar marcas</b>: botão direito em cima de uma marca tira essa; botão direito fora das marcas tira a última do item escolhido; Shift + arrastar um retângulo tira todas as marcas do item dentro dele (o aviso tem “Pôr de volta”). <b>Achar iguais</b>: arraste um retângulo em volta de um símbolo de exemplo e o editor acha os desenhos iguais na folha aberta, também em pé, de cabeça para baixo e espelhados. Em plantas com alas inclinadas, marque <b>Também desenhos girados em outro ângulo</b> e escreva o ângulo (ex.: 45); o editor já sugere o ângulo das paredes da folha. Um desenho encostado no outro (tomada dupla, uma sobre a outra) conta separado. A cor também conta: um símbolo vermelho não é achado numa grelha cinza. O editor diferencia tomada baixa, média e alta (vazia, meio cheia, cheia) e com ou sem círculo em volta. Símbolos de desenho igual que mudam só pelo texto ao lado (ex.: 20A) se separam em <b>Texto junto do símbolo</b>: “Só com” ou “Só sem” o texto. Confira (clique num quadro para tirar) e confirme. Funciona em plantas exportadas do CAD, não em plantas escaneadas. Enquanto procura, o botão <b>Interromper</b> (ou <kbd>Esc</kbd>) para a procura a qualquer momento. Se a procura passar de 1 minuto, ele pergunta se continua ou interrompe (dá para marcar “Não perguntar de novo nesta procura”). Interrompendo, você confere e conta os que já foram achados.",
+];
+HELP_MORE.iguais = [
+  "<b>Medir</b> (tecla M) tem cinco modos. <b>Ler áreas</b>: clique em cada ambiente e o editor acha a área escrita (ex.: 40,57 m²), o nome e o pé-direito. <b>Área</b>: clique nos cantos; dá a área e o perímetro, e o <b>recorte</b> desconta pilar ou vazio. Com pé-direito, sai o volume. <b>Distância</b>: dois cliques, como uma régua. <b>Trajeto</b>: clique ao longo do tubo, eletroduto ou cabo; soma os trechos por sistema (água fria, quente, esgoto, pluvial, gás, elétrica, piscina), com acréscimo em %. Se quiser, a linha é desenhada na folha, na cor do sistema e com o comprimento escrito, e dá para inserir a legenda. <b>Contar</b>: clique em cada ponto de água, ralo ou tomada (dá para criar outros itens), ou conte quantas vezes um texto como “TUG” aparece nas folhas. <b>Tirar marcas</b>: botão direito em cima de uma marca tira essa; botão direito fora das marcas tira a última do item escolhido; Shift + arrastar um retângulo tira todas as marcas do item dentro dele (o aviso tem “Pôr de volta”). <b>Achar iguais</b>: arraste um retângulo em volta de um símbolo de exemplo e o editor acha os desenhos iguais na folha aberta, também em pé, de cabeça para baixo e espelhados. Em plantas com alas inclinadas, marque <b>Também desenhos girados em outro ângulo</b> e escreva o ângulo (ex.: 45); o editor já sugere o ângulo das paredes da folha. Um desenho encostado no outro (tomada dupla, uma sobre a outra) conta separado. A cor também conta: um símbolo vermelho não é achado numa grelha cinza. O editor diferencia tomada baixa, média e alta (vazia, meio cheia, cheia) e com ou sem círculo em volta. Símbolos de desenho igual que mudam só pelo texto ao lado (ex.: 20A) se separam em <b>Texto junto do símbolo</b>: “Só com” ou “Só sem” o texto. Confira (clique num quadro para tirar) e confirme. Funciona em plantas exportadas do CAD, não em plantas escaneadas. Enquanto procura, o botão <b>Interromper</b> (ou <kbd>Esc</kbd>) para a procura a qualquer momento. Se a procura passar de 1 minuto, ele pergunta se continua ou interrompe (dá para marcar “Não perguntar de novo nesta procura”). Interrompendo, você confere e conta os que já foram achados.",
+];
+HELP_MORE.calc = [
+  "A <b>calculadora</b> (botão ao lado das Configurações) é a mesma do ERP: básica ou científica, algébrica ou RPN (como a HP 12C), com memória e histórico. No computador ela abre numa janela própria, que pode ir para outra tela. Funciona pelo teclado. <b>Inserir no campo</b> põe o resultado no último campo do editor em que você clicou (ex.: Tamanho, pé-direito). Esc fecha.",
+];
+HELP_MORE.comparar = [
+  "<b>Comparar</b>: abra as duas versões da planta (em abas) e o editor gera um PDF novo, em vermelho o que saiu, em verde o que entrou e em cinza o que ficou igual. Se uma versão veio deslocada, ele alinha sozinho. Quando o automático não acerta (folha exportada em outra escala, carimbo diferente, desenho girado), use <b>Alinhar à mão e comparar</b>: a nova aparece em verde e a antiga em vermelho, uma sobre a outra; arraste a vermelha (ou use as setas, com <kbd>Shift</kbd> para passos maiores) até as linhas baterem e ficarem escuras. Com <b>Marcar pontos</b>, clique num canto na verde e no mesmo canto na vermelha, duas vezes, e o editor acerta posição, escala e giro sozinho. Roda do mouse dá zoom; botão do meio ou <kbd>Espaço</kbd> + arrastar anda pela folha.",
+  "No <b>Comparar</b>, cada versão tem o campo <b>Escala</b>: ele já vem com a escala escrita na folha (“ESC.: 1/50”), e dá para escolher outra. Com escalas diferentes (1:50 e 1:100), a antiga é aumentada ou diminuída para o tamanho da nova e encaixada sozinha. Em <b>Alinhar à mão</b>, além de arrastar, dá para mudar o <b>Tamanho</b> da antiga: botões − e +, teclas <kbd>+</kbd> e <kbd>−</kbd> (<kbd>Shift</kbd>: passo maior) ou <kbd>Alt</kbd>+roda do mouse, no ponto do mouse.",
+];
+HELP_MORE.folhas = [
+  "<b>Espaço</b> abre um espaço na altura clicada ou remove a faixa arrastada; o que está abaixo acompanha.",
+  "<b>Páginas</b> gira, exclui, duplica, muda a ordem (arraste as miniaturas), junta outro PDF e extrai folhas.",
+  "A0 e A1 abrem leves: só a parte visível é desenhada em detalhe. Aproxime com <kbd>Ctrl</kbd> + rodinha até 6400%.",
+];
+HELP_MORE.croqui = [
+  "<b>Parede:</b> clique ponto a ponto. Para dar a medida, digite o comprimento (ex.: 4,20) e <kbd>Enter</kbd>. <kbd>Shift</kbd> trava em 0°, 45° e 90°. Termine com <kbd>Enter</kbd>, duplo clique ou <kbd>Esc</kbd>; clicar no primeiro ponto fecha o contorno. <kbd>Backspace</kbd> ou botão direito volta um ponto. Espessuras prontas (0,10 a 0,25 m) ou qualquer outra; a parede pode ir pelo eixo ou por uma das faces. As paredes que se encontram se juntam sozinhas (L, T e cruz).",
+  "Os cliques puxam para as pontas e cantos do croqui e para as linhas do desenho do PDF (dá para desligar em “Encaixar nas linhas da planta”).",
+  "<b>Porta</b> (de abrir, dupla, de correr ou só o vão) e <b>Janela</b>: escolha a largura, passe sobre uma parede e clique. A porta abre para o lado do mouse; <kbd>F</kbd> troca a dobradiça.",
+  "<b>Cota</b> simples ou em cadeia: clique os pontos e leve o mouse para afastar. Quase reta vira horizontal ou vertical. <b>Nível</b>: escreva (+0,15) e clique. <b>Ambiente</b>: clique os cantos; o nome e a área em m² entram no meio.",
+  "<b>Móveis e louças</b> no tamanho real (vaso, pia, cama, sofá, mesa, carro…). <kbd>R</kbd> gira 90°.",
+  "<b>Editar:</b> clique num item para escolher. Arraste a parede para o lado e as vizinhas acompanham; arraste a ponta para esticar. No painel, mude espessura, comprimento, largura de porta, nome do ambiente, medidas do móvel. <kbd>Delete</kbd> exclui. Tudo volta com <kbd>Ctrl</kbd>+<kbd>Z</kbd>.",
+  "<b>Aparência:</b> paredes com hachura, cheias ou vazias, na cor escolhida; “Cobrir o que está embaixo” põe fundo branco nas paredes, por cima da planta.",
+  "<b>Exportar o croqui em DXF</b> abre no AutoCAD, em metros, com camadas (paredes, hachura, esquadrias, cotas, níveis, ambientes, mobiliário). Cada folha tem o seu croqui, na camada Croqui.",
+];
+
+
 // ===== 90_main.js =====
 /*
  * Início: tela inicial, tema, ajuda, atalhos de teclado e a carga do programa.
@@ -11324,66 +13554,7 @@ function helpDialog(tab) {
 
 const li = (html) => el("li", { html });
 const HELP = {
-  uso: () => [
-    el("h3", { text: "Abrir e salvar" }),
-    el("ul", null, [
-      li("Abra pelo botão <b>Abrir</b>, arrastando o PDF para a janela ou, com o programa instalado, por <b>Abrir com</b> no Windows. Dá para escolher vários de uma vez: cada PDF abre na sua <b>aba</b>, na barra de cima."),
-      li("Selecionando vários PDFs no Windows e mandando abrir, cada um chega numa janela e elas se juntam sozinhas numa só, em abas (as outras se fecham em um instante). Um PDF aberto pelo Windows mais tarde também vira uma aba na janela já aberta, e fica como aba ativa. Se essa janela estiver atrás de outras (o navegador não deixa ela vir para a frente sozinha), o ícone do editor na barra de tarefas ganha um número e o título avisa “(1 novo)”: é só clicar nela."),
-      li("<b>Separar uma aba numa janela:</b> arraste a aba para baixo, para fora da barra de abas, e solte (ou clique nela com o botão direito › <b>Abrir em outra janela</b>). O PDF vai com as alterações ainda não salvas; o histórico de desfazer fica para trás. Bom para pôr duas plantas lado a lado: arraste cada janela para um lado da tela (ou use <kbd>Win</kbd>+<kbd>←</kbd> e <kbd>Win</kbd>+<kbd>→</kbd>)."),
-      li("Em <b>Configurações</b> (engrenagem na barra de cima) dá para escolher se os PDFs abertos pelo Windows vão sempre para abas, só quando chegam juntos (e com quanto tempo de diferença) ou sempre para janela nova; o texto acrescentado ao nome ao salvar; o zoom ao abrir; o tema; e outros. Fica guardado neste computador."),
-      li("Clique numa aba para trocar de arquivo; cada uma guarda o seu zoom, a página e o desfazer. O <b>×</b> (ou o botão do meio do mouse) fecha a aba; o botão direito dá a opção de fechar as outras."),
-      li("<b>Salvar como…</b> cria uma cópia com <b>_editado</b> no nome. Depois disso, <kbd>Ctrl</kbd>+<kbd>S</kbd> grava de novo na mesma cópia."),
-      li("Na seta ao lado de Salvar dá para <b>salvar por cima do original</b> e escolher se textos e marcações ficam editáveis."),
-      li("<b>Arquivos .zip:</b> abrir pelo botão Abrir (ou arrastar para a janela) um .zip abre cada PDF de dentro numa aba. O editor não se cadastra no Windows para abrir .zip: o duplo clique num .zip continua com o Windows. Em <b>Salvar em .zip</b>, na seta ao lado de Salvar, o editor pergunta se vai só o arquivo da aba atual ou todas as abas; o PDF que foi alterado leva <b>_editado</b> no nome dentro do zip."),
-      li("Os arquivos são abertos e alterados neste computador. Nada é enviado para a internet."),
-      li("Com o editor instalado e definido como padrão para PDF, os arquivos podem aparecer com uma folha em branco no Windows. Para mostrar o ícone da Equiper, <a href=\"ferramentas/Icone_PDF_Equiper.bat\" download>baixe este ajuste</a> e abra-o com dois cliques. Não precisa de administrador. O ajuste fica ligado: quando o Edge ou o Chrome atualiza o programa e tira o ícone, ele volta sozinho em até 10 minutos (ou ao entrar no Windows). Para voltar na hora, ligue em <b>Configurações › Outros</b> a opção “Manter o ícone da Equiper nos PDFs ao atualizar”: o clique em Atualizar já chama o ajuste."),
-    ]),
-    el("h3", { text: "Copiar texto do PDF" }),
-    el("ul", null, [
-      li("Com <b>Selecionar</b>, arraste sobre o texto da folha e aperte <kbd>Ctrl</kbd>+<kbd>C</kbd> (ou o botão <b>Copiar</b> que aparece). Duplo clique pega uma palavra."),
-      li("A ferramenta <b>Copiar</b> (<kbd>X</kbd>) também tem o modo <b>Retângulo</b>: arraste uma caixa em volta de uma área da planta ou de uma tabela. Cada linha da folha vira uma linha e as colunas vão separadas, prontas para colar no Excel."),
-      li("O botão direito na folha tem <b>Copiar todo o texto desta folha</b>. PDF escaneado (só imagem) não tem texto para copiar."),
-    ]),
-    el("h3", { text: "Apagar" }),
-    el("ul", null, [
-      li("Em <b>Apagar</b>, clique nas palavras ou arraste uma área; depois, <b>Apagar definitivamente</b>. O conteúdo sai do arquivo: não dá para recuperar copiando ou tirando um retângulo de cima."),
-      li("Na <b>Busca</b>, <b>Marcar tudo para apagar</b> pega todas as ocorrências de uma vez (um nome, um CPF, um valor)."),
-    ]),
-    el("h3", { text: "Trocar texto" }),
-    el("ul", null, [
-      li("Em <b>Substituir</b>, clique na palavra e digite. A letra, o tamanho e a cor do lugar são copiados."),
-      li("Para a mesma troca em todas as folhas, use a <b>Busca</b> e <b>Substituir todos</b>."),
-    ]),
-    el("h3", { text: "Inserir e revisar" }),
-    el("ul", null, [
-      li("<b>Texto</b> e <b>Nota</b>: clique e digite. <b>Desenhar</b>: segure e desenhe à mão livre (<kbd>Shift</kbd> faz linha reta). Pincéis: caneta, pincel (engrossa com a força da caneta ou a velocidade), marcador, esboço, tracejado, pontilhado, traço e ponto e <b>Some sozinho</b> (aponta e desaparece, não fica no PDF). Dá para pôr <b>ponta de seta</b> e <b>nome no traço</b> (ex.: — AF 25 mm —); 16 cores e outra à escolha. Botão direito em cima de um traço apaga. <b>Nuvem</b>, <b>Seta</b>, <b>Retângulo</b> e <b>Marca-texto</b>: arraste."),
-      li("<b>Carimbos</b> guarda assinaturas (PNG ou JPG; o fundo branco pode sair sozinho) e carimbos de texto com nome e data."),
-      li("Com <b>Selecionar</b>, mova, mude o tamanho pelos quadradinhos, troque a cor ou exclua. Duplo clique edita um texto."),
-      li("Ao salvar, o que foi inserido passa a fazer parte da folha."),
-    ]),
-    el("h3", { text: "Trabalhar sobre a planta" }),
-    el("ul", null, [
-      li("<b>Medir</b> (tecla M) tem cinco modos. <b>Ler áreas</b>: clique em cada ambiente e o editor acha a área escrita (ex.: 40,57 m²), o nome e o pé-direito. <b>Área</b>: clique nos cantos; dá a área e o perímetro, e o <b>recorte</b> desconta pilar ou vazio. Com pé-direito, sai o volume. <b>Distância</b>: dois cliques, como uma régua. <b>Trajeto</b>: clique ao longo do tubo, eletroduto ou cabo; soma os trechos por sistema (água fria, quente, esgoto, pluvial, gás, elétrica, piscina), com acréscimo em %. Se quiser, a linha é desenhada na folha, na cor do sistema e com o comprimento escrito, e dá para inserir a legenda. <b>Contar</b>: clique em cada ponto de água, ralo ou tomada (dá para criar outros itens), ou conte quantas vezes um texto como “TUG” aparece nas folhas. <b>Tirar marcas</b>: botão direito em cima de uma marca tira essa; botão direito fora das marcas tira a última do item escolhido; Shift + arrastar um retângulo tira todas as marcas do item dentro dele (o aviso tem “Pôr de volta”). <b>Achar iguais</b>: arraste um retângulo em volta de um símbolo de exemplo e o editor acha os desenhos iguais na folha aberta, também em pé, de cabeça para baixo e espelhados. Em plantas com alas inclinadas, marque <b>Também desenhos girados em outro ângulo</b> e escreva o ângulo (ex.: 45); o editor já sugere o ângulo das paredes da folha. Um desenho encostado no outro (tomada dupla, uma sobre a outra) conta separado. A cor também conta: um símbolo vermelho não é achado numa grelha cinza. O editor diferencia tomada baixa, média e alta (vazia, meio cheia, cheia) e com ou sem círculo em volta. Símbolos de desenho igual que mudam só pelo texto ao lado (ex.: 20A) se separam em <b>Texto junto do símbolo</b>: “Só com” ou “Só sem” o texto. Confira (clique num quadro para tirar) e confirme. Funciona em plantas exportadas do CAD, não em plantas escaneadas. Enquanto procura, o botão <b>Interromper</b> (ou <kbd>Esc</kbd>) para a procura a qualquer momento. Se a procura passar de 1 minuto, ele pergunta se continua ou interrompe (dá para marcar “Não perguntar de novo nesta procura”). Interrompendo, você confere e conta os que já foram achados."),
-      li("A escala é lida da folha (“ESC.: 1/50”), escolhida na lista ou calibrada clicando numa cota conhecida. <kbd>Shift</kbd> deixa o trecho reto. Na Área e no Trajeto, o <b>botão direito</b> do mouse termina o traço (o mesmo que duplo clique ou <kbd>Enter</kbd>). Ao calibrar ou trocar a escala, tudo é refeito: as medidas da lista, o comprimento escrito nos trajetos, a legenda, o quadro e os equipamentos colocados em escala (o que você editou ou redimensionou à mão fica como está). Calibrando numa folha que tem a escala escrita, as outras folhas recebem a mesma correção, proporcional à escala de cada uma."),
-      li("O resultado sai em <b>Copiar</b> (cola no Excel), <b>Excel</b> (.xlsx), <b>Relatório PDF</b> no padrão Equiper, com as folhas marcadas (na janela de impressão, escolha “Salvar como PDF”), ou <b>Inserir na folha</b>."),
-      li("A <b>calculadora</b> (botão ao lado das Configurações) é a mesma do ERP: básica ou científica, algébrica ou RPN (como a HP 12C), com memória e histórico. No computador ela abre numa janela própria, que pode ir para outra tela. Funciona pelo teclado. <b>Inserir no campo</b> põe o resultado no último campo do editor em que você clicou (ex.: Tamanho, pé-direito). Esc fecha."),
-      li("Em <b>Carimbos</b>, o carimbo escolhido <b>continua escolhido</b>: clique na folha quantas vezes quiser, mesmo depois de desfazer (Ctrl+Z). Esc para parar; para mover um já colocado, use Selecionar. O número no canto de cada carimbo, marca ou equipamento mostra quantos já estão no PDF, e a lista <b>Já colocados neste PDF</b> mostra a contagem com as folhas (o botão Copiar contagem leva para o Excel)."),
-      li("Em <b>Carimbos</b>, no alto, ficam as <b>marcas</b> (certo, seta, errado, estrela, coração e dúvida): escolha uma e clique na folha quantas vezes quiser; ela continua escolhida. Cada uma vem na sua cor, ou todas na cor que você escolher. O <b>Tamanho</b> (− e +, em mm de altura na folha) vale para as próximas que você colocar; os carimbos de texto têm o seu próprio Tamanho. O que já está na folha muda pelos quadradinhos dos cantos. Os equipamentos têm um filtro por área (Elétrica, Hidráulica, Climatização, Gás, Piscina, Sauna)."),
-      li("Em <b>Carimbos</b>, os <b>equipamentos</b> (bomba, filtro, boiler, pressurizador, quadro…) entram no tamanho real, na escala da folha, com a identificação numerada sozinha (B-01, B-02…)."),
-      li("Na <b>Nuvem</b>, marque “Numerar a nuvem” para pôr o triângulo com o número da revisão; depois, <b>Inserir tabela de revisões</b> monta a tabela com data e descrição."),
-      li("<b>Camadas</b> (na barra de baixo): cada marcação fica numa camada (Geral, Hidráulica, Elétrica…). Esconda uma camada para ver só o que interessa. Ao salvar com camadas escondidas, o editor pergunta se elas ficam de fora, o que é bom para mandar ao cliente só uma parte. O botão direito numa marcação troca a camada."),
-      li("<b>Comparar</b>: abra as duas versões da planta (em abas) e o editor gera um PDF novo, em vermelho o que saiu, em verde o que entrou e em cinza o que ficou igual. Se uma versão veio deslocada, ele alinha sozinho. Quando o automático não acerta (folha exportada em outra escala, carimbo diferente, desenho girado), use <b>Alinhar à mão e comparar</b>: a nova aparece em verde e a antiga em vermelho, uma sobre a outra; arraste a vermelha (ou use as setas, com <kbd>Shift</kbd> para passos maiores) até as linhas baterem e ficarem escuras. Com <b>Marcar pontos</b>, clique num canto na verde e no mesmo canto na vermelha, duas vezes, e o editor acerta posição, escala e giro sozinho. Roda do mouse dá zoom; botão do meio ou <kbd>Espaço</kbd> + arrastar anda pela folha."),
-      li("No <b>Comparar</b>, cada versão tem o campo <b>Escala</b>: ele já vem com a escala escrita na folha (“ESC.: 1/50”), e dá para escolher outra. Com escalas diferentes (1:50 e 1:100), a antiga é aumentada ou diminuída para o tamanho da nova e encaixada sozinha. Em <b>Alinhar à mão</b>, além de arrastar, dá para mudar o <b>Tamanho</b> da antiga: botões − e +, teclas <kbd>+</kbd> e <kbd>−</kbd> (<kbd>Shift</kbd>: passo maior) ou <kbd>Alt</kbd>+roda do mouse, no ponto do mouse."),
-      li("<b>Lupa</b> (tecla <kbd>Z</kbd> ou o botão ao lado do zoom): mostra a folha 4× maior em volta do mouse, para conferir uma cota sem mudar o zoom."),
-    ]),
-    el("h3", { text: "Linhas em branco e folhas" }),
-    el("ul", null, [
-      li("<b>Espaço</b> abre um espaço na altura clicada ou remove a faixa arrastada; o que está abaixo acompanha."),
-      li("<b>Páginas</b> gira, exclui, duplica, muda a ordem (arraste as miniaturas), junta outro PDF e extrai folhas."),
-    ]),
-    el("h3", { text: "Pranchas grandes" }),
-    el("ul", null, [li("A0 e A1 abrem leves: só a parte visível é desenhada em detalhe. Aproxime com <kbd>Ctrl</kbd> + rodinha até 6400%.")]),
-  ],
+  uso: () => helpTopics(),
   atalhos: () => {
     const rows = [
       ["Abrir · Salvar · Salvar como", "<kbd>Ctrl</kbd>+<kbd>O</kbd> · <kbd>Ctrl</kbd>+<kbd>S</kbd> · <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd>"],

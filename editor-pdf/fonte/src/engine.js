@@ -649,6 +649,56 @@ function createEngine(mupdf, options) {
     return { list, w, h };
   }
 
+  // ---- croqui de planta (kind "plan"): a geometria vem de plan.js (a mesma da tela e do DXF)
+
+  const PL = typeof PLAN !== "undefined" ? PLAN : (typeof require === "function" ? require("./plan.js") : null);
+
+  function buildPlan(model) {
+    const g = PL.geom(model);
+    if (!g.rect) fail("O croqui está vazio.");
+    const r = g.rect, color = (model.st && model.st.color) || [0, 0, 0];
+    const T = [1, 0, 0, 1, -r[0], -r[1]];
+    const list = new mupdf.DisplayList([0, 0, r[2] - r[0], r[3] - r[1]]);
+    const dev = new mupdf.DisplayListDevice(list);
+    const polyPath = (polys, close) => {
+      const path = new mupdf.Path();
+      for (const pl of polys) { if (pl.length < 2) continue; path.moveTo(pl[0][0], pl[0][1]); for (let k = 1; k < pl.length; k++) path.lineTo(pl[k][0], pl[k][1]); if (close) path.closePath(); }
+      return path;
+    };
+    try {
+      if (g.white.length) { const path = polyPath(g.white, true); dev.fillPath(path, false, T, RGB, [1, 1, 1], 1); path.destroy(); }
+      if (g.solid.length) { const path = polyPath(g.solid.map((x) => x.pts), true); dev.fillPath(path, false, T, RGB, color, 1); path.destroy(); }
+      const byW = new Map(), put = (w, pl, closed) => { if (!byW.has(w)) byW.set(w, []); byW.get(w).push(closed ? pl.concat([pl[0]]) : pl); };
+      for (const l of g.lines) put(l.w, [l.a, l.b], false);
+      for (const pl of g.polys) put(pl.w, pl.pts, pl.closed);
+      for (const a of g.arcs) put(a.w, PL.arcPts(a), false);
+      for (const [w, pls] of byW) {
+        const path = polyPath(pls, false), st = new mupdf.StrokeState({ lineCap: "Round", lineJoin: "Round", lineWidth: w, miterLimit: 10 });
+        dev.strokePath(path, st, T, RGB, color, 1);
+        st.destroy(); path.destroy();
+      }
+      for (const t of g.texts) {
+        const rec = fontFor("sans", !!t.bold, false), tw = measure(rec, t.s, t.size, 1);
+        const ox = t.align === "l" ? t.p[0] : t.p[0] - t.r[0] * tw / 2, oy = t.align === "l" ? t.p[1] : t.p[1] - t.r[1] * tw / 2;
+        showLine(dev, [t.r[0], t.r[1], -t.r[1], t.r[0], ox - r[0], oy - r[1]], rec, t.s, t.size, 1, 0, 0, color);
+      }
+      dev.close();
+    } finally { dev.destroy(); }
+    return { list, rect: r };
+  }
+  function placePlan(pg, an, props) {
+    const b = buildPlan(props.m);
+    setCustom(pg, an, b.rect, b.list);
+    writeMark(an, props);
+    applyCustom(pg, an, b.list);
+  }
+  function cleanPlanProps(s) {
+    const p = { k: "plan", m: PL.norm(s.m || s.model) };
+    if (!(p.m.mpp > 0)) fail("O croqui precisa de uma escala.");
+    p.layer = s.layer || "Croqui";
+    return p;
+  }
+
   // ---- traço à mão livre com aparência própria (kind "pen"): pincéis, tracejados, seta e nome no traço
 
   const PEN_BRUSHES = { pen: 1, marker: 1, brush: 1, sketch: 1, dash: 1, dot: 1, axis: 1 };
@@ -1036,7 +1086,7 @@ function createEngine(mupdf, options) {
 
   function addObject(i, s) {
     need();
-    const names = { pen: "Desenho", ink: "Desenho", rect: "Retângulo", cloud: "Nuvem de revisão", arrow: "Seta", highlight: "Marca-texto", text: "Texto", note: "Nota", image: "Imagem", stamp: "Carimbo" };
+    const names = { plan: "Croqui", pen: "Desenho", ink: "Desenho", rect: "Retângulo", cloud: "Nuvem de revisão", arrow: "Seta", highlight: "Marca-texto", text: "Texto", note: "Nota", image: "Imagem", stamp: "Carimbo" };
     return op("Inserir " + (names[s.kind] || "objeto").toLowerCase(), [i], () => {
       const pg = P(i);
       let an;
@@ -1065,6 +1115,9 @@ function createEngine(mupdf, options) {
       } else if (s.kind === "pen") {
         an = pg.createAnnotation("Stamp");
         placePen(pg, an, cleanPenProps(s));
+      } else if (s.kind === "plan") {
+        an = pg.createAnnotation("Stamp");
+        placePlan(pg, an, cleanPlanProps(s));
       } else {
         an = createShape(pg, s);
       }
@@ -1131,6 +1184,14 @@ function createEngine(mupdf, options) {
         } else {
           putRectDirect(pg, an, r);
         }
+      } else if (k === "plan") {
+        let model = patch.m ? PL.norm(patch.m) : PL.norm(data.m);
+        if (mv) model = PL.moveAll(model, mv[0], mv[1]);
+        if (patch.rect) { const o = an.getRect(), r = normRect(patch.rect); model = PL.moveAll(model, r[0] - o[0], r[1] - o[1]); }
+        if (patch.color) model.st = Object.assign({}, model.st, { color: patch.color });
+        const hasAny = model.walls.length + model.dims.length + model.lvls.length + model.rooms.length + model.furn.length;
+        if (!hasAny) { pg.deleteAnnotation(an); return { id, deleted: true }; }
+        placePlan(pg, an, Object.assign({}, data, { m: model }));
       } else if (k === "pen") {
         const props = Object.assign({}, data);
         for (const key of ["brush", "width", "color", "opacity", "smooth", "arrow", "label", "lsize", "lrep"]) if (patch[key] !== undefined) props[key] = patch[key];
@@ -1228,6 +1289,9 @@ function createEngine(mupdf, options) {
       if (data.k === "text" || data.k === "note") {
         an = pg.createAnnotation("FreeText");
         placeText(pg, an, Object.assign({}, data, { px: data.px + dx, py: data.py + dy }));
+      } else if (data.k === "plan") {
+        an = pg.createAnnotation("Stamp");
+        placePlan(pg, an, Object.assign({}, data, { m: PL.moveAll(data.m, dx, dy) }));
       } else if (data.k === "pen") {
         an = pg.createAnnotation("Stamp");
         placePen(pg, an, cleanPenProps(Object.assign({}, data, { pts: (data.pts || []).map((q) => [q[0] + dx, q[1] + dy]) })));
@@ -1888,6 +1952,20 @@ function createEngine(mupdf, options) {
   ];
 
   /** Ângulos (entre 0 e 90, sem contar 0) em que estão as linhas longas da folha, ex.: [45] numa ala girada. */
+  /** Segmentos do desenho da folha dentro de um retângulo (para o croqui encaixar nas linhas da planta). */
+  function segsNear(i, rect, max) {
+    need();
+    const g = pageGeom(i), S = g.segs, n = S.length / 4, out = [], lim = max || 3000;
+    const [x0, y0, x1, y1] = rect;
+    for (let k = 0; k < n && out.length < lim; k++) {
+      const a = S[4 * k], b = S[4 * k + 1], c = S[4 * k + 2], d = S[4 * k + 3];
+      if (Math.max(a, c) < x0 || Math.min(a, c) > x1 || Math.max(b, d) < y0 || Math.min(b, d) > y1) continue;
+      if (Math.hypot(c - a, d - b) < 0.8) continue;
+      out.push([a, b, c, d]);
+    }
+    return { segs: out, full: out.length >= lim };
+  }
+
   function pageAngles(i) {
     need();
     const g = pageGeom(i), segs = g.segs, n = segs.length / 4, hist = new Float64Array(90);
@@ -2500,7 +2578,7 @@ function createEngine(mupdf, options) {
     version: ENGINE_VERSION,
     open, unlock, close, info, undo, redo, journal: journalState,
     renderRegion, renderObject,
-    words, lines, searchPages, textInAreas, findSimilar, similarBegin, similarStep, similarEnd, pageAngles,
+    words, lines, searchPages, textInAreas, findSimilar, segsNear, similarBegin, similarStep, similarEnd, pageAngles,
     objects, addObject, updateObject, deleteObjects, duplicateObject, countOurs, countPlaced,
     erase, replaceText, replaceAll, shiftContent,
     pageOp, merge, extract, exportDoc,

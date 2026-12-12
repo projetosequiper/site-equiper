@@ -270,7 +270,7 @@ const CALC_BASE = [['mc','MC','m','Zera a memória'],['mr','MR','m','Traz o valo
   ['7','7'],['8','8'],['9','9'],['*','×','o'],['4','4'],['5','5'],['6','6'],['-','−','o'],['1','1'],['2','2'],['3','3'],['+','+','o'],
   ['±','±','f','Troca o sinal'],['0','0'],[',',','],['=','=','ig']];
 const CALC_RPN = [['mc','MC','m','Zera a memória'],['mr','MR','m','Traz o valor da memória para X'],['m+','M+','m','Soma X na memória'],['m-','M−','m','Tira X da memória'],
-  ['pct','%','f','Y × X ÷ 100 (o Y continua na pilha)'],['dpct','Δ%','f','Diferença em % de Y para X'],['tpct','%T','f','Quanto X é de Y, em %'],['⌫','⌫','f','Apaga o último número (CLx)'],
+  ['pct','%','f','Y × X ÷ 100 (o Y continua na pilha)'],['sqrt','√x','f','Raiz quadrada de X'],['inv','1/x','f','1 dividido por X'],['⌫','⌫','f','Apaga o último número (CLx)'],
   ['C','C','f','Limpa a pilha toda'],['swap','x↔y','f','Troca X e Y'],['rdown','R↓','f','Gira a pilha para baixo'],['/','÷','o'],
   ['7','7'],['8','8'],['9','9'],['*','×','o'],['4','4'],['5','5'],['6','6'],['-','−','o'],['1','1'],['2','2'],['3','3'],['+','+','o'],
   ['0','0'],[',',','],['±','CHS','f','Troca o sinal de X'],['enter','ENTER','ig','Põe X na pilha']];
@@ -278,7 +278,9 @@ const calcCient = () => [['ang', CALC.ang === 'deg' ? 'DEG' : 'RAD', 'a', 'Ângu
   CALC.rpn ? ['rup','R↑','','Gira a pilha para cima'] : ['(','('], CALC.rpn ? ['lastx','LSTx','','Traz o X de antes da última conta'] : [')',')'], ['fat','n!'], ['abs','|x|'],
   ['sin','sin'],['cos','cos'],['tan','tan'],['pi','π'],['e','e'],
   ['asin','sin⁻¹'],['acos','cos⁻¹'],['atan','tan⁻¹'],['ln','ln'],['log','log'],
-  ['x2','x²'],['^','xʸ','',CALC.rpn ? 'Y elevado a X' : 'Elevado a'],['sqrt','√x'],['yroot','ʸ√x','',CALC.rpn ? 'Raiz X de Y' : 'Raiz: 27 ʸ√x 3 = 3'],['inv','1/x'],
+  // (11/12, Marcelo) em RPN, √x e 1/x ficam na básica, ao lado do %; aqui entram no lugar deles o Δ% e o %T (que saíram da básica)
+  ['x2','x²'],['^','xʸ','',CALC.rpn ? 'Y elevado a X' : 'Elevado a'], CALC.rpn ? ['dpct','Δ%','','Diferença em % de Y para X'] : ['sqrt','√x'],
+  ['yroot','ʸ√x','',CALC.rpn ? 'Raiz X de Y' : 'Raiz: 27 ʸ√x 3 = 3'], CALC.rpn ? ['tpct','%T','','Quanto X é de Y, em %'] : ['inv','1/x'],
   ['ex','eˣ'],['10x','10ˣ'],['exp','EXP','',CALC.rpn ? 'Y × 10^X' : '× 10 elevado a'],['x3','x³'],['cbrt','∛x']];
 const calcTecla = ([k, r, c = '', t = '']) => `<button class="calc-k ${c}" data-k="${esc(k)}"${t ? ` title="${esc(t)}"` : ''}>${esc(r)}</button>`;
 
@@ -298,6 +300,23 @@ const CALC_CSS_FORA = `html,body{margin:0;background:#121214;min-height:100%}
 #calc.fora .calc-cient{grid-template-rows:repeat(5,1fr)}#calc.fora .calc-cient .calc-k{min-height:0;font-size:14px}#calc.fora .calc-k{min-height:46px}
 #calc.fora .calc-base .calc-k.m{min-height:30px}#calc.fora .calc-visor{min-height:104px}
 .calc-msg{margin:6px 0 0;padding:6px 10px;border-radius:10px;background:#1f3d27;color:#c9f2d3;font-size:12px;text-align:center}`;
+// (10/12, Marcelo: "quando arrasto para a outra tela aparece essas barras laterais, parece que ela ficou maior do que a janela")
+// Na janela própria do ERP a calculadora ocupa a janela e as teclas acompanham o tamanho dela. Antes as teclas tinham tamanho fixo:
+// noutra tela (outra escala do Windows, ou o Chrome limitando a janela por cima) a janela ficava menor que a calculadora e surgiam barras de rolagem.
+const CALC_CSS_ENCHE = `html,body{height:100%;overflow:hidden}
+#calc.fora.enche{height:100vh;display:flex;flex-direction:column;overflow:hidden!important}
+#calc.fora.enche .calc-corpo{flex:1 1 auto;min-height:0}
+#calc.fora.enche .calc-base{flex:1 1 0;width:auto;min-width:0;grid-template-rows:auto;grid-auto-rows:minmax(0,1fr)}
+#calc.fora.enche.cient .calc-cient{flex:1 1 0;min-width:0;grid-template-rows:repeat(5,minmax(0,1fr))}
+#calc.fora.enche.cient .calc-base{flex:1.25 1 0}
+#calc.fora.enche .calc-k,#calc.fora.enche .calc-cient .calc-k,#calc.fora.enche.cient .calc-base .calc-k:not(.m){min-height:0}
+#calc.fora.enche .calc-base .calc-k.m{min-height:24px}
+#calc.fora.enche .calc-visor{flex:none;min-height:min(104px,18vh)}
+#calc.fora.enche .calc-hist{flex:none;max-height:min(170px,24vh)}
+#calc.fora.enche .calc-cab{min-width:0;gap:min(6px,1.8vw)}
+#calc.fora.enche .calc-seg button,#calc.fora.enche .calc-rpn{padding-left:min(10px,2.2vw);padding-right:min(10px,2.2vw);font-size:min(12px,4.2vw)}
+#calc.fora.enche .calc-bt{width:min(30px,9vw);min-width:0}
+#calc.fora.enche .calc-acoes button{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;font-size:min(12px,4vw)}`;
 function montaCalc(){
   calcCarrega();
   const b = $('#btnCalc'); if(!b) return;
@@ -334,9 +353,9 @@ async function calcSolta(){
   if(!CALC.aberta){ try{ win.close(); }catch(e){} return false; }   // fechou enquanto a janela abria
   const d = win.document; d.title = 'Calculadora · Equiper';
   document.querySelectorAll('#calcCss').forEach(s => d.head.appendChild(s.cloneNode(true)));
-  const st = d.createElement('style'); st.textContent = CALC_CSS_FORA; d.head.appendChild(st);
+  const st = d.createElement('style'); st.textContent = CALC_CSS_FORA + '\n' + CALC_CSS_ENCHE; d.head.appendChild(st);
   CALC.casa = el.parentNode; CALC.win = win;
-  el.classList.add('fora'); el.style.left = el.style.top = el.style.right = '';
+  el.classList.add('fora', 'enche'); el.style.left = el.style.top = el.style.right = '';
   d.body.appendChild(el);
   win.addEventListener('pagehide', () => calcVolta());
   try{ el.focus({ preventScroll: true }); }catch(e){}
@@ -345,14 +364,15 @@ async function calcSolta(){
 function calcVolta(){   // a janela própria fechou: a calculadora volta (escondida) para a página
   if(!CALC.win) return;
   const el = CALC.win.document && CALC.win.document.getElementById('calc'); CALC.win = null;
-  if(el){ el.classList.remove('fora'); (CALC.casa || document.body).appendChild(el); el.classList.add('hidden'); }
+  if(el){ el.classList.remove('fora', 'enche'); (CALC.casa || document.body).appendChild(el); el.classList.add('hidden'); }
   CALC.aberta = false; const b = $('#btnCalc'); if(b) b.classList.remove('on');
 }
 function calcAjustaJanela(){   // trocou básica/científica ou abriu o histórico: a janela própria acompanha o tamanho
   if(CALC.solo) return calcSoloAjusta();
   if(!calcFora()) return; const w = CALC.win, el = calcEl(); if(!el) return;
   const lw = CALC.modo === 'cientifica' ? 646 : 318;
-  el.style.width = lw + 'px'; const lh = el.offsetHeight; el.style.width = '';
+  el.classList.remove('enche'); el.style.setProperty('width', lw + 'px', 'important');   // mede o tamanho natural (sem esticar para a janela)
+  const lh = el.offsetHeight; el.style.removeProperty('width'); el.classList.add('enche');
   const dw = lw - w.innerWidth, dh = lh - w.innerHeight;
   if(Math.abs(dw) > 4 || Math.abs(dh) > 4) try{ w.resizeBy(dw, dh); }catch(e){}
 }
@@ -516,8 +536,21 @@ function calcSoloInicia(){
   calcSoloAjusta();
   if('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});
 }
-function calcSoloAjusta(){   // instalada no computador: a janela fica do tamanho da calculadora (se o navegador deixar mudar o tamanho)
-  const el = $('#calc'); if(!el || !el.classList.contains('fora') || !matchMedia('(display-mode: standalone)').matches) return;
+function calcSoloAjusta(){   // instalada no computador: ao trocar básica/científica a janela muda de largura (lembra a de cada modo)
+  const el = $('#calc'); if(!el) return;
+  // (10/12, TAMANHO-AO-TROCAR-MODO) com a classe "janela" (instalada, ocupando a janela) a função saía sem fazer nada:
+  // a troca de modo nunca pedia para a janela mudar de tamanho. Agora guarda a largura que a pessoa deixou em cada modo e muda só a largura.
+  if(el.classList.contains('janela')){
+    let L = {}; try{ L = JSON.parse(localStorage.getItem('erp-calc-larg') || '{}') || {}; }catch(e){}
+    const ant = CALC._modoJan;
+    if(ant && ant !== CALC.modo){
+      L[ant] = outerWidth; try{ localStorage.setItem('erp-calc-larg', JSON.stringify(L)); }catch(e){}
+      const alvo = L[CALC.modo] || Math.round(CALC.modo === 'cientifica' ? outerWidth * 2.03 : outerWidth / 2.03);
+      try{ resizeTo(Math.max(300, Math.min(alvo, screen.availWidth)), outerHeight); }catch(e){}   // o navegador comum recusa; a janela do app instalado deixa
+    }
+    CALC._modoJan = CALC.modo; return;
+  }
+  if(!el.classList.contains('fora') || !matchMedia('(display-mode: standalone)').matches) return;
   const lw = CALC.modo === 'cientifica' ? 646 : 318;
   el.style.setProperty('width', lw + 'px', 'important'); const lh = el.offsetHeight; el.style.removeProperty('width');
   const dw = lw - innerWidth, dh = lh - innerHeight;

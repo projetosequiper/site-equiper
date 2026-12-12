@@ -651,6 +651,43 @@ section("achar iguais: tomada baixa, média, alta, com círculo e com texto");
   E.close();
 }
 
+// ------------------------------------------------------------------ croqui de planta
+section("croqui de planta");
+{
+  const PLAN = require("../src/plan.js");
+  E.open(read("doc_a4.pdf"), "doc_a4.pdf");
+  const mpp = 0.3528 * 50 / 1000, M = (x) => x / mpp;
+  const m = PLAN.empty(mpp);
+  const c = [[100, 200], [100 + M(5), 200], [100 + M(5), 200 + M(4)], [100, 200 + M(4)]];
+  for (let k = 0; k < 4; k++) m.walls.push({ id: "w" + k, a: c[k], b: c[(k + 1) % 4], t: 0.15 });
+  m.ops.push({ id: "o1", w: "w0", s: M(2.5), wd: 1.2, k: "window", side: 1, hinge: 0 });
+  m.ops.push({ id: "o2", w: "w2", s: M(1), wd: 0.8, k: "door", side: 1, hinge: 0 });
+  m.dims.push({ id: "d1", pts: [c[0], [c[1][0], c[1][1] + 3]], off: -20, ax: "h" });
+  m.rooms.push({ id: "r1", pts: c, name: "Sala" });
+  m.lvls.push({ id: "l1", p: [150, 260], t: "+0,15" });
+  m.furn.push({ id: "f1", type: "sofa", p: [200, 280], rot: 0 });
+  const g = PLAN.geom(m);
+  ok(g.white.length >= 4 && g.lines.length > 40 && g.arcs.length === 1, "croqui: paredes, hachura e arco da porta", [g.white.length, g.lines.length, g.arcs.length]);
+  const cota = g.texts.find((t) => t.s === "5,00");
+  ok(!!cota, "croqui: cota horizontal mede 5,00 mesmo com ponto torto", g.texts.map((t) => t.s));
+  ok(g.texts.some((t) => /15,9|16,0|20,0/.test(t.s) || /m²/.test(t.s)), "croqui: área do ambiente", g.texts.map((t) => t.s));
+  const r = E.addObject(0, { kind: "plan", m, layer: "Croqui" });
+  const objs = E.objects(0).filter((o) => o.kind === "plan");
+  ok(objs.length === 1 && objs[0].props.m.walls.length === 4, "croqui gravado na folha");
+  const m2 = JSON.parse(JSON.stringify(objs[0].props.m));
+  PLAN.moveWall(m2, "w1", M(1), 0);
+  const L0 = Math.hypot(m2.walls[0].b[0] - m2.walls[0].a[0], m2.walls[0].b[1] - m2.walls[0].a[1]) * mpp;
+  ok(Math.abs(L0 - 6) < 0.01, "mover parede: a vizinha estica junto", L0);
+  E.updateObject(0, objs[0].id, { m: m2 });
+  ok(E.objects(0).find((o) => o.kind === "plan").props.m.walls[1].a[0] > c[1][0] + M(0.9), "croqui alterado no PDF");
+  const dxf = PLAN.dxf(m2);
+  ok(/LAYER/.test(dxf) && /PAREDES/.test(dxf) && /ESQUADRIAS/.test(dxf) && /\r?\nARC\r?\n/.test(dxf) && /EOF\s*$/.test(dxf), "DXF com camadas, arco e fim");
+  const ex = E.exportDoc({});
+  const doc = reopen(ex.bytes);
+  ok(ex.baked >= 1 || doc.loadPage(0).getAnnotations().length >= 1, "croqui continua no PDF salvo", [ex.baked, ex.dropped]);
+  E.close();
+}
+
 console.log(`\n${failN ? "FALHOU" : "OK"}: ${pass} passaram, ${failN} falharam`);
 if (failN) { for (const f of failures) console.log(" -", f); }
 const relevant = warnings.filter((w) => !/unknown search option|dropping unprocessed/.test(w));
