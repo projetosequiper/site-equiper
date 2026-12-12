@@ -153,8 +153,20 @@ function objectAt(i, x, y) {
   const t = 5 / View.S();
   for (let n = st.objList.length - 1; n >= 0; n--) {
     const o = st.objList[n], b = o.bounds;
+    if (Layers.hidden.size && layerHidden(o)) continue;
     if (x < b[0] - t || x > b[2] + t || y < b[1] - t || y > b[3] + t) continue;
     if (o.kind === "arrow" && o.line) { if (distToSeg(x, y, o.line[0], o.line[1]) <= Math.max(t, (o.props.width || 1) * 0.8)) return o; continue; }
+    if (o.strokes && o.strokes.length) {
+      const tw = Math.max(t, ((o.props && o.props.width) || (o.ours ? 1 : 2)) / 2 + 2 / View.S());
+      let hit = false;
+      for (const s of o.strokes) {
+        if (s.length === 1 && Math.hypot(x - s[0][0], y - s[0][1]) <= tw) { hit = true; break; }
+        for (let k = 1; k < s.length && !hit; k++) if (distToSeg(x, y, s[k - 1], s[k]) <= tw) hit = true;
+        if (hit) break;
+      }
+      if (hit || (Sel && Sel.page === i && Sel.id === o.id)) return o;
+      continue;
+    }
     if (o.kind === "rect" || o.kind === "cloud") {
       const f = objFrame(o), w = Math.max(t, (o.props.width || 1) + (o.kind === "cloud" ? 5 : 0));
       const inner = x > f[0] + w && x < f[2] - w && y > f[1] + w && y < f[3] - w;

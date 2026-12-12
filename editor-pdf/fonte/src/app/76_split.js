@@ -9,7 +9,7 @@ const Split = {
   open() {
     if (this.db) return this.db;
     this.db = new Promise((resolve, reject) => {
-      const q = indexedDB.open("eqp-pdf-split", 1);
+      const q = indexedDB.open(BRAND.p + "-pdf-split", 1);
       q.onupgradeneeded = () => { q.result.createObjectStore("items", { keyPath: "id" }); };
       q.onsuccess = () => resolve(q.result);
       q.onerror = () => reject(q.error);
@@ -34,7 +34,7 @@ const Split = {
   sweep() { return this.tx("readwrite", (st) => { const q = st.openCursor(); q.onsuccess = () => { const c = q.result; if (!c) return; if (Date.now() - (c.value.at || 0) > 864e5) c.delete(); c.continue(); }; }).catch(() => {}); },
 };
 let splitBC = null;
-try { splitBC = new BroadcastChannel("eqp-split"); } catch (e) { splitBC = null; }
+try { splitBC = new BroadcastChannel(BRAND.p + "-split"); } catch (e) { splitBC = null; }
 
 /** Manda a aba `id` para uma janela nova do editor. */
 async function splitTab(id) {

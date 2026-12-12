@@ -957,7 +957,7 @@ Tools.areas = {
           P_.btn("Excel", "save", surveyXlsx, "grow", { disabled: S.empty, title: "Salvar uma planilha do Excel (.xlsx)" }),
         ]),
         el("div", { class: "row" }, [
-          P_.btn("Relatório PDF", "pages", surveyReport, "grow", { disabled: S.empty, title: "Relatório no padrão Equiper, com as folhas marcadas, para anexar ao orçamento" }),
+          P_.btn("Relatório PDF", "pages", surveyReport, "grow", { disabled: S.empty, title: "Relatório no padrão " + BRAND.short + ", com as folhas marcadas, para anexar ao orçamento" }),
           P_.btn("Inserir na folha", "text", () => { Areas.placing = "table"; toast("Clique na folha onde o quadro deve ficar."); setCursor("copy"); }, "grow", { disabled: S.empty }),
         ]),
         !S.empty ? el("button", { class: "link", text: "Limpar a lista", onclick: async () => { if (await confirmDialog("Limpar o levantamento?", "A lista desta aba fica vazia. As linhas já desenhadas na folha continuam lá.", "Limpar")) { st.items = []; st.n = {}; areasChanged(); } } }) : null,

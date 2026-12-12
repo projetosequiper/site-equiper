@@ -300,6 +300,7 @@ Tudo foi desenvolvido e testado em Linux (Chromium, inclusive como programa inst
 | 3.19 | Calculadora com visual 3D (cópia refeita da calculadora do ERP publicada em 10/12) |
 | 3.20 | Desenhar à mão livre refeito: traço novo (kind `pen`, aparência própria) com a mesma espessura da prévia; pincéis caneta, pincel (largura variável por pressão/velocidade), marcador, esboço, tracejado, pontilhado, traço e ponto e "some sozinho" (só na tela); ponta de seta; nome no traço (no meio ou repetido, a linha abre espaço); 16 cores + outra + recentes; suavizar; botão direito apaga o traço |
 | 3.21 | Croqui de planta (ferramenta `plan`, tecla W): paredes com hachura e encontros limpos, portas (abrir/dupla/correr/vão), janelas, cotas simples/em cadeia (horizontal/vertical sozinha), nível, ambientes com área, móveis e louças em escala, Editar (mover parede com as vizinhas, esticar, propriedades), exportar DXF. Ajuda (F1) refeita em cartões coloridos com passos, desenho, dica e busca. Calculadora copiada de novo do ERP no commit 3fde018 (11-4: √x e 1/x ao lado do % no RPN) |
+| 3.22 | Versões por empresa: o mesmo programa sai também como Braziline e Laer (logo, cores, nome, ícone, dados guardados separados), com o aviso "Um presente da Equiper Engenharia". `node build.mjs` monta `dist/`, `dist-braziline/` e `dist-laer/` |
 
 ---
 
@@ -328,4 +329,11 @@ Tudo foi desenvolvido e testado em Linux (Chromium, inclusive como programa inst
 ### Ajuda (3.21)
 - `src/app/89_help.js`: `HELP_TOPICS` (cartões por categoria, passos, desenho `HP`, dica) e `HELP_MORE` (o texto completo de antes, em "Mais detalhes"). Assunto novo = um item em `HELP_TOPICS` e, se quiser, um desenho em `HP`.
 - A calculadora (`src/app/77_calc.js`) é gerada: `python ferramentas/calc2editor.py <calculadora/index.html do ERP> src/app/77_calc.js`.
+
+### Versões por empresa (3.22)
+- `brands/brands.mjs`: uma entrada por marca (prefixo `p` dos dados no navegador, nome do banco `db`, nome, empresa, cor da barra, logo, arquivos do service worker, ajuste do ícone, CSS de cores). **Não mude `p` nem `db` de uma marca já publicada**: assinaturas, carimbos e preferências ficam guardados com eles.
+- `brands/<id>/static/`: logo, ícones e o selo da Equiper (`brand/equiper.png`) da marca; vão por cima de `static/`.
+- No código do app, use `BRAND.short`, `BRAND.company`, `BRAND.p`, `BRAND.logo.src` em vez de escrever "Equiper". A cor da marca na folha clara é `--brand`; nos botões, `--red`.
+- `node build.mjs laer` monta só uma marca.
+- Publicação: Equiper em `site-equiper/editor-pdf/`; Laer em `site-equiper/editor-pdf-laer/` (https://www.equiper.com.br/editor-pdf-laer/); Braziline em `site-equiper/editor-pdf-brasiline/` (https://www.equiper.com.br/editor-pdf-brasiline/, com S no endereço, a pedido do Marcelo). O endereço antigo (marceloratto.github.io/editor-pdf-braziline) vai ser desligado pelo Marcelo; o que estava guardado lá (assinaturas, carimbos) não passa sozinho para o endereço novo.
 

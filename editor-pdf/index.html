@@ -30,6 +30,8 @@
   --paper: #fff;
   --red: #d6191f;
   --red-press: #b31217;
+  --brand: #d6191f;        /* a cor da marca na folha clara (não muda no tema escuro) */
+  --brand-press: #b31217;
   --grip: #1f6feb;
   --hit: #ffd84d;
   --desk: #e4e6e9;
@@ -420,8 +422,8 @@ body.no-doc #home { display: block; }
 .sheet-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
 .sheet .btn { background: #fff; border-color: #cfd2d7; color: #17181b; }
 .sheet .btn:hover { background: #f1f2f4; }
-.sheet .btn.primary { background: #d6191f; border-color: #d6191f; color: #fff; }
-.sheet .btn.primary:hover { background: #b31217; }
+.sheet .btn.primary { background: var(--brand); border-color: var(--brand); color: #fff; }
+.sheet .btn.primary:hover { background: var(--brand-press); }
 .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; margin-top: 30px; }
 .tile {
   position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 16px 16px 15px; min-height: 124px; text-align: left;
@@ -431,7 +433,7 @@ body.no-doc #home { display: block; }
 .tile b { font-size: 15px; font-weight: 650; }
 .tile span.d { font-size: 12.5px; line-height: 1.4; color: #5c6067; }
 .tile:hover { border-color: #000; }
-.tile:hover::before { content: ""; position: absolute; left: 16px; top: -1px; width: 30px; height: 3px; background: #d6191f; border-radius: 0 0 3px 3px; }
+.tile:hover::before { content: ""; position: absolute; left: 16px; top: -1px; width: 30px; height: 3px; background: var(--brand); border-radius: 0 0 3px 3px; }
 .sheet-side { display: flex; flex-direction: column; justify-content: flex-end; border-left: 1.6px solid #000; }
 .recents { flex: 1; padding: 22px 18px 14px; min-height: 0; overflow: auto; }
 .recents-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 8px; font-size: 12.5px; font-weight: 650; color: #17181b; }
@@ -711,6 +713,13 @@ kbd { display: inline-block; min-width: 20px; padding: 1px 6px; border: 1px soli
 .hp-more summary { cursor: pointer; font-weight: 650; color: var(--text-2); padding: 4px 0; }
 .hp-more ul { margin-top: 6px; }
 .hp { min-height: 430px; }
+
+/* ---- presente da Equiper (versões de outras empresas) */
+.tb-cell.gift { flex-direction: row; align-items: center; gap: 9px; font-size: 12px; color: var(--text-2); }
+.tb-cell.gift img { flex: none; border-radius: 50%; }
+.tb-cell.gift b { color: var(--text); font-weight: 650; }
+.gift-note { display: flex; align-items: center; gap: 12px; margin: 10px 0; padding: 10px 12px; border-radius: 12px; background: var(--panel-2); border: 1px solid var(--line-soft); font-size: 13.5px; }
+.gift-note img { flex: none; border-radius: 50%; }
 </style>
 </head>
 <body class="no-doc">
@@ -743,8 +752,7 @@ kbd { display: inline-block; min-width: 20px; padding: 1px 6px; border: 1px soli
 <!-- barra superior -->
 <header id="top">
   <button id="brand" class="brand" title="Sobre o programa">
-    <img class="mark" src="brand/mark.png" width="30" height="30" alt="">
-    <span class="wordmark">equiper</span>
+    <img class="mark" src="brand/mark.png" width="30" height="30" alt=""><span class="wordmark">equiper</span>
     <span class="app-name">Editor de PDF</span>
   </button>
   <button id="openBtn" class="tb" title="Abrir PDF (Ctrl+O)"><span data-ic="open"></span><span class="tb-label">Abrir</span></button>
@@ -821,7 +829,7 @@ kbd { display: inline-block; min-width: 20px; padding: 1px 6px; border: 1px soli
           <div class="tb-cell wide"><small>Programa</small><b>Editor de PDF</b></div>
           <div class="tb-cell wide"><small>Empresa</small><b>Equiper Engenharia</b></div>
           <div class="tb-cell"><small>Uso</small><b>Interno</b></div>
-          <div class="tb-cell"><small>Versão</small><b>3.21</b></div>
+          <div class="tb-cell"><small>Versão</small><b>3.22</b></div>
           <div class="tb-cell"><small>Folha</small><b>01/01</b></div>
         </div>
       </div>
@@ -4131,8 +4139,9 @@ if (typeof module !== "undefined" && module.exports) module.exports = { createEn
 })();
 </script>
 <script type="module">
-const APP_VERSION = "3.21";
-const APP_BUILD = "2026-12-11 23:43";
+const APP_VERSION = "3.22";
+const BRAND = {"id":"equiper","p":"eqp","db":"equiper-editor-pdf","short":"Equiper","company":"Equiper Engenharia","logo":{"src":"brand/logo.jpg","w":150,"h":138},"iconTool":{"bat":"Icone_PDF_Equiper.bat","keep":true},"gift":false};
+const APP_BUILD = "2026-12-11 23:58";
 const MUPDF_VERSION = "1.28.1";
 // ===== plan.js =====
 /*
@@ -4910,8 +4919,8 @@ const fmtBytes = (n) => n >= 1048576 ? (n / 1048576).toFixed(1).replace(".", ","
 // ------------------------------------------------------------------ preferências e banco local
 
 const prefs = {
-  get(key, dflt) { try { const v = localStorage.getItem("eqp." + key); return v == null ? dflt : JSON.parse(v); } catch (e) { return dflt; } },
-  set(key, val) { try { if (val === null || val === undefined) localStorage.removeItem("eqp." + key); else localStorage.setItem("eqp." + key, JSON.stringify(val)); } catch (e) { /* sem armazenamento: segue sem lembrar */ } },
+  get(key, dflt) { try { const v = localStorage.getItem(BRAND.p + "." + key); return v == null ? dflt : JSON.parse(v); } catch (e) { return dflt; } },
+  set(key, val) { try { if (val === null || val === undefined) localStorage.removeItem(BRAND.p + "." + key); else localStorage.setItem(BRAND.p + "." + key, JSON.stringify(val)); } catch (e) { /* sem armazenamento: segue sem lembrar */ } },
 };
 
 /**
@@ -4931,7 +4940,7 @@ const CFG_DEFAULTS = {
 const Cfg = {
   get(k) { const v = prefs.get("cfg." + k, CFG_DEFAULTS[k]); return v == null ? CFG_DEFAULTS[k] : v; },
   set(k, v) { prefs.set("cfg." + k, v); if (typeof bus !== "undefined") bus.emit("cfg", k); },
-  reset() { for (const k of Object.keys(CFG_DEFAULTS)) { try { localStorage.removeItem("eqp.cfg." + k); } catch (e) { /* idem */ } } prefs.set("theme", null); if (typeof bus !== "undefined") bus.emit("cfg", "*"); },
+  reset() { for (const k of Object.keys(CFG_DEFAULTS)) { try { localStorage.removeItem(BRAND.p + ".cfg." + k); } catch (e) { /* idem */ } } prefs.set("theme", null); if (typeof bus !== "undefined") bus.emit("cfg", "*"); },
 };
 /** Sufixo do nome ao salvar, limpo de caracteres que o Windows não aceita. */
 function cfgSuffix() { return String(Cfg.get("saveSuffix") || "").replace(/[\\/:*?"<>|]/g, "").slice(0, 40); }
@@ -4944,7 +4953,7 @@ const idb = {
     if (this.db) return Promise.resolve(this.db);
     return new Promise((res, rej) => {
       let rq;
-      try { rq = indexedDB.open("equiper-editor-pdf", 1); } catch (e) { rej(e); return; }
+      try { rq = indexedDB.open(BRAND.db, 1); } catch (e) { rej(e); return; }
       rq.onupgradeneeded = () => {
         const d = rq.result;
         if (!d.objectStoreNames.contains("stamps")) d.createObjectStore("stamps", { keyPath: "id" });
@@ -5140,7 +5149,7 @@ function downloadBytes(bytes, name, type) {
  */
 
 const ENGINE_FILES = ["mupdf.js", "mupdf-wasm.js", "mupdf-wasm.wasm"];
-const ENGINE_CACHE = "eqp-pdf-engine-" + MUPDF_VERSION;
+const ENGINE_CACHE = BRAND.p + "-pdf-engine-" + MUPDF_VERSION;
 const WASM_APPROX_BYTES = 10.4e6;
 
 const Engine = {
@@ -5173,7 +5182,7 @@ const Engine = {
     let cache = null;
     try {
       cache = await caches.open(ENGINE_CACHE);
-      for (const k of await caches.keys()) if (k.startsWith("eqp-pdf-engine-") && k !== ENGINE_CACHE) caches.delete(k);
+      for (const k of await caches.keys()) if (k.startsWith(BRAND.p + "-pdf-engine-") && k !== ENGINE_CACHE) caches.delete(k);
     } catch (e) { cache = null; }
     const out = {};
     for (const name of ENGINE_FILES) {
@@ -5507,7 +5516,7 @@ function updateChrome() {
   $("saveBtn").disabled = !o; $("saveMenuBtn").disabled = !o;
   for (const id of ["lgPageCell", "lgFormatCell", "lgZoomCell"]) $(id).hidden = !o;
   const novos = typeof Win !== "undefined" && Win.unseen ? `(${Win.unseen} ${Win.unseen === 1 ? "novo" : "novos"}) ` : "";
-  document.title = novos + (o ? (Doc.dirty ? "• " : "") + Doc.name + " — " : "") + "Editor de PDF · Equiper";
+  document.title = novos + (o ? (Doc.dirty ? "• " : "") + Doc.name + " — " : "") + "Editor de PDF · " + BRAND.short;
   // número no ícone da barra de tarefas (programa instalado): plantas que chegaram enquanto a janela estava atrás
   const n = typeof Win !== "undefined" ? Win.unseen : 0;
   if (n !== updateChrome.badge && "setAppBadge" in navigator) {
@@ -10387,7 +10396,7 @@ Tools.areas = {
           P_.btn("Excel", "save", surveyXlsx, "grow", { disabled: S.empty, title: "Salvar uma planilha do Excel (.xlsx)" }),
         ]),
         el("div", { class: "row" }, [
-          P_.btn("Relatório PDF", "pages", surveyReport, "grow", { disabled: S.empty, title: "Relatório no padrão Equiper, com as folhas marcadas, para anexar ao orçamento" }),
+          P_.btn("Relatório PDF", "pages", surveyReport, "grow", { disabled: S.empty, title: "Relatório no padrão " + BRAND.short + ", com as folhas marcadas, para anexar ao orçamento" }),
           P_.btn("Inserir na folha", "text", () => { Areas.placing = "table"; toast("Clique na folha onde o quadro deve ficar."); setCursor("copy"); }, "grow", { disabled: S.empty }),
         ]),
         !S.empty ? el("button", { class: "link", text: "Limpar a lista", onclick: async () => { if (await confirmDialog("Limpar o levantamento?", "A lista desta aba fica vazia. As linhas já desenhadas na folha continuam lá.", "Limpar")) { st.items = []; st.n = {}; areasChanged(); } } }) : null,
@@ -10699,7 +10708,7 @@ async function surveyReportHtml() {
   const pages = [...new Set(S.st.items.flatMap((it) => (it.kind === "tcount" ? it.hits.map((h) => h.page) : [it.page])))].filter((p) => p != null).sort((a, b) => a - b);
   const imgs = [];
   for (const p of pages.slice(0, 12)) imgs.push({ page: p, ...(await surveyPageImage(p)) });
-  const logo = new URL("brand/logo.jpg", location.href).href;
+  const logo = new URL(BRAND.logo.src, location.href).href;
   const cell = (v) => `<td class="${typeof v === "number" ? "n" : ""}">${xmlEsc(cellTxt(v))}</td>`;
   const tables = T.map((t) => `
     <section><h2><span>${xmlEsc(t.title)}</span></h2>
@@ -10744,12 +10753,12 @@ tfoot td { font-weight: 700; background: #e9e9e9; border-top: 2px solid #d71a1f;
 .sheet img { width: 100%; border: 1px solid #ccc; }
 footer { position: fixed; bottom: 0; left: 0; right: 0; display: flex; justify-content: space-between; border-top: 1.5px solid #d71a1f; padding-top: 3px; font-size: 7.5pt; color: #555; }
 </style></head><body>
-<header><img src="${logo}" alt="Equiper"><div class="t"><h1>LEVANTAMENTO</h1><p>${xmlEsc(m.doc)}</p></div><div style="width:90px"></div></header>
+<header><img src="${logo}" alt="${xmlEsc(BRAND.short)}"><div class="t"><h1>LEVANTAMENTO</h1><p>${xmlEsc(m.doc)}</p></div><div style="width:90px"></div></header>
 <div class="meta"><div><b>ARQUIVO</b>${xmlEsc(m.doc)}</div><div><b>DATA</b>${m.date}</div><div><b>ESCALA</b>${xmlEsc(m.scale)}</div></div>
 ${cards.length ? `<div class="cards">${cards.map((c) => `<div class="card${c[2] ? " hi" : ""}"><small>${xmlEsc(c[0])}</small><b>${xmlEsc(c[1])}</b></div>`).join("")}</div>` : ""}
 ${tables}
 ${imgs.map((im) => `<div class="sheet"><h3>Folha ${im.page + 1}</h3><img src="${im.src}" alt="Folha ${im.page + 1}"></div>`).join("")}
-<footer><span>Equiper Engenharia</span><span>Levantamento gerado pelo Editor de PDF</span></footer>
+<footer><span>${xmlEsc(BRAND.company)}</span><span>Levantamento gerado pelo Editor de PDF</span></footer>
 </body></html>`;
 }
 
@@ -11803,7 +11812,7 @@ async function recentsLoad() {
  * e cada janela relê a lista ao voltar a ficar em foco (ex.: a tela inicial que ficou aberta enquanto
  * PDFs eram abertos pelo Windows em outra janela).
  */
-const RecentsBC = (() => { try { return new BroadcastChannel("eqp-recentes"); } catch (e) { return null; } })();
+const RecentsBC = (() => { try { return new BroadcastChannel(BRAND.p + "-recentes"); } catch (e) { return null; } })();
 if (RecentsBC) RecentsBC.onmessage = () => recentsLoad();
 function recentsTell() { if (RecentsBC) { try { RecentsBC.postMessage(1); } catch (e) { /* segue */ } } }
 window.addEventListener("focus", () => recentsLoad());
@@ -11975,7 +11984,7 @@ async function saveZip() {
   const zsuf = cfgSuffix();
   if (zips.size === 1 && [...zips][0]) { const zb = [...zips][0].replace(/\.zip$/i, ""); sug = (zsuf && !new RegExp(reEsc(zsuf) + "$", "i").test(zb) ? zb + zsuf : zb) + ".zip"; }
   else if (tabs.length === 1) sug = files[0].name.replace(/\.pdf$/i, "") + ".zip";
-  else sug = "PDFs_Equiper_" + new Date().toLocaleDateString("sv-SE") + ".zip";
+  else sug = "PDFs_" + BRAND.short + "_" + new Date().toLocaleDateString("sv-SE") + ".zip";
   const h = await saveBytesAs(zip, sug, ZIP_TYPES);
   if (!h) return false;
   for (const t of tabs) { if (t.id === Tabs.active) Doc.savedChangeId = Doc.changeId; else t.state.savedChangeId = t.state.changeId; }
@@ -12153,7 +12162,7 @@ const Inbox = {
   open() {
     if (this.db) return this.db;
     this.db = new Promise((resolve, reject) => {
-      const q = indexedDB.open("eqp-pdf-inbox", 1);
+      const q = indexedDB.open(BRAND.p + "-pdf-inbox", 1);
       q.onupgradeneeded = () => { q.result.createObjectStore("items", { keyPath: "id" }); };
       q.onsuccess = () => resolve(q.result);
       q.onerror = () => reject(q.error);
@@ -12184,7 +12193,7 @@ function winTryCollect() {
   if (Win.collector) return Promise.resolve(true);
   if (!navigator.locks) return Promise.resolve(true);
   return new Promise((resolve) => {
-    navigator.locks.request("eqp-coletora", { ifAvailable: true }, (lock) => {
+    navigator.locks.request(BRAND.p + "-coletora", { ifAvailable: true }, (lock) => {
       if (!lock) { resolve(false); return undefined; }
       Win.collector = true; Win.last = Date.now();
       resolve(true);
@@ -12282,7 +12291,7 @@ function winWaitLaunch(ms) {
  * Decide o papel desta janela ao abrir. Devolve "closed" se ela entregou tudo para a coletora e se fechou.
  */
 async function winStart() {
-  try { Win.bc = new BroadcastChannel("eqp-caixa"); } catch (e) { Win.bc = null; }
+  try { Win.bc = new BroadcastChannel(BRAND.p + "-caixa"); } catch (e) { Win.bc = null; }
   const seen = () => { if (Win.unseen && document.hasFocus()) { Win.unseen = 0; updateChrome(); } };
   window.addEventListener("focus", seen);
   document.addEventListener("visibilitychange", () => { if (!document.hidden) setTimeout(seen, 0); });
@@ -12322,7 +12331,7 @@ const Split = {
   open() {
     if (this.db) return this.db;
     this.db = new Promise((resolve, reject) => {
-      const q = indexedDB.open("eqp-pdf-split", 1);
+      const q = indexedDB.open(BRAND.p + "-pdf-split", 1);
       q.onupgradeneeded = () => { q.result.createObjectStore("items", { keyPath: "id" }); };
       q.onsuccess = () => resolve(q.result);
       q.onerror = () => reject(q.error);
@@ -12347,7 +12356,7 @@ const Split = {
   sweep() { return this.tx("readwrite", (st) => { const q = st.openCursor(); q.onsuccess = () => { const c = q.result; if (!c) return; if (Date.now() - (c.value.at || 0) > 864e5) c.delete(); c.continue(); }; }).catch(() => {}); },
 };
 let splitBC = null;
-try { splitBC = new BroadcastChannel("eqp-split"); } catch (e) { splitBC = null; }
+try { splitBC = new BroadcastChannel(BRAND.p + "-split"); } catch (e) { splitBC = null; }
 
 /** Manda a aba `id` para uma janela nova do editor. */
 async function splitTab(id) {
@@ -13208,7 +13217,7 @@ function iconHelperRun() {
 
 /** Baixa de novo o programa (página, ícones, motor se mudou) e reabre. */
 async function pwaUpdate() {
-  if (Cfg.get("iconKeep")) iconHelperRun();
+  if (BRAND.iconTool && BRAND.iconTool.keep && Cfg.get("iconKeep")) iconHelperRun();
   if (Doc.dirty && !(await confirmDialog("Atualizar agora?", "As alterações não salvas do PDF aberto serão perdidas.", "Atualizar mesmo assim", true))) return;
   busy("Atualizando o editor…", null);
   try {
@@ -13281,7 +13290,7 @@ function installHelp() {
       el("ul", null, [
         el("li", { text: "Ele abre em janela própria, pelo menu Iniciar, e pode ser fixado na barra de tarefas." }),
         el("li", { text: "Funciona sem internet: o motor de PDF fica guardado neste computador." }),
-        el("li", { text: "Para abrir PDFs direto nele, clique com o botão direito num PDF → Abrir com → Editor de PDF · Equiper." }),
+        el("li", { text: "Para abrir PDFs direto nele, clique com o botão direito num PDF → Abrir com → Editor de PDF · " + BRAND.short + "." }),
         el("li", { text: "Quando houver versão nova, ele avisa ao abrir e pergunta se é para atualizar." }),
       ]),
     ]),
@@ -13429,7 +13438,7 @@ HELP_MORE.abrir = [
   "Na seta ao lado de Salvar dá para <b>salvar por cima do original</b> e escolher se textos e marcações ficam editáveis.",
   "<b>Arquivos .zip:</b> abrir pelo botão Abrir (ou arrastar para a janela) um .zip abre cada PDF de dentro numa aba. O editor não se cadastra no Windows para abrir .zip: o duplo clique num .zip continua com o Windows. Em <b>Salvar em .zip</b>, na seta ao lado de Salvar, o editor pergunta se vai só o arquivo da aba atual ou todas as abas; o PDF que foi alterado leva <b>_editado</b> no nome dentro do zip.",
   "Os arquivos são abertos e alterados neste computador. Nada é enviado para a internet.",
-  "Com o editor instalado e definido como padrão para PDF, os arquivos podem aparecer com uma folha em branco no Windows. Para mostrar o ícone da Equiper, <a href=\"ferramentas/Icone_PDF_Equiper.bat\" download>baixe este ajuste</a> e abra-o com dois cliques. Não precisa de administrador. O ajuste fica ligado: quando o Edge ou o Chrome atualiza o programa e tira o ícone, ele volta sozinho em até 10 minutos (ou ao entrar no Windows). Para voltar na hora, ligue em <b>Configurações › Outros</b> a opção “Manter o ícone da Equiper nos PDFs ao atualizar”: o clique em Atualizar já chama o ajuste.",
+  ...(BRAND.iconTool ? [BRAND.iconTool.keep ?   "Com o editor instalado e definido como padrão para PDF, os arquivos podem aparecer com uma folha em branco no Windows. Para mostrar o ícone da " + BRAND.short + ", <a href=\"ferramentas/" + BRAND.iconTool.bat + "\" download>baixe este ajuste</a> e abra-o com dois cliques. Não precisa de administrador. O ajuste fica ligado: quando o Edge ou o Chrome atualiza o programa e tira o ícone, ele volta sozinho em até 10 minutos (ou ao entrar no Windows). Para voltar na hora, ligue em <b>Configurações › Outros</b> a opção “Manter o ícone da " + BRAND.short + " nos PDFs ao atualizar”: o clique em Atualizar já chama o ajuste." :   "Com o editor instalado e definido como padrão para PDF, os arquivos podem aparecer com uma folha em branco no Windows. Para mostrar o ícone da " + BRAND.short + ", <a href=\"ferramentas/" + BRAND.iconTool.bat + "\" download>baixe este ajuste</a> e abra-o com dois cliques. Não precisa de administrador."] : []),
 ];
 HELP_MORE.copiar = [
   "Com <b>Selecionar</b>, arraste sobre o texto da folha e aperte <kbd>Ctrl</kbd>+<kbd>C</kbd> (ou o botão <b>Copiar</b> que aparece). Duplo clique pega uma palavra.",
@@ -13460,7 +13469,7 @@ HELP_MORE.carimbos = [
 HELP_MORE.medir = [
   "<b>Medir</b> (tecla M) tem cinco modos. <b>Ler áreas</b>: clique em cada ambiente e o editor acha a área escrita (ex.: 40,57 m²), o nome e o pé-direito. <b>Área</b>: clique nos cantos; dá a área e o perímetro, e o <b>recorte</b> desconta pilar ou vazio. Com pé-direito, sai o volume. <b>Distância</b>: dois cliques, como uma régua. <b>Trajeto</b>: clique ao longo do tubo, eletroduto ou cabo; soma os trechos por sistema (água fria, quente, esgoto, pluvial, gás, elétrica, piscina), com acréscimo em %. Se quiser, a linha é desenhada na folha, na cor do sistema e com o comprimento escrito, e dá para inserir a legenda. <b>Contar</b>: clique em cada ponto de água, ralo ou tomada (dá para criar outros itens), ou conte quantas vezes um texto como “TUG” aparece nas folhas. <b>Tirar marcas</b>: botão direito em cima de uma marca tira essa; botão direito fora das marcas tira a última do item escolhido; Shift + arrastar um retângulo tira todas as marcas do item dentro dele (o aviso tem “Pôr de volta”). <b>Achar iguais</b>: arraste um retângulo em volta de um símbolo de exemplo e o editor acha os desenhos iguais na folha aberta, também em pé, de cabeça para baixo e espelhados. Em plantas com alas inclinadas, marque <b>Também desenhos girados em outro ângulo</b> e escreva o ângulo (ex.: 45); o editor já sugere o ângulo das paredes da folha. Um desenho encostado no outro (tomada dupla, uma sobre a outra) conta separado. A cor também conta: um símbolo vermelho não é achado numa grelha cinza. O editor diferencia tomada baixa, média e alta (vazia, meio cheia, cheia) e com ou sem círculo em volta. Símbolos de desenho igual que mudam só pelo texto ao lado (ex.: 20A) se separam em <b>Texto junto do símbolo</b>: “Só com” ou “Só sem” o texto. Confira (clique num quadro para tirar) e confirme. Funciona em plantas exportadas do CAD, não em plantas escaneadas. Enquanto procura, o botão <b>Interromper</b> (ou <kbd>Esc</kbd>) para a procura a qualquer momento. Se a procura passar de 1 minuto, ele pergunta se continua ou interrompe (dá para marcar “Não perguntar de novo nesta procura”). Interrompendo, você confere e conta os que já foram achados.",
   "A escala é lida da folha (“ESC.: 1/50”), escolhida na lista ou calibrada clicando numa cota conhecida. <kbd>Shift</kbd> deixa o trecho reto. Na Área e no Trajeto, o <b>botão direito</b> do mouse termina o traço (o mesmo que duplo clique ou <kbd>Enter</kbd>). Ao calibrar ou trocar a escala, tudo é refeito: as medidas da lista, o comprimento escrito nos trajetos, a legenda, o quadro e os equipamentos colocados em escala (o que você editou ou redimensionou à mão fica como está). Calibrando numa folha que tem a escala escrita, as outras folhas recebem a mesma correção, proporcional à escala de cada uma.",
-  "O resultado sai em <b>Copiar</b> (cola no Excel), <b>Excel</b> (.xlsx), <b>Relatório PDF</b> no padrão Equiper, com as folhas marcadas (na janela de impressão, escolha “Salvar como PDF”), ou <b>Inserir na folha</b>.",
+  "O resultado sai em <b>Copiar</b> (cola no Excel), <b>Excel</b> (.xlsx), <b>Relatório PDF</b> no padrão " + BRAND.short + ", com as folhas marcadas (na janela de impressão, escolha “Salvar como PDF”), ou <b>Inserir na folha</b>.",
   "<b>Lupa</b> (tecla <kbd>Z</kbd> ou o botão ao lado do zoom): mostra a folha 4× maior em volta do mouse, para conferir uma cota sem mudar o zoom.",
 ];
 HELP_MORE.contar = [
@@ -13549,7 +13558,7 @@ function helpDialog(tab) {
     tabs.append(el("button", { "data-k": k, role: "tab", text: label, onclick: () => show(k) }));
   }
   show(tab || "uso");
-  dialog({ title: "Editor de PDF · Equiper", tabs, body, wide: true });
+  dialog({ title: "Editor de PDF · " + BRAND.short, tabs, body, wide: true });
 }
 
 const li = (html) => el("li", { html });
@@ -13579,14 +13588,15 @@ const HELP = {
   },
   sobre: () => [
     el("div", { class: "about-block" }, [
-      el("div", { class: "tb-cell tb-logo", html: '<img src="brand/logo.jpg" alt="Equiper" width="120" height="110">' }),
+      el("div", { class: "tb-cell tb-logo", html: `<img src="${BRAND.logo.src}" alt="${BRAND.short}">` }),
       el("div", { class: "tb-cell wide" }, [el("small", { text: "Programa" }), el("b", { text: "Editor de PDF" })]),
-      el("div", { class: "tb-cell wide" }, [el("small", { text: "Empresa" }), el("b", { text: "Equiper Engenharia" })]),
+      el("div", { class: "tb-cell wide" }, [el("small", { text: "Empresa" }), el("b", { text: BRAND.company })]),
       el("div", { class: "tb-cell" }, [el("small", { text: "Uso" }), el("b", { text: "Interno" })]),
       el("div", { class: "tb-cell" }, [el("small", { text: "Versão" }), el("b", { text: APP_VERSION + " · " + fmtBuild(APP_BUILD) })]),
       el("div", { class: "tb-cell" }, [el("small", { text: "Motor" }), el("b", { text: "MuPDF " + MUPDF_VERSION })]),
     ]),
-    el("p", { html: "<b>Programa para uso interno da Equiper Engenharia.</b>" }),
+    el("p", { html: "<b>Programa para uso interno da " + BRAND.company + ".</b>" }),
+    BRAND.gift ? el("div", { class: "gift-note", html: '<img src="brand/equiper.png" alt="" width="34" height="34"><span>Um presente da <b>Equiper Engenharia</b> para a <b>' + BRAND.company + "</b>. O editor recebe as mesmas melhorias que a Equiper usa.</span>" }) : null,
     el("p", { text: "Os PDFs são abertos, alterados e salvos neste computador. Nenhum arquivo é enviado para a internet; a conexão só é usada para baixar o próprio programa e as atualizações." }),
     el("p", { html: "Usa o <b>MuPDF</b> (Artifex Software), sob a licença AGPL-3.0. O código-fonte deste editor acompanha o programa, na pasta <b>fonte</b> do endereço onde ele está publicado. Letras Figtree e Barlow, sob a licença SIL Open Font." }),
   ],
@@ -13634,9 +13644,9 @@ function cfgDialog() {
       el("h3", { text: "Outros" }),
       check("recents", "Lembrar os arquivos abertos recentemente", "Desligar apaga a lista da tela inicial."),
       check("updateCheck", "Avisar quando houver versão nova", "Desligado, só procura quando você clica no botão de versão."),
-      P_.check("Manter o ícone da Equiper nos PDFs ao atualizar", Cfg.get("iconKeep"), (v) => { Cfg.set("iconKeep", v); if (v) iconHelperRun(); build(); },
+      !(BRAND.iconTool && BRAND.iconTool.keep) ? null : P_.check("Manter o ícone da Equiper nos PDFs ao atualizar", Cfg.get("iconKeep"), (v) => { Cfg.set("iconKeep", v); if (v) iconHelperRun(); build(); },
         "O clique em Atualizar também chama o ajuste do ícone. Precisa do ajuste instalado neste computador."),
-      Cfg.get("iconKeep") ? el("p", { class: "hint", html: "Na primeira vez o navegador pergunta se pode abrir um aplicativo do Windows: marque <b>Sempre permitir</b> e clique em <b>Abrir</b>. <a href=\"ferramentas/Icone_PDF_Equiper.bat\" download>Baixar o ajuste do ícone</a> · <a href=\"#\" data-icon-now>Reaplicar agora</a>" }) : null,
+      BRAND.iconTool && BRAND.iconTool.keep && Cfg.get("iconKeep") ? el("p", { class: "hint", html: "Na primeira vez o navegador pergunta se pode abrir um aplicativo do Windows: marque <b>Sempre permitir</b> e clique em <b>Abrir</b>. <a href=\"ferramentas/Icone_PDF_Equiper.bat\" download>Baixar o ajuste do ícone</a> · <a href=\"#\" data-icon-now>Reaplicar agora</a>" }) : null,
     ]);
     if (mode === "burst") col1.querySelector(".cfg-opt").after(el("div", { class: "row cfg-sub" }, [el("span", { text: "“Juntos” = até" }), secs, el("span", { class: "unit", text: "segundos de diferença" })]));
     const col2 = el("div", { class: "cfg-col" }, [

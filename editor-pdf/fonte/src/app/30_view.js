@@ -92,7 +92,7 @@ function activate(st) {
   st.objsEl = el("div", { class: "objs" });
   st.ov = svgEl("svg", { class: "ov", viewBox: `0 0 ${p.w} ${p.h}`, preserveAspectRatio: "none" });
   st.g = {};
-  for (const name of ["hits", "marks", "pick", "hover", "tool"]) { st.g[name] = svgEl("g"); st.ov.append(st.g[name]); }
+  for (const name of ["tsel", "hits", "marks", "pick", "hover", "tool"]) { st.g[name] = svgEl("g"); st.ov.append(st.g[name]); }
   st.sel = el("div", { class: "sel" });
   st.el.append(st.base, st.objsEl, st.ov, st.sel);
   st.baseRev = -1; st.detail = null;
@@ -326,11 +326,15 @@ function revealRect(i, rect) {
 }
 
 bus.on("doc:open", () => {
-  View.page = 0;
+  const rv = Doc.restoreView;            // ao voltar para uma aba: o mesmo zoom e o mesmo lugar
+  View.page = rv ? clamp(rv.page, 0, Doc.count - 1) : 0;
   viewBuild(null);
-  View.zoom = Math.min(fitWidthZoom(), 1.5);
+  const oz = Cfg.get("openZoom");
+  View.zoom = rv ? rv.zoom : oz === "100" ? 1 : oz === "page" ? fitPageZoom() : Math.min(fitWidthZoom(), 1.5);
   $("pages").style.setProperty("--s", View.S());
   viewLayout();
+  const v = $("viewer");
+  if (rv) { v.scrollLeft = rv.sl; v.scrollTop = rv.st; } else { v.scrollLeft = 0; v.scrollTop = 0; }
   bus.emit("view:zoom");
   viewTick(true);
 });

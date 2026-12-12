@@ -1,0 +1,339 @@
+# Editor de PDF · Equiper — documento de continuidade
+
+**Versão em uso: 3.20** (montada em 11/12/2026), publicada em `https://www.equiper.com.br/editor-pdf/`.
+Para confirmar qual versão está no ar: `https://www.equiper.com.br/editor-pdf/version.json`, ou o botão de versão na barra do programa.
+
+Este documento tem tudo para outra pessoa, ou outro Claude, continuar o Editor de PDF da Equiper de onde ele parou: o que o programa faz, como é publicado, como montar e testar, o mapa do código, as decisões já tomadas e o jeito como a equipe gosta de receber as entregas.
+
+---
+
+## 0. Para o Claude que vai continuar (comece aqui)
+
+O editor foi feito ao longo de muitas conversas em outra conta do Claude. **Você não tem essas conversas nem a memória daquela conta**: o que importa está neste documento.
+
+**Onde estão os arquivos** (use o que a pessoa tiver à mão):
+- **No repositório do site:** `projetosequiper/site-equiper`, pasta `editor-pdf/fonte/`. Tem o código (`src/`, `static/`, `build.mjs`, `package.json`), os testes (`test/`, `testes-tela/`, `testes-instalado/`) e este arquivo. A pasta `editor-pdf/` em si é a versão publicada.
+- **No computador da pessoa:** `EditorPDF_Equiper_projeto.zip`, o mesmo conteúdo, mais a cópia da versão publicada (`publicado/editor-pdf/`) e as imagens-fonte do ícone (`icone/`).
+
+**Primeiros passos:**
+1. Leia este arquivo inteiro, sobretudo as seções 2 (entregas) e 6 (decisões).
+2. `npm install && npm test && npm run build`. O resultado deve ser 152 testes do motor passando e a pasta `dist/` montada.
+3. Antes de mexer em abrir, salvar, janelas ou atualização, rode os testes de `testes-instalado/` (seção 4).
+4. Ao entregar, siga a seção 2 à risca.
+
+---
+
+## 1. O que é e o que faz
+
+Programa **para uso interno da Equiper Engenharia**. É um editor de PDF que roda no Edge ou no Chrome e é instalado como programa no Windows (PWA): tem janela própria, aparece no menu Iniciar, funciona sem internet e abre PDFs por duplo clique ou "Abrir com". Os PDFs são abertos e alterados no próprio computador: **nada é enviado para a internet**. Quem usa são engenheiros e desenhistas de projetos de instalações (hidráulica, esgoto, gás, elétrica, piscina, sauna, SPDA), quase sempre com plantas em PDF.
+
+**Edição**
+- **Apagar** palavras ou áreas de verdade: o conteúdo sai do arquivo, não fica só coberto. Tarja preta opcional.
+- **Substituir texto** clicando na palavra (copia a letra, o tamanho e a cor) e **buscar e substituir todos**.
+- **Copiar texto** (tecla X ou arrastando com Selecionar): segue o texto ou pega uma área em retângulo, com as colunas separadas por tabulação para colar no Excel. O botão direito tem "Copiar todo o texto desta folha".
+- **Inserir:** texto, nota, desenho à mão livre, nuvem de revisão (pode ser numerada, com tabela de revisões), seta, retângulo e marca-texto.
+- **Carimbos, assinaturas e imagens** numa biblioteca guardada no computador; tira o fundo branco da assinatura.
+- **Equipamentos em escala** (nos Carimbos): bomba, bomba submersa, pressurizador, filtro, boiler, aquecedor a gás, coletor solar, reservatório, quadro elétrico, quadro de comando, gerador de vapor e registro, numerados sozinhos (B-01, B-02…).
+- **Linhas em branco:** inserir espaço ou remover uma faixa, com o resto da folha acompanhando.
+- **Páginas:** girar, excluir, duplicar, reordenar arrastando as miniaturas, juntar e extrair.
+- **Camadas** das marcações (Geral, Hidráulica, Esgoto e pluvial, Gás, Elétrica, Piscina, Sauna, Revisões, e outras criadas pela pessoa): esconder e mostrar, e salvar sem as camadas escondidas.
+
+**Planta**
+- **Medir** (tecla M), com cinco modos:
+  - **Ler áreas:** lê as áreas escritas nos ambientes ("40,57 m²"), o nome e o pé-direito.
+  - **Área:** perímetro, recorte (desconta) e volume.
+  - **Distância:** funciona como régua.
+  - **Trajeto:** por sistema, com acréscimo em %, e opcionalmente desenhado na folha com o comprimento e a legenda.
+  - **Contar:** símbolos clicados, quantas vezes um texto como "TUG" aparece, e **Achar iguais** (retângulo em volta de um símbolo de exemplo acha os desenhos iguais na folha aberta, girados e espelhados também).
+- **Escala do Medir:** lida da folha ("ESC.: 1/50"), escolhida na lista ou calibrada numa cota. Calibrar ou trocar a escala reajusta tudo: a lista, os textos na folha e os equipamentos.
+- **Saídas do levantamento:** Copiar, **Excel (.xlsx)**, **Relatório PDF** no padrão Equiper (pela janela de impressão) e quadro inserido na folha.
+- **Comparar versões:** gera um PDF novo em que vermelho é o que saiu, verde é o que entrou e cinza é o que ficou igual. O alinhamento é automático (deslocamento) ou **à mão**: arrastar, setas, escala, giro, ou 2 pares de pontos.
+- **Lupa** (tecla Z): mostra a folha 4× maior em volta do mouse.
+- **Pranchas grandes** (A0/A1) ficam leves, com zoom até 6400%.
+
+**Arquivos e janelas**
+- **Vários PDFs em abas**, cada aba com o seu desfazer, zoom e posição. Arrastar uma aba para baixo, para fora da barra, abre o PDF **numa janela separada** (também pelo botão direito › "Abrir em outra janela").
+- **Abrir vários pelo Windows:** os PDFs que chegam juntos entram numa janela só, em abas (seção 6).
+- **.zip:** abrir um .zip abre cada PDF de dentro numa aba; **Salvar em .zip** pergunta se vai só a aba atual ou todas.
+- **Recentes** na tela inicial.
+- **Configurações** (engrenagem): modo de abrir os PDFs do Windows e o tempo da "rajada", texto acrescentado ao nome no Salvar como (`_editado`), nomes dentro do .zip, zoom ao abrir, tema, aviso de versão nova, recentes e "Manter o ícone da Equiper nos PDFs ao atualizar". Tem o botão Restaurar padrões.
+- **Atualização:** confere a versão publicada, avisa e pergunta se é para atualizar; o botão de versão fica na barra.
+
+---
+
+## 2. Como a equipe trabalha e como entregar (importante)
+
+- **Idioma:** português do Brasil, linguagem simples, sem jargão técnico com a pessoa. Explicar o que muda para quem usa, e não como foi programado.
+- **O Claude não tem acesso de escrita ao repositório.** Quem publica é a pessoa, pelo site do GitHub.
+- **Entregar só os arquivos que mudaram**, sempre dizendo o **caminho completo** de cada um no repositório (ex.: `editor-pdf/index.html`). Nunca o projeto inteiro, a não ser numa publicação do zero.
+- **Formato que funcionou melhor:** um zip `editor-pdf_vX.Y_so_mudou.zip` com uma pasta `editor-pdf/` dentro, contendo só os arquivos alterados nas subpastas certas. A pessoa descompacta, abre o repositório **na raiz** (página inicial do `site-equiper`, não dentro de `editor-pdf`), clica em **Add file › Upload files**, arrasta **só a pasta `editor-pdf`** e confere que todos os nomes na lista começam com `editor-pdf/` antes do **Commit changes**.
+  - **Cuidado:** um `index.html` solto na raiz do repositório substitui a página principal do site da Equiper. Sempre avisar para arrastar só a pasta.
+- **A cada versão:** aumentar `VERSION` em `build.mjs`, montar, testar e entregar `editor-pdf/index.html`, `editor-pdf/version.json` e **os arquivos de `editor-pdf/fonte/` que mudaram** (exigência da licença AGPL; seção 9). Para listar o que mudou, compare o `dist/` novo com a versão anterior publicada.
+- **Depois de publicar:** a pessoa clica em **Atualizar** no editor (ou no botão de versão). O site leva um ou dois minutos para atualizar.
+- **Atualizar também o pacote de continuidade** (`EditorPDF_Equiper_projeto.zip`) e este documento quando algo importante mudar.
+- **Testar antes de entregar** e dizer com franqueza o que **não** deu para testar (o Windows de verdade não é testável aqui; seção 8).
+
+---
+
+## 3. Onde está publicado
+
+- Repositório **`projetosequiper/site-equiper`** (GitHub Pages, domínio `equiper.com.br`). O editor fica na pasta **`editor-pdf/`**; o resto do repositório é o site institucional, que não deve ser tocado.
+- A página tem `noindex` (uso interno; não deve aparecer no Google).
+- Conteúdo de `editor-pdf/`:
+  - `index.html`: o programa inteiro, com o código embutido;
+  - `version.json`;
+  - `sw.js` e `manifest.json`;
+  - os ícones;
+  - o motor `mupdf*.js/wasm`, que só muda se trocar a versão do MuPDF;
+  - `ferramentas/Icone_PDF_Equiper.bat`;
+  - `fonte/`.
+
+---
+
+## 4. Como montar e testar
+
+Precisa de Node.js. Na pasta do projeto (a `fonte/` do repositório, ou a raiz do pacote):
+
+```
+npm install          # baixa o motor MuPDF 1.28.1
+npm test             # 152 testes do motor (apagar, substituir, objetos, camadas, páginas, salvar, A0…)
+npm run build        # gera a pasta dist/ — é o conteúdo de editor-pdf/ no site
+```
+
+`VERSION` em `build.mjs` é o número que a pessoa vê; o carimbo `BUILD` (data e hora) vai para `version.json`, e é por ele que os programas instalados percebem que há versão nova.
+
+**Ver no navegador:** sirva `dist/` por HTTP (ex.: `python3 -m http.server 8765` dentro de `dist/`). Abrir o `index.html` com dois cliques **não funciona**, porque o navegador bloqueia o motor em `file://`. Com `?teste` no endereço, o editor expõe `window.EQP` para os testes.
+
+### Testes de tela (`testes-tela/`, Playwright)
+- **Ambiente:** os scripts esperam o editor em `http://localhost:8765/` e os arquivos de teste em `EQP_TMP` (padrão `/tmp/eqp-testes/`).
+- **Arquivos de teste:** copie para lá o conteúdo de `test/arquivos/` e crie o atalho `dist/__t` apontando para essa pasta.
+- **Como rodar:** `node testes-tela/t2.mjs`.
+
+| Teste | O que cobre |
+|---|---|
+| `t2` | ferramentas de ponta a ponta |
+| `t7` | desenhar |
+| `t11` | abas |
+| `t13` | abrir vários (arrastar e pedidos juntos) |
+| `t15` | abrir e salvar .zip |
+| `t16` | configurações |
+| `t17` | configurações sobrevivem à atualização |
+| `t18` | ler áreas, medir e calibrar |
+| `t21` | copiar texto |
+| `t22` | levantamento completo, Excel e relatório |
+| `t23` | equipamentos, nuvem numerada, camadas, comparar e lupa |
+| `t24` | calibração ajusta o que está na folha |
+| `t25` | opção do ícone ao atualizar |
+| `t26` | separar aba em outra janela |
+| `t27` | alinhar à mão na comparação (usa `areas/planta_antiga.pdf`) |
+| `t3`, `t4`, `t8`, `t10`, `t14` | A0 e tema escuro, sem internet, atualização, carga (mais antigos; alguns esperam versões antigas) |
+
+### Testes com o programa instalado (`testes-instalado/`): os mais importantes para "abrir vários" e janelas
+- **Como funcionam:** instalam o editor como programa num Chromium de verdade (protocolo CDP, domínio `PWA`) e disparam aberturas de arquivo como o Windows faz, **uma chamada por arquivo, quase juntas**.
+- **Ambiente:** precisam de tela (`xvfb-run -a node testes-instalado/p8.mjs`) e de `ARQ_01.pdf` … `ARQ_15.pdf` em `EQP_TMP/pwa/`. Qualquer PDF pequeno serve, copiado com esses nomes.
+
+| Teste | O que cobre |
+|---|---|
+| `p8` | programa fechado e N arquivos de uma vez: deve dar 1 janela com N abas, nenhuma travada |
+| `p9` | arquivos que chegam logo depois, devagar e mais tarde |
+| `p13` | os três modos de abertura e o tempo configurável |
+| `p16` | separar aba numa janela nova, dentro do programa instalado |
+| `p10`, `p11` | instalação no modo antigo |
+| `p12`, `p15` | ainda tentam abrir .zip pelo Windows, o que deixou de existir na 2.8; ficaram obsoletos nessa parte |
+
+**Mudanças em abrir, janelas ou atualização devem ser testadas aqui**, e não só por dedução.
+
+---
+
+## 5. Mapa do código
+
+| Arquivo | O que faz |
+|---|---|
+| `src/engine.js` | Motor: tudo o que mexe no PDF (MuPDF). Sem tela. Testado por `test/engine.test.mjs`. |
+| `src/worker.js` | Roda o motor fora da tela principal; **um motor por aba**; fila de desenho com prioridade. |
+| `src/index.template.html` | Esqueleto da página (inclui o "vigia" que recarrega se a página chegar cortada). |
+| `src/styles.css` | Visual (tema claro e escuro). |
+| `src/app/00_util.js` | Utilidades, ícones (SVG), diálogos (`dialog()` com aviso "Role para ver mais"), menus, `Cfg` e `CFG_DEFAULTS`, `prefs`; **captura dos arquivos vindos do sistema** logo no início. |
+| `src/app/10_engine.js` | Ponte com o worker (`Engine.call`, `Engine.callOn(aba, …)`); carga do motor. |
+| `src/app/20_doc.js` | Documento aberto e **abas** (abrir, trocar, fechar, estado por aba, `openPdfBytes`). |
+| `src/app/30_view.js` | Tela das folhas: desenho base, detalhe da região visível, zoom, rolagem, objetos. |
+| `src/app/40_overlay.js` | Palavras, marcas, seleção, barra flutuante, editor de texto no lugar. |
+| `src/app/50_tools.js` | Ferramentas, painel lateral (`P_`), ponteiro, Selecionar, `objAdd`, menu do botão direito. |
+| `src/app/52_erase.js` · `54_replace_search.js` · `56_draw.js` · `60_space_pages.js` | Apagar, substituir/buscar, desenho e formas, espaço e páginas. |
+| `src/app/55_textsel.js` | Copiar texto (ferramenta X e seleção na Selecionar). |
+| `src/app/58_library.js` | Carimbos, assinaturas, imagens. |
+| `src/app/59_equip_rev.js` | Equipamentos em escala (SVG → PNG) e nuvem de revisão numerada com tabela. |
+| `src/app/62_thumbs.js` | Miniaturas e reordenação. |
+| `src/app/64_areas.js` | Medir (levantamento): os 5 modos, escala, calibração e ajuste do que está na folha. |
+| `src/app/65_survey_export.js` | Excel (.xlsx escrito à mão) e relatório para imprimir. |
+| `src/app/66_layers.js` | Camadas. |
+| `src/app/67_compare.js` · `67_compare_align.js` | Comparar versões e a tela de alinhar à mão. |
+| `src/app/68_zip.js` | Ler e gravar .zip (sem biblioteca; usa a compactação do navegador). |
+| `src/app/69_loupe.js` | Lupa. |
+| `src/app/70_file.js` | Abrir (fila de aberturas), recentes, salvar, salvar em .zip, arrastar e soltar. |
+| `src/app/75_windows.js` | **Várias janelas viram uma só, em abas** (seção 6). |
+| `src/app/76_split.js` | Separar uma aba numa janela nova. |
+| `src/app/80_pwa.js` | Instalar, detectar instalado, conferir e aplicar atualização, chamar o ajuste do ícone. |
+| `src/app/90_main.js` | Início, tela inicial, tema, ajuda (texto de ajuda do programa), configurações, atalhos. |
+| `static/` | `manifest.json`, `sw.js`, ícones, logo, fontes, `ferramentas/Icone_PDF_Equiper.bat`. |
+| `build.mjs` | Junta tudo em `dist/` (inclusive a pasta `fonte/` com este documento e os testes). |
+
+**Objetos do editor:** tudo o que o editor insere é uma anotação do PDF com uma marca própria (`/EQP`, JSON com `k` = tipo, mais `layer`, `name`, `eq`/`tag`/`mpp` dos equipamentos…). Ao salvar, só essas são incorporadas à folha; as anotações de outros programas não são tocadas. Desfazer e refazer usam o diário do MuPDF. As coordenadas são sempre em pontos, na folha como exibida (origem no canto de cima à esquerda).
+
+---
+
+## 6. Decisões já tomadas (não desfazer sem motivo)
+
+**Identidade**
+- Ajuda › Sobre diz "Programa para uso interno da Equiper Engenharia"; o rodapé diz "Equiper Engenharia · uso interno".
+- O ícone do programa é a logo 3D do site, recortada. O ícone dos arquivos PDF no Windows vem de `icone/novo_src.png`.
+- Cores: preto, branco e cinza, com vermelho Equiper só como destaque.
+
+**Salvar**
+- "Salvar como…" sugere o nome com `_editado` (pedido para manter assim; configurável). Depois, Ctrl+S grava na mesma cópia. "Salvar por cima do original" existe, com confirmação.
+- **Salvar em .zip:** dentro do zip, o PDF alterado leva `_editado` no nome (configurável).
+- **O manifesto NÃO aceita `.zip` no "Abrir com"** (só PDF). Na 2.5 aceitava, e o navegador cadastra PDF e ZIP num registro só no Windows: os .zip ganharam o ícone de PDF da Equiper e passaram a abrir no editor. Abrir .zip só pelo botão Abrir ou arrastando.
+- Com camadas escondidas, salvar pergunta se elas ficam de fora do arquivo.
+
+**Configurações**
+- Ficam em `localStorage` com o prefixo `eqp.cfg.` (por computador e perfil do navegador). Atualizar o editor **não** mexe nelas. Só ficam gravadas as opções que a pessoa mudou; as outras seguem `CFG_DEFAULTS`.
+- A janela tem duas colunas e precisa caber inteira em 1366×768 (na 2.9 uma opção ficava escondida embaixo e a pessoa não achava).
+
+**Abrir vários PDFs pelo Windows: a parte mais delicada**
+- O Windows chama o programa **uma vez por arquivo**. No modo antigo do manifesto (`focus-existing`), o navegador recarregava a janela a cada chamada e **descartava pedidos**; às vezes a página chegava cortada e travava em "Preparando o editor".
+- **Solução em vigor:** `"launch_handler": { "client_mode": "navigate-new" }`. Cada pedido abre a sua janela, e em `75_windows.js` a primeira vira "coletora" (`navigator.locks`). As outras deixam o arquivo numa caixa de entrada (IndexedDB `eqp-pdf-inbox`), esperam a confirmação e se fecham; se a coletora não confirmar, a janela abre o arquivo ela mesma.
+- **Rajada:** o tempo que a coletora fica recebendo vem de Configurações (`winQuiet()`; padrão 6 s). Um PDF aberto depois disso fica numa janela nova **de propósito**: o navegador não deixa uma janela se trazer para a frente.
+- `sw.js` lê a resposta **inteira** e confere se a página termina em `</html>`.
+- **Não voltar para `focus-existing`.**
+- **3.14** (Marcelo: "ao abrir uma segunda planta, pisca e não vai para o editor"). A janela nova entrega o arquivo à janela já aberta e se fecha (o "pisca"); a já aberta não pode se trazer para a frente. Perguntado, o Marcelo escolheu **aba na janela já aberta** (e não janela nova na frente, nem a janela nova puxar as abas). Então: padrão de `launchMode` passou a `"always"`; a planta que chega vira a aba ativa (já era); o ícone na barra de tarefas ganha um número (`navigator.setAppBadge`, em `updateChrome`), que some quando a janela ganha o foco; aviso "Chegou do Windows" quando a pessoa volta. Quem já tinha mudado a opção em Configurações fica com o que escolheu.
+- **3.14 também — Carimbos** (Marcelo: "tem que ter essas opções antes dos demais desenhos" + "filtro dos ícones de elétrica, hidráulica…"). Seção **Marcas** no topo do painel (`MARKS`/`markPanelSection` em `59_equip_rev.js`): ✓ → ✕ ★ ♥ ?, cada uma com cor natural (`MK.color` = null) ou todas numa cor (pref `mkColor`; clicar na mesma cor volta às naturais). Entram como imagem na camada "Marcas", tamanho padrão `min(folha)/28` (18–60 pt), e continuam escolhidas para marcar várias seguidas. Equipamentos: filtro `P_.seg` por `layer` (pref `eqCat`, `EQUIP_CATS`) e símbolos novos: motor, gerador, transformador, medidor de energia (Elétrica) e evaporadora/condensadora (Climatização).
+- **3.15** (Marcelo: as marcas saíam 4–5× menores que os carimbos; quer escolher o tamanho "como nas letras"). `P_.sizeMm` (50_tools.js): − / número / +, em mm de altura, cada clique ±25% (passo 0,5 mm, 3–200 mm). Marcas: `MK.mm` (pref `mkSize`, padrão 10 mm, fixo, não depende mais da folha). Carimbos de texto: `Lib.mm` (pref `stampSize`, padrão 10 mm = os 28 pt de antes; com nome e data a altura cresce na mesma proporção de antes, 36/28).
+- **3.16 — Comparar com escalas diferentes** (Marcelo: "comparar tem que ter o campo da escala das plantas" + "ajustar o tamanho da planta também para alinhar"). `67_compare.js`: `Cmp.read` (escala lida de cada aba:folha via `Engine.callOn(id, "words", p)` + `areaScaleRead`), `Cmp.pick` (escolhida; zera ao trocar versão/folha), `cmpScale`, `cmpScaleRatio` (= antiga/nova), `cmpScaleSel` (select usado no painel e na tela de alinhar). `cmpPage`: sem alinhamento à mão e com escalas diferentes → `cmpScaleT` em volta do **centro do desenho** (`cmpInkCenter`; em volta do centro da folha jogava o desenho para fora), `cmpAlignWide` (busca na folha toda, 3 níveis: ~110, 400, 1200 px) e **refaz o warp já na posição final** (o primeiro warp corta o que sai da folha); depois `cmpAlign` fino. Folga extra na comparação (`cmpDilate` a mais na nova) porque a linha da antiga aumentada engrossa. Tela de alinhar: selects Nova/Antiga (refazem `startT`), **Tamanho** com − / + (0,5%; Shift 5%), teclas + e −, Alt+roda no ponto do mouse; o campo agora mostra o tamanho da antiga na tela (200% = aumentada 2×; antes mostrava o inverso, 50%). Corrigido também: o painel do Comparar abria com as versões em branco na primeira vez (setTool desenha o painel antes de `enter`).
+- **3.17 — Carimbos e Contar** (Marcelo: "se usamos desfazer ele para de carimbar"; "carimbos iguais… contagem como de contar"; "clicar com o direito desfazer e descontar a última marca"; "retirar marcas erradas"). Causa do carimbo: `libPlace` trocava para Selecionar depois de um carimbo de texto; agora só imagem/assinatura faz isso, carimbo fica em `Lib.pick`. Motor: `countPlaced()` lê o /EQPMark de todas as folhas e agrupa por `s:texto`, `m:nome` (camada Marcas) e `e:chave`. `58_library.js`: `Lib.counts`, `libCount`/`libCountSoon` (só com a ferramenta aberta; doc:pages/struct/open), `libBadge(key)` nos quadradinhos (`.lib-n`), `libCountSection()` com Copiar contagem. `64_areas.js`: `rightclick` em Contar → `areasCountRemove` (marca mais perto até 10 px, qualquer item, empate prefere o escolhido; fora, a última do item escolhido; toast "Pôr de volta"); na revisão do Achar iguais o direito liga/desliga o quadro; Shift+arrastar → `areasCountRemoveBox`; toast do Achar iguais com "Desfazer tudo". As marcas de Contar não entram no Ctrl+Z do PDF (são do levantamento).
+- **3.17.1** — 3.17 foi ao ar quebrada (SyntaxError: `;` no lugar de `,` na lista da ajuda, editado depois do teste no navegador). Regra: depois de QUALQUER mudança, montar, checar os scripts do dist/index.html com `new Function` e abrir o editor de novo antes de publicar; depois de publicar, abrir o site e ver que começa.
+- **3.18 — Calculadora** (Marcelo: "pode colocar essa calculadora no editor de pdf tb", https://projetosequiper.github.io/ERP---EQUIPER/calculadora/). `src/app/77_calc.js` é GERADO por `ferramentas/calc2editor.py` a partir da página da calculadora do ERP (baixar o index.html dela e rodar `python ferramentas/calc2editor.py <calculadora.html> src/app/77_calc.js`). O script põe o CSS num `<style id="calcCss">` (com `.hidden`/`.ico` presos ao #calc), cria o `#calc`, embrulha tudo numa função (o `$`, `esc`, `ico` do ERP não mexem nos do editor), usa o `toast` do editor, copia para a janela própria (Picture-in-Picture ou pop-up) só o `#calcCss`, e para as teclas no #calc (não trocam a ferramenta). "Inserir no campo": o painel do editor refaz os campos, então `calcAlvoVivo()` acha o campo de novo pelo aria-label. Botão `#btnCalc` em `index.template.html`. Histórico separado do ERP (outro endereço, localStorage `erp-calc`). Não testado aqui: a janela própria (PiP/pop-up) — é o mesmo código do ERP.
+
+**Separar aba em outra janela**
+- A janela nova é aberta **já no clique** (`window.open(?janela=<chave>)`), senão o navegador bloqueia.
+- O PDF vai por IndexedDB `eqp-pdf-split`, como `exportDoc` sem achatar, com o handle, o nome de salvar, o estado de alterado, a folha e o zoom.
+- A janela nova responde por BroadcastChannel `eqp-split`, e só então a original fecha a aba. O histórico de desfazer não vai junto.
+
+**Medir e levantamento**
+- **Achar iguais** (`findSimilar` no motor, tela em `64_areas.js`): compara a forma das linhas (vetor), não a imagem. Peça-chave = maior subcaminho inteiro dentro do exemplo; candidatos = peças do mesmo tamanho nos 8 jeitos (4 giros × espelho); confere ida (≥ 92% do exemplo está lá) e volta (≥ 95% do que está inteiro dentro do quadro está no exemplo; um traço a mais reprova, um tubo que atravessa não). Pedido do Marcelo: só na folha aberta, por enquanto; **depois de cada minuto procurando, perguntar se continua ou interrompe**, com a caixa "Não perguntar de novo nesta procura" (vale só para aquela procura). Por isso a procura anda em pedaços: `similarBegin` / `similarStep(job, ms)` / `similarEnd(job)` (o worker atende os desenhos da tela entre um pedaço e outro); `findSimilar` faz tudo de uma vez (testes). Na 3.8 a pergunta não aparecia em plantas reais: a montagem da grade era um passo só (linhas longas ocupavam milhares de células) e travava antes; na 3.9 tudo anda num gerador (`work()`, cada `yield` é ponto de parada) e as linhas longas (> 8 células) vão para a grade grossa (células 32×). `busy(msg, fração, onStop)` mostra o botão Interromper e aceita Esc. Nos testes de tela, `window.__eqpAskMs` e `window.__eqpStepMs` encurtam o minuto e o pedaço. Não funciona em PDF escaneado. Texto do CAD exportado como linhas (fonte SHX) dentro do quadro conta como parte do desenho.
+  - **3.10** (planta real Albino Pinho, térreo tomadas): (a) a redução dos pontos do exemplo era um `while` sem fim quando o exemplo tinha > 1200 segmentos (caixa de passagem hachurada = ~790 pedacinhos de 0,38 pt) e ficava fora do gerador: travava sem pergunta; agora são no máximo 12 voltas e depois pega 1 de cada k pontos. (b) **Ângulos escolhidos** (`opt.angles`, ex.: `[45]`, medidos na tela, y para baixo): cada ponta de segmento da folha é tentada como o canto mais longe do centro do exemplo, nos 4 giros de 90° e espelhado. Nesses ângulos o CAD refaz a hachura em outra direção e quebra o contorno: a conferência usa só o contorno (hachura = 5+ traços paralelos fora da borda), e exige que tenha hachura se o exemplo tiver. Um **mapa de ocupação** (células do tamanho da tolerância) descarta rápido os pontos sem linha perto (22 s → 7 s na planta A0). `pageAngles(i)` sugere os ângulos pelas linhas longas (> 20 pt, > 4% do comprimento). Na tela: caixa "Também desenhos girados em outro ângulo" + campo de ângulos (`prefs simRot`, `simAngles`). (c) **Tomada dupla** (uma encostada na outra): a conferência de volta olha só um pouco para dentro do quadro do exemplo (margem 2× tolerância, girada junto), então a ponta da tomada vizinha que entra na borda não reprova. (d) A hachura do girado precisa ter quantidade parecida (0,5× a 2×) e listras de borda a borda — sem isso uma grelha cinza (grade de piso) passava. (e) A seleção ganha uma folga de 6% da diagonal (0,5 a 3 pt): seleção justa demais, que cortava a borda da caixa, perdia o contorno e achava menos.
+  - **3.11** (pedido do Marcelo: não misturar tomada baixa / média / alta, com e sem círculo, nem os outros símbolos da legenda). (a) `samplePts` agora põe pontos **pelo comprimento do traço** (contando seguido entre segmentos): o CAD quebra tudo em pedacinhos de 0,4 pt e, contando por pedaço, a caixinha da tomada pesava mais que o círculo inteiro. (b) `pageGeom` guarda os **preenchimentos** (`fills`: caixa, área, cor; fundo branco não conta) e a **cor de cada segmento** (`segC`, `colors`). `fillOk`: a área preenchida, por cor, dentro do quadro (só preenchimentos inteiros dentro e só nas cores do próprio exemplo, para o eletroduto azul que passa por cima não contar) tem de bater com a do exemplo (±30% + 1,5% da área do quadro). (c) `partsOk`: o exemplo em 8×8 casas; casa com traço e mais da metade faltando = falta um pedaço (ex.: o círculo); no girado em outro ângulo usa só o contorno. (d) `aroundOk`: traços que não são do exemplo, até meio desenho para fora, juntados pelas pontas; se o maior grupo dá a volta (12+ de 16 fatias) e no exemplo não, é outro símbolo (círculo em volta). Só traços tangentes (que andam em volta) contam, para eletrodutos que chegam numa caixa não parecerem círculo. (e) **Texto junto do símbolo** (`opt.text = { t, mode: "with"|"without" }`): para símbolos de desenho igual que mudam só pelo texto ao lado (tomada 20A); palavra com o centro até 0,6× o tamanho do quadro. Na tela: "Não olhar / Só com / Só sem" + campo. Conferido na planta Albino Pinho térreo: os 11 símbolos da legenda não se misturam mais (só os 20A, que têm desenho igual, e para eles há o texto); 31 tomadas baixas, todas certas; caixas de passagem: 17 (a 18ª da 3.10 era engano). O exemplo da legenda pode não achar os da planta quando a legenda desenha a caixinha diferente: melhor escolher o exemplo na planta.
+  - **3.12** (Marcelo: com 45° ligado, a tomada quadrada achava a grelha da churrasqueira, o tanque hachurado e eletrodutos ao lado de caixa de passagem). Nos girados em outro ângulo só o contorno é comparado e lugar cheio de linhas "serve" para qualquer contorno. `colorOk`: o traço de cada grupo de cor do exemplo (tons parecidos juntos, distância RGB < 0,3; ≥ 15% da tinta do exemplo) tem de estar no achado em pelo menos 25% (a caixinha da tomada na planta é mais simples que na legenda, por isso não 50%). Grelha cinza, tanque e eletroduto azul não têm vermelho e saem. `pageGeom` já guardava a cor de cada segmento (3.11).
+  - **3.13** (Marcelo: com a 1ª tomada da legenda e 45°, achou "tomadas" nos eletrodutos encostados numa caixa de passagem). (a) `colorFwdOk`: 70% dos pontos do exemplo têm de estar perto de traço de uma cor do exemplo (a hachura vermelha da caixa entrando no quadro bastava para o `colorOk`, que só soma tinta). (b) **Pedaços soltos do vizinho saem do exemplo**: os traços do exemplo são agrupados pelo que se encosta (ponta com ponta e ponta no meio de outro traço); grupo pequeno (< 12% do traço) com o centro fora do quadro do grupo maior sai. Numa legenda com os símbolos juntos, a folga da seleção pegava a ponta do símbolo de baixo e a procura caía de 32 para 8 tomadas; agora dá 32 com seleção justa ou folgada. O caso exato do print não foi reproduzido (não sei o retângulo usado).
+- A escala lida de cada folha fica em cache (`ScaleSeen`), porque as palavras são recarregadas a cada alteração da folha.
+- Calibrar numa folha que tem a escala escrita guarda um fator (`ratio`) que vale proporcionalmente para as outras folhas.
+- `areasScaleChanged()` reajusta textos e equipamentos na folha **só se ainda estiverem como o editor deixou**: texto editado à mão e equipamento redimensionado à mão (`mpp = -1`) ficam como estão.
+- O levantamento (a lista) e a lista de revisões ficam **só enquanto o arquivo está aberto**; para guardar, a pessoa salva o Excel ou o relatório.
+- **Relatório:** HTML no padrão Equiper, impresso por um iframe; a pessoa escolhe "Salvar como PDF".
+
+**Comparar**
+- O resultado é um PDF novo, montado à mão com JPEGs (`jpegPdf`). As marcações do editor não entram.
+- **Alinhamento à mão:** ponto na antiga = A·ponto na nova + b (pontos do PDF; A no formato do canvas [a,b,c,d]), guardado em `Cmp.T` por par de folhas. `cmpWarp` reamostra a antiga na grade da nova.
+
+**Atualização**
+- O botão Atualizar chama `pwaUpdate()`. Se `Cfg.iconKeep` estiver ligado, ela chama antes o endereço `equiper-icone:` (precisa do clique da pessoa).
+
+---
+
+## 7. Ícone da Equiper nos PDFs do Windows
+
+- O Edge/Chrome não cadastra ícone para o tipo de arquivo, só para o programa. Por isso existe `ferramentas/Icone_PDF_Equiper.bat`, que não precisa de administrador. Ele:
+  - grava o ícone em `%LOCALAPPDATA%\EquiperEditorPDF`;
+  - põe o `DefaultIcon` na chave do programa (`HKCU\Software\Classes\<ProgID>`, achada pelo `ApplicationName` "Editor de PDF … Equiper").
+- **O navegador recria essa chave quando atualiza o programa ou a si mesmo, e o ícone some.** Por isso o .bat também deixa:
+  - um `reaplicar-icone.ps1`, que só mexe se o ícone sumiu, e um `.vbs` que o roda escondido;
+  - essa verificação ligada ao entrar no Windows (`HKCU\…\Run`) e a cada 10 minutos (tarefa agendada "Equiper - icone dos PDFs");
+  - o endereço **`equiper-icone:`**, que o editor chama no clique de Atualizar (opção "Manter o ícone…" nas Configurações). Chamado por esse endereço, o script vigia por 10 minutos.
+- Renomear o .bat para terminar em `_remover.bat` desliga a verificação automática e o endereço.
+- Para trocar o ícone, gere um `.ico` novo e embuta em base64 no .bat.
+
+---
+
+## 8. O que NÃO foi testado em Windows de verdade
+
+Tudo foi desenvolvido e testado em Linux (Chromium, inclusive como programa instalado). Faltam confirmações em Windows e Edge reais:
+- `Icone_PDF_Equiper.bat`: a parte básica funciona na prática (a pessoa confirmou o ícone nos PDFs); a verificação automática e o `equiper-icone:` da 3.1 a 3.3 ainda aguardam retorno;
+- "Abrir com" de vários arquivos e as janelas extras se fechando (o mesmo mecanismo funcionou no Chromium de teste; uso real sem queixas desde a 2.4);
+- separar aba em outra janela e o alinhamento à mão, no Windows.
+
+---
+
+## 9. Licenças
+
+- O motor **MuPDF** (Artifex) é **AGPL-3.0**. Por isso o código-fonte vai junto na publicação (`editor-pdf/fonte/`) e o `LICENSE.txt` acompanha. **Sempre que o código mudar, os arquivos de `fonte/` que mudaram vão junto na entrega.**
+- As fontes Figtree e Barlow Semi Condensed têm licença SIL Open Font.
+
+---
+
+## 10. Histórico resumido
+
+| Versão | O que mudou |
+|---|---|
+| 2.x até 2.9 | ferramentas básicas, abas, várias janelas viram uma (2.4), arrastar vários (2.3), recentes entre janelas (2.7), .zip só pelo Abrir (2.8), configurações e Restaurar padrões, somar áreas |
+| 2.10 | Configurações em duas colunas; aviso de rolagem nas janelas |
+| 2.11 | copiar texto |
+| 2.12 | "Medir agora" quando a folha não tem áreas escritas |
+| 3.0 | Medir com 5 modos, Excel, relatório, equipamentos, nuvem numerada, camadas, comparar, lupa |
+| 3.1 | o ícone dos PDFs volta sozinho |
+| 3.2 | calibração ajusta tudo; cache da escala |
+| 3.3 | Atualizar já chama o ajuste do ícone (`equiper-icone:`) |
+| 3.4 | separar aba em outra janela |
+| 3.5 | alinhar à mão na comparação |
+| 3.6 | botão direito termina o traço na Área e no Trajeto do Medir (com traço começado; sem traço, abre o menu como antes) |
+| 3.7 | Contar › Achar iguais (só na folha aberta); avisa e pergunta se a procura for passar de 1 minuto |
+| 3.8 | Achar iguais: a cada minuto procurando, pergunta se continua ou interrompe ("Não perguntar de novo" vale só para aquela procura); interrompendo, confere e conta o que já achou; não para mais no limite por contar o mesmo desenho várias vezes |
+| 3.9 | Achar iguais: botão **Interromper** e Esc durante a procura; montagem da grade também em pedaços (antes ficava travada sem perguntar); linhas longas numa grade à parte (prancha cheia de linhas: de 20 s e 2,9 GB para 0,3 s) |
+| 3.10 | Achar iguais: desenhos girados em outro ângulo (caixa + ângulo, com sugestão pelas paredes); tomada dupla encostada conta as duas; exemplo com muitos pedacinhos (caixa de passagem hachurada) não trava mais |
+| 3.11 | Achar iguais: não mistura tomada baixa, média e alta nem com e sem círculo (compara o preenchimento, partes que faltam e o que dá a volta); opção "Texto junto do símbolo" (ex.: 20A) |
+| 3.12 | Achar iguais: a cor conta (símbolo vermelho não é achado em grelha cinza, tanque ou eletroduto), principalmente nos girados a 45° |
+| 3.13 | Achar iguais: o desenho tem de estar em cima de traço da cor dele (eletroduto azul ao lado de caixa hachurada vermelha não vira tomada); pedaço do símbolo vizinho pego na seleção é ignorado |
+| 3.14 | Plantas abertas pelo Windows vão sempre em abas na janela já aberta (novo padrão); número no ícone da barra de tarefas quando chega planta com a janela atrás. Carimbos: marcas ✓ → ✕ ★ ♥ ? no topo; filtro de equipamentos por área; motor, gerador, transformador, medidor, ar-condicionado |
+| 3.15 | Carimbos: escolher o tamanho (mm, com − e +) das marcas e dos carimbos de texto; marcas no mesmo tamanho dos carimbos |
+| 3.16 | Comparar: escala de cada versão (lida da folha ou escolhida); escalas diferentes são acertadas e encaixadas sozinhas; Tamanho com − e + no alinhamento à mão |
+| 3.17 | Carimbo continua escolhido (desfazer não para de carimbar); número de cada carimbo/marca/equipamento no PDF e lista "Já colocados"; Contar: botão direito tira a marca (ou a última), Shift+arrastar tira várias |
+| 3.17.1 | Correção: um ";" no texto da ajuda impedia o editor de abrir |
+| 3.18 | Calculadora do ERP no editor (botão ao lado das Configurações) |
+| 3.19 | Calculadora com visual 3D (cópia refeita da calculadora do ERP publicada em 10/12) |
+| 3.20 | Desenhar à mão livre refeito: traço novo (kind `pen`, aparência própria) com a mesma espessura da prévia; pincéis caneta, pincel (largura variável por pressão/velocidade), marcador, esboço, tracejado, pontilhado, traço e ponto e "some sozinho" (só na tela); ponta de seta; nome no traço (no meio ou repetido, a linha abre espaço); 16 cores + outra + recentes; suavizar; botão direito apaga o traço |
+| 3.21 | Croqui de planta (ferramenta `plan`, tecla W): paredes com hachura e encontros limpos, portas (abrir/dupla/correr/vão), janelas, cotas simples/em cadeia (horizontal/vertical sozinha), nível, ambientes com área, móveis e louças em escala, Editar (mover parede com as vizinhas, esticar, propriedades), exportar DXF. Ajuda (F1) refeita em cartões coloridos com passos, desenho, dica e busca. Calculadora copiada de novo do ERP no commit 3fde018 (11-4: √x e 1/x ao lado do % no RPN) |
+| 3.22 | Versões por empresa: o mesmo programa sai também como Braziline e Laer (logo, cores, nome, ícone, dados guardados separados), com o aviso "Um presente da Equiper Engenharia". `node build.mjs` monta `dist/`, `dist-braziline/` e `dist-laer/` |
+
+---
+
+## 11. Ideias oferecidas e ainda não feitas
+
+- Aumentar o limite de recentes de 8 para 20, configurável (oferecido; sem resposta).
+- Arrastar uma aba de uma janela para dentro de outra (o caminho de volta do "separar aba").
+- Trajeto e área "grudando" nas linhas e cantos do desenho (hoje os pontos são só os cliques).
+- Guardar o levantamento e as revisões junto do PDF, para reabrir depois.
+- Nuvem de revisão em forma livre (clicando nos cantos ou à mão livre): perguntado em 08/12/2026; ele pediu para não fazer ainda.
+- Recortar um trecho e levar para outro lugar da folha como caixa (como imagem, ou mantendo o vetor): perguntado em 08/12/2026; não fazer ainda.
+
+### Desenhar à mão livre (3.20)
+- **Defeito antigo:** a prévia usava `stroke-width` em pixels da tela (a camada SVG tem `vector-effect: non-scaling-stroke`), e o traço gravado usa pontos do papel. Com zoom baixo, o traço "afinava" ao soltar. A prévia agora usa `style="vector-effect:none"` e a largura em pontos.
+- **Objeto:** os traços novos são `kind: "pen"` (anotação Stamp com aparência própria, `penGeom` / `buildPen` no motor). Os pontos, as larguras (`ws`, só no pincel) e as opções ficam na marca EQP, e o traço é redesenhado a cada alteração. Os traços antigos (`ink`) continuam funcionando.
+- **Tracejado:** é feito no motor, picando a linha. O padrão de traço (`dashes`) da aparência se perde ao gravar o PDF.
+- **Some sozinho:** fica só na camada SVG (grupo `.ink-fade`), não vai para o PDF.
+
+### Croqui de planta (3.21)
+- Geometria em `src/plan.js` (mesmo arquivo no motor e no app; o `build.mjs` põe na frente dos dois). Modelo: `{v, mpp, st, walls, ops, dims, lvls, rooms, furn}` em pt da folha; `mpp` = metros por pt.
+- Motor: objeto `kind: "plan"` (anotação Stamp com aparência própria, camada "Croqui"), um por folha; `updateObject(…, {m})` troca o modelo; `segsNear(i, rect, max)` dá as linhas do PDF para o encaixe.
+- App: `src/app/63_plan.js` (modos Parede, Porta, Janela, Cota, Nível, Ambiente, Móveis, Editar). Cada gravação é um passo do Desfazer.
+- DXF R12 com camadas PAREDES, HACHURA, ESQUADRIAS, COTAS, NIVEIS, AMBIENTES, MOBILIARIO, em metros.
+- Testes: seção "croqui de planta" em `test/engine.test.mjs`.
+
+### Ajuda (3.21)
+- `src/app/89_help.js`: `HELP_TOPICS` (cartões por categoria, passos, desenho `HP`, dica) e `HELP_MORE` (o texto completo de antes, em "Mais detalhes"). Assunto novo = um item em `HELP_TOPICS` e, se quiser, um desenho em `HP`.
+- A calculadora (`src/app/77_calc.js`) é gerada: `python ferramentas/calc2editor.py <calculadora/index.html do ERP> src/app/77_calc.js`.
+
+### Versões por empresa (3.22)
+- `brands/brands.mjs`: uma entrada por marca (prefixo `p` dos dados no navegador, nome do banco `db`, nome, empresa, cor da barra, logo, arquivos do service worker, ajuste do ícone, CSS de cores). **Não mude `p` nem `db` de uma marca já publicada**: assinaturas, carimbos e preferências ficam guardados com eles.
+- `brands/<id>/static/`: logo, ícones e o selo da Equiper (`brand/equiper.png`) da marca; vão por cima de `static/`.
+- No código do app, use `BRAND.short`, `BRAND.company`, `BRAND.p`, `BRAND.logo.src` em vez de escrever "Equiper". A cor da marca na folha clara é `--brand`; nos botões, `--red`.
+- `node build.mjs laer` monta só uma marca.
+- Publicação: Equiper em `site-equiper/editor-pdf/`; Laer em `site-equiper/editor-pdf-laer/` (https://www.equiper.com.br/editor-pdf-laer/); Braziline em `site-equiper/editor-pdf-brasiline/` (https://www.equiper.com.br/editor-pdf-brasiline/, com S no endereço, a pedido do Marcelo). O endereço antigo (marceloratto.github.io/editor-pdf-braziline) vai ser desligado pelo Marcelo; o que estava guardado lá (assinaturas, carimbos) não passa sozinho para o endereço novo.
+

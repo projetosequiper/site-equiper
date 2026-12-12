@@ -3,7 +3,7 @@
  */
 
 const ENGINE_FILES = ["mupdf.js", "mupdf-wasm.js", "mupdf-wasm.wasm"];
-const ENGINE_CACHE = "eqp-pdf-engine-" + MUPDF_VERSION;
+const ENGINE_CACHE = BRAND.p + "-pdf-engine-" + MUPDF_VERSION;
 const WASM_APPROX_BYTES = 10.4e6;
 
 const Engine = {
@@ -11,6 +11,7 @@ const Engine = {
   seq: 1,
   pending: new Map(),
   ready: false,
+  docId: 0,            // aba ativa: os comandos vão para o PDF dela
 
   /** Baixa (ou lê da cópia local) os arquivos do motor e inicia o worker. */
   async boot(onProgress) {
@@ -35,7 +36,7 @@ const Engine = {
     let cache = null;
     try {
       cache = await caches.open(ENGINE_CACHE);
-      for (const k of await caches.keys()) if (k.startsWith("eqp-pdf-engine-") && k !== ENGINE_CACHE) caches.delete(k);
+      for (const k of await caches.keys()) if (k.startsWith(BRAND.p + "-pdf-engine-") && k !== ENGINE_CACHE) caches.delete(k);
     } catch (e) { cache = null; }
     const out = {};
     for (const name of ENGINE_FILES) {
@@ -92,10 +93,12 @@ const Engine = {
   },
 
   /** Chama um comando do motor. */
-  call(m, ...a) { return this.send({ t: "call", m, a }).promise; },
+  call(m, ...a) { return this.send({ t: "call", m, a, d: this.docId }).promise; },
+  /** Chama um comando no PDF de uma aba específica. */
+  callOn(d, m, ...a) { return this.send({ t: "call", m, a, d }).promise; },
   /** Chama um comando entregando buffers ao worker (sem copiar). */
-  callT(m, a, transfer) { return this.send({ t: "call", m, a }, transfer).promise; },
+  callT(m, a, transfer) { return this.send({ t: "call", m, a, d: this.docId }, transfer).promise; },
   /** Pede um desenho; devolve { id, promise }. Quanto menor `pri`, mais cedo é atendido. */
-  render(kind, a, pri) { return this.send({ t: "render", kind, a, pri: pri || 0 }); },
+  render(kind, a, pri) { return this.send({ t: "render", kind, a, pri: pri || 0, d: this.docId }); },
   cancel(ids) { if (ids.length) this.worker.postMessage({ t: "cancel", ids }); },
 };

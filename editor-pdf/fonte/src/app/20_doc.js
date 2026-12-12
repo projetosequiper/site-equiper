@@ -263,7 +263,7 @@ function updateChrome() {
   $("saveBtn").disabled = !o; $("saveMenuBtn").disabled = !o;
   for (const id of ["lgPageCell", "lgFormatCell", "lgZoomCell"]) $(id).hidden = !o;
   const novos = typeof Win !== "undefined" && Win.unseen ? `(${Win.unseen} ${Win.unseen === 1 ? "novo" : "novos"}) ` : "";
-  document.title = novos + (o ? (Doc.dirty ? "• " : "") + Doc.name + " — " : "") + "Editor de PDF · Equiper";
+  document.title = novos + (o ? (Doc.dirty ? "• " : "") + Doc.name + " — " : "") + "Editor de PDF · " + BRAND.short;
   // número no ícone da barra de tarefas (programa instalado): plantas que chegaram enquanto a janela estava atrás
   const n = typeof Win !== "undefined" ? Win.unseen : 0;
   if (n !== updateChrome.badge && "setAppBadge" in navigator) {

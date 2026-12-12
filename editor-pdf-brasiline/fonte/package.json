@@ -1,0 +1,14 @@
+{
+  "name": "editor-pdf-equiper",
+  "version": "3.22.0",
+  "private": true,
+  "description": "Editor de PDF - programa para uso interno da Equiper Engenharia",
+  "type": "commonjs",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node test/engine.test.mjs"
+  },
+  "dependencies": {
+    "mupdf": "1.28.1"
+  }
+}

@@ -177,8 +177,8 @@ const fmtBytes = (n) => n >= 1048576 ? (n / 1048576).toFixed(1).replace(".", ","
 // ------------------------------------------------------------------ preferências e banco local
 
 const prefs = {
-  get(key, dflt) { try { const v = localStorage.getItem("eqp." + key); return v == null ? dflt : JSON.parse(v); } catch (e) { return dflt; } },
-  set(key, val) { try { if (val === null || val === undefined) localStorage.removeItem("eqp." + key); else localStorage.setItem("eqp." + key, JSON.stringify(val)); } catch (e) { /* sem armazenamento: segue sem lembrar */ } },
+  get(key, dflt) { try { const v = localStorage.getItem(BRAND.p + "." + key); return v == null ? dflt : JSON.parse(v); } catch (e) { return dflt; } },
+  set(key, val) { try { if (val === null || val === undefined) localStorage.removeItem(BRAND.p + "." + key); else localStorage.setItem(BRAND.p + "." + key, JSON.stringify(val)); } catch (e) { /* sem armazenamento: segue sem lembrar */ } },
 };
 
 /**
@@ -198,7 +198,7 @@ const CFG_DEFAULTS = {
 const Cfg = {
   get(k) { const v = prefs.get("cfg." + k, CFG_DEFAULTS[k]); return v == null ? CFG_DEFAULTS[k] : v; },
   set(k, v) { prefs.set("cfg." + k, v); if (typeof bus !== "undefined") bus.emit("cfg", k); },
-  reset() { for (const k of Object.keys(CFG_DEFAULTS)) { try { localStorage.removeItem("eqp.cfg." + k); } catch (e) { /* idem */ } } prefs.set("theme", null); if (typeof bus !== "undefined") bus.emit("cfg", "*"); },
+  reset() { for (const k of Object.keys(CFG_DEFAULTS)) { try { localStorage.removeItem(BRAND.p + ".cfg." + k); } catch (e) { /* idem */ } } prefs.set("theme", null); if (typeof bus !== "undefined") bus.emit("cfg", "*"); },
 };
 /** Sufixo do nome ao salvar, limpo de caracteres que o Windows não aceita. */
 function cfgSuffix() { return String(Cfg.get("saveSuffix") || "").replace(/[\\/:*?"<>|]/g, "").slice(0, 40); }
@@ -211,7 +211,7 @@ const idb = {
     if (this.db) return Promise.resolve(this.db);
     return new Promise((res, rej) => {
       let rq;
-      try { rq = indexedDB.open("equiper-editor-pdf", 1); } catch (e) { rej(e); return; }
+      try { rq = indexedDB.open(BRAND.db, 1); } catch (e) { rej(e); return; }
       rq.onupgradeneeded = () => {
         const d = rq.result;
         if (!d.objectStoreNames.contains("stamps")) d.createObjectStore("stamps", { keyPath: "id" });

@@ -53,7 +53,7 @@ function helpDialog(tab) {
     tabs.append(el("button", { "data-k": k, role: "tab", text: label, onclick: () => show(k) }));
   }
   show(tab || "uso");
-  dialog({ title: "Editor de PDF · Equiper", tabs, body, wide: true });
+  dialog({ title: "Editor de PDF · " + BRAND.short, tabs, body, wide: true });
 }
 
 const li = (html) => el("li", { html });
@@ -83,14 +83,15 @@ const HELP = {
   },
   sobre: () => [
     el("div", { class: "about-block" }, [
-      el("div", { class: "tb-cell tb-logo", html: '<img src="brand/logo.jpg" alt="Equiper" width="120" height="110">' }),
+      el("div", { class: "tb-cell tb-logo", html: `<img src="${BRAND.logo.src}" alt="${BRAND.short}">` }),
       el("div", { class: "tb-cell wide" }, [el("small", { text: "Programa" }), el("b", { text: "Editor de PDF" })]),
-      el("div", { class: "tb-cell wide" }, [el("small", { text: "Empresa" }), el("b", { text: "Equiper Engenharia" })]),
+      el("div", { class: "tb-cell wide" }, [el("small", { text: "Empresa" }), el("b", { text: BRAND.company })]),
       el("div", { class: "tb-cell" }, [el("small", { text: "Uso" }), el("b", { text: "Interno" })]),
       el("div", { class: "tb-cell" }, [el("small", { text: "Versão" }), el("b", { text: APP_VERSION + " · " + fmtBuild(APP_BUILD) })]),
       el("div", { class: "tb-cell" }, [el("small", { text: "Motor" }), el("b", { text: "MuPDF " + MUPDF_VERSION })]),
     ]),
-    el("p", { html: "<b>Programa para uso interno da Equiper Engenharia.</b>" }),
+    el("p", { html: "<b>Programa para uso interno da " + BRAND.company + ".</b>" }),
+    BRAND.gift ? el("div", { class: "gift-note", html: '<img src="brand/equiper.png" alt="" width="34" height="34"><span>Um presente da <b>Equiper Engenharia</b> para a <b>' + BRAND.company + "</b>. O editor recebe as mesmas melhorias que a Equiper usa.</span>" }) : null,
     el("p", { text: "Os PDFs são abertos, alterados e salvos neste computador. Nenhum arquivo é enviado para a internet; a conexão só é usada para baixar o próprio programa e as atualizações." }),
     el("p", { html: "Usa o <b>MuPDF</b> (Artifex Software), sob a licença AGPL-3.0. O código-fonte deste editor acompanha o programa, na pasta <b>fonte</b> do endereço onde ele está publicado. Letras Figtree e Barlow, sob a licença SIL Open Font." }),
   ],
@@ -138,9 +139,9 @@ function cfgDialog() {
       el("h3", { text: "Outros" }),
       check("recents", "Lembrar os arquivos abertos recentemente", "Desligar apaga a lista da tela inicial."),
       check("updateCheck", "Avisar quando houver versão nova", "Desligado, só procura quando você clica no botão de versão."),
-      P_.check("Manter o ícone da Equiper nos PDFs ao atualizar", Cfg.get("iconKeep"), (v) => { Cfg.set("iconKeep", v); if (v) iconHelperRun(); build(); },
+      !(BRAND.iconTool && BRAND.iconTool.keep) ? null : P_.check("Manter o ícone da Equiper nos PDFs ao atualizar", Cfg.get("iconKeep"), (v) => { Cfg.set("iconKeep", v); if (v) iconHelperRun(); build(); },
         "O clique em Atualizar também chama o ajuste do ícone. Precisa do ajuste instalado neste computador."),
-      Cfg.get("iconKeep") ? el("p", { class: "hint", html: "Na primeira vez o navegador pergunta se pode abrir um aplicativo do Windows: marque <b>Sempre permitir</b> e clique em <b>Abrir</b>. <a href=\"ferramentas/Icone_PDF_Equiper.bat\" download>Baixar o ajuste do ícone</a> · <a href=\"#\" data-icon-now>Reaplicar agora</a>" }) : null,
+      BRAND.iconTool && BRAND.iconTool.keep && Cfg.get("iconKeep") ? el("p", { class: "hint", html: "Na primeira vez o navegador pergunta se pode abrir um aplicativo do Windows: marque <b>Sempre permitir</b> e clique em <b>Abrir</b>. <a href=\"ferramentas/Icone_PDF_Equiper.bat\" download>Baixar o ajuste do ícone</a> · <a href=\"#\" data-icon-now>Reaplicar agora</a>" }) : null,
     ]);
     if (mode === "burst") col1.querySelector(".cfg-opt").after(el("div", { class: "row cfg-sub" }, [el("span", { text: "“Juntos” = até" }), secs, el("span", { class: "unit", text: "segundos de diferença" })]));
     const col2 = el("div", { class: "cfg-col" }, [

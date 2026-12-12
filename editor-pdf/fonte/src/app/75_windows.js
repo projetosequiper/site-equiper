@@ -38,7 +38,7 @@ const Inbox = {
   open() {
     if (this.db) return this.db;
     this.db = new Promise((resolve, reject) => {
-      const q = indexedDB.open("eqp-pdf-inbox", 1);
+      const q = indexedDB.open(BRAND.p + "-pdf-inbox", 1);
       q.onupgradeneeded = () => { q.result.createObjectStore("items", { keyPath: "id" }); };
       q.onsuccess = () => resolve(q.result);
       q.onerror = () => reject(q.error);
@@ -69,7 +69,7 @@ function winTryCollect() {
   if (Win.collector) return Promise.resolve(true);
   if (!navigator.locks) return Promise.resolve(true);
   return new Promise((resolve) => {
-    navigator.locks.request("eqp-coletora", { ifAvailable: true }, (lock) => {
+    navigator.locks.request(BRAND.p + "-coletora", { ifAvailable: true }, (lock) => {
       if (!lock) { resolve(false); return undefined; }
       Win.collector = true; Win.last = Date.now();
       resolve(true);
@@ -167,7 +167,7 @@ function winWaitLaunch(ms) {
  * Decide o papel desta janela ao abrir. Devolve "closed" se ela entregou tudo para a coletora e se fechou.
  */
 async function winStart() {
-  try { Win.bc = new BroadcastChannel("eqp-caixa"); } catch (e) { Win.bc = null; }
+  try { Win.bc = new BroadcastChannel(BRAND.p + "-caixa"); } catch (e) { Win.bc = null; }
   const seen = () => { if (Win.unseen && document.hasFocus()) { Win.unseen = 0; updateChrome(); } };
   window.addEventListener("focus", seen);
   document.addEventListener("visibilitychange", () => { if (!document.hidden) setTimeout(seen, 0); });

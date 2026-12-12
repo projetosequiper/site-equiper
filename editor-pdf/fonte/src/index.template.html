@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Editor de PDF · Equiper</title>
-<meta name="description" content="Editor de PDF de uso interno da Equiper Engenharia. Os arquivos são processados neste computador.">
+<title>Editor de PDF · __BRAND_SHORT__</title>
+<meta name="description" content="Editor de PDF de uso interno da __BRAND_COMPANY__. Os arquivos são processados neste computador.">
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#000000">
+<meta name="theme-color" content="__BRAND_THEME__">
 <meta name="color-scheme" content="light dark">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icons/favicon.ico" sizes="any">
@@ -18,7 +18,7 @@
 <script>
 /* Vigia: se a página chegar incompleta (o programa fica no fim do arquivo e não começa), recarrega sozinha. */
 (function () {
-  var KEY = "eqp.bootRetry";
+  var KEY = "__BRAND_P__.bootRetry";
   function check() {
     if (window.__eqpStarted) { try { sessionStorage.removeItem(KEY); } catch (e) {} return; }
     var n = 0;
@@ -44,8 +44,7 @@
 <!-- barra superior -->
 <header id="top">
   <button id="brand" class="brand" title="Sobre o programa">
-    <img class="mark" src="brand/mark.png" width="30" height="30" alt="">
-    <span class="wordmark">equiper</span>
+    __BRAND_HEADER__
     <span class="app-name">Editor de PDF</span>
   </button>
   <button id="openBtn" class="tb" title="Abrir PDF (Ctrl+O)"><span data-ic="open"></span><span class="tb-label">Abrir</span></button>
@@ -118,12 +117,12 @@
           <div id="recentList"></div>
         </div>
         <div class="titleblock" aria-label="Sobre o programa">
-          <div class="tb-cell tb-logo"><img src="brand/logo.jpg" alt="Equiper" width="150" height="138"></div>
+          <div class="tb-cell tb-logo">__BRAND_LOGO__</div>
           <div class="tb-cell wide"><small>Programa</small><b>Editor de PDF</b></div>
-          <div class="tb-cell wide"><small>Empresa</small><b>Equiper Engenharia</b></div>
+          <div class="tb-cell wide"><small>Empresa</small><b>__BRAND_COMPANY__</b></div>
           <div class="tb-cell"><small>Uso</small><b>Interno</b></div>
           <div class="tb-cell"><small>Versão</small><b>__VERSION__</b></div>
-          <div class="tb-cell"><small>Folha</small><b>01/01</b></div>
+          <div class="tb-cell"><small>Folha</small><b>01/01</b></div>__BRAND_GIFT__
         </div>
       </div>
     </div>
@@ -138,7 +137,7 @@
   <div class="lg-cell" id="lgZoomCell" hidden><small>Zoom</small><b id="lgZoom">100%</b></div>
   <button class="lg-cell lg-btn" id="lgLayers" hidden title="Camadas das marcações: esconder, mostrar e escolher onde entram as novas"><small>Camada</small><b id="lgLayersN">Geral</b></button>
   <button class="lg-cell lg-btn" id="lgLog" hidden title="Ver o que foi feito nesta sessão"><small>Registro</small><b id="lgLogN">0</b></button>
-  <div class="lg-cell brandcell"><b>Equiper Engenharia</b></div>
+  <div class="lg-cell brandcell"><b>__BRAND_COMPANY__</b></div>
   <div class="lg-cell brandcell"><small>Uso</small><b>interno</b></div>
 </footer>
 
@@ -152,6 +151,7 @@
 <script type="text/plain" id="engine-src">__ENGINE__</script>
 <script type="module">
 const APP_VERSION = "__VERSION__";
+const BRAND = __BRAND_JSON__;
 const APP_BUILD = "__BUILD__";
 const MUPDF_VERSION = "__MUPDF_VERSION__";
 /*__APP__*/
