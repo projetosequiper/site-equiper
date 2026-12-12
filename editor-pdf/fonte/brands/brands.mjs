@@ -33,6 +33,18 @@ export const BRANDS = {
 [data-theme="dark"]{--red:#d9474d;--red-press:#be2b31}
 .tb-cell.tb-logo img{height:auto;width:78%;max-width:240px}`,
   },
+  zd: {
+    id: "zd", out: "dist-zd", p: "zd", db: "zd-editor-pdf",
+    short: "ZD Arquitetura", company: "ZD Arquitetura", theme: "#0d3b3e",
+    header: '<img class="wordmark-img" src="brand/logo-white.png" alt="ZD Arquitetura" height="28">',
+    logo: { src: "brand/logo.png", w: 549, h: 120 },
+    shell: ["brand/mark.png", "brand/logo.png", "brand/logo-white.png", "brand/equiper.png"],
+    iconTool: null,
+    gift: true,
+    css: `:root{--ink:#0d3b3e;--ink-2:#144a4e;--ink-3:#1b5a5f;--red:#0f7a7f;--red-press:#0b6166;--brand:#0f7a7f;--brand-press:#0b6166;--bar-accent:#5fd3c8;--bar-text:#b8d6d4}
+[data-theme="dark"]{--red:#2aa3a8;--red-press:#0f7a7f}
+.tb-cell.tb-logo img{height:auto;width:80%;max-width:250px}`,
+  },
 };
 // regras comuns às marcas com barra colorida (as que têm --ink-2/--ink-3)
 export const BRAND_BAR_CSS = `.brand:hover,.tb:hover:not(:disabled),.tab:hover{background:var(--ink-2)}

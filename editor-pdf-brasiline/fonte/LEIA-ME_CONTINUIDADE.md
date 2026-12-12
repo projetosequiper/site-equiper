@@ -301,6 +301,7 @@ Tudo foi desenvolvido e testado em Linux (Chromium, inclusive como programa inst
 | 3.20 | Desenhar à mão livre refeito: traço novo (kind `pen`, aparência própria) com a mesma espessura da prévia; pincéis caneta, pincel (largura variável por pressão/velocidade), marcador, esboço, tracejado, pontilhado, traço e ponto e "some sozinho" (só na tela); ponta de seta; nome no traço (no meio ou repetido, a linha abre espaço); 16 cores + outra + recentes; suavizar; botão direito apaga o traço |
 | 3.21 | Croqui de planta (ferramenta `plan`, tecla W): paredes com hachura e encontros limpos, portas (abrir/dupla/correr/vão), janelas, cotas simples/em cadeia (horizontal/vertical sozinha), nível, ambientes com área, móveis e louças em escala, Editar (mover parede com as vizinhas, esticar, propriedades), exportar DXF. Ajuda (F1) refeita em cartões coloridos com passos, desenho, dica e busca. Calculadora copiada de novo do ERP no commit 3fde018 (11-4: √x e 1/x ao lado do % no RPN) |
 | 3.22 | Versões por empresa: o mesmo programa sai também como Braziline e Laer (logo, cores, nome, ícone, dados guardados separados), com o aviso "Um presente da Equiper Engenharia". `node build.mjs` monta `dist/`, `dist-braziline/` e `dist-laer/` |
+| 3.23 | Versão ZD Arquitetura (Zinho Martinho), verde-petróleo, logo de letras "ZD" |
 
 ---
 
@@ -335,5 +336,5 @@ Tudo foi desenvolvido e testado em Linux (Chromium, inclusive como programa inst
 - `brands/<id>/static/`: logo, ícones e o selo da Equiper (`brand/equiper.png`) da marca; vão por cima de `static/`.
 - No código do app, use `BRAND.short`, `BRAND.company`, `BRAND.p`, `BRAND.logo.src` em vez de escrever "Equiper". A cor da marca na folha clara é `--brand`; nos botões, `--red`.
 - `node build.mjs laer` monta só uma marca.
-- Publicação: Equiper em `site-equiper/editor-pdf/`; Laer em `site-equiper/editor-pdf-laer/` (https://www.equiper.com.br/editor-pdf-laer/); Braziline em `site-equiper/editor-pdf-brasiline/` (https://www.equiper.com.br/editor-pdf-brasiline/, com S no endereço, a pedido do Marcelo). O endereço antigo (marceloratto.github.io/editor-pdf-braziline) vai ser desligado pelo Marcelo; o que estava guardado lá (assinaturas, carimbos) não passa sozinho para o endereço novo.
+- Publicação: Equiper em `site-equiper/editor-pdf/`; Laer em `site-equiper/editor-pdf-laer/` (https://www.equiper.com.br/editor-pdf-laer/); ZD Arquitetura (Zinho Martinho; sem logo próprio, o logo de letras "ZD" foi feito aqui) em `site-equiper/editor-pdf-zd/` (https://www.equiper.com.br/editor-pdf-zd/); Braziline em `site-equiper/editor-pdf-brasiline/` (https://www.equiper.com.br/editor-pdf-brasiline/, com S no endereço, a pedido do Marcelo). O endereço antigo (marceloratto.github.io/editor-pdf-braziline) vai ser desligado pelo Marcelo; o que estava guardado lá (assinaturas, carimbos) não passa sozinho para o endereço novo.
 
