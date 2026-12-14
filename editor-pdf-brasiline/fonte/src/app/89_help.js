@@ -66,7 +66,7 @@ const HELP_TOPICS = [
     steps: ["Abra as duas versões (cada uma numa aba).", "Escolha <b>Comparar</b>, a nova e a antiga.", "Clique em <b>Comparar</b>: verde entrou, vermelho saiu, cinza igual."],
     tip: "Escalas diferentes (1:50 e 1:100)? Escolha a escala de cada uma no painel.", more: () => HELP_MORE.comparar },
   { id: "folhas", cat: "fol", ic: "pages", pic: "pages", title: "Folhas e espaço", sub: "Girar, excluir, juntar, extrair, abrir espaço.",
-    steps: ["Escolha <b>Páginas</b>.", "Arraste as miniaturas para mudar a ordem; use os botões para girar, duplicar ou excluir.", "<b>Juntar PDF</b> traz outro arquivo; <b>Extrair</b> salva só algumas folhas."],
+    steps: ["Escolha <b>Páginas</b>.", "Arraste as miniaturas para mudar a ordem; use os botões para girar, duplicar ou excluir.", "<b>Juntar PDF</b> traz outro arquivo. Para tirar um pedaço, escreva as folhas em <b>Extrair várias folhas</b> (ex.: <b>18-35</b> ou <b>18-fim</b>): sai um PDF novo só com elas e o arquivo aberto continua igual."],
     tip: "<b>Espaço</b> abre ou fecha um espaço numa folha e o que está embaixo acompanha.", more: () => HELP_MORE.folhas },
   { id: "calc", cat: "fol", ic: "plus", pic: "calc", title: "Calculadora", sub: "A mesma do ERP, ao lado das Configurações.",
     steps: ["Clique no botão da calculadora, no alto.", "Faça a conta pelo teclado ou pelos botões.", "<b>Inserir no campo</b> põe o resultado no último campo em que você clicou."],

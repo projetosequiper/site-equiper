@@ -123,12 +123,36 @@ function pagesShift(list, d) {
   else { const last = list[list.length - 1]; if (last >= Doc.count - 1) return; pagesMoveTo(list, last + 2); }
 }
 
+/** Lê "18-35", "18-fim", "18-", "3, 5-7, 10" → índices 0..n-1 em ordem, sem repetir. Devolve null se inválido. */
+function parsePageRange(txt, n) {
+  const t = String(txt || "").toLowerCase().replace(/\s+/g, "").replace(/(?:até|ate|a)(?:o|a)?(?:fim|final|último|ultimo|última|ultima)/g, "-fim").replace(/(?:até|ate|a)(?=\d)/g, "-").replace(/final|último|ultimo|fim|end/g, "fim");
+  if (!t) return null;
+  const out = [], seen = new Set();
+  for (const part of t.split(/[,;]+/).filter(Boolean)) {
+    const m = part.match(/^(\d+)(?:-(\d+|fim)?)?$/);
+    if (!m) return null;
+    const a = +m[1];
+    const b = part.includes("-") ? (m[2] && m[2] !== "fim" ? +m[2] : n) : a;
+    if (a < 1 || b < 1 || a > n || b > n) return null;
+    const lo = Math.min(a, b), hi = Math.max(a, b);
+    for (let i = lo; i <= hi; i++) if (!seen.has(i)) { seen.add(i); out.push(i - 1); }
+  }
+  return out.length ? out : null;
+}
+function rangeLabel(list) {
+  const parts = []; let i = 0;
+  while (i < list.length) { let j = i; while (j + 1 < list.length && list[j + 1] === list[j] + 1) j++; parts.push(i === j ? `${list[i] + 1}` : `${list[i] + 1}-${list[j] + 1}`); i = j + 1; }
+  return parts.join("_");
+}
+let pgRangeTxt = "";
+
 async function pagesExtract(list) {
   const r = await run(() => Engine.call("extract", { pages: list }));
   if (!r) return;
   const base = Doc.name.replace(/\.pdf$/i, "");
-  const label = list.length === 1 ? "folha_" + (list[0] + 1) : "folhas_" + (list[0] + 1) + "-" + (list[list.length - 1] + 1);
+  const label = list.length === 1 ? "folha_" + (list[0] + 1) : "folhas_" + rangeLabel(list);
   await saveBytesAs(r.bytes, `${base}_${label}.pdf`);
+  logAction(`Extraídas ${list.length === 1 ? "a folha " + (list[0] + 1) : list.length + " folhas (" + rangeLabel(list).replace(/_/g, ", ") + ")"} para outro PDF`);
 }
 
 let mergeAt = -1;
@@ -174,6 +198,34 @@ Tools.pages = {
         ]),
         P_.hint("Arraste as miniaturas para mudar a ordem."),
       ]),
+      P_.sec("Extrair várias folhas para outro PDF", (() => {
+        const inp = el("input", { class: "field", type: "text", id: "pgRange", value: pgRangeTxt, placeholder: `Ex.: 18-35 ou 18-fim`, "aria-label": "Folhas para extrair" });
+        const info = el("div", { class: "hint", id: "pgRangeInfo" });
+        const go = P_.btn("Extrair estas folhas", "cut", () => {
+          const l = parsePageRange(inp.value, Doc.count);
+          if (!l) { toast(`Não entendi as folhas. Escreva, por exemplo, 18-35, 18-fim ou 3, 5-7 (o PDF tem ${Doc.count}).`); inp.focus(); return; }
+          pagesExtract(l);
+        }, "full primary");
+        const upd = () => {
+          pgRangeTxt = inp.value;
+          const l = parsePageRange(inp.value, Doc.count);
+          info.textContent = !inp.value.trim() ? `O PDF tem ${Doc.count} folhas. O arquivo aberto não muda.`
+            : l ? `Vai sair um PDF novo com ${l.length} ${l.length === 1 ? "folha" : "folhas"} (${rangeLabel(l).replace(/_/g, ", ")}). O arquivo aberto não muda.`
+            : `Não entendi. Exemplos: 18-35 · 18-fim · 3, 5-7 (o PDF tem ${Doc.count}).`;
+          go.disabled = !l;
+        };
+        inp.addEventListener("input", upd);
+        inp.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); go.click(); } e.stopPropagation(); });
+        const quick = (lab, txt) => el("button", { class: "btn sm", type: "button", text: lab, onclick: () => { inp.value = txt; upd(); inp.focus(); } });
+        const cur = (View && typeof View.page === "number" ? View.page : list[0]) + 1;
+        upd();
+        return [
+          P_.hint("Escreva as folhas: <b>18-35</b>, <b>18-fim</b> ou <b>3, 5-7</b>."),
+          inp,
+          el("div", { class: "pg-quick" }, [quick(`Desta (${cur}) até o fim`, `${cur}-fim`), !one ? quick("As escolhidas", rangeLabel(list).replace(/_/g, ", ")) : null].filter(Boolean)),
+          info, go,
+        ];
+      })()),
       P_.sec("Juntar outro PDF", [
         P_.btn("Inserir depois desta folha", "merge", () => pagesMergeAsk(list[list.length - 1] + 1), "full"),
         P_.btn("Inserir no fim", "merge", () => pagesMergeAsk(-1), "full"),

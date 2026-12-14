@@ -302,6 +302,7 @@ Tudo foi desenvolvido e testado em Linux (Chromium, inclusive como programa inst
 | 3.21 | Croqui de planta (ferramenta `plan`, tecla W): paredes com hachura e encontros limpos, portas (abrir/dupla/correr/vão), janelas, cotas simples/em cadeia (horizontal/vertical sozinha), nível, ambientes com área, móveis e louças em escala, Editar (mover parede com as vizinhas, esticar, propriedades), exportar DXF. Ajuda (F1) refeita em cartões coloridos com passos, desenho, dica e busca. Calculadora copiada de novo do ERP no commit 3fde018 (11-4: √x e 1/x ao lado do % no RPN) |
 | 3.22 | Versões por empresa: o mesmo programa sai também como Braziline e Laer (logo, cores, nome, ícone, dados guardados separados), com o aviso "Um presente da Equiper Engenharia". `node build.mjs` monta `dist/`, `dist-braziline/` e `dist-laer/` |
 | 3.23 | Versão ZD Arquitetura (Zinho Martinho), verde-petróleo, logo de letras "ZD" |
+| 3.24 | Páginas › "Extrair várias folhas para outro PDF": campo com intervalo (18-35, 18-fim, 3, 5-7) e atalho "Desta até o fim"; o arquivo aberto não muda (`parsePageRange` em 60_space_pages.js) |
 
 ---
 
