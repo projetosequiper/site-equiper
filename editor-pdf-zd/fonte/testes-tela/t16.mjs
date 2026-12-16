@@ -16,7 +16,10 @@ try {
   await p.goto("http://localhost:8765/?teste"); await p.waitForSelector("#boot", { state: "detached", timeout: 30000 });
   await p.click("#cfgBtn"); await p.waitForTimeout(400);
   ok(await p.isVisible("text=PDFs abertos pelo Windows"), "tela de configurações abre");
-  ok(await p.isVisible(".cfg-sub input"), "modo padrão mostra o campo de segundos");
+  // de fábrica (desde a 3.14) é "sempre em abas"; o campo de segundos só aparece em "Juntar em abas os que chegam juntos"
+  ok(await p.evaluate(() => EQP.Cfg.get("launchMode")) === "always" && !(await p.isVisible(".cfg-sub input")), "de fábrica: sempre em abas, sem o campo de segundos");
+  await p.click("text=Juntar em abas os que chegam juntos"); await p.waitForTimeout(200);
+  ok(await p.isVisible(".cfg-sub input"), "juntar os que chegam juntos mostra o campo de segundos");
   await p.screenshot({ path: S + "a0_config.png" });
   // muda: segundos, sempre em abas, sufixo, zoom, tema escuro, nomes no zip
   await p.fill(".cfg-sub input", "20"); await p.press(".cfg-sub input", "Tab");
@@ -59,7 +62,7 @@ try {
   await p.click("#cfgBtn"); await p.waitForTimeout(300);
   await p.click("#dialogs button:has-text('Restaurar padrões')"); await p.waitForTimeout(300);
   await p.click("#dialogs button:has-text('Restaurar')"); await p.waitForTimeout(500);
-  ok(await p.evaluate(() => [EQP.Cfg.get("launchMode"), EQP.Cfg.get("burstSec"), EQP.Cfg.get("saveSuffix"), EQP.Cfg.get("zipNames"), EQP.Cfg.get("recents")].join()) === "burst,6,_editado,changed,true", "restaurar padrões");
+  ok(await p.evaluate(() => [EQP.Cfg.get("launchMode"), EQP.Cfg.get("burstSec"), EQP.Cfg.get("saveSuffix"), EQP.Cfg.get("zipNames"), EQP.Cfg.get("recents")].join()) === "always,6,_editado,changed,true", "restaurar padrões");
   ok(await p.isVisible("text=PDFs abertos pelo Windows"), "tela reabre depois de restaurar");
 } catch (e) { console.log("ERRO", e.message.slice(0, 300)); await p.screenshot({ path: S + "a9_err.png" }); }
 console.log("erros:", errs.slice(0, 5), `OK: ${pass} passaram, ${fail} falharam`); await b.close();

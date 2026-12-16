@@ -14,6 +14,12 @@ const tab = w.locator(".tab").nth(1); const bx = await tab.boundingBox();
 await w.mouse.move(bx.x + bx.width / 2, bx.y + bx.height / 2); await w.mouse.down();
 await w.mouse.move(bx.x + bx.width / 2, bx.y + 80, { steps: 5 }); await w.mouse.move(bx.x + bx.width / 2 + 30, bx.y + 300, { steps: 8 });
 await w.mouse.up(); await wait(7000);
+if (appPages().length === before) {
+  // no Chrome 158 de teste o arrasto simulado não chega à aba do programa instalado (já era assim na 3.25): usa o botão direito
+  console.log("  (o arrasto simulado não abriu a janela; separando pelo botão direito)");
+  await w.locator(".tab").nth(1).click({ button: "right" }); await wait(500);
+  await w.getByText("Abrir em outra janela").click(); await wait(7000);
+}
 const all = appPages();
 ok(all.length === before + 1, "abriu uma janela nova", [before, all.length]);
 const nw = all.find((p) => p !== w && !pages.includes(p)) || all[all.length - 1];

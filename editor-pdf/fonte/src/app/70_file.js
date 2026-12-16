@@ -419,8 +419,15 @@ function dndInit() {
   });
 }
 
-// "Abrir com" (programa instalado): abre o que o sistema entregou a esta janela
-function launchPump() { for (const h of launchTake()) openHandle(h, { burst: winBurst() }); }
+// "Abrir com" (programa instalado): abre o que o sistema entregou a esta janela.
+// `late`: o arquivo chegou com a janela já funcionando. Só acontece no modo "front", em que o navegador entrega
+// à janela aberta e a traz para a frente (75_windows.js); se ela não veio, winArrived avisa.
+function launchPump(late) {
+  for (const h of launchTake()) {
+    const job = openHandle(h, { burst: winBurst() });
+    if (late === true && Cfg.get("launchMode") === "front") job.then((ok) => { if (ok) winArrived(h.name || "arquivo"); });
+  }
+}
 
 window.addEventListener("beforeunload", (e) => { if (anyDirty()) { e.preventDefault(); e.returnValue = ""; } });
 bus.on("doc:close", () => { Doc.saveHandle = null; Doc.saveName = ""; saveLabel(); });

@@ -20,7 +20,7 @@ try {
   fs.writeFileSync(V, orig);
   await p.reload(); await boot(); await p.keyboard.press("Escape");
   await p.click("#cfgBtn"); await p.click("#dialogs button:has-text('Restaurar padrões')"); await p.click("#dialogs button:has-text('Restaurar')"); await p.waitForTimeout(400);
-  ok(await snap() === JSON.stringify({ m: "burst", s: 6, x: "_editado", z: "changed", o: "width", u: true, r: true, t: null }), "Restaurar padrões", await snap());
+  ok(await snap() === JSON.stringify({ m: "always", s: 6, x: "_editado", z: "changed", o: "width", u: true, r: true, t: null }), "Restaurar padrões", await snap());
 } catch (e) { console.log("ERRO", e.message.slice(0, 200)); }
 fs.writeFileSync(V, orig);
 console.log(`OK: ${pass} passaram, ${fail} falharam`); await b.close();

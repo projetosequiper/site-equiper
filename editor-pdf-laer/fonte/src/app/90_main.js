@@ -133,14 +133,14 @@ function cfgDialog() {
       el("p", { class: "hint", text: "Duplo clique ou “Abrir com”. O botão Abrir de dentro do editor sempre abre em aba." }),
       radio("launchMode", [
         { v: "burst", label: "Juntar em abas os que chegam juntos", sub: "Abertos de uma vez ficam numa janela, em abas. Um PDF aberto mais tarde vem numa janela nova, na sua frente." },
-        { v: "always", label: "Sempre em abas, na janela já aberta", sub: "A planta nova vira a aba ativa. Se a janela estiver atrás de outras (o navegador não deixa ela vir para a frente sozinha), o ícone na barra de tarefas ganha um número e o título avisa “(1 novo)”: clique nela." },
+        { v: "always", label: "Sempre em abas, na janela já aberta", sub: "A planta nova vira a aba ativa. A janela não vem para a frente sozinha: o ícone na barra de tarefas ganha um número e o título avisa “(1 novo)”." },
+        { v: "front", label: "Em abas, e o editor vem para a frente", sub: "A planta nova vira a aba ativa e a janela aparece na sua frente, mesmo minimizada. Com o editor fechado, abra um PDF de cada vez: vários de uma vez só entram todos com ele já aberto." },
         { v: "never", label: "Sempre numa janela nova" },
       ], (v) => { Cfg.set("launchMode", v); build(); }),
-      el("h3", { text: "Outros" }),
-      check("recents", "Lembrar os arquivos abertos recentemente", "Desligar apaga a lista da tela inicial."),
-      check("updateCheck", "Avisar quando houver versão nova", "Desligado, só procura quando você clica no botão de versão."),
-      !(BRAND.iconTool && BRAND.iconTool.keep) ? null : P_.check("Manter o ícone da Equiper nos PDFs ao atualizar", Cfg.get("iconKeep"), (v) => { Cfg.set("iconKeep", v); if (v) iconHelperRun(); build(); },
-        "O clique em Atualizar também chama o ajuste do ícone. Precisa do ajuste instalado neste computador."),
+      // 3.26: com a 4ª opção acima, "Outros" passou para a coluna da direita (a janela tem de caber em 1366×768);
+      // o ícone dos PDFs, que também é assunto do Windows, ficou aqui
+      !(BRAND.iconTool && BRAND.iconTool.keep) ? null : el("div", { style: { marginTop: "10px" } }, [P_.check("Manter o ícone da Equiper nos PDFs ao atualizar", Cfg.get("iconKeep"), (v) => { Cfg.set("iconKeep", v); if (v) iconHelperRun(); build(); },
+        "O clique em Atualizar também chama o ajuste do ícone. Precisa do ajuste instalado neste computador.")]),
       BRAND.iconTool && BRAND.iconTool.keep && Cfg.get("iconKeep") ? el("p", { class: "hint", html: "Na primeira vez o navegador pergunta se pode abrir um aplicativo do Windows: marque <b>Sempre permitir</b> e clique em <b>Abrir</b>. <a href=\"ferramentas/Icone_PDF_Equiper.bat\" download>Baixar o ajuste do ícone</a> · <a href=\"#\" data-icon-now>Reaplicar agora</a>" }) : null,
     ]);
     if (mode === "burst") col1.querySelector(".cfg-opt").after(el("div", { class: "row cfg-sub" }, [el("span", { text: "“Juntos” = até" }), secs, el("span", { class: "unit", text: "segundos de diferença" })]));
@@ -156,6 +156,9 @@ function cfgDialog() {
       seg("openZoom", [{ v: "width", label: "Largura" }, { v: "page", label: "Folha inteira" }, { v: "100", label: "100%" }], (v) => Cfg.set("openZoom", v)),
       el("label", { class: "lbl", text: "Tema" }),
       seg("theme", [{ v: "auto", label: "Igual ao Windows" }, { v: "light", label: "Claro" }, { v: "dark", label: "Escuro" }], (v) => { prefs.set("theme", v === "auto" ? null : v); themeApply(); }),
+      el("h3", { text: "Outros" }),
+      check("recents", "Lembrar os arquivos abertos recentemente", "Desligar apaga a lista da tela inicial."),
+      check("updateCheck", "Avisar quando houver versão nova", "Desligado, só procura quando você clica no botão de versão."),
     ]);
     body.append(
       el("div", { class: "cfg-grid" }, [col1, col2]),
@@ -319,7 +322,8 @@ async function boot() {
   setTool("select");
   // Vários PDFs abertos de uma vez pelo Windows chegam cada um numa janela: uma delas junta todos em abas.
   if ((await winStart()) === "closed") return;
-  Launch.listeners.push(launchPump);
+  winRescue();                                          // arquivos guardados pelo vigia da página, se o carregamento foi interrompido
+  Launch.listeners.push(() => launchPump(true));
   launchPump();
 
   recentsLoad();

@@ -10,7 +10,7 @@ const SRC = path.join(ROOT, "src");
 const STATIC = path.join(ROOT, "static");
 const MUPDF = path.join(ROOT, "node_modules", "mupdf");
 
-const VERSION = "3.25";
+const VERSION = "3.26";
 // carimbo da montagem (horário de Brasília): é por ele que o programa sabe que há versão nova
 const BUILD = new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 16).replace("T", " ");
 const MUPDF_VERSION = JSON.parse(fs.readFileSync(path.join(MUPDF, "package.json"), "utf8")).version;
@@ -74,7 +74,13 @@ man.name = "Editor de PDF · " + B.short;
 man.description = `Editor de PDF de uso interno da ${B.company}. Os arquivos são processados neste computador.`;
 man.background_color = man.theme_color = B.theme;
 fs.writeFileSync(path.join(DIST, "manifest.json"), JSON.stringify(man, null, 2) + "\n");
-let sw = read(path.join(STATIC, "sw.js")).split('"eqp-pdf-').join(`"${B.p}-pdf-`);
+// o mesmo manifesto no modo "o editor vem para a frente" (Configurações; a página escolhe qual dos dois apresenta).
+// Só muda o modo de abertura: o identificador (id) é o mesmo, então o navegador entende que é o mesmo programa.
+const front = JSON.parse(JSON.stringify(man));
+front.launch_handler = { client_mode: "focus-existing" };
+front.related_applications = [{ platform: "webapp", url: "manifest-frente.json" }, { platform: "webapp", url: "manifest.json" }];
+fs.writeFileSync(path.join(DIST, "manifest-frente.json"), JSON.stringify(front, null, 2) + "\n");
+let sw =read(path.join(STATIC, "sw.js")).split('"eqp-pdf-').join(`"${B.p}-pdf-`);
 const shellOld = '  "brand/mark.png",\n  "brand/logo.jpg",\n';
 if (!sw.includes(shellOld)) throw new Error("lista de arquivos do service worker mudou");
 sw = sw.replace(shellOld, B.shell.map((f) => `  "${f}",\n`).join("")).replace("Editor de PDF · Equiper", "Editor de PDF · " + B.short);

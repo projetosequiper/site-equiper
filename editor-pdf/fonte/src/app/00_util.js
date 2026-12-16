@@ -187,7 +187,7 @@ const prefs = {
  * e valem para todas as janelas do editor. Tela em Configurações (botão de engrenagem).
  */
 const CFG_DEFAULTS = {
-  launchMode: "always",    // PDFs abertos pelo Windows: "burst" (juntos viram abas) | "always" (sempre em abas; padrão desde a 3.14, pedido do Marcelo) | "never" (sempre janela nova)
+  launchMode: "always",    // PDFs abertos pelo Windows: "front" (em abas e a janela vem para a frente; 3.26, ver 75_windows.js) | "burst" (juntos viram abas) | "always" (sempre em abas; padrão desde a 3.14, pedido do Marcelo) | "never" (sempre janela nova)
   burstSec: 6,             // tempo que define "chegaram juntos"
   saveSuffix: "_editado",  // acrescentado ao nome no Salvar como
   zipNames: "changed",     // nomes dentro do .zip: "changed" (só os alterados levam o sufixo) | "all" | "none"
@@ -201,6 +201,17 @@ const Cfg = {
   set(k, v) { prefs.set("cfg." + k, v); if (typeof bus !== "undefined") bus.emit("cfg", k); },
   reset() { for (const k of Object.keys(CFG_DEFAULTS)) { try { localStorage.removeItem(BRAND.p + ".cfg." + k); } catch (e) { /* idem */ } } prefs.set("theme", null); if (typeof bus !== "undefined") bus.emit("cfg", "*"); },
 };
+/**
+ * O modo "front" (o editor vem para a frente) depende do manifesto: a página apresenta manifest-frente.json
+ * no lugar de manifest.json, e o navegador passa a entregar os arquivos à janela já aberta, trazendo-a para a frente.
+ * A troca ao carregar a página é feita no próprio HTML (antes de o navegador ler o manifesto); aqui, quando a opção muda.
+ */
+function manifestSync() {
+  const link = document.getElementById("manifestLink");
+  if (!link) return;
+  const want = Cfg.get("launchMode") === "front" ? "manifest-frente.json" : "manifest.json";
+  if (link.getAttribute("href") !== want) link.setAttribute("href", want);
+}
 /** Sufixo do nome ao salvar, limpo de caracteres que o Windows não aceita. */
 function cfgSuffix() { return String(Cfg.get("saveSuffix") || "").replace(/[\\/:*?"<>|]/g, "").slice(0, 40); }
 const reEsc = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");

@@ -13,13 +13,24 @@
  *     depois, um PDF aberto pelo Windows fica na janela nova, que é a que está na frente da pessoa;
  *   - "always": enquanto estiver aberta (a aba nova pode entrar numa janela que está atrás; o título avisa);
  *   - "never": cada PDF aberto pelo Windows fica na sua janela.
+ *
+ * Modo "front" (3.26): em abas E a janela vem para a frente, mesmo minimizada.
+ * Uma página não consegue se trazer para a frente (window.focus, resizeTo e moveTo foram testados: nada acontece).
+ * Só o navegador traz, e só no modo "focus-existing" do manifesto: aí ele não abre janela nova, entrega o arquivo
+ * à janela já aberta (launchQueue → launchPump, em 70_file.js) e a põe na frente. Por isso, com esta opção, a página
+ * apresenta manifest-frente.json (troca feita no HTML e em manifestSync, 00_util.js).
+ * O preço, medido no Chrome 158: com o editor FECHADO, vários arquivos de uma vez não chegam todos (de 5, chegou 1
+ * ou nenhum), porque o navegador entrega os pedidos a uma janela que ainda está carregando. Com o editor aberto,
+ * chegam todos. Por isso "front" é uma escolha por computador, e não o padrão.
+ * Enquanto o navegador ainda não trocou o manifesto, os arquivos continuam chegando em janelas novas; aqui o modo
+ * "front" se comporta como "always", para nada se perder.
  */
 
 const Win = { id: uid(), t0: Date.now(), collector: false, release: null, last: Date.now(), timer: 0, draining: false, again: false, bc: null, unseen: 0 };
 /** Quanto tempo a janela continua recebendo arquivos do Windows (Configurações). */
 function winQuiet() {
   const mode = Cfg.get("launchMode");
-  if (mode === "always") return Infinity;
+  if (mode === "always" || mode === "front") return Infinity;
   return clamp(+Cfg.get("burstSec") || 6, 2, 600) * 1000;
 }
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -107,7 +118,7 @@ async function winDrain() {
       let items;
       try { items = await Inbox.all(); } catch (e) { return; }
       const now = Date.now();
-      items = items.filter((x) => x.from !== Win.id && !x.refused).sort((a, b) => a.when - b.when || a.seq - b.seq);
+      items = items.filter((x) => x.from !== Win.id && x.from !== "vigia" && !x.refused).sort((a, b) => a.when - b.when || a.seq - b.seq);   // os do vigia são do winRescue
       for (const it of items) {
         if (now - it.when > 120000) { Inbox.take(it.id).catch(() => {}); continue; }   // sobra antiga de uma janela que morreu
         // lê o arquivo ANTES de confirmar: a janela de origem só se fecha depois, e a permissão dela vale até lá
@@ -153,6 +164,60 @@ async function winForward(handles) {
   return back;
 }
 
+/**
+ * Modo "front": um arquivo chegou a esta janela, que já estava funcionando. O navegador costuma trazê-la para a frente;
+ * se mesmo assim ela não estiver à vista (o Windows às vezes só pisca o botão na barra de tarefas), avisa como no modo "always".
+ */
+function winArrived(name) {
+  if (!document.hidden && document.hasFocus()) return;
+  Win.unseen++; updateChrome();
+  toast(`Chegou do Windows: “${name}” (aba aberta).`, { ms: 6000 });
+}
+
+/**
+ * Carregamento interrompido: o vigia da página (no HTML) guardou na caixa de entrada os arquivos que o navegador já
+ * tinha entregue e recarregou. Aqui, ao começar, eles são abertos. Acontece no modo "front", quando chegam vários
+ * PDFs do Windows com o editor ainda carregando; os pedidos anteriores à página existir se perdem no navegador,
+ * por isso o aviso para a pessoa conferir.
+ */
+async function winRescue() {
+  let retried = false, n = 0;
+  try { retried = +sessionStorage.getItem(BRAND.p + ".bootRetry") > 0; } catch (e) { retried = false; }
+  if (window.indexedDB) {
+    let items = [];
+    try { items = (await Inbox.all()).filter((x) => x.from === "vigia").sort((a, b) => a.when - b.when || a.seq - b.seq); } catch (e) { items = []; }
+    for (const it of items) {
+      let mine = null;
+      try { mine = await Inbox.take(it.id); } catch (e) { mine = null; }
+      if (!mine || Date.now() - it.when > 120000) continue;       // outra janela pegou, ou é sobra antiga
+      n++;
+      openHandle(it.handle, { burst: winBurst() });
+    }
+  }
+  const installed = matchMedia("(display-mode: standalone)").matches || matchMedia("(display-mode: window-controls-overlay)").matches;
+  const warn = () => toast("O Windows mandou abrir PDFs enquanto o editor ainda carregava. Se faltar algum, mande abrir de novo: com o editor aberto, chegam todos.", { kind: "warn", ms: 12000 });
+  if (n || (retried && installed && Cfg.get("launchMode") === "front")) {
+    logAction("O carregamento foi interrompido por arquivos chegando do Windows" + (n ? `; ${n} ${n === 1 ? "recuperado" : "recuperados"}` : ""));
+    warn();
+    return n;
+  }
+  // Modo "front", programa instalado: toda abertura (até pelo ícone, sem arquivo) chega à escuta do launchQueue.
+  // Se a janela abriu e nada chegou, os pedidos se perderam no navegador enquanto a página carregava (medido no
+  // Chrome 158: acontece com vários PDFs de uma vez e o editor fechado). Não vale para janela recarregada (F5,
+  // atualização) nem para a aberta pelo próprio editor (aba separada), que não recebem pedido nenhum.
+  if (installed && Cfg.get("launchMode") === "front" && "launchQueue" in window && !window.opener && !/[?&]janela=/.test(location.search)) {
+    const nav = performance.getEntriesByType("navigation")[0];
+    if (nav && nav.type === "navigate") {
+      bootReady.then(() => setTimeout(() => {
+        if (Launch.seen) return;
+        logAction("O editor abriu sem receber nenhum pedido do Windows (pedidos perdidos durante a carga)");
+        warn();
+      }, 4000));
+    }
+  }
+  return n;
+}
+
 /** Espera um instante pelos arquivos que o sistema entrega a esta janela. */
 function winWaitLaunch(ms) {
   if (Launch.pending.length) return Promise.resolve();
@@ -187,9 +252,13 @@ async function winStart() {
   return window.closed ? "closed" : "normal";       // se o navegador não deixou fechar, vira uma janela comum
 }
 
+// a opção mudou em outra janela do editor: esta também passa a apresentar o manifesto certo
+window.addEventListener("storage", (e) => { if (e.key === null || e.key === BRAND.p + ".cfg.launchMode") manifestSync(); });
+
 bus.on("cfg", (k) => {
   if (k !== "launchMode" && k !== "burstSec" && k !== "*") return;
   const mode = Cfg.get("launchMode");
+  manifestSync();                                       // "front" usa outro manifesto
   if (mode === "never" && Win.collector) { clearInterval(Win.timer); if (Win.bc) Win.bc.onmessage = null; Win.collector = false; if (Win.release) { Win.release(); Win.release = null; } }
-  else if (mode === "always" && !Win.collector) { Win.last = Date.now(); winTryCollect(); }
+  else if ((mode === "always" || mode === "front") && !Win.collector) { Win.last = Date.now(); winTryCollect(); }
 });

@@ -2,13 +2,79 @@
 <html lang="pt-BR" data-theme="light">
 <head>
 <meta charset="utf-8">
+<script>
+/* Vigia: se a página chegar incompleta ou for interrompida (o programa fica no fim do arquivo e não começa), recarrega sozinha.
+   Fica no começo do arquivo de propósito: uma página interrompida logo no início (3.26, ver abaixo) nem chega ao <body>. */
+(function () {
+  var KEY = "laer.bootRetry", acted = false;
+  function check() {
+    if (window.__eqpStarted) { try { sessionStorage.removeItem(KEY); } catch (e) {} return; }
+    if (acted) return;
+    acted = true;
+    var n = 0;
+    try { n = +sessionStorage.getItem(KEY) || 0; sessionStorage.setItem(KEY, String(n + 1)); } catch (e) {}
+    if (n < 3) { location.reload(); return; }
+    var m = document.getElementById("bootMsg"), s = document.getElementById("bootSub"), b = document.getElementById("boot");
+    if (!m) {   /* a página parou antes da tela de carga: mostra a mensagem do jeito que der */
+      m = document.createElement("p"); s = document.createElement("p");
+      m.style.cssText = "font:600 18px system-ui,sans-serif;margin:40px 24px 8px"; s.style.cssText = "font:14px system-ui,sans-serif;margin:0 24px";
+      (document.body || document.documentElement).appendChild(m); (document.body || document.documentElement).appendChild(s);
+    }
+    if (b) b.className = "err";
+    if (m) m.textContent = "N\u00e3o foi poss\u00edvel carregar o editor";
+    if (s) s.textContent = "A p\u00e1gina chegou incompleta. Verifique a internet e aperte F5 para tentar de novo.";
+  }
+  window.addEventListener("load", function () { setTimeout(check, 1200); });
+
+  /* Carregamento interrompido (3.26). No modo "o editor vem para a frente", se o Windows manda PDFs enquanto a página
+     ainda carrega, o navegador para a página no meio: ela fica inteira na tela, mas o programa (no fim do arquivo) não
+     roda e o evento "load" não vem, então o vigia de cima não percebe. Aqui é o relógio que percebe: página pronta e
+     programa sem começar. Antes de recarregar, guarda os arquivos que o navegador já tinha entregue a esta página
+     (na mesma caixa de entrada das janelas, 75_windows.js); o programa os abre ao começar (winRescue). */
+  var tick = setInterval(function () {
+    if (window.__eqpStarted) { clearInterval(tick); return; }
+    if (document.readyState !== "complete") return;
+    clearInterval(tick);
+    rescue();
+  }, 500);
+  function rescue() {
+    var files = [], left = false;
+    function leave() { if (left) return; left = true; check(); }
+    try {
+      if (!("launchQueue" in window) || !window.indexedDB) { leave(); return; }
+      window.launchQueue.setConsumer(function (p) { try { for (var i = 0; i < p.files.length; i++) files.push(p.files[i]); } catch (e) {} });
+      setTimeout(function () {
+        if (!files.length) { leave(); return; }
+        try {
+          var q = indexedDB.open("laer-pdf-inbox", 1);
+          q.onupgradeneeded = function () { q.result.createObjectStore("items", { keyPath: "id" }); };
+          q.onerror = q.onblocked = leave;
+          q.onsuccess = function () {
+            try {
+              var t = q.result.transaction("items", "readwrite"), st = t.objectStore("items"), now = Date.now();
+              for (var i = 0; i < files.length; i++) st.put({ id: "vigia" + now + "-" + i, from: "vigia", handle: files[i], name: files[i].name, when: now, seq: i });
+              t.oncomplete = t.onerror = t.onabort = leave;
+            } catch (e) { leave(); }
+          };
+        } catch (e) { leave(); }
+      }, 400);
+      setTimeout(leave, 3000);   /* aconteça o que acontecer, não fica esperando */
+    } catch (e) { leave(); }
+  }
+})();
+</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Editor de PDF · Laer</title>
 <meta name="description" content="Editor de PDF de uso interno da Laer Engenharia. Os arquivos são processados neste computador.">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#1f2125">
 <meta name="color-scheme" content="light dark">
-<link rel="manifest" href="manifest.json">
+<link rel="manifest" href="manifest.json" id="manifestLink">
+<script>
+/* Configurações › "Em abas, e o editor vem para a frente": só o navegador consegue trazer a janela para a frente,
+   e ele só faz isso com o manifesto desse modo. A troca é feita aqui, antes de o navegador ler o manifesto. */
+try { if (localStorage.getItem("laer.cfg.launchMode") === '"front"') document.getElementById("manifestLink").setAttribute("href", "manifest-frente.json"); } catch (e) {}
+</script>
 <link rel="icon" href="icons/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
@@ -744,23 +810,6 @@ kbd { display: inline-block; min-width: 20px; padding: 1px 6px; border: 1px soli
 </style>
 </head>
 <body class="no-doc">
-<script>
-/* Vigia: se a página chegar incompleta (o programa fica no fim do arquivo e não começa), recarrega sozinha. */
-(function () {
-  var KEY = "laer.bootRetry";
-  function check() {
-    if (window.__eqpStarted) { try { sessionStorage.removeItem(KEY); } catch (e) {} return; }
-    var n = 0;
-    try { n = +sessionStorage.getItem(KEY) || 0; sessionStorage.setItem(KEY, String(n + 1)); } catch (e) {}
-    if (n < 3) { location.reload(); return; }
-    var m = document.getElementById("bootMsg"), s = document.getElementById("bootSub"), b = document.getElementById("boot");
-    if (b) b.className = "err";
-    if (m) m.textContent = "N\u00e3o foi poss\u00edvel carregar o editor";
-    if (s) s.textContent = "A p\u00e1gina chegou incompleta. Verifique a internet e aperte F5 para tentar de novo.";
-  }
-  window.addEventListener("load", function () { setTimeout(check, 1200); });
-})();
-</script>
 
 <!-- tela de carregamento -->
 <div id="boot" role="status" aria-live="polite">
@@ -851,7 +900,7 @@ kbd { display: inline-block; min-width: 20px; padding: 1px 6px; border: 1px soli
           <div class="tb-cell wide"><small>Programa</small><b>Editor de PDF</b></div>
           <div class="tb-cell wide"><small>Empresa</small><b>Laer Engenharia</b></div>
           <div class="tb-cell"><small>Uso</small><b>Interno</b></div>
-          <div class="tb-cell"><small>Versão</small><b>3.25</b></div>
+          <div class="tb-cell"><small>Versão</small><b>3.26</b></div>
           <div class="tb-cell"><small>Folha</small><b>01/01</b></div>
           <div class="tb-cell wide gift"><img src="brand/equiper.png" alt="" width="28" height="28"><span>Um presente da <b>Equiper Engenharia</b> para a Laer Engenharia</span></div>
         </div>
@@ -4162,9 +4211,9 @@ if (typeof module !== "undefined" && module.exports) module.exports = { createEn
 })();
 </script>
 <script type="module">
-const APP_VERSION = "3.25";
+const APP_VERSION = "3.26";
 const BRAND = {"id":"laer","p":"laer","db":"laer-editor-pdf","short":"Laer","company":"Laer Engenharia","logo":{"src":"brand/logo.png","w":464,"h":102},"iconTool":null,"gift":true};
-const APP_BUILD = "2026-12-16 09:50";
+const APP_BUILD = "2026-12-16 19:47";
 const MUPDF_VERSION = "1.28.1";
 // ===== plan.js =====
 /*
@@ -4952,7 +5001,7 @@ const prefs = {
  * e valem para todas as janelas do editor. Tela em Configurações (botão de engrenagem).
  */
 const CFG_DEFAULTS = {
-  launchMode: "always",    // PDFs abertos pelo Windows: "burst" (juntos viram abas) | "always" (sempre em abas; padrão desde a 3.14, pedido do Marcelo) | "never" (sempre janela nova)
+  launchMode: "always",    // PDFs abertos pelo Windows: "front" (em abas e a janela vem para a frente; 3.26, ver 75_windows.js) | "burst" (juntos viram abas) | "always" (sempre em abas; padrão desde a 3.14, pedido do Marcelo) | "never" (sempre janela nova)
   burstSec: 6,             // tempo que define "chegaram juntos"
   saveSuffix: "_editado",  // acrescentado ao nome no Salvar como
   zipNames: "changed",     // nomes dentro do .zip: "changed" (só os alterados levam o sufixo) | "all" | "none"
@@ -4966,6 +5015,17 @@ const Cfg = {
   set(k, v) { prefs.set("cfg." + k, v); if (typeof bus !== "undefined") bus.emit("cfg", k); },
   reset() { for (const k of Object.keys(CFG_DEFAULTS)) { try { localStorage.removeItem(BRAND.p + ".cfg." + k); } catch (e) { /* idem */ } } prefs.set("theme", null); if (typeof bus !== "undefined") bus.emit("cfg", "*"); },
 };
+/**
+ * O modo "front" (o editor vem para a frente) depende do manifesto: a página apresenta manifest-frente.json
+ * no lugar de manifest.json, e o navegador passa a entregar os arquivos à janela já aberta, trazendo-a para a frente.
+ * A troca ao carregar a página é feita no próprio HTML (antes de o navegador ler o manifesto); aqui, quando a opção muda.
+ */
+function manifestSync() {
+  const link = document.getElementById("manifestLink");
+  if (!link) return;
+  const want = Cfg.get("launchMode") === "front" ? "manifest-frente.json" : "manifest.json";
+  if (link.getAttribute("href") !== want) link.setAttribute("href", want);
+}
 /** Sufixo do nome ao salvar, limpo de caracteres que o Windows não aceita. */
 function cfgSuffix() { return String(Cfg.get("saveSuffix") || "").replace(/[\\/:*?"<>|]/g, "").slice(0, 40); }
 const reEsc = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -12292,8 +12352,15 @@ function dndInit() {
   });
 }
 
-// "Abrir com" (programa instalado): abre o que o sistema entregou a esta janela
-function launchPump() { for (const h of launchTake()) openHandle(h, { burst: winBurst() }); }
+// "Abrir com" (programa instalado): abre o que o sistema entregou a esta janela.
+// `late`: o arquivo chegou com a janela já funcionando. Só acontece no modo "front", em que o navegador entrega
+// à janela aberta e a traz para a frente (75_windows.js); se ela não veio, winArrived avisa.
+function launchPump(late) {
+  for (const h of launchTake()) {
+    const job = openHandle(h, { burst: winBurst() });
+    if (late === true && Cfg.get("launchMode") === "front") job.then((ok) => { if (ok) winArrived(h.name || "arquivo"); });
+  }
+}
 
 window.addEventListener("beforeunload", (e) => { if (anyDirty()) { e.preventDefault(); e.returnValue = ""; } });
 bus.on("doc:close", () => { Doc.saveHandle = null; Doc.saveName = ""; saveLabel(); });
@@ -12321,13 +12388,24 @@ bus.on("cfg", async (k) => {
  *     depois, um PDF aberto pelo Windows fica na janela nova, que é a que está na frente da pessoa;
  *   - "always": enquanto estiver aberta (a aba nova pode entrar numa janela que está atrás; o título avisa);
  *   - "never": cada PDF aberto pelo Windows fica na sua janela.
+ *
+ * Modo "front" (3.26): em abas E a janela vem para a frente, mesmo minimizada.
+ * Uma página não consegue se trazer para a frente (window.focus, resizeTo e moveTo foram testados: nada acontece).
+ * Só o navegador traz, e só no modo "focus-existing" do manifesto: aí ele não abre janela nova, entrega o arquivo
+ * à janela já aberta (launchQueue → launchPump, em 70_file.js) e a põe na frente. Por isso, com esta opção, a página
+ * apresenta manifest-frente.json (troca feita no HTML e em manifestSync, 00_util.js).
+ * O preço, medido no Chrome 158: com o editor FECHADO, vários arquivos de uma vez não chegam todos (de 5, chegou 1
+ * ou nenhum), porque o navegador entrega os pedidos a uma janela que ainda está carregando. Com o editor aberto,
+ * chegam todos. Por isso "front" é uma escolha por computador, e não o padrão.
+ * Enquanto o navegador ainda não trocou o manifesto, os arquivos continuam chegando em janelas novas; aqui o modo
+ * "front" se comporta como "always", para nada se perder.
  */
 
 const Win = { id: uid(), t0: Date.now(), collector: false, release: null, last: Date.now(), timer: 0, draining: false, again: false, bc: null, unseen: 0 };
 /** Quanto tempo a janela continua recebendo arquivos do Windows (Configurações). */
 function winQuiet() {
   const mode = Cfg.get("launchMode");
-  if (mode === "always") return Infinity;
+  if (mode === "always" || mode === "front") return Infinity;
   return clamp(+Cfg.get("burstSec") || 6, 2, 600) * 1000;
 }
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -12415,7 +12493,7 @@ async function winDrain() {
       let items;
       try { items = await Inbox.all(); } catch (e) { return; }
       const now = Date.now();
-      items = items.filter((x) => x.from !== Win.id && !x.refused).sort((a, b) => a.when - b.when || a.seq - b.seq);
+      items = items.filter((x) => x.from !== Win.id && x.from !== "vigia" && !x.refused).sort((a, b) => a.when - b.when || a.seq - b.seq);   // os do vigia são do winRescue
       for (const it of items) {
         if (now - it.when > 120000) { Inbox.take(it.id).catch(() => {}); continue; }   // sobra antiga de uma janela que morreu
         // lê o arquivo ANTES de confirmar: a janela de origem só se fecha depois, e a permissão dela vale até lá
@@ -12461,6 +12539,60 @@ async function winForward(handles) {
   return back;
 }
 
+/**
+ * Modo "front": um arquivo chegou a esta janela, que já estava funcionando. O navegador costuma trazê-la para a frente;
+ * se mesmo assim ela não estiver à vista (o Windows às vezes só pisca o botão na barra de tarefas), avisa como no modo "always".
+ */
+function winArrived(name) {
+  if (!document.hidden && document.hasFocus()) return;
+  Win.unseen++; updateChrome();
+  toast(`Chegou do Windows: “${name}” (aba aberta).`, { ms: 6000 });
+}
+
+/**
+ * Carregamento interrompido: o vigia da página (no HTML) guardou na caixa de entrada os arquivos que o navegador já
+ * tinha entregue e recarregou. Aqui, ao começar, eles são abertos. Acontece no modo "front", quando chegam vários
+ * PDFs do Windows com o editor ainda carregando; os pedidos anteriores à página existir se perdem no navegador,
+ * por isso o aviso para a pessoa conferir.
+ */
+async function winRescue() {
+  let retried = false, n = 0;
+  try { retried = +sessionStorage.getItem(BRAND.p + ".bootRetry") > 0; } catch (e) { retried = false; }
+  if (window.indexedDB) {
+    let items = [];
+    try { items = (await Inbox.all()).filter((x) => x.from === "vigia").sort((a, b) => a.when - b.when || a.seq - b.seq); } catch (e) { items = []; }
+    for (const it of items) {
+      let mine = null;
+      try { mine = await Inbox.take(it.id); } catch (e) { mine = null; }
+      if (!mine || Date.now() - it.when > 120000) continue;       // outra janela pegou, ou é sobra antiga
+      n++;
+      openHandle(it.handle, { burst: winBurst() });
+    }
+  }
+  const installed = matchMedia("(display-mode: standalone)").matches || matchMedia("(display-mode: window-controls-overlay)").matches;
+  const warn = () => toast("O Windows mandou abrir PDFs enquanto o editor ainda carregava. Se faltar algum, mande abrir de novo: com o editor aberto, chegam todos.", { kind: "warn", ms: 12000 });
+  if (n || (retried && installed && Cfg.get("launchMode") === "front")) {
+    logAction("O carregamento foi interrompido por arquivos chegando do Windows" + (n ? `; ${n} ${n === 1 ? "recuperado" : "recuperados"}` : ""));
+    warn();
+    return n;
+  }
+  // Modo "front", programa instalado: toda abertura (até pelo ícone, sem arquivo) chega à escuta do launchQueue.
+  // Se a janela abriu e nada chegou, os pedidos se perderam no navegador enquanto a página carregava (medido no
+  // Chrome 158: acontece com vários PDFs de uma vez e o editor fechado). Não vale para janela recarregada (F5,
+  // atualização) nem para a aberta pelo próprio editor (aba separada), que não recebem pedido nenhum.
+  if (installed && Cfg.get("launchMode") === "front" && "launchQueue" in window && !window.opener && !/[?&]janela=/.test(location.search)) {
+    const nav = performance.getEntriesByType("navigation")[0];
+    if (nav && nav.type === "navigate") {
+      bootReady.then(() => setTimeout(() => {
+        if (Launch.seen) return;
+        logAction("O editor abriu sem receber nenhum pedido do Windows (pedidos perdidos durante a carga)");
+        warn();
+      }, 4000));
+    }
+  }
+  return n;
+}
+
 /** Espera um instante pelos arquivos que o sistema entrega a esta janela. */
 function winWaitLaunch(ms) {
   if (Launch.pending.length) return Promise.resolve();
@@ -12495,11 +12627,15 @@ async function winStart() {
   return window.closed ? "closed" : "normal";       // se o navegador não deixou fechar, vira uma janela comum
 }
 
+// a opção mudou em outra janela do editor: esta também passa a apresentar o manifesto certo
+window.addEventListener("storage", (e) => { if (e.key === null || e.key === BRAND.p + ".cfg.launchMode") manifestSync(); });
+
 bus.on("cfg", (k) => {
   if (k !== "launchMode" && k !== "burstSec" && k !== "*") return;
   const mode = Cfg.get("launchMode");
+  manifestSync();                                       // "front" usa outro manifesto
   if (mode === "never" && Win.collector) { clearInterval(Win.timer); if (Win.bc) Win.bc.onmessage = null; Win.collector = false; if (Win.release) { Win.release(); Win.release = null; } }
-  else if (mode === "always" && !Win.collector) { Win.last = Date.now(); winTryCollect(); }
+  else if ((mode === "always" || mode === "front") && !Win.collector) { Win.last = Date.now(); winTryCollect(); }
 });
 
 
@@ -13615,9 +13751,10 @@ function helpTopics() {
 HELP_MORE.abrir = [
   "Abra pelo botão <b>Abrir</b>, arrastando o PDF para a janela ou, com o programa instalado, por <b>Abrir com</b> no Windows. Dá para escolher vários de uma vez: cada PDF abre na sua <b>aba</b>, na barra de cima.",
   "Selecionando vários PDFs no Windows e mandando abrir, cada um chega numa janela e elas se juntam sozinhas numa só, em abas (as outras se fecham em um instante). Um PDF aberto pelo Windows mais tarde também vira uma aba na janela já aberta, e fica como aba ativa. Se essa janela estiver atrás de outras (o navegador não deixa ela vir para a frente sozinha), o ícone do editor na barra de tarefas ganha um número e o título avisa “(1 novo)”: é só clicar nela.",
+  "<b>Editor vindo para a frente:</b> em <b>Configurações</b> › PDFs abertos pelo Windows, a opção <b>Em abas, e o editor vem para a frente</b> faz a janela do editor aparecer na sua frente, mesmo minimizada, com a planta nova na aba ativa. Com essa opção ligada e o editor <b>fechado</b>, abra um PDF de cada vez: vários de uma vez só chegam todos com o editor já aberto (se faltar algum, mande abrir de novo).",
   "<b>Fechar as outras abas:</b> o botão à esquerda das abas (duas janelas com um X, como o \"Fechar vistas inativas\" do Revit) fecha todas as abas menos a que está na tela. Se alguma tiver alteração não salva, ele pergunta antes.",
   "<b>Separar uma aba numa janela:</b> arraste a aba para baixo, para fora da barra de abas, e solte (ou clique nela com o botão direito › <b>Abrir em outra janela</b>). O PDF vai com as alterações ainda não salvas; o histórico de desfazer fica para trás. Bom para pôr duas plantas lado a lado: arraste cada janela para um lado da tela (ou use <kbd>Win</kbd>+<kbd>←</kbd> e <kbd>Win</kbd>+<kbd>→</kbd>).",
-  "Em <b>Configurações</b> (engrenagem na barra de cima) dá para escolher se os PDFs abertos pelo Windows vão sempre para abas, só quando chegam juntos (e com quanto tempo de diferença) ou sempre para janela nova; o texto acrescentado ao nome ao salvar; o zoom ao abrir; o tema; e outros. Fica guardado neste computador.",
+  "Em <b>Configurações</b> (engrenagem na barra de cima) dá para escolher se os PDFs abertos pelo Windows vão sempre para abas (com ou sem o editor vir para a frente), só quando chegam juntos (e com quanto tempo de diferença) ou sempre para janela nova; o texto acrescentado ao nome ao salvar; o zoom ao abrir; o tema; e outros. Fica guardado neste computador.",
   "Clique numa aba para trocar de arquivo; cada uma guarda o seu zoom, a página e o desfazer. O <b>×</b> (ou o botão do meio do mouse) fecha a aba; o botão direito dá a opção de fechar as outras.",
   "<b>Salvar como…</b> cria uma cópia com <b>_editado</b> no nome. Depois disso, <kbd>Ctrl</kbd>+<kbd>S</kbd> grava de novo na mesma cópia.",
   "Na seta ao lado de Salvar dá para <b>salvar por cima do original</b> e escolher se textos e marcações ficam editáveis.",
@@ -13823,14 +13960,14 @@ function cfgDialog() {
       el("p", { class: "hint", text: "Duplo clique ou “Abrir com”. O botão Abrir de dentro do editor sempre abre em aba." }),
       radio("launchMode", [
         { v: "burst", label: "Juntar em abas os que chegam juntos", sub: "Abertos de uma vez ficam numa janela, em abas. Um PDF aberto mais tarde vem numa janela nova, na sua frente." },
-        { v: "always", label: "Sempre em abas, na janela já aberta", sub: "A planta nova vira a aba ativa. Se a janela estiver atrás de outras (o navegador não deixa ela vir para a frente sozinha), o ícone na barra de tarefas ganha um número e o título avisa “(1 novo)”: clique nela." },
+        { v: "always", label: "Sempre em abas, na janela já aberta", sub: "A planta nova vira a aba ativa. A janela não vem para a frente sozinha: o ícone na barra de tarefas ganha um número e o título avisa “(1 novo)”." },
+        { v: "front", label: "Em abas, e o editor vem para a frente", sub: "A planta nova vira a aba ativa e a janela aparece na sua frente, mesmo minimizada. Com o editor fechado, abra um PDF de cada vez: vários de uma vez só entram todos com ele já aberto." },
         { v: "never", label: "Sempre numa janela nova" },
       ], (v) => { Cfg.set("launchMode", v); build(); }),
-      el("h3", { text: "Outros" }),
-      check("recents", "Lembrar os arquivos abertos recentemente", "Desligar apaga a lista da tela inicial."),
-      check("updateCheck", "Avisar quando houver versão nova", "Desligado, só procura quando você clica no botão de versão."),
-      !(BRAND.iconTool && BRAND.iconTool.keep) ? null : P_.check("Manter o ícone da Equiper nos PDFs ao atualizar", Cfg.get("iconKeep"), (v) => { Cfg.set("iconKeep", v); if (v) iconHelperRun(); build(); },
-        "O clique em Atualizar também chama o ajuste do ícone. Precisa do ajuste instalado neste computador."),
+      // 3.26: com a 4ª opção acima, "Outros" passou para a coluna da direita (a janela tem de caber em 1366×768);
+      // o ícone dos PDFs, que também é assunto do Windows, ficou aqui
+      !(BRAND.iconTool && BRAND.iconTool.keep) ? null : el("div", { style: { marginTop: "10px" } }, [P_.check("Manter o ícone da Equiper nos PDFs ao atualizar", Cfg.get("iconKeep"), (v) => { Cfg.set("iconKeep", v); if (v) iconHelperRun(); build(); },
+        "O clique em Atualizar também chama o ajuste do ícone. Precisa do ajuste instalado neste computador.")]),
       BRAND.iconTool && BRAND.iconTool.keep && Cfg.get("iconKeep") ? el("p", { class: "hint", html: "Na primeira vez o navegador pergunta se pode abrir um aplicativo do Windows: marque <b>Sempre permitir</b> e clique em <b>Abrir</b>. <a href=\"ferramentas/Icone_PDF_Equiper.bat\" download>Baixar o ajuste do ícone</a> · <a href=\"#\" data-icon-now>Reaplicar agora</a>" }) : null,
     ]);
     if (mode === "burst") col1.querySelector(".cfg-opt").after(el("div", { class: "row cfg-sub" }, [el("span", { text: "“Juntos” = até" }), secs, el("span", { class: "unit", text: "segundos de diferença" })]));
@@ -13846,6 +13983,9 @@ function cfgDialog() {
       seg("openZoom", [{ v: "width", label: "Largura" }, { v: "page", label: "Folha inteira" }, { v: "100", label: "100%" }], (v) => Cfg.set("openZoom", v)),
       el("label", { class: "lbl", text: "Tema" }),
       seg("theme", [{ v: "auto", label: "Igual ao Windows" }, { v: "light", label: "Claro" }, { v: "dark", label: "Escuro" }], (v) => { prefs.set("theme", v === "auto" ? null : v); themeApply(); }),
+      el("h3", { text: "Outros" }),
+      check("recents", "Lembrar os arquivos abertos recentemente", "Desligar apaga a lista da tela inicial."),
+      check("updateCheck", "Avisar quando houver versão nova", "Desligado, só procura quando você clica no botão de versão."),
     ]);
     body.append(
       el("div", { class: "cfg-grid" }, [col1, col2]),
@@ -14009,7 +14149,8 @@ async function boot() {
   setTool("select");
   // Vários PDFs abertos de uma vez pelo Windows chegam cada um numa janela: uma delas junta todos em abas.
   if ((await winStart()) === "closed") return;
-  Launch.listeners.push(launchPump);
+  winRescue();                                          // arquivos guardados pelo vigia da página, se o carregamento foi interrompido
+  Launch.listeners.push(() => launchPump(true));
   launchPump();
 
   recentsLoad();

@@ -1,6 +1,6 @@
 # Editor de PDF · Equiper — documento de continuidade
 
-**Versão em uso: 3.20** (montada em 11/12/2026), publicada em `https://www.equiper.com.br/editor-pdf/`.
+**Versão em uso: 3.26** (montada em 16/12/2026, em cima da 3.25 das 09:50 do mesmo dia), publicada em `https://www.equiper.com.br/editor-pdf/`.
 Para confirmar qual versão está no ar: `https://www.equiper.com.br/editor-pdf/version.json`, ou o botão de versão na barra do programa.
 
 Este documento tem tudo para outra pessoa, ou outro Claude, continuar o Editor de PDF da Equiper de onde ele parou: o que o programa faz, como é publicado, como montar e testar, o mapa do código, as decisões já tomadas e o jeito como a equipe gosta de receber as entregas.
@@ -17,7 +17,7 @@ O editor foi feito ao longo de muitas conversas em outra conta do Claude. **Voc�
 
 **Primeiros passos:**
 1. Leia este arquivo inteiro, sobretudo as seções 2 (entregas) e 6 (decisões).
-2. `npm install && npm test && npm run build`. O resultado deve ser 152 testes do motor passando e a pasta `dist/` montada.
+2. `npm install && npm test && npm run build`. O resultado deve ser 187 testes do motor passando (eram 152 na 3.20) e a pasta `dist/` montada.
 3. Antes de mexer em abrir, salvar, janelas ou atualização, rode os testes de `testes-instalado/` (seção 4).
 4. Ao entregar, siga a seção 2 à risca.
 
@@ -56,7 +56,7 @@ Programa **para uso interno da Equiper Engenharia**. É um editor de PDF que rod
 - **Abrir vários pelo Windows:** os PDFs que chegam juntos entram numa janela só, em abas (seção 6).
 - **.zip:** abrir um .zip abre cada PDF de dentro numa aba; **Salvar em .zip** pergunta se vai só a aba atual ou todas.
 - **Recentes** na tela inicial.
-- **Configurações** (engrenagem): modo de abrir os PDFs do Windows e o tempo da "rajada", texto acrescentado ao nome no Salvar como (`_editado`), nomes dentro do .zip, zoom ao abrir, tema, aviso de versão nova, recentes e "Manter o ícone da Equiper nos PDFs ao atualizar". Tem o botão Restaurar padrões.
+- **Configurações** (engrenagem): modo de abrir os PDFs do Windows (em abas na janela aberta; **em abas com o editor vindo para a frente**, 3.26; juntar os que chegam juntos; janela nova) e o tempo da "rajada", texto acrescentado ao nome no Salvar como (`_editado`), nomes dentro do .zip, zoom ao abrir, tema, aviso de versão nova, recentes e "Manter o ícone da Equiper nos PDFs ao atualizar". Tem o botão Restaurar padrões.
 - **Atualização:** confere a versão publicada, avisa e pergunta se é para atualizar; o botão de versão fica na barra.
 
 ---
@@ -68,6 +68,7 @@ Programa **para uso interno da Equiper Engenharia**. É um editor de PDF que rod
 - **Entregar só os arquivos que mudaram**, sempre dizendo o **caminho completo** de cada um no repositório (ex.: `editor-pdf/index.html`). Nunca o projeto inteiro, a não ser numa publicação do zero.
 - **Formato que funcionou melhor:** um zip `editor-pdf_vX.Y_so_mudou.zip` com uma pasta `editor-pdf/` dentro, contendo só os arquivos alterados nas subpastas certas. A pessoa descompacta, abre o repositório **na raiz** (página inicial do `site-equiper`, não dentro de `editor-pdf`), clica em **Add file › Upload files**, arrasta **só a pasta `editor-pdf`** e confere que todos os nomes na lista começam com `editor-pdf/` antes do **Commit changes**.
   - **Cuidado:** um `index.html` solto na raiz do repositório substitui a página principal do site da Equiper. Sempre avisar para arrastar só a pasta.
+  - **Desde a 3.22 são quatro pastas** no mesmo zip e no mesmo envio: `editor-pdf/`, `editor-pdf-brasiline/`, `editor-pdf-laer/` e `editor-pdf-zd/` (cada uma com o seu `index.html`, `version.json` e a sua cópia de `fonte/`). A pessoa arrasta as quatro de uma vez.
 - **A cada versão:** aumentar `VERSION` em `build.mjs`, montar, testar e entregar `editor-pdf/index.html`, `editor-pdf/version.json` e **os arquivos de `editor-pdf/fonte/` que mudaram** (exigência da licença AGPL; seção 9). Para listar o que mudou, compare o `dist/` novo com a versão anterior publicada.
 - **Depois de publicar:** a pessoa clica em **Atualizar** no editor (ou no botão de versão). O site leva um ou dois minutos para atualizar.
 - **Atualizar também o pacote de continuidade** (`EditorPDF_Equiper_projeto.zip`) e este documento quando algo importante mudar.
@@ -108,6 +109,8 @@ npm run build        # gera a pasta dist/ — é o conteúdo de editor-pdf/ no s
 - **Ambiente:** os scripts esperam o editor em `http://localhost:8765/` e os arquivos de teste em `EQP_TMP` (padrão `/tmp/eqp-testes/`).
 - **Arquivos de teste:** copie para lá o conteúdo de `test/arquivos/` e crie o atalho `dist/__t` apontando para essa pasta.
 - **Como rodar:** `node testes-tela/t2.mjs`.
+- O `t13` precisa também de `PEDIDO_010980_A.pdf`, `PEDIDO_010981_B.pdf`, `PEDIDO_010982_C.pdf` e `PEDIDO_010983_D.pdf` em `EQP_TMP` (qualquer PDF pequeno com esses nomes).
+- O `t10` e o `t17` regravam `dist/version.json` (rode a partir da pasta do projeto).
 
 | Teste | O que cobre |
 |---|---|
@@ -126,18 +129,24 @@ npm run build        # gera a pasta dist/ — é o conteúdo de editor-pdf/ no s
 | `t25` | opção do ícone ao atualizar |
 | `t26` | separar aba em outra janela |
 | `t27` | alinhar à mão na comparação (usa `areas/planta_antiga.pdf`) |
+| `t28` | 3.26: opção "o editor vem para a frente" (troca do manifesto, tela de Configurações em 1366×768), vigia do carregamento interrompido e arquivos recuperados |
 | `t3`, `t4`, `t8`, `t10`, `t14` | A0 e tema escuro, sem internet, atualização, carga (mais antigos; alguns esperam versões antigas) |
+
+**Situação em 16/12/2026 (Chrome 158):** passam inteiros `t3`, `t4`, `t8`, `t11`, `t13`, `t14`, `t15`, `t16`, `t17`, `t18`, `t21`, `t22`, `t24`, `t25`, `t26`, `t28`. Já falhavam na 3.25 publicada, do mesmo jeito, por estarem desatualizados em relação a mudanças antigas (não são defeitos do editor): `t2` (1 item: "volta para Selecionar após carimbar", mudado na 3.17), `t7` (desenhar, refeito na 3.20), `t23` e `t27` (param num `selectOption` do Comparar, mudado na 3.16) e `t10` (espera "v2.1"). O `t16` e o `t17` esperavam o padrão antigo de abertura ("burst") e foram acertados na 3.26.
 
 ### Testes com o programa instalado (`testes-instalado/`): os mais importantes para "abrir vários" e janelas
 - **Como funcionam:** instalam o editor como programa num Chromium de verdade (protocolo CDP, domínio `PWA`) e disparam aberturas de arquivo como o Windows faz, **uma chamada por arquivo, quase juntas**.
 - **Ambiente:** precisam de tela (`xvfb-run -a node testes-instalado/p8.mjs`) e de `ARQ_01.pdf` … `ARQ_15.pdf` em `EQP_TMP/pwa/`. Qualquer PDF pequeno serve, copiado com esses nomes.
+- **Janela minimizada (`p17`):** sem gerenciador de janelas, "minimizar" não existe na tela de teste. Instale um (`apt-get install -y openbox`) e rode `xvfb-run -a bash -c 'openbox & sleep 1; node testes-instalado/p17.mjs'`. Sem ele, o `p17` pula esses itens e avisa.
+- **Rede de verdade:** o service worker confere a página na rede antes de entregar, então no site a página demora mais para começar do que em `localhost`. Para imitar, sirva `dist/` com atraso (um servidor Node de 20 linhas com `setTimeout` de 250 ms antes de responder) e aponte `ORIGIN=http://localhost:<porta>/`.
 
 | Teste | O que cobre |
 |---|---|
 | `p8` | programa fechado e N arquivos de uma vez: deve dar 1 janela com N abas, nenhuma travada |
-| `p9` | arquivos que chegam logo depois, devagar e mais tarde |
+| `p9` | arquivos que chegam logo depois, devagar e mais tarde (é do modo "juntar os que chegam juntos"; desde a 3.26 o teste escolhe esse modo, que deixou de ser o padrão na 3.14) |
 | `p13` | os três modos de abertura e o tempo configurável |
-| `p16` | separar aba numa janela nova, dentro do programa instalado |
+| `p16` | separar aba numa janela nova, dentro do programa instalado (no Chrome 158 de teste o arrasto simulado não chega à aba, já na 3.25; o teste cai para o botão direito) |
+| `p17` | 3.26: opção "o editor vem para a frente": janela minimizada volta, sem janela extra, vários de uma vez com o editor aberto, duas janelas, ícone do programa, ligar e desligar na hora, e a medida do preço (editor fechado e vários de uma vez) |
 | `p10`, `p11` | instalação no modo antigo |
 | `p12`, `p15` | ainda tentam abrir .zip pelo Windows, o que deixou de existir na 2.8; ficaram obsoletos nessa parte |
 
@@ -204,7 +213,7 @@ npm run build        # gera a pasta dist/ — é o conteúdo de editor-pdf/ no s
 - **Solução em vigor:** `"launch_handler": { "client_mode": "navigate-new" }`. Cada pedido abre a sua janela, e em `75_windows.js` a primeira vira "coletora" (`navigator.locks`). As outras deixam o arquivo numa caixa de entrada (IndexedDB `eqp-pdf-inbox`), esperam a confirmação e se fecham; se a coletora não confirmar, a janela abre o arquivo ela mesma.
 - **Rajada:** o tempo que a coletora fica recebendo vem de Configurações (`winQuiet()`; padrão 6 s). Um PDF aberto depois disso fica numa janela nova **de propósito**: o navegador não deixa uma janela se trazer para a frente.
 - `sw.js` lê a resposta **inteira** e confere se a página termina em `</html>`.
-- **Não voltar para `focus-existing`.**
+- **Não voltar para `focus-existing` como padrão.** Desde a 3.26 ele existe como opção por computador ("o editor vem para a frente"), com o preço explicado no bloco "3.26" mais abaixo.
 - **3.14** (Marcelo: "ao abrir uma segunda planta, pisca e não vai para o editor"). A janela nova entrega o arquivo à janela já aberta e se fecha (o "pisca"); a já aberta não pode se trazer para a frente. Perguntado, o Marcelo escolheu **aba na janela já aberta** (e não janela nova na frente, nem a janela nova puxar as abas). Então: padrão de `launchMode` passou a `"always"`; a planta que chega vira a aba ativa (já era); o ícone na barra de tarefas ganha um número (`navigator.setAppBadge`, em `updateChrome`), que some quando a janela ganha o foco; aviso "Chegou do Windows" quando a pessoa volta. Quem já tinha mudado a opção em Configurações fica com o que escolheu.
 - **3.14 também — Carimbos** (Marcelo: "tem que ter essas opções antes dos demais desenhos" + "filtro dos ícones de elétrica, hidráulica…"). Seção **Marcas** no topo do painel (`MARKS`/`markPanelSection` em `59_equip_rev.js`): ✓ → ✕ ★ ♥ ?, cada uma com cor natural (`MK.color` = null) ou todas numa cor (pref `mkColor`; clicar na mesma cor volta às naturais). Entram como imagem na camada "Marcas", tamanho padrão `min(folha)/28` (18–60 pt), e continuam escolhidas para marcar várias seguidas. Equipamentos: filtro `P_.seg` por `layer` (pref `eqCat`, `EQUIP_CATS`) e símbolos novos: motor, gerador, transformador, medidor de energia (Elétrica) e evaporadora/condensadora (Climatização).
 - **3.15** (Marcelo: as marcas saíam 4–5× menores que os carimbos; quer escolher o tamanho "como nas letras"). `P_.sizeMm` (50_tools.js): − / número / +, em mm de altura, cada clique ±25% (passo 0,5 mm, 3–200 mm). Marcas: `MK.mm` (pref `mkSize`, padrão 10 mm, fixo, não depende mais da folha). Carimbos de texto: `Lib.mm` (pref `stampSize`, padrão 10 mm = os 28 pt de antes; com nome e data a altura cresce na mesma proporção de antes, 36/28).
@@ -212,6 +221,28 @@ npm run build        # gera a pasta dist/ — é o conteúdo de editor-pdf/ no s
 - **3.17 — Carimbos e Contar** (Marcelo: "se usamos desfazer ele para de carimbar"; "carimbos iguais… contagem como de contar"; "clicar com o direito desfazer e descontar a última marca"; "retirar marcas erradas"). Causa do carimbo: `libPlace` trocava para Selecionar depois de um carimbo de texto; agora só imagem/assinatura faz isso, carimbo fica em `Lib.pick`. Motor: `countPlaced()` lê o /EQPMark de todas as folhas e agrupa por `s:texto`, `m:nome` (camada Marcas) e `e:chave`. `58_library.js`: `Lib.counts`, `libCount`/`libCountSoon` (só com a ferramenta aberta; doc:pages/struct/open), `libBadge(key)` nos quadradinhos (`.lib-n`), `libCountSection()` com Copiar contagem. `64_areas.js`: `rightclick` em Contar → `areasCountRemove` (marca mais perto até 10 px, qualquer item, empate prefere o escolhido; fora, a última do item escolhido; toast "Pôr de volta"); na revisão do Achar iguais o direito liga/desliga o quadro; Shift+arrastar → `areasCountRemoveBox`; toast do Achar iguais com "Desfazer tudo". As marcas de Contar não entram no Ctrl+Z do PDF (são do levantamento).
 - **3.17.1** — 3.17 foi ao ar quebrada (SyntaxError: `;` no lugar de `,` na lista da ajuda, editado depois do teste no navegador). Regra: depois de QUALQUER mudança, montar, checar os scripts do dist/index.html com `new Function` e abrir o editor de novo antes de publicar; depois de publicar, abrir o site e ver que começa.
 - **3.18 — Calculadora** (Marcelo: "pode colocar essa calculadora no editor de pdf tb", https://projetosequiper.github.io/ERP---EQUIPER/calculadora/). `src/app/77_calc.js` é GERADO por `ferramentas/calc2editor.py` a partir da página da calculadora do ERP (baixar o index.html dela e rodar `python ferramentas/calc2editor.py <calculadora.html> src/app/77_calc.js`). O script põe o CSS num `<style id="calcCss">` (com `.hidden`/`.ico` presos ao #calc), cria o `#calc`, embrulha tudo numa função (o `$`, `esc`, `ico` do ERP não mexem nos do editor), usa o `toast` do editor, copia para a janela própria (Picture-in-Picture ou pop-up) só o `#calcCss`, e para as teclas no #calc (não trocam a ferramenta). "Inserir no campo": o painel do editor refaz os campos, então `calcAlvoVivo()` acha o campo de novo pelo aria-label. Botão `#btnCalc` em `index.template.html`. Histórico separado do ERP (outro endereço, localStorage `erp-calc`). Não testado aqui: a janela própria (PiP/pop-up) — é o mesmo código do ERP.
+
+**3.26 — "Em abas, e o editor vem para a frente" (opção por computador)**
+- **Pedido (16/12/2026):** com o editor minimizado, abrir um PDF pelo Windows "não abre": a aba entra na janela minimizada e ela não aparece. Queriam a janela de volta na tela, com a aba nova na frente. (É o mesmo assunto da 3.14.)
+- **O que foi medido** (Chrome 158 instalado, tela de teste com gerenciador de janelas):
+  - Uma página não consegue se trazer para a frente: `window.focus()`, `resizeTo` e `moveTo` não tiram a janela do minimizado; `window.restore()` e `maximize()` não existem; o modo `tabbed` do manifesto não está ligado no navegador.
+  - No modo `focus-existing` do manifesto é o **navegador** que traz: com o editor aberto (mesmo minimizado) ele não abre janela nova, entrega o arquivo pelo `launchQueue` à janela usada por último e a devolve à tela. Vários de uma vez **com o editor aberto** chegam todos.
+  - O preço é o da 2.x: com o editor **fechado** e vários pedidos juntos, o navegador manda os pedidos para uma janela que ainda está carregando. Com 5 arquivos: em `localhost` chegam de 0 a 5 conforme o intervalo entre os pedidos; com 250 ms de atraso de rede (mais parecido com o site), chega **1 de 5** (o último) para intervalos de 0 a 60 ms. Além de perder pedidos, o navegador pode **interromper a página**: (a) ela fica inteira na tela, mas o programa não roda e o evento `load` não vem (era o "travava em Preparando o editor" da 2.x; o vigia antigo dependia do `load`); (b) interrompida logo no começo: janela em branco, nenhum script da página roda.
+  - Quando a página passa a apresentar outro manifesto com o mesmo `id`, o navegador troca o `launch_handler` do programa instalado **na hora**, sem fechar o programa (alguns segundos).
+- **O que foi feito:**
+  - `build.mjs` gera `manifest-frente.json`: igual ao `manifest.json`, com `focus-existing`. O HTML troca o `href` do `<link rel="manifest" id="manifestLink">` logo no começo, lendo `localStorage["<p>.cfg.launchMode"]`; `manifestSync()` (`00_util.js`) troca quando a opção muda, e pelo evento `storage` nas outras janelas. O `manifest.json` **não mudou**: quem não liga a opção não passa por atualização de manifesto.
+  - `launchMode: "front"`. Em `75_windows.js`, `winQuiet()` e o `bus.on("cfg")` tratam "front" como "always": enquanto o navegador ainda não trocou o manifesto, os arquivos chegam em janelas novas e são entregues à coletora, sem perder nada.
+  - `launchPump(true)` (arquivo que chegou com a janela já funcionando) chama `winArrived()` no modo front: se mesmo assim a janela não ficou à vista, número no ícone e aviso, como no "always".
+  - **Vigia novo, no começo do `<head>`:** a cada 0,5 s, se `document.readyState === "complete"` e o programa não começou, ele liga uma escuta no `launchQueue`, guarda na caixa de entrada (`from: "vigia"`) os arquivos que o navegador já tinha entregue àquela página e recarrega. `winRescue()` (chamado no `boot`) abre esses arquivos e avisa: "O Windows mandou abrir PDFs enquanto o editor ainda carregava. Se faltar algum, mande abrir de novo…". O mesmo aviso aparece quando o editor instalado abre no modo front e nenhum pedido chega em 4 s (toda abertura, até pelo ícone, chama a escuta; se não chamou, os pedidos se perderam). O vigia não recarrega uma carga lenta (testado com processador 30× mais lento e rede lenta) nem conta tentativa em dobro (`acted`).
+  - Configurações: quarta opção. Para continuar cabendo em 1366×768, "Outros" passou para a coluna da direita; o ícone dos PDFs ficou na esquerda, junto do que é do Windows.
+- **Decisões:**
+  - **É opção, desligada de fábrica.** O padrão continua "always" (escolha do Marcelo na 3.14). Para virar padrão, trocar `CFG_DEFAULTS.launchMode` **e** a condição do script do `<head>`, que só troca o manifesto quando o valor guardado é "front".
+  - **Não trocar o manifesto com frequência** (por exemplo, ligar o modo ao abrir o editor e desligar ao fechar): pelo que a seção 7 registra, cada atualização do programa faz o navegador refazer o cadastro no Windows, e o ícone dos PDFs some até o ajuste recolocar (isto não foi medido aqui, só deduzido). E não existe momento para trocar de volta: ao fechar a janela, a página morre antes de o navegador ler o manifesto.
+  - **Sem solução pela página** (tudo tentado em 16/12/2026): trazer a janela para a frente no modo `navigate-new`; recuperar os pedidos que o navegador descarta antes de a página existir; e a janela em branco do caso (b), em que a pessoa precisa fechar a janela e abrir de novo. Ideia não feita para (b): o service worker conferir se a página deu sinal de vida e mandar recarregar (`client.navigate`); mexe no `sw.js`, que é delicado.
+  - "A janela nova puxar as abas" continua descartado: o desfazer de cada aba (diário do MuPDF, só em memória) e o levantamento não passam de uma janela para outra.
+  - Efeito colateral bom: no modo front, clicar no ícone do programa com ele aberto traz a janela que já existe, em vez de abrir outra vazia. Para ter duas janelas, separar uma aba.
+- **Conferido antes de entregar:** `p17` (34 itens), `p8`, `p9`, `p13`, `p16` e os testes de tela da lista da seção 4; e o pacote aplicado por cima da 3.25 publicada, com a 3.25 já instalada: o botão de versão oferece a 3.26, a atualização entra, nada muda para quem não liga a opção (fechado + 6 de uma vez chegam os 6; minimizada continua minimizada) e, ligando a opção, a janela minimizada volta. No `p17`, a janela em branco do caso (b) é mostrada como medida, não como falha.
+- **Dica para quem liga a opção:** deixar o editor aberto (minimizado) durante o dia. Ele também pode abrir junto com o Windows: no Edge, em `edge://apps`, os detalhes do programa têm uma opção para iniciar ao entrar no Windows (o nome exato da opção não foi conferido aqui).
 
 **Separar aba em outra janela**
 - A janela nova é aberta **já no clique** (`window.open(?janela=<chave>)`), senão o navegador bloqueia.
@@ -258,7 +289,8 @@ npm run build        # gera a pasta dist/ — é o conteúdo de editor-pdf/ no s
 Tudo foi desenvolvido e testado em Linux (Chromium, inclusive como programa instalado). Faltam confirmações em Windows e Edge reais:
 - `Icone_PDF_Equiper.bat`: a parte básica funciona na prática (a pessoa confirmou o ícone nos PDFs); a verificação automática e o `equiper-icone:` da 3.1 a 3.3 ainda aguardam retorno;
 - "Abrir com" de vários arquivos e as janelas extras se fechando (o mesmo mecanismo funcionou no Chromium de teste; uso real sem queixas desde a 2.4);
-- separar aba em outra janela e o alinhamento à mão, no Windows.
+- separar aba em outra janela e o alinhamento à mão, no Windows;
+- **3.26, opção "o editor vem para a frente":** tudo foi medido no Chrome 158 em Linux. Faltam confirmar no Windows e no Edge: a janela minimizada voltar (o código do navegador que traz a janela é o mesmo, mas o Windows às vezes só pisca o botão na barra de tarefas; nesse caso o editor avisa com o número no ícone); em quanto tempo o navegador troca o modo depois de ligar a opção; e se o ícone dos PDFs some nessa troca (seção 7).
 
 ---
 
@@ -304,6 +336,7 @@ Tudo foi desenvolvido e testado em Linux (Chromium, inclusive como programa inst
 | 3.23 | Versão ZD Arquitetura (Zinho Martinho), verde-petróleo, logo de letras "ZD" |
 | 3.24 | Páginas › "Extrair várias folhas para outro PDF": campo com intervalo (18-35, 18-fim, 3, 5-7) e atalho "Desta até o fim"; o arquivo aberto não muda (`parsePageRange` em 60_space_pages.js) |
 | 3.25 | Botões **Voltar** e **Limpar tudo** no alto do painel (toolUndoBar/undoBarEl em 50_tools.js; Tool.undoBar = config ou função): Desenhar, Retângulo, Seta, Marca-texto, Nuvem, Carimbos (carimbos/marcas/equipamentos, não assinaturas), Croqui; Voltar = Desfazer geral; Limpar = apaga os objetos daquele tipo só na folha da tela, num passo (Pôr de volta = Desfazer). Medir e contar: Voltar tira o último item do modo (no Contar, do item escolhido) e Limpar tira os do modo na folha; trajetos levam junto as linhas da folha (areasTake). Botão "Fechar as outras abas" (#closeOthersBtn) à esquerda das abas, como o "Fechar vistas inativas" do Revit. |
+| 3.26 | Opção por computador em Configurações: **Em abas, e o editor vem para a frente** (a janela volta para a tela, mesmo minimizada, com a planta nova na aba ativa; usa `manifest-frente.json`). Vigia novo no começo da página: se o navegador interrompe o carregamento, ela guarda os arquivos que já tinham chegado, recarrega e os abre. "Outros" foi para a coluna da direita nas Configurações. Testes: `p17` e `t28` novos; `p9`, `p16`, `t16` e `t17` acertados |
 
 ---
 
@@ -315,6 +348,7 @@ Tudo foi desenvolvido e testado em Linux (Chromium, inclusive como programa inst
 - Guardar o levantamento e as revisões junto do PDF, para reabrir depois.
 - Nuvem de revisão em forma livre (clicando nos cantos ou à mão livre): perguntado em 08/12/2026; ele pediu para não fazer ainda.
 - Recortar um trecho e levar para outro lugar da folha como caixa (como imagem, ou mantendo o vetor): perguntado em 08/12/2026; não fazer ainda.
+- Opção "o editor vem para a frente" (3.26): oferecida desligada. Se a equipe gostar, pode virar o padrão (seção 6, bloco 3.26, diz o que trocar). Ainda por fazer, se a janela em branco aparecer na prática: o service worker mandar recarregar a página que não deu sinal de vida.
 
 ### Desenhar à mão livre (3.20)
 - **Defeito antigo:** a prévia usava `stroke-width` em pixels da tela (a camada SVG tem `vector-effect: non-scaling-stroke`), e o traço gravado usa pontos do papel. Com zoom baixo, o traço "afinava" ao soltar. A prévia agora usa `style="vector-effect:none"` e a largura em pontos.

@@ -1,5 +1,9 @@
 import { setup, survey, launchEach, files, ORIGIN } from "./p2.mjs";
-const { ctx, bs } = await setup("profile9");
+// Este teste é do modo "Juntar em abas os que chegam juntos" (de fábrica até a 3.13; desde a 3.14 é preciso escolher).
+const { ctx, bs, page } = await setup("profile9");
+await page.goto(ORIGIN); await page.waitForSelector("#boot", { state: "detached", timeout: 30000 });
+await page.evaluate(() => { localStorage.setItem("eqp.cfg.launchMode", JSON.stringify("burst")); localStorage.setItem("eqp.cfg.burstSec", JSON.stringify(6)); });
+await page.goto("about:blank");
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const errs = []; ctx.on("page", (p) => p.on("pageerror", (e) => errs.push(e.message.slice(0, 160))));
 let pass = 0, fail = 0; const ok = (c, n, x) => { if (c) pass++; else { fail++; console.log("  ✗", n, x === undefined ? "" : JSON.stringify(x).slice(0, 400)); } };

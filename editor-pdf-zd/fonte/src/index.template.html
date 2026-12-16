@@ -2,36 +2,85 @@
 <html lang="pt-BR" data-theme="light">
 <head>
 <meta charset="utf-8">
+<script>
+/* Vigia: se a página chegar incompleta ou for interrompida (o programa fica no fim do arquivo e não começa), recarrega sozinha.
+   Fica no começo do arquivo de propósito: uma página interrompida logo no início (3.26, ver abaixo) nem chega ao <body>. */
+(function () {
+  var KEY = "__BRAND_P__.bootRetry", acted = false;
+  function check() {
+    if (window.__eqpStarted) { try { sessionStorage.removeItem(KEY); } catch (e) {} return; }
+    if (acted) return;
+    acted = true;
+    var n = 0;
+    try { n = +sessionStorage.getItem(KEY) || 0; sessionStorage.setItem(KEY, String(n + 1)); } catch (e) {}
+    if (n < 3) { location.reload(); return; }
+    var m = document.getElementById("bootMsg"), s = document.getElementById("bootSub"), b = document.getElementById("boot");
+    if (!m) {   /* a página parou antes da tela de carga: mostra a mensagem do jeito que der */
+      m = document.createElement("p"); s = document.createElement("p");
+      m.style.cssText = "font:600 18px system-ui,sans-serif;margin:40px 24px 8px"; s.style.cssText = "font:14px system-ui,sans-serif;margin:0 24px";
+      (document.body || document.documentElement).appendChild(m); (document.body || document.documentElement).appendChild(s);
+    }
+    if (b) b.className = "err";
+    if (m) m.textContent = "N\u00e3o foi poss\u00edvel carregar o editor";
+    if (s) s.textContent = "A p\u00e1gina chegou incompleta. Verifique a internet e aperte F5 para tentar de novo.";
+  }
+  window.addEventListener("load", function () { setTimeout(check, 1200); });
+
+  /* Carregamento interrompido (3.26). No modo "o editor vem para a frente", se o Windows manda PDFs enquanto a página
+     ainda carrega, o navegador para a página no meio: ela fica inteira na tela, mas o programa (no fim do arquivo) não
+     roda e o evento "load" não vem, então o vigia de cima não percebe. Aqui é o relógio que percebe: página pronta e
+     programa sem começar. Antes de recarregar, guarda os arquivos que o navegador já tinha entregue a esta página
+     (na mesma caixa de entrada das janelas, 75_windows.js); o programa os abre ao começar (winRescue). */
+  var tick = setInterval(function () {
+    if (window.__eqpStarted) { clearInterval(tick); return; }
+    if (document.readyState !== "complete") return;
+    clearInterval(tick);
+    rescue();
+  }, 500);
+  function rescue() {
+    var files = [], left = false;
+    function leave() { if (left) return; left = true; check(); }
+    try {
+      if (!("launchQueue" in window) || !window.indexedDB) { leave(); return; }
+      window.launchQueue.setConsumer(function (p) { try { for (var i = 0; i < p.files.length; i++) files.push(p.files[i]); } catch (e) {} });
+      setTimeout(function () {
+        if (!files.length) { leave(); return; }
+        try {
+          var q = indexedDB.open("__BRAND_P__-pdf-inbox", 1);
+          q.onupgradeneeded = function () { q.result.createObjectStore("items", { keyPath: "id" }); };
+          q.onerror = q.onblocked = leave;
+          q.onsuccess = function () {
+            try {
+              var t = q.result.transaction("items", "readwrite"), st = t.objectStore("items"), now = Date.now();
+              for (var i = 0; i < files.length; i++) st.put({ id: "vigia" + now + "-" + i, from: "vigia", handle: files[i], name: files[i].name, when: now, seq: i });
+              t.oncomplete = t.onerror = t.onabort = leave;
+            } catch (e) { leave(); }
+          };
+        } catch (e) { leave(); }
+      }, 400);
+      setTimeout(leave, 3000);   /* aconteça o que acontecer, não fica esperando */
+    } catch (e) { leave(); }
+  }
+})();
+</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Editor de PDF · __BRAND_SHORT__</title>
 <meta name="description" content="Editor de PDF de uso interno da __BRAND_COMPANY__. Os arquivos são processados neste computador.">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="__BRAND_THEME__">
 <meta name="color-scheme" content="light dark">
-<link rel="manifest" href="manifest.json">
+<link rel="manifest" href="manifest.json" id="manifestLink">
+<script>
+/* Configurações › "Em abas, e o editor vem para a frente": só o navegador consegue trazer a janela para a frente,
+   e ele só faz isso com o manifesto desse modo. A troca é feita aqui, antes de o navegador ler o manifesto. */
+try { if (localStorage.getItem("__BRAND_P__.cfg.launchMode") === '"front"') document.getElementById("manifestLink").setAttribute("href", "manifest-frente.json"); } catch (e) {}
+</script>
 <link rel="icon" href="icons/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <style>/*__CSS__*/</style>
 </head>
 <body class="no-doc">
-<script>
-/* Vigia: se a página chegar incompleta (o programa fica no fim do arquivo e não começa), recarrega sozinha. */
-(function () {
-  var KEY = "__BRAND_P__.bootRetry";
-  function check() {
-    if (window.__eqpStarted) { try { sessionStorage.removeItem(KEY); } catch (e) {} return; }
-    var n = 0;
-    try { n = +sessionStorage.getItem(KEY) || 0; sessionStorage.setItem(KEY, String(n + 1)); } catch (e) {}
-    if (n < 3) { location.reload(); return; }
-    var m = document.getElementById("bootMsg"), s = document.getElementById("bootSub"), b = document.getElementById("boot");
-    if (b) b.className = "err";
-    if (m) m.textContent = "N\u00e3o foi poss\u00edvel carregar o editor";
-    if (s) s.textContent = "A p\u00e1gina chegou incompleta. Verifique a internet e aperte F5 para tentar de novo.";
-  }
-  window.addEventListener("load", function () { setTimeout(check, 1200); });
-})();
-</script>
 
 <!-- tela de carregamento -->
 <div id="boot" role="status" aria-live="polite">
