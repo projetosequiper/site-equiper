@@ -189,6 +189,10 @@ function libTile(item, custom) {
 
 Tools.library = {
   id: "library", label: "Carimbos, equipamentos e assinaturas", short: "Carimbos", icon: "stamp", key: "K", cursor: "copy",
+  // Limpar tudo: carimbos, marcas e equipamentos; assinaturas e imagens ficam (apague com Selecionar)
+  undoBar: { many: "carimbos, marcas e equipamentos", one: "carimbo, marca ou equipamento",
+    match: (o) => o.kind === "stamp" || (o.kind === "image" && (layerOf(o) === "Marcas" || EQUIP_CATS.includes(layerOf(o)))),
+    after: () => { if (typeof libCount === "function") libCount(); } },
   enter() { if (!Lib.loaded) libLoad(); libCount(); },
   leave() { ovClear("tool"); },
   panel() {

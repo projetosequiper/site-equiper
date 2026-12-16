@@ -134,6 +134,7 @@ function strokePanel(key, hint) {
 
 Tools.rect = Object.assign({
   id: "rect", label: "Retângulo", icon: "rect", key: "Q", cursor: "cross",
+  undoBar: { many: "retângulos", one: "retângulo", match: (o) => o.kind === "rect" },
   panel() { return strokePanel("shape", "Arraste para desenhar um retângulo de destaque."); },
 }, boxTool("rect"));
 
@@ -141,6 +142,7 @@ Tools.rect = Object.assign({
 
 Tools.arrow = {
   id: "arrow", label: "Seta", icon: "arrow", key: "A", cursor: "cross",
+  undoBar: { many: "setas", one: "seta", match: (o) => o.kind === "arrow" },
   panel() { return strokePanel("arrow", "Arraste do começo até a ponta da seta."); },
   hover(e, at) { setCursor(at && at.inside ? "cross" : ""); },
   down(e, at) {
@@ -203,6 +205,7 @@ const r2 = (v) => Math.round(v * 100) / 100;
 
 Tools.draw = {
   id: "draw", label: "Desenhar", icon: "pen", key: "D", cursor: "pen", title: "Desenhar à mão livre",
+  undoBar: { many: "traços à mão", one: "traço à mão", match: (o) => o.kind === "pen" || o.kind === "ink" },
   panel() {
     const s = Style.ink, set = (k, v) => { s[k] = v; saveStyle(); renderPanel(); };
     const laser = s.brush === "laser";
@@ -362,6 +365,7 @@ function lineQuads(c, idxs) {
 
 Tools.highlight = {
   id: "highlight", label: "Marca-texto", icon: "highlight", key: "H", cursor: "text",
+  undoBar: { many: "marcas de texto", one: "marca de texto", match: (o) => o.kind === "highlight" },
   panel() {
     const s = Style.hl;
     return [

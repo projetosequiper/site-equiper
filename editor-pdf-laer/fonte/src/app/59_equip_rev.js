@@ -215,6 +215,7 @@ async function revPlaceTable(i, x, y) {
 
 Tools.cloud = {
   id: "cloud", label: "Nuvem de revisão", short: "Nuvem", icon: "cloud", key: "C", cursor: "cross",
+  undoBar: { many: "nuvens", one: "nuvem", match: (o) => o.kind === "cloud" },
   panel() {
     const s = revState();
     const desc = el("input", { class: "field", type: "text", maxlength: "80", placeholder: "O que mudou (vai para a tabela)", "aria-label": "Descrição da revisão" });

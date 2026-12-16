@@ -38,6 +38,8 @@ function renderPanel() {
   const p = $("panel"), keep = p.scrollTop;
   p.textContent = "";
   const content = Tool.panel ? Tool.panel() : null;
+  const bar = Tool.undoBar ? (typeof Tool.undoBar === "function" ? Tool.undoBar() : toolUndoBar(Tool.undoBar)) : null;
+  if (bar) p.append(bar);
   if (content) for (const n of [].concat(content)) if (n) p.append(n);
   hydrateIcons(p);
   p.scrollTop = keep;
@@ -99,6 +101,37 @@ const P_ = {
     return el("button", Object.assign({ class: "btn" + (cls ? " " + cls : ""), onclick: onClick }, attrs || {}), [iconName ? ic(iconName, 18) : null, label ? el("span", { text: label }) : null]);
   },
 };
+// ------------------------------------------------------------------ Voltar · Limpar tudo (ferramentas que desenham)
+
+/** Dois botões no alto do painel. cfg: { many: "traços", one: "traço", match(o) → o objeto é desta ferramenta?, after(i) }. */
+function toolUndoBar(cfg) {
+  return undoBarEl(
+    () => { if (!Doc.open || !Doc.journal.canUndo) { toast("Não há nada para voltar."); return; } historyStep("undo"); },
+    () => toolClearPage(cfg),
+    "Desfaz a última alteração, um passo por clique (Ctrl+Z)",
+    "Apaga desta folha só o que foi feito com esta ferramenta (" + cfg.many + ")");
+}
+function undoBarEl(onBack, onClear, backTitle, clearTitle) {
+  return el("div", { class: "undo-bar" }, [
+    P_.btn("Voltar", "undo", onBack, "grow", { title: backTitle }),
+    P_.btn("Limpar tudo", "trash", onClear, "grow danger", { title: clearTitle }),
+  ]);
+}
+async function toolClearPage(cfg) {
+  if (!Doc.open) return;
+  const i = View.page;
+  let list;
+  try { list = await Engine.call("objects", i); } catch (e) { list = []; }
+  const ids = list.filter((o) => o.ours && cfg.match(o)).map((o) => o.id);
+  if (!ids.length) { toast(`Não há ${cfg.many} na folha ${i + 1}.`); return; }
+  const n = ids.length, what = n === 1 ? cfg.one : cfg.many;
+  if (!(await confirmDialog(`Apagar ${n === 1 ? "1" : n} ${what} da folha ${i + 1}?`,
+    "Sai só o que foi feito com esta ferramenta nesta folha. O resto da planta fica como está, e dá para pôr de volta logo depois.", "Apagar", true))) return;
+  await objDelete(i, ids);
+  if (cfg.after) cfg.after(i);
+  toast(`Folha ${i + 1}: ${n} ${what} ${n === 1 ? "apagado" : "apagados"}.`, { action: { label: "Pôr de volta", fn: () => historyStep("undo") } });
+}
+
 const fmtNum = (v) => (Math.round(v * 10) / 10).toString().replace(".", ",");
 
 // ------------------------------------------------------------------ ponteiro

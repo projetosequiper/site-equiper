@@ -550,6 +550,57 @@ function similarPanel() {
   ];
 }
 
+// ------------------------------------------------------------------ Voltar · Limpar tudo (do modo escolhido)
+
+const MODE_KINDS = { read: ["read"], area: ["area"], dist: ["dist"], path: ["path"], count: ["pt"] };
+const MODE_WORDS = { read: ["área lida", "áreas lidas"], area: ["área medida", "áreas medidas"], dist: ["distância", "distâncias"], path: ["trajeto", "trajetos"] };
+function areasModeMatch(it) {
+  if (!(MODE_KINDS[Areas.mode] || []).includes(it.kind)) return false;
+  return Areas.mode !== "count" || it.cat === Areas.cat;
+}
+function areasModeWords(n) {
+  if (Areas.mode === "count") return (n === 1 ? "marca" : "marcas") + ` de “${catOf(Areas.cat).name}”`;
+  const w = MODE_WORDS[Areas.mode] || ["item", "itens"];
+  return n === 1 ? w[0] : w[1];
+}
+/** Tira itens do levantamento; os trajetos levam junto as linhas que desenharam na folha. Devolve como pôr de volta. */
+async function areasTake(gone) {
+  const st = areasState(), pos = new Map(gone.map((it) => [it, st.items.indexOf(it)]));
+  st.items = st.items.filter((x) => !gone.includes(x));
+  const byPage = new Map();
+  for (const it of gone) for (const o of it.objs || []) { if (!byPage.has(o.page)) byPage.set(o.page, []); byPage.get(o.page).push(o.id); }
+  let steps = 0;
+  for (const [pg, ids] of byPage) { if (await run(() => Engine.call("deleteObjects", pg, ids))) { steps++; await pagesChanged([pg]); } }
+  areasChanged();
+  return async () => {
+    for (let k = 0; k < steps; k++) await historyStep("undo");
+    // põe de volta só o que saiu, no mesmo lugar da lista (sem desfazer o que foi feito depois)
+    const items = areasState().items;
+    for (const it of [...gone].sort((x, y) => pos.get(x) - pos.get(y))) if (!items.includes(it)) items.splice(Math.min(pos.get(it), items.length), 0, it);
+    areasChanged();
+  };
+}
+async function areasBack() {
+  const st = areasState();
+  if (Areas.draft) { Areas.draft = null; ovClear("tool"); areasDrawAll(); toast("Desenho em andamento cancelado."); return; }
+  let it = null;
+  for (let j = st.items.length - 1; j >= 0; j--) if (areasModeMatch(st.items[j])) { it = st.items[j]; break; }
+  if (!it) { toast(`Não há ${areasModeWords(2)} para voltar.`); return; }
+  const undo = await areasTake([it]);
+  const where = it.page != null && it.page !== View.page ? ` (estava na folha ${it.page + 1})` : "";
+  toast(`Voltou: ${it.name ? "“" + it.name + "”" : areasModeWords(1)}${where}.`, { action: { label: "Pôr de volta", fn: undo } });
+}
+async function areasClearPage() {
+  const st = areasState(), i = View.page;
+  const gone = st.items.filter((it) => areasModeMatch(it) && it.page === i);
+  if (!gone.length) { toast(`Não há ${areasModeWords(2)} na folha ${i + 1}.`); return; }
+  const n = gone.length;
+  if (!(await confirmDialog(`Apagar ${n} ${areasModeWords(n)} da folha ${i + 1}?`,
+    "Sai só o que foi feito neste modo nesta folha. As outras medidas, contagens e folhas ficam como estão, e dá para pôr de volta logo depois.", "Apagar", true))) return;
+  const undo = await areasTake(gone);
+  toast(`Folha ${i + 1}: ${n} ${areasModeWords(n)} ${n === 1 ? "apagada" : "apagadas"}.`, { action: { label: "Pôr de volta", fn: undo } });
+}
+
 async function areasRemove(it) {
   const st = areasState();
   st.items.splice(st.items.indexOf(it), 1);
@@ -921,6 +972,10 @@ async function areasNewCat() {
 
 Tools.areas = {
   id: "areas", label: "Medir e contar", short: "Medir", icon: "area", key: "M", cursor: "pointer", title: "Medir e contar na planta",
+  undoBar() {
+    return undoBarEl(areasBack, areasClearPage, "Tira a última medida ou marca deste modo, uma por clique",
+      "Apaga desta folha o que foi feito neste modo (no Contar: só as marcas do item escolhido)");
+  },
   enter() { Areas.draft = null; Areas.cal = null; areasPanelOpen(); areasDrawAll(); },
   leave() { Areas.draft = null; Areas.cal = null; Areas.placing = null; Areas.similar = null; ovClear("tool"); for (let i = 0; i < PV.length; i++) if (PV[i] && PV[i].near) ovSet(i, "pick", ""); },
   panel() {

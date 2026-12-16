@@ -46,7 +46,7 @@ const HELP_TOPICS = [
     tip: "Para trocar em todas as folhas: <b>Busca</b> › <b>Substituir todos</b>.", more: () => HELP_MORE.trocar },
   { id: "revisar", cat: "rev", ic: "cloud", pic: "review", title: "Revisar o desenho", sub: "Desenho à mão, nuvem, seta, retângulo, nota.",
     steps: ["Escolha a ferramenta na barra da esquerda (Desenhar, Nuvem, Seta…).", "Arraste na folha. No <b>Desenhar</b>, escolha o pincel e a cor no painel.", "Para mover ou mudar a cor depois, use <b>Selecionar</b>."],
-    tip: "O pincel <b>Some sozinho</b> aponta algo na tela e desaparece — bom para reuniões.", more: () => HELP_MORE.revisar },
+    tip: "Errou? No alto do painel, <b>Voltar</b> desfaz o último traço e <b>Limpar tudo</b> apaga o que aquela ferramenta fez nesta folha (com <b>Pôr de volta</b>). Vale também no Croqui, nos Carimbos e no Medir e contar.", more: () => HELP_MORE.revisar },
   { id: "carimbos", cat: "rev", ic: "stamp", pic: "stamp", title: "Carimbos, marcas e assinaturas", sub: "✓ ✕ ★, APROVADO, assinatura, equipamentos em escala.",
     steps: ["Abra <b>Carimbos</b>.", "Escolha uma marca, um carimbo ou a sua assinatura.", "Clique na folha quantas vezes quiser. <kbd>Esc</kbd> para."],
     tip: "O número no canto de cada carimbo mostra quantos já estão no PDF.", more: () => HELP_MORE.carimbos },
@@ -130,6 +130,7 @@ function helpTopics() {
 HELP_MORE.abrir = [
   "Abra pelo botão <b>Abrir</b>, arrastando o PDF para a janela ou, com o programa instalado, por <b>Abrir com</b> no Windows. Dá para escolher vários de uma vez: cada PDF abre na sua <b>aba</b>, na barra de cima.",
   "Selecionando vários PDFs no Windows e mandando abrir, cada um chega numa janela e elas se juntam sozinhas numa só, em abas (as outras se fecham em um instante). Um PDF aberto pelo Windows mais tarde também vira uma aba na janela já aberta, e fica como aba ativa. Se essa janela estiver atrás de outras (o navegador não deixa ela vir para a frente sozinha), o ícone do editor na barra de tarefas ganha um número e o título avisa “(1 novo)”: é só clicar nela.",
+  "<b>Fechar as outras abas:</b> o botão à esquerda das abas (duas janelas com um X, como o \"Fechar vistas inativas\" do Revit) fecha todas as abas menos a que está na tela. Se alguma tiver alteração não salva, ele pergunta antes.",
   "<b>Separar uma aba numa janela:</b> arraste a aba para baixo, para fora da barra de abas, e solte (ou clique nela com o botão direito › <b>Abrir em outra janela</b>). O PDF vai com as alterações ainda não salvas; o histórico de desfazer fica para trás. Bom para pôr duas plantas lado a lado: arraste cada janela para um lado da tela (ou use <kbd>Win</kbd>+<kbd>←</kbd> e <kbd>Win</kbd>+<kbd>→</kbd>).",
   "Em <b>Configurações</b> (engrenagem na barra de cima) dá para escolher se os PDFs abertos pelo Windows vão sempre para abas, só quando chegam juntos (e com quanto tempo de diferença) ou sempre para janela nova; o texto acrescentado ao nome ao salvar; o zoom ao abrir; o tema; e outros. Fica guardado neste computador.",
   "Clique numa aba para trocar de arquivo; cada uma guarda o seu zoom, a página e o desfazer. O <b>×</b> (ou o botão do meio do mouse) fecha a aba; o botão direito dá a opção de fechar as outras.",

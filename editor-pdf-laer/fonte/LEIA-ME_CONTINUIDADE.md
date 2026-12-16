@@ -303,6 +303,7 @@ Tudo foi desenvolvido e testado em Linux (Chromium, inclusive como programa inst
 | 3.22 | Versões por empresa: o mesmo programa sai também como Braziline e Laer (logo, cores, nome, ícone, dados guardados separados), com o aviso "Um presente da Equiper Engenharia". `node build.mjs` monta `dist/`, `dist-braziline/` e `dist-laer/` |
 | 3.23 | Versão ZD Arquitetura (Zinho Martinho), verde-petróleo, logo de letras "ZD" |
 | 3.24 | Páginas › "Extrair várias folhas para outro PDF": campo com intervalo (18-35, 18-fim, 3, 5-7) e atalho "Desta até o fim"; o arquivo aberto não muda (`parsePageRange` em 60_space_pages.js) |
+| 3.25 | Botões **Voltar** e **Limpar tudo** no alto do painel (toolUndoBar/undoBarEl em 50_tools.js; Tool.undoBar = config ou função): Desenhar, Retângulo, Seta, Marca-texto, Nuvem, Carimbos (carimbos/marcas/equipamentos, não assinaturas), Croqui; Voltar = Desfazer geral; Limpar = apaga os objetos daquele tipo só na folha da tela, num passo (Pôr de volta = Desfazer). Medir e contar: Voltar tira o último item do modo (no Contar, do item escolhido) e Limpar tira os do modo na folha; trajetos levam junto as linhas da folha (areasTake). Botão "Fechar as outras abas" (#closeOthersBtn) à esquerda das abas, como o "Fechar vistas inativas" do Revit. |
 
 ---
 

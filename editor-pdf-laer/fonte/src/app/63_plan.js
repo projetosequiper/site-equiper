@@ -183,6 +183,8 @@ function svgLabel(p, text) {
 // ------------------------------------------------------------------ ferramenta
 
 Tools.plan = {
+  undoBar: { many: "croquis", one: "croqui", match: (o) => o.kind === "plan",
+    after: (i) => { Plan.cache.delete(i); Plan.segs.delete(i); Plan.sel = null; Plan.draft = null; ovClear("tool"); } },
   id: "plan", label: "Croqui de planta", short: "Croqui", icon: "plan", key: "W", cursor: "cross", title: "Croqui de planta",
   enter() { Plan.draft = null; Plan.typed = ""; const i = View.page; if (Doc.open) planLoad(i).then(() => { if (Tool && Tool.id === "plan") renderPanel(); }); },
   leave() { planFinish(); Plan.sel = null; ovClear("tool"); ovClear("hover"); for (let i = 0; i < Doc.count; i++) planHideReal(i, false); },

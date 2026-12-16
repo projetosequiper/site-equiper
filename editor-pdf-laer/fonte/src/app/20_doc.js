@@ -250,6 +250,15 @@ function tabsRender() {
   }
   const on = bar.querySelector(".tab.on");
   if (on) on.scrollIntoView({ block: "nearest", inline: "nearest" });
+  const co = $("closeOthersBtn");
+  if (co) {
+    co.hidden = Tabs.list.length < 2;
+    co.title = `Fechar as outras abas (${Tabs.list.length - 1}): fica aberta só a que está na tela`;
+    if (!co.dataset.wired) {
+      co.dataset.wired = "1";
+      co.addEventListener("click", () => closeTabs(Tabs.list.filter((o) => o.id !== Tabs.active).map((o) => o.id)));
+    }
+  }
 }
 
 /** Atualiza barra superior e legenda conforme o estado do documento. */

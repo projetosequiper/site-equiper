@@ -709,3 +709,8 @@ kbd { display: inline-block; min-width: 20px; padding: 1px 6px; border: 1px soli
 .pg-quick { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
 .pg-quick .btn.sm { padding: 3px 9px; font-size: 12px; min-height: 0; }
 #pgRange { width: 100%; }
+
+/* Voltar · Limpar tudo, no alto do painel das ferramentas que desenham */
+.undo-bar { display: flex; gap: 8px; padding: 10px 0 4px; position: sticky; top: 0; z-index: 2; background: var(--panel, var(--bg)); }
+.undo-bar .btn { flex: 1; justify-content: center; min-height: 36px; font-weight: 600; }
+.undo-bar .btn.danger { border-color: color-mix(in srgb, var(--red) 40%, transparent); }
