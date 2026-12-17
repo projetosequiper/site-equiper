@@ -3,11 +3,18 @@ import fs from "fs";
 const S = (process.env.EQP_TMP || "/tmp/eqp-testes/");
 const ORIGIN = process.env.ORIGIN || "http://localhost:8765/";
 const files = (n) => Array.from({ length: n }, (_, k) => S + "pwa/ARQ_" + String(k + 1).padStart(2, "0") + ".pdf");
-export async function setup(name) {
+// `mode`: opção de "PDFs abertos pelo Windows" gravada antes de instalar. Desde a 3.27 o de fábrica é "front";
+// os testes antigos são do modo "always", por isso ele é o valor usado aqui. Passe null para testar o de fábrica.
+export async function setup(name, mode = "always") {
   const dir = S + "pwa/" + name; fs.rmSync(dir, { recursive: true, force: true });
   const ctx = await chromium.launchPersistentContext(dir, { headless: false, args: ["--no-first-run"], viewport: null });
   const page = ctx.pages()[0];
-  await page.goto(ORIGIN); await page.waitForSelector("#boot", { state: "detached", timeout: 30000 }); await page.waitForTimeout(1200);
+  await page.goto(ORIGIN); await page.waitForSelector("#boot", { state: "detached", timeout: 30000 });
+  if (mode) {
+    await page.evaluate((m) => { const p = JSON.parse(document.querySelector("script[type=module]").textContent.match(/const BRAND = (\{.*?\});/)[1]).p; localStorage.setItem(p + ".cfg.launchMode", JSON.stringify(m)); }, mode);
+    await page.reload(); await page.waitForSelector("#boot", { state: "detached", timeout: 30000 });
+  }
+  await page.waitForTimeout(1200);
   const bs = await ctx.browser().newBrowserCDPSession();
   await bs.send("PWA.install", { manifestId: ORIGIN, installUrlOrBundleUrl: ORIGIN });
   await bs.send("PWA.changeAppUserSettings", { manifestId: ORIGIN, displayMode: "standalone" }).catch((e) => console.log("changeAppUserSettings:", e.message));

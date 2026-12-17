@@ -1,6 +1,6 @@
 # Editor de PDF · Equiper — documento de continuidade
 
-**Versão em uso: 3.26** (montada em 16/12/2026, em cima da 3.25 das 09:50 do mesmo dia), publicada em `https://www.equiper.com.br/editor-pdf/`.
+**Versão em uso: 3.27** (montada em 17/12/2026, em cima da 3.26), publicada em `https://www.equiper.com.br/editor-pdf/`.
 Para confirmar qual versão está no ar: `https://www.equiper.com.br/editor-pdf/version.json`, ou o botão de versão na barra do programa.
 
 Este documento tem tudo para outra pessoa, ou outro Claude, continuar o Editor de PDF da Equiper de onde ele parou: o que o programa faz, como é publicado, como montar e testar, o mapa do código, as decisões já tomadas e o jeito como a equipe gosta de receber as entregas.
@@ -146,6 +146,7 @@ npm run build        # gera a pasta dist/ — é o conteúdo de editor-pdf/ no s
 | `p9` | arquivos que chegam logo depois, devagar e mais tarde (é do modo "juntar os que chegam juntos"; desde a 3.26 o teste escolhe esse modo, que deixou de ser o padrão na 3.14) |
 | `p13` | os três modos de abertura e o tempo configurável |
 | `p16` | separar aba numa janela nova, dentro do programa instalado (no Chrome 158 de teste o arrasto simulado não chega à aba, já na 3.25; o teste cai para o botão direito) |
+| `p18` | 3.27: a opção "o editor vem para a frente" como padrão: quem nunca mexeu passa a usá-la; quem tinha escolhido "sempre em abas" continua igual |
 | `p17` | 3.26: opção "o editor vem para a frente": janela minimizada volta, sem janela extra, vários de uma vez com o editor aberto, duas janelas, ícone do programa, ligar e desligar na hora, e a medida do preço (editor fechado e vários de uma vez) |
 | `p10`, `p11` | instalação no modo antigo |
 | `p12`, `p15` | ainda tentam abrir .zip pelo Windows, o que deixou de existir na 2.8; ficaram obsoletos nessa parte |
@@ -236,7 +237,8 @@ npm run build        # gera a pasta dist/ — é o conteúdo de editor-pdf/ no s
   - **Vigia novo, no começo do `<head>`:** a cada 0,5 s, se `document.readyState === "complete"` e o programa não começou, ele liga uma escuta no `launchQueue`, guarda na caixa de entrada (`from: "vigia"`) os arquivos que o navegador já tinha entregue àquela página e recarrega. `winRescue()` (chamado no `boot`) abre esses arquivos e avisa: "O Windows mandou abrir PDFs enquanto o editor ainda carregava. Se faltar algum, mande abrir de novo…". O mesmo aviso aparece quando o editor instalado abre no modo front e nenhum pedido chega em 4 s (toda abertura, até pelo ícone, chama a escuta; se não chamou, os pedidos se perderam). O vigia não recarrega uma carga lenta (testado com processador 30× mais lento e rede lenta) nem conta tentativa em dobro (`acted`).
   - Configurações: quarta opção. Para continuar cabendo em 1366×768, "Outros" passou para a coluna da direita; o ícone dos PDFs ficou na esquerda, junto do que é do Windows.
 - **Decisões:**
-  - **É opção, desligada de fábrica.** O padrão continua "always" (escolha do Marcelo na 3.14). Para virar padrão, trocar `CFG_DEFAULTS.launchMode` **e** a condição do script do `<head>`, que só troca o manifesto quando o valor guardado é "front".
+  - **3.27 (17/12/2026): virou o padrão, a pedido**, um dia depois de usarem a opção no Windows: "se a pessoa trocou, deixa o que colocou; se nunca mexeu, fica esta". Feito do jeito descrito a seguir: `CFG_DEFAULTS.launchMode = "front"` e o script do `<head>` troca o manifesto também quando não há valor guardado. Quem tinha escolhido outra opção tem o valor guardado e continua com ela; "Restaurar padrões" leva para "front". Vale para as quatro marcas. O preço (editor fechado e vários de uma vez) passou a valer para todos que nunca mexeram. Nos testes do programa instalado, `setup()` (p2) agora grava "always" antes de instalar, porque os testes antigos são desse modo; `setup(nome, null)` testa o de fábrica (`p18`).
+  - **Na 3.26 era opção, desligada de fábrica.** O padrão era "always" (escolha do Marcelo na 3.14). Para virar padrão, trocar `CFG_DEFAULTS.launchMode` **e** a condição do script do `<head>`, que só troca o manifesto quando o valor guardado é "front".
   - **Não trocar o manifesto com frequência** (por exemplo, ligar o modo ao abrir o editor e desligar ao fechar): pelo que a seção 7 registra, cada atualização do programa faz o navegador refazer o cadastro no Windows, e o ícone dos PDFs some até o ajuste recolocar (isto não foi medido aqui, só deduzido). E não existe momento para trocar de volta: ao fechar a janela, a página morre antes de o navegador ler o manifesto.
   - **Sem solução pela página** (tudo tentado em 16/12/2026): trazer a janela para a frente no modo `navigate-new`; recuperar os pedidos que o navegador descarta antes de a página existir; e a janela em branco do caso (b), em que a pessoa precisa fechar a janela e abrir de novo. Ideia não feita para (b): o service worker conferir se a página deu sinal de vida e mandar recarregar (`client.navigate`); mexe no `sw.js`, que é delicado.
   - "A janela nova puxar as abas" continua descartado: o desfazer de cada aba (diário do MuPDF, só em memória) e o levantamento não passam de uma janela para outra.
@@ -290,7 +292,7 @@ Tudo foi desenvolvido e testado em Linux (Chromium, inclusive como programa inst
 - `Icone_PDF_Equiper.bat`: a parte básica funciona na prática (a pessoa confirmou o ícone nos PDFs); a verificação automática e o `equiper-icone:` da 3.1 a 3.3 ainda aguardam retorno;
 - "Abrir com" de vários arquivos e as janelas extras se fechando (o mesmo mecanismo funcionou no Chromium de teste; uso real sem queixas desde a 2.4);
 - separar aba em outra janela e o alinhamento à mão, no Windows;
-- **3.26, opção "o editor vem para a frente":** tudo foi medido no Chrome 158 em Linux. Faltam confirmar no Windows e no Edge: a janela minimizada voltar (o código do navegador que traz a janela é o mesmo, mas o Windows às vezes só pisca o botão na barra de tarefas; nesse caso o editor avisa com o número no ícone); em quanto tempo o navegador troca o modo depois de ligar a opção; e se o ícone dos PDFs some nessa troca (seção 7).
+- **3.26, opção "o editor vem para a frente":** tudo foi medido no Chrome 158 em Linux. Em 16/12/2026 a pessoa ligou a opção no Windows e relatou que funcionou (o primeiro PDF logo depois de ligar ainda chegou do jeito antigo; depois ficou). Continuam sem medida no Windows e no Edge: a janela minimizada voltar (o código do navegador que traz a janela é o mesmo, mas o Windows às vezes só pisca o botão na barra de tarefas; nesse caso o editor avisa com o número no ícone); em quanto tempo o navegador troca o modo depois de ligar a opção; e se o ícone dos PDFs some nessa troca (seção 7).
 
 ---
 
@@ -337,6 +339,7 @@ Tudo foi desenvolvido e testado em Linux (Chromium, inclusive como programa inst
 | 3.24 | Páginas › "Extrair várias folhas para outro PDF": campo com intervalo (18-35, 18-fim, 3, 5-7) e atalho "Desta até o fim"; o arquivo aberto não muda (`parsePageRange` em 60_space_pages.js) |
 | 3.25 | Botões **Voltar** e **Limpar tudo** no alto do painel (toolUndoBar/undoBarEl em 50_tools.js; Tool.undoBar = config ou função): Desenhar, Retângulo, Seta, Marca-texto, Nuvem, Carimbos (carimbos/marcas/equipamentos, não assinaturas), Croqui; Voltar = Desfazer geral; Limpar = apaga os objetos daquele tipo só na folha da tela, num passo (Pôr de volta = Desfazer). Medir e contar: Voltar tira o último item do modo (no Contar, do item escolhido) e Limpar tira os do modo na folha; trajetos levam junto as linhas da folha (areasTake). Botão "Fechar as outras abas" (#closeOthersBtn) à esquerda das abas, como o "Fechar vistas inativas" do Revit. |
 | 3.26 | Opção por computador em Configurações: **Em abas, e o editor vem para a frente** (a janela volta para a tela, mesmo minimizada, com a planta nova na aba ativa; usa `manifest-frente.json`). Vigia novo no começo da página: se o navegador interrompe o carregamento, ela guarda os arquivos que já tinham chegado, recarrega e os abre. "Outros" foi para a coluna da direita nas Configurações. Testes: `p17` e `t28` novos; `p9`, `p16`, `t16` e `t17` acertados |
+| 3.27 | **Em abas, e o editor vem para a frente** passou a ser a opção de fábrica. Quem já tinha escolhido outra opção nas Configurações continua com ela. Teste novo `p18`; `p2`, `p17`, `t16`, `t17` e `t28` acertados para o padrão novo |
 
 ---
 

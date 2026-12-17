@@ -23,17 +23,17 @@ const link = (p) => inPage(p, `document.getElementById("manifestLink").getAttrib
 const setMode = async (v) => { const p = appPages()[0]; await p.click("#cfgBtn"); await p.check(`input[name="cfg-launchMode"][value="${v}"]`); await p.getByRole("button", { name: "Fechar" }).last().click(); await wait(600); };
 const F = files(15);
 
-// --- 1) de fábrica: a janela minimizada recebe a aba, mas continua minimizada (o que a opção nova resolve)
+// --- 1) opção "sempre em abas" (era o de fábrica até a 3.26): a janela minimizada recebe a aba, mas continua minimizada (o que a opção nova resolve)
 await launchEach(bs, F.slice(0, 2), 0); await wait(6000);
-ok((await link(appPages()[0])) === "manifest.json", "de fábrica a página apresenta manifest.json");
+ok((await link(appPages()[0])) === "manifest.json", "sempre em abas a página apresenta manifest.json");
 const canMin = await minimize();
 if (!canMin) console.log("  (sem gerenciador de janelas: os itens da janela minimizada foram pulados)");
 created = 0;
 await launchEach(bs, F.slice(2, 3), 0); await wait(5000);
 let sv = await survey(ctx);
-ok(sv.length === 1 && sv[0].tabs.length === 3, "de fábrica: o PDF novo vira aba na janela aberta", shape(sv));
-ok(created === 1, "de fábrica: o navegador abre uma janela nova para cada pedido (ela entrega e se fecha)", created);
-if (canMin) ok((await wins())[0].state === "minimized", "de fábrica: a janela continua minimizada", await wins()); else skipped++;
+ok(sv.length === 1 && sv[0].tabs.length === 3, "sempre em abas: o PDF novo vira aba na janela aberta", shape(sv));
+ok(created === 1, "sempre em abas: o navegador abre uma janela nova para cada pedido (ela entrega e se fecha)", created);
+if (canMin) ok((await wins())[0].state === "minimized", "sempre em abas: a janela continua minimizada", await wins()); else skipped++;
 
 // --- 2) liga a opção nas Configurações, sem fechar o editor: vale na hora
 if (canMin) await bs.send("Browser.setWindowBounds", { windowId: (await wins())[0].id, bounds: { windowState: "normal" } });
@@ -127,7 +127,7 @@ sv = await survey(ctx);
 ok(sv.length === 1 && sv[0].tabs.length === 6 && !sv[0].boot, "opção ligada com o navegador no modo antigo: os 5 entram em abas na janela aberta", { sv: shape(sv), created });
 await ctx.unroute("**/manifest-frente.json");
 
-// --- 7) desligar a opção volta ao modo de fábrica, na hora
+// --- 7) desligar a opção volta ao modo sempre em abas, na hora
 await setMode("always");
 ok((await link(appPages()[0])) === "manifest.json", "desligada: a página volta a apresentar manifest.json");
 await wait(4000);
@@ -138,7 +138,7 @@ sv = await survey(ctx);
 ok(sv.length === 1 && sv[0].tabs.length === 7, "desligada: o PDF novo vira aba na janela aberta", shape(sv));
 ok(created === 1, "desligada: volta a janela nova que entrega e se fecha", created);
 if (canMin) ok((await wins())[0].state === "minimized", "desligada: a janela continua minimizada", await wins()); else skipped++;
-// e o caso que o modo de fábrica garante: editor fechado, vários de uma vez, todos chegam
+// e o caso que o modo sempre em abas garante: editor fechado, vários de uma vez, todos chegam
 await closeAll();
 await launchEach(bs, F.slice(0, 8), 0); await wait(9000);
 sv = await survey(ctx);

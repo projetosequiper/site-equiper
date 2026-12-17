@@ -187,7 +187,7 @@ const prefs = {
  * e valem para todas as janelas do editor. Tela em Configurações (botão de engrenagem).
  */
 const CFG_DEFAULTS = {
-  launchMode: "always",    // PDFs abertos pelo Windows: "front" (em abas e a janela vem para a frente; 3.26, ver 75_windows.js) | "burst" (juntos viram abas) | "always" (sempre em abas; padrão desde a 3.14, pedido do Marcelo) | "never" (sempre janela nova)
+  launchMode: "front",     // PDFs abertos pelo Windows: "front" (em abas e a janela vem para a frente; 3.26, padrão desde a 3.27 a pedido; quem já tinha escolhido outra opção fica com ela; ver 75_windows.js) | "burst" (juntos viram abas) | "always" (sempre em abas; padrão desde a 3.14, pedido do Marcelo) | "never" (sempre janela nova)
   burstSec: 6,             // tempo que define "chegaram juntos"
   saveSuffix: "_editado",  // acrescentado ao nome no Salvar como
   zipNames: "changed",     // nomes dentro do .zip: "changed" (só os alterados levam o sufixo) | "all" | "none"

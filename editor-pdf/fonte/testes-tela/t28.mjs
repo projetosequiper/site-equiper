@@ -14,7 +14,7 @@ try {
     const p = await ctx.newPage(); p.on("pageerror", (e) => errs.push(e.message));
     await p.goto(URL0); await booted(p);
     const link = (pg) => pg.evaluate(() => document.getElementById("manifestLink").getAttribute("href"));
-    ok(await link(p) === "manifest.json", "de fábrica: manifest.json", await link(p));
+    ok(await link(p) === "manifest-frente.json" && await p.evaluate(() => EQP.Cfg.get("launchMode")) === "front", "de fábrica (3.27): o editor vem para a frente, manifest-frente.json", await link(p));
     const two = await p.evaluate(async () => { const a = await (await fetch("manifest.json")).json(), f = await (await fetch("manifest-frente.json")).json(); return { a: a.launch_handler.client_mode, f: f.launch_handler.client_mode, same: ["id", "start_url", "scope", "name", "short_name", "display"].every((k) => a[k] === f[k]) && JSON.stringify(a.icons) === JSON.stringify(f.icons) && JSON.stringify(a.file_handlers) === JSON.stringify(f.file_handlers) }; });
     ok(two.a === "navigate-new" && two.f === "focus-existing" && two.same, "os dois manifestos só diferem no modo de abertura", two);
     await p.click("#cfgBtn"); await p.waitForTimeout(300);
@@ -31,15 +31,22 @@ try {
     ok(await link(p2) === "manifest-frente.json", "janela aberta depois já vem com o manifesto do modo escolhido", await link(p2));
     await p.check('input[name="cfg-launchMode"][value="always"]'); await p.waitForTimeout(400);
     ok(await link(p) === "manifest.json" && await link(p2) === "manifest.json", "desligar volta o manifesto, também na outra janela", [await link(p), await link(p2)]);
+    await p.click("#dialogs button:has-text('Fechar')");
+    await p.reload(); await booted(p);
+    ok(await link(p) === "manifest.json" && await p.evaluate(() => EQP.Cfg.get("launchMode")) === "always", "quem escolheu outra opção fica com ela: ao reabrir, manifest.json", await link(p));
+    await p.click("#cfgBtn"); await p.waitForTimeout(300);
     await p.check('input[name="cfg-launchMode"][value="front"]'); await p.waitForTimeout(300);
     await p.click("#dialogs button:has-text('Fechar')");
     await p.reload(); await booted(p);
-    ok(await link(p) === "manifest-frente.json", "fica guardado: ao reabrir, a página já apresenta o manifesto do modo frente");
+    ok(await link(p) === "manifest-frente.json", "escolhida de novo, fica guardada: ao reabrir, manifest-frente.json");
+    await p.click("#cfgBtn"); await p.waitForTimeout(300);
+    await p.check('input[name="cfg-launchMode"][value="never"]'); await p.waitForTimeout(300);
+    await p.click("#dialogs button:has-text('Fechar')");
     // Restaurar padrões volta ao manifesto de fábrica
     await p.click("#cfgBtn"); await p.waitForTimeout(300);
     await p.click("#dialogs button:has-text('Restaurar padrões')"); await p.waitForTimeout(300);
     await p.click("#dialogs button:has-text('Restaurar')"); await p.waitForTimeout(500);
-    ok(await p.evaluate(() => EQP.Cfg.get("launchMode")) === "always" && await link(p) === "manifest.json", "Restaurar padrões volta ao modo e ao manifesto de fábrica", await link(p));
+    ok(await p.evaluate(() => EQP.Cfg.get("launchMode")) === "front" && await link(p) === "manifest-frente.json", "Restaurar padrões volta ao modo e ao manifesto de fábrica", await link(p));
     await ctx.close();
   }
 

@@ -73,7 +73,7 @@
 <script>
 /* Configurações › "Em abas, e o editor vem para a frente": só o navegador consegue trazer a janela para a frente,
    e ele só faz isso com o manifesto desse modo. A troca é feita aqui, antes de o navegador ler o manifesto. */
-try { if (localStorage.getItem("brz.cfg.launchMode") === '"front"') document.getElementById("manifestLink").setAttribute("href", "manifest-frente.json"); } catch (e) {}
+try { var lm = localStorage.getItem("brz.cfg.launchMode"); if (lm === null || lm === '"front"') document.getElementById("manifestLink").setAttribute("href", "manifest-frente.json"); } catch (e) {}
 </script>
 <link rel="icon" href="icons/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
@@ -899,7 +899,7 @@ kbd { display: inline-block; min-width: 20px; padding: 1px 6px; border: 1px soli
           <div class="tb-cell wide"><small>Programa</small><b>Editor de PDF</b></div>
           <div class="tb-cell wide"><small>Empresa</small><b>Braziline</b></div>
           <div class="tb-cell"><small>Uso</small><b>Interno</b></div>
-          <div class="tb-cell"><small>Versão</small><b>3.26</b></div>
+          <div class="tb-cell"><small>Versão</small><b>3.27</b></div>
           <div class="tb-cell"><small>Folha</small><b>01/01</b></div>
           <div class="tb-cell wide gift"><img src="brand/equiper.png" alt="" width="28" height="28"><span>Um presente da <b>Equiper Engenharia</b> para a Braziline</span></div>
         </div>
@@ -4210,9 +4210,9 @@ if (typeof module !== "undefined" && module.exports) module.exports = { createEn
 })();
 </script>
 <script type="module">
-const APP_VERSION = "3.26";
+const APP_VERSION = "3.27";
 const BRAND = {"id":"braziline","p":"brz","db":"braziline-editor-pdf","short":"Braziline","company":"Braziline","logo":{"src":"brand/logo.png","w":760,"h":340},"iconTool":null,"gift":true};
-const APP_BUILD = "2026-12-16 19:47";
+const APP_BUILD = "2026-12-17 06:27";
 const MUPDF_VERSION = "1.28.1";
 // ===== plan.js =====
 /*
@@ -5000,7 +5000,7 @@ const prefs = {
  * e valem para todas as janelas do editor. Tela em Configurações (botão de engrenagem).
  */
 const CFG_DEFAULTS = {
-  launchMode: "always",    // PDFs abertos pelo Windows: "front" (em abas e a janela vem para a frente; 3.26, ver 75_windows.js) | "burst" (juntos viram abas) | "always" (sempre em abas; padrão desde a 3.14, pedido do Marcelo) | "never" (sempre janela nova)
+  launchMode: "front",     // PDFs abertos pelo Windows: "front" (em abas e a janela vem para a frente; 3.26, padrão desde a 3.27 a pedido; quem já tinha escolhido outra opção fica com ela; ver 75_windows.js) | "burst" (juntos viram abas) | "always" (sempre em abas; padrão desde a 3.14, pedido do Marcelo) | "never" (sempre janela nova)
   burstSec: 6,             // tempo que define "chegaram juntos"
   saveSuffix: "_editado",  // acrescentado ao nome no Salvar como
   zipNames: "changed",     // nomes dentro do .zip: "changed" (só os alterados levam o sufixo) | "all" | "none"

@@ -73,7 +73,7 @@
 <script>
 /* Configurações › "Em abas, e o editor vem para a frente": só o navegador consegue trazer a janela para a frente,
    e ele só faz isso com o manifesto desse modo. A troca é feita aqui, antes de o navegador ler o manifesto. */
-try { if (localStorage.getItem("__BRAND_P__.cfg.launchMode") === '"front"') document.getElementById("manifestLink").setAttribute("href", "manifest-frente.json"); } catch (e) {}
+try { var lm = localStorage.getItem("__BRAND_P__.cfg.launchMode"); if (lm === null || lm === '"front"') document.getElementById("manifestLink").setAttribute("href", "manifest-frente.json"); } catch (e) {}
 </script>
 <link rel="icon" href="icons/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
