@@ -237,6 +237,8 @@ function keysInit() {
     if (!Doc.open) return;
     if (ctrl && k === "Tab") { e.preventDefault(); tabStep(e.shiftKey ? -1 : 1); return; }
     if (ctrl && (k === "PageDown" || k === "PageUp")) { e.preventDefault(); tabStep(k === "PageDown" ? 1 : -1); return; }
+    // tela inicial por cima (botão "+"): os atalhos não mexem no arquivo que ficou escondido; Esc volta para ele
+    if (document.body.classList.contains("home-peek")) { if (k === "Escape") { e.preventDefault(); homePeek(false); } return; }
     if (ctrl && lower === "s") { e.preventDefault(); if (e.shiftKey) saveAs(); else save(); return; }
     if (ctrl && lower === "f") { e.preventDefault(); setTool("search", { showPanel: true }); if (document.body.classList.contains("side-off")) sideShow(true); return; }
     if (inField(e)) return;

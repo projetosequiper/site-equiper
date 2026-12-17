@@ -259,6 +259,19 @@ select.field { padding-right: 6px; }
 .tab-x { flex: none; width: 22px; height: 22px; border: 0; border-radius: 6px; padding: 0; display: grid; place-items: center; background: transparent; color: inherit; opacity: 0; }
 .tab:hover .tab-x, .tab.on .tab-x { opacity: .75; }
 .tab-x:hover { opacity: 1; background: #3a3a3a; }
+/* 3.28: o "+" parece uma aba pequena, mas é um botão: mostra a tela inicial (recentes) sem fechar nenhum arquivo */
+.tab-plus { flex: none; align-self: flex-end; width: 36px; height: 38px; margin: 0 0 7px 6px; padding: 0; border: 0; border-radius: 10px; display: grid; place-items: center; background: transparent; color: #a9adb3; position: relative; }
+.tab-plus:hover { background: #1a1a1a; color: #e8e8e8; }
+body.no-doc .tab-plus, body.home-peek .tab-plus { background: #262626; color: #fff; }
+body.no-doc .tab-plus::after, body.home-peek .tab-plus::after { content: ""; position: absolute; left: 9px; right: 9px; bottom: -7px; height: 2px; border-radius: 2px; background: var(--red); }
+body.home-peek .tab.on { background: transparent; color: #a9adb3; }
+body.home-peek .tab.on::after { display: none; }
+/* 3.28: barra de título própria (a pessoa liga na setinha da barra de título do programa instalado). A barra preta do
+   editor passa a ser a barra de título: arrasta a janela pelos espaços vazios e deixa livre o canto dos botões do Windows. */
+@media (display-mode: window-controls-overlay) {
+  #top { -webkit-app-region: drag; app-region: drag; padding-left: calc(6px + env(titlebar-area-x, 0px)); padding-right: calc(10px + 100vw - env(titlebar-area-x, 0px) - env(titlebar-area-width, 100vw)); }
+  #top button, #top .tab, #top input, #top select, #top a, #top label { -webkit-app-region: no-drag; app-region: no-drag; }
+}
 .tab.dirty:not(:hover) .tab-x { display: none; }
 .save-split { display: flex; margin-left: 4px; }
 .save-main, .save-more {
@@ -272,8 +285,8 @@ select.field { padding-right: 6px; }
 /* ------------------------------------------------------------------ área de trabalho */
 
 #work { flex: 1; min-height: 0; display: flex; }
-body.no-doc #work { display: none; }
-body.no-doc #histGroup, body.no-doc #zoomGroup { display: none; }
+body.no-doc #work, body.home-peek #work { display: none; }
+body.no-doc #histGroup, body.no-doc #zoomGroup, body.home-peek #histGroup, body.home-peek #zoomGroup { display: none; }
 
 #rail {
   flex: none; width: 66px; padding: 8px 6px; overflow-y: auto; scrollbar-width: none;
@@ -471,7 +484,7 @@ body.side-off #side { display: none; }
   background-image: radial-gradient(circle, var(--desk-dot) 1px, transparent 1.3px);
   background-size: 22px 22px;
 }
-body.no-doc #home { display: block; }
+body.no-doc #home, body.home-peek #home { display: block; }
 .sheet {
   position: relative; max-width: 1080px; min-height: min(640px, 100%); margin: 0 auto; padding: 16px 16px 16px 34px;
   background: #fff; color: #17181b; box-shadow: var(--shadow-paper);
@@ -825,8 +838,9 @@ kbd { display: inline-block; min-width: 20px; padding: 1px 6px; border: 1px soli
     <img class="wordmark-img" src="brand/logo-white.png" alt="Laer" height="26">
     <span class="app-name">Editor de PDF</span>
   </button>
-  <button id="openBtn" class="tb" title="Abrir PDF (Ctrl+O)"><span data-ic="open"></span><span class="tb-label">Abrir</span></button>
   <button id="closeOthersBtn" class="tb sq" hidden title="Fechar as outras abas: fica aberta só a que está na tela" aria-label="Fechar as outras abas"><span data-ic="closeOthers"></span></button>
+  <button id="openBtn" class="tb" title="Abrir PDF (Ctrl+O)"><span data-ic="open"></span><span class="tb-label">Abrir</span></button>
+  <button id="homeBtn" class="tab-plus" title="Tela inicial: arquivos abertos recentemente e por onde começar" aria-label="Tela inicial"><span data-ic="plus"></span></button>
   <div class="tabs" id="tabs" role="tablist" aria-label="Arquivos abertos"></div>
   <div class="tb-group" id="histGroup">
     <button id="undoBtn" class="tb sq" disabled><span data-ic="undo"></span></button>
@@ -900,7 +914,7 @@ kbd { display: inline-block; min-width: 20px; padding: 1px 6px; border: 1px soli
           <div class="tb-cell wide"><small>Programa</small><b>Editor de PDF</b></div>
           <div class="tb-cell wide"><small>Empresa</small><b>Laer Engenharia</b></div>
           <div class="tb-cell"><small>Uso</small><b>Interno</b></div>
-          <div class="tb-cell"><small>Versão</small><b>3.27</b></div>
+          <div class="tb-cell"><small>Versão</small><b>3.28</b></div>
           <div class="tb-cell"><small>Folha</small><b>01/01</b></div>
           <div class="tb-cell wide gift"><img src="brand/equiper.png" alt="" width="28" height="28"><span>Um presente da <b>Equiper Engenharia</b> para a Laer Engenharia</span></div>
         </div>
@@ -4211,9 +4225,9 @@ if (typeof module !== "undefined" && module.exports) module.exports = { createEn
 })();
 </script>
 <script type="module">
-const APP_VERSION = "3.27";
+const APP_VERSION = "3.28";
 const BRAND = {"id":"laer","p":"laer","db":"laer-editor-pdf","short":"Laer","company":"Laer Engenharia","logo":{"src":"brand/logo.png","w":464,"h":102},"iconTool":null,"gift":true};
-const APP_BUILD = "2026-12-17 06:27";
+const APP_BUILD = "2026-12-17 09:40";
 const MUPDF_VERSION = "1.28.1";
 // ===== plan.js =====
 /*
@@ -5446,7 +5460,7 @@ function tabShow(id, isNew) {
   for (const k of DOC_KEYS) Doc[k] = t.state[k];
   Doc.epoch++;
   Doc.restoreView = isNew ? null : t.view;
-  document.body.classList.remove("no-doc");
+  document.body.classList.remove("no-doc", "home-peek");
   bus.emit("doc:open");
   Doc.restoreView = null;
   if (!isNew && t.erase && t.erase.length) { Erase.marks = t.erase.slice(); for (let i = 0; i < Doc.count; i++) eraseDraw(i); if (Tool === Tools.erase) { renderPanel(); eraseFloat(); } }
@@ -5454,7 +5468,20 @@ function tabShow(id, isNew) {
   updateChrome();
 }
 
+/**
+ * Botão "+" (3.28): mostra a tela inicial (recentes, por onde começar) por cima, sem fechar nenhum arquivo.
+ * Volta-se clicando numa aba, no "+" de novo ou com Esc; abrir um arquivo também sai dela (tabShow).
+ */
+function homePeek(on) {
+  on = !!on && !!Doc.open;
+  if (on === document.body.classList.contains("home-peek")) return;
+  if (on) { commitEditor(); cancelDrag(); }
+  document.body.classList.toggle("home-peek", on);
+  if (!on) window.dispatchEvent(new Event("resize"));     // a folha esteve escondida: refaz as medidas
+}
+
 async function tabSwitch(id) {
+  homePeek(false);
   if (id === Tabs.active || !tabById(id)) return;
   commitEditor(); cancelDrag();
   tabStash();
@@ -5568,7 +5595,7 @@ function tabsRender() {
     const tab = el("div", { class: "tab" + (on ? " on" : "") + (dirty ? " dirty" : ""), role: "tab", "aria-selected": String(on), tabindex: "0", title: st.name + (dirty ? " — alterações não salvas" : "") }, [
       el("span", { class: "tab-n", text: st.name.replace(/\.pdf$/i, "") }), el("span", { class: "tab-dot" }), x,
     ]);
-    tab.addEventListener("click", () => tabSwitch(t.id));
+    tab.addEventListener("click", () => { homePeek(false); tabSwitch(t.id); });
     splitDragInit(tab, t.id);
     tab.addEventListener("auxclick", (e) => { if (e.button === 1) { e.preventDefault(); closeDoc(t.id); } });
     tab.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); tabSwitch(t.id); } });
@@ -5587,6 +5614,9 @@ function tabsRender() {
   }
   const on = bar.querySelector(".tab.on");
   if (on) on.scrollIntoView({ block: "nearest", inline: "nearest" });
+  const hb = $("homeBtn");
+  if (hb && !hb.dataset.wired) { hb.dataset.wired = "1"; hb.addEventListener("click", () => homePeek(!document.body.classList.contains("home-peek"))); }
+  if (!Tabs.list.length) document.body.classList.remove("home-peek");
   const co = $("closeOthersBtn");
   if (co) {
     co.hidden = Tabs.list.length < 2;
@@ -13751,6 +13781,7 @@ function helpTopics() {
 HELP_MORE.abrir = [
   "Abra pelo botão <b>Abrir</b>, arrastando o PDF para a janela ou, com o programa instalado, por <b>Abrir com</b> no Windows. Dá para escolher vários de uma vez: cada PDF abre na sua <b>aba</b>, na barra de cima.",
   "Selecionando vários PDFs no Windows e mandando abrir, cada um chega numa janela e elas se juntam sozinhas numa só, em abas (as outras se fecham em um instante). Um PDF aberto pelo Windows mais tarde também vira uma aba na janela já aberta, e fica como aba ativa. Se essa janela estiver atrás de outras (o navegador não deixa ela vir para a frente sozinha), o ícone do editor na barra de tarefas ganha um número e o título avisa “(1 novo)”: é só clicar nela.",
+  "O botão <b>+</b>, ao lado das abas, mostra a tela inicial (arquivos abertos recentemente e por onde começar) sem fechar nenhum arquivo; clique numa aba, no + de novo ou aperte Esc para voltar. O botão logo depois do nome do programa fecha as outras abas e deixa só a que está na tela. No programa instalado, a setinha na barra de título do Windows faz a barra preta do editor virar a barra de título.",
   "<b>Editor vindo para a frente:</b> em <b>Configurações</b> › PDFs abertos pelo Windows, a opção <b>Em abas, e o editor vem para a frente</b> faz a janela do editor aparecer na sua frente, mesmo minimizada, com a planta nova na aba ativa. Com essa opção ligada e o editor <b>fechado</b>, abra um PDF de cada vez: vários de uma vez só chegam todos com o editor já aberto (se faltar algum, mande abrir de novo).",
   "<b>Fechar as outras abas:</b> o botão à esquerda das abas (duas janelas com um X, como o \"Fechar vistas inativas\" do Revit) fecha todas as abas menos a que está na tela. Se alguma tiver alteração não salva, ele pergunta antes.",
   "<b>Separar uma aba numa janela:</b> arraste a aba para baixo, para fora da barra de abas, e solte (ou clique nela com o botão direito › <b>Abrir em outra janela</b>). O PDF vai com as alterações ainda não salvas; o histórico de desfazer fica para trás. Bom para pôr duas plantas lado a lado: arraste cada janela para um lado da tela (ou use <kbd>Win</kbd>+<kbd>←</kbd> e <kbd>Win</kbd>+<kbd>→</kbd>).",
@@ -14064,6 +14095,8 @@ function keysInit() {
     if (!Doc.open) return;
     if (ctrl && k === "Tab") { e.preventDefault(); tabStep(e.shiftKey ? -1 : 1); return; }
     if (ctrl && (k === "PageDown" || k === "PageUp")) { e.preventDefault(); tabStep(k === "PageDown" ? 1 : -1); return; }
+    // tela inicial por cima (botão "+"): os atalhos não mexem no arquivo que ficou escondido; Esc volta para ele
+    if (document.body.classList.contains("home-peek")) { if (k === "Escape") { e.preventDefault(); homePeek(false); } return; }
     if (ctrl && lower === "s") { e.preventDefault(); if (e.shiftKey) saveAs(); else save(); return; }
     if (ctrl && lower === "f") { e.preventDefault(); setTool("search", { showPanel: true }); if (document.body.classList.contains("side-off")) sideShow(true); return; }
     if (inField(e)) return;

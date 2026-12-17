@@ -109,7 +109,7 @@ function tabShow(id, isNew) {
   for (const k of DOC_KEYS) Doc[k] = t.state[k];
   Doc.epoch++;
   Doc.restoreView = isNew ? null : t.view;
-  document.body.classList.remove("no-doc");
+  document.body.classList.remove("no-doc", "home-peek");
   bus.emit("doc:open");
   Doc.restoreView = null;
   if (!isNew && t.erase && t.erase.length) { Erase.marks = t.erase.slice(); for (let i = 0; i < Doc.count; i++) eraseDraw(i); if (Tool === Tools.erase) { renderPanel(); eraseFloat(); } }
@@ -117,7 +117,20 @@ function tabShow(id, isNew) {
   updateChrome();
 }
 
+/**
+ * Botão "+" (3.28): mostra a tela inicial (recentes, por onde começar) por cima, sem fechar nenhum arquivo.
+ * Volta-se clicando numa aba, no "+" de novo ou com Esc; abrir um arquivo também sai dela (tabShow).
+ */
+function homePeek(on) {
+  on = !!on && !!Doc.open;
+  if (on === document.body.classList.contains("home-peek")) return;
+  if (on) { commitEditor(); cancelDrag(); }
+  document.body.classList.toggle("home-peek", on);
+  if (!on) window.dispatchEvent(new Event("resize"));     // a folha esteve escondida: refaz as medidas
+}
+
 async function tabSwitch(id) {
+  homePeek(false);
   if (id === Tabs.active || !tabById(id)) return;
   commitEditor(); cancelDrag();
   tabStash();
@@ -231,7 +244,7 @@ function tabsRender() {
     const tab = el("div", { class: "tab" + (on ? " on" : "") + (dirty ? " dirty" : ""), role: "tab", "aria-selected": String(on), tabindex: "0", title: st.name + (dirty ? " — alterações não salvas" : "") }, [
       el("span", { class: "tab-n", text: st.name.replace(/\.pdf$/i, "") }), el("span", { class: "tab-dot" }), x,
     ]);
-    tab.addEventListener("click", () => tabSwitch(t.id));
+    tab.addEventListener("click", () => { homePeek(false); tabSwitch(t.id); });
     splitDragInit(tab, t.id);
     tab.addEventListener("auxclick", (e) => { if (e.button === 1) { e.preventDefault(); closeDoc(t.id); } });
     tab.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); tabSwitch(t.id); } });
@@ -250,6 +263,9 @@ function tabsRender() {
   }
   const on = bar.querySelector(".tab.on");
   if (on) on.scrollIntoView({ block: "nearest", inline: "nearest" });
+  const hb = $("homeBtn");
+  if (hb && !hb.dataset.wired) { hb.dataset.wired = "1"; hb.addEventListener("click", () => homePeek(!document.body.classList.contains("home-peek"))); }
+  if (!Tabs.list.length) document.body.classList.remove("home-peek");
   const co = $("closeOthersBtn");
   if (co) {
     co.hidden = Tabs.list.length < 2;

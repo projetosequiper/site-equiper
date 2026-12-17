@@ -96,8 +96,9 @@ try { var lm = localStorage.getItem("__BRAND_P__.cfg.launchMode"); if (lm === nu
     __BRAND_HEADER__
     <span class="app-name">Editor de PDF</span>
   </button>
-  <button id="openBtn" class="tb" title="Abrir PDF (Ctrl+O)"><span data-ic="open"></span><span class="tb-label">Abrir</span></button>
   <button id="closeOthersBtn" class="tb sq" hidden title="Fechar as outras abas: fica aberta só a que está na tela" aria-label="Fechar as outras abas"><span data-ic="closeOthers"></span></button>
+  <button id="openBtn" class="tb" title="Abrir PDF (Ctrl+O)"><span data-ic="open"></span><span class="tb-label">Abrir</span></button>
+  <button id="homeBtn" class="tab-plus" title="Tela inicial: arquivos abertos recentemente e por onde começar" aria-label="Tela inicial"><span data-ic="plus"></span></button>
   <div class="tabs" id="tabs" role="tablist" aria-label="Arquivos abertos"></div>
   <div class="tb-group" id="histGroup">
     <button id="undoBtn" class="tb sq" disabled><span data-ic="undo"></span></button>

@@ -179,6 +179,19 @@ select.field { padding-right: 6px; }
 .tab-x { flex: none; width: 22px; height: 22px; border: 0; border-radius: 6px; padding: 0; display: grid; place-items: center; background: transparent; color: inherit; opacity: 0; }
 .tab:hover .tab-x, .tab.on .tab-x { opacity: .75; }
 .tab-x:hover { opacity: 1; background: #3a3a3a; }
+/* 3.28: o "+" parece uma aba pequena, mas é um botão: mostra a tela inicial (recentes) sem fechar nenhum arquivo */
+.tab-plus { flex: none; align-self: flex-end; width: 36px; height: 38px; margin: 0 0 7px 6px; padding: 0; border: 0; border-radius: 10px; display: grid; place-items: center; background: transparent; color: #a9adb3; position: relative; }
+.tab-plus:hover { background: #1a1a1a; color: #e8e8e8; }
+body.no-doc .tab-plus, body.home-peek .tab-plus { background: #262626; color: #fff; }
+body.no-doc .tab-plus::after, body.home-peek .tab-plus::after { content: ""; position: absolute; left: 9px; right: 9px; bottom: -7px; height: 2px; border-radius: 2px; background: var(--red); }
+body.home-peek .tab.on { background: transparent; color: #a9adb3; }
+body.home-peek .tab.on::after { display: none; }
+/* 3.28: barra de título própria (a pessoa liga na setinha da barra de título do programa instalado). A barra preta do
+   editor passa a ser a barra de título: arrasta a janela pelos espaços vazios e deixa livre o canto dos botões do Windows. */
+@media (display-mode: window-controls-overlay) {
+  #top { -webkit-app-region: drag; app-region: drag; padding-left: calc(6px + env(titlebar-area-x, 0px)); padding-right: calc(10px + 100vw - env(titlebar-area-x, 0px) - env(titlebar-area-width, 100vw)); }
+  #top button, #top .tab, #top input, #top select, #top a, #top label { -webkit-app-region: no-drag; app-region: no-drag; }
+}
 .tab.dirty:not(:hover) .tab-x { display: none; }
 .save-split { display: flex; margin-left: 4px; }
 .save-main, .save-more {
@@ -192,8 +205,8 @@ select.field { padding-right: 6px; }
 /* ------------------------------------------------------------------ área de trabalho */
 
 #work { flex: 1; min-height: 0; display: flex; }
-body.no-doc #work { display: none; }
-body.no-doc #histGroup, body.no-doc #zoomGroup { display: none; }
+body.no-doc #work, body.home-peek #work { display: none; }
+body.no-doc #histGroup, body.no-doc #zoomGroup, body.home-peek #histGroup, body.home-peek #zoomGroup { display: none; }
 
 #rail {
   flex: none; width: 66px; padding: 8px 6px; overflow-y: auto; scrollbar-width: none;
@@ -391,7 +404,7 @@ body.side-off #side { display: none; }
   background-image: radial-gradient(circle, var(--desk-dot) 1px, transparent 1.3px);
   background-size: 22px 22px;
 }
-body.no-doc #home { display: block; }
+body.no-doc #home, body.home-peek #home { display: block; }
 .sheet {
   position: relative; max-width: 1080px; min-height: min(640px, 100%); margin: 0 auto; padding: 16px 16px 16px 34px;
   background: #fff; color: #17181b; box-shadow: var(--shadow-paper);
