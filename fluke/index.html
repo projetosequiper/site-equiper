@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Equiper · leitura do Fluke 376 FC (teste)</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #f4f5f7; --card: #ffffff; --ink: #151a21; --muted: #5a6574; --line: #dde1e8;
+    --accent: #0b5fff; --accent-ink: #ffffff; --ok: #0a7d3b; --warn: #9a5b00; --bad: #b3261e;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0e1217; --card: #171d25; --ink: #eef1f5; --muted: #9aa6b6; --line: #28313c;
+      --accent: #6ea2ff; --accent-ink: #0b1220; --ok: #4cc27d; --warn: #e7a23a; --bad: #ff7b72;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right))
+             max(24px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  }
+  main { max-width: 560px; margin: 0 auto; display: grid; gap: 12px; }
+  h1 { margin: 0; font-size: 1.25rem; }
+  h2 { margin: 0 0 8px; font-size: 1rem; }
+  .sub { margin: 2px 0 0; color: var(--muted); font-size: .9rem; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+  .notice { border: 1px solid var(--warn); color: var(--warn); border-radius: 12px; padding: 12px 14px; }
+  .status { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--muted); flex: none; }
+  .dot.ok { background: var(--ok); } .dot.warn { background: var(--warn); } .dot.bad { background: var(--bad); }
+  .meta { color: var(--muted); font-size: .9rem; margin-left: auto; }
+  dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; font-size: .9rem; }
+  dt { color: var(--muted); } dd { margin: 0; overflow-wrap: anywhere; }
+  .reading { text-align: center; padding: 20px 12px 16px; }
+  .mode { color: var(--muted); font-size: 1rem; min-height: 1.5em; }
+  .value { font-variant-numeric: tabular-nums; font-weight: 600; line-height: 1.1;
+           font-size: clamp(52px, 17vw, 92px); overflow-wrap: anywhere; }
+  .value .unit { font-size: .45em; font-weight: 500; color: var(--muted); }
+  .chips { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; min-height: 28px; margin-top: 8px; }
+  .chip { border: 1px solid var(--line); border-radius: 999px; padding: 2px 10px; font-size: .82rem; color: var(--muted); }
+  .chip.ok { color: var(--ok); border-color: var(--ok); }
+  .chip.warn { color: var(--warn); border-color: var(--warn); }
+  .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  button {
+    font: inherit; min-height: 48px; padding: 10px 14px; border-radius: 10px; cursor: pointer;
+    border: 1px solid var(--line); background: var(--card); color: var(--ink);
+  }
+  button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; }
+  button:disabled { opacity: .45; cursor: not-allowed; }
+  button:focus-visible, summary:focus-visible, input:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .actions .wide { grid-column: 1 / -1; }
+  .check { display: flex; gap: 8px; align-items: center; color: var(--muted); font-size: .88rem; }
+  table { width: 100%; border-collapse: collapse; font-size: .9rem; font-variant-numeric: tabular-nums; }
+  th, td { text-align: left; padding: 6px 4px; border-bottom: 1px solid var(--line); }
+  th { color: var(--muted); font-weight: 500; }
+  td.num { text-align: right; }
+  .row-actions { display: flex; gap: 8px; margin-top: 10px; }
+  .row-actions button { min-height: 40px; flex: 1; }
+  .empty { color: var(--muted); font-size: .9rem; margin: 0; }
+  details summary { cursor: pointer; font-weight: 500; }
+  pre { margin: 10px 0 0; max-height: 260px; overflow: auto; font-size: .75rem; line-height: 1.35;
+        background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px; white-space: pre-wrap; word-break: break-all; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Fluke 376 FC</h1>
+    <p class="sub">Leitura ao vivo por Bluetooth · página de teste da Equiper, sem vínculo com a Fluke</p>
+  </header>
+
+  <div id="support" class="notice" hidden></div>
+
+  <section class="card status">
+    <span id="dot" class="dot"></span>
+    <span id="statusText" role="status">Desconectado</span>
+    <span id="battery" class="meta"></span>
+  </section>
+
+  <section class="card" id="infoCard" hidden>
+    <dl>
+      <dt>Modelo</dt><dd id="infoModel">—</dd>
+      <dt>Série</dt><dd id="infoSerial">—</dd>
+      <dt>Firmware</dt><dd id="infoFw">—</dd>
+    </dl>
+  </section>
+
+  <section class="card reading" aria-label="Leitura atual">
+    <div class="mode" id="mode">—</div>
+    <div class="value"><span id="valueNum">--</span> <span class="unit" id="valueUnit"></span></div>
+    <div class="chips" id="chips"></div>
+  </section>
+
+  <div class="actions">
+    <button id="btnConnect" class="primary">Conectar ao alicate</button>
+    <button id="btnDisconnect" hidden>Desconectar</button>
+    <button id="btnRecord" disabled>Registrar leitura</button>
+    <button id="btnOther" class="wide" hidden>Escolher outro alicate</button>
+  </div>
+  <label class="check"><input type="checkbox" id="showAll"> Mostrar todos os dispositivos Bluetooth (diagnóstico)</label>
+
+  <section class="card">
+    <h2>Leituras registradas</h2>
+    <p class="empty" id="emptyMsg">Nenhuma leitura registrada ainda.</p>
+    <table id="tbl" hidden>
+      <thead><tr><th>Hora</th><th>Grandeza</th><th class="num">Valor</th><th>Un.</th></tr></thead>
+      <tbody id="tbody"></tbody>
+    </table>
+    <div class="row-actions">
+      <button id="btnCsv" disabled>Copiar CSV</button>
+      <button id="btnClear" disabled>Limpar</button>
+    </div>
+  </section>
+
+  <details class="card">
+    <summary>Dados brutos (diagnóstico)</summary>
+    <pre id="log" aria-label="Últimos quadros recebidos"></pre>
+    <div class="row-actions"><button id="btnLog">Copiar log</button></div>
+  </details>
+</main>
+
+<script>
+// ---------------------------------------------------------------------------
+// Protocolo (descoberto por captura; não é documentado pela Fluke).
+// Característica b6982901: 17 bytes ASCII = [flag][campo principal]\0[campo secundário]
+//   principal:  valor em 6 posições + unidade ("   0.4 OHM", "-116.3mV", "   0L KOHM")
+//   secundário: "ac" / "dc" / vazio, e "*" em alguns estados
+// ---------------------------------------------------------------------------
+// <parser>
+const UNITS = {
+  'V':    { label: 'V',  mult: 1,    base: 'V' },
+  'mV':   { label: 'mV', mult: 1e-3, base: 'V' },
+  'A':    { label: 'A',  mult: 1,    base: 'A' },
+  'mA':   { label: 'mA', mult: 1e-3, base: 'A' },
+  'uA':   { label: 'µA', mult: 1e-6, base: 'A' },
+  'OHM':  { label: 'Ω',  mult: 1,    base: 'OHM' },
+  'KOHM': { label: 'kΩ', mult: 1e3,  base: 'OHM' },
+  'MOHM': { label: 'MΩ', mult: 1e6,  base: 'OHM' },
+  'HZ':   { label: 'Hz', mult: 1,    base: 'HZ' },
+  'KHZ':  { label: 'kHz', mult: 1e3, base: 'HZ' },
+  'uF':   { label: 'µF', mult: 1e-6, base: 'F' },
+  'nF':   { label: 'nF', mult: 1e-9, base: 'F' },
+  'mF':   { label: 'mF', mult: 1e-3, base: 'F' },
+};
+const QUANTITY = { V: 'Tensão', A: 'Corrente', OHM: 'Resistência', HZ: 'Frequência', F: 'Capacitância' };
+const MAIN_RE = /^\s*(0L|OL|-?\d+(?:\.\d+)?|-{2,})\s*(\S*)\s*$/;
+
+function parseFrame(bytes) {
+  const flag = bytes.length ? bytes[0] : 0;
+  const parts = [[]];
+  for (let i = 1; i < bytes.length; i++) {
+    if (bytes[i] === 0) parts.push([]); else parts[parts.length - 1].push(bytes[i]);
+  }
+  const str = a => String.fromCharCode.apply(null, a);
+  const main = str(parts[0] || []);
+  const sub = str(parts[1] || []);
+
+  let kind = 'unknown', valueText = '', value = null, unitRaw = '', unit = null;
+  const m = main.match(MAIN_RE);
+  if (m) {
+    valueText = m[1]; unitRaw = m[2];
+    if (valueText === '0L' || valueText === 'OL') kind = 'overload';
+    else if (/^-{2,}$/.test(valueText)) kind = 'settling';
+    else { kind = 'value'; value = parseFloat(valueText); }
+    unit = UNITS[unitRaw] || (unitRaw ? { label: unitRaw, mult: 1, base: null } : null);
+  }
+
+  const star = sub.indexOf('*') >= 0;
+  const subTxt = sub.replace('*', '').trim().toLowerCase();
+  const acdc = subTxt === 'ac' ? 'CA' : subTxt === 'dc' ? 'CC' : '';
+  const extra = acdc ? '' : subTxt;
+
+  const quantity = unit && unit.base ? QUANTITY[unit.base] || '' : '';
+  const withAcDc = unit && (unit.base === 'V' || unit.base === 'A') && acdc;
+  const modeLabel = quantity ? quantity + (withAcDc ? ' ' + acdc : '') : '';
+
+  return {
+    flag, main, sub, kind, valueText, value, unitRaw,
+    unitLabel: unit ? unit.label : '',
+    valueSI: value !== null && unit ? value * unit.mult : null,
+    acdc, star, extra, modeLabel,
+    known: !!unit && (!unitRaw || !!UNITS[unitRaw]),
+  };
+}
+// </parser>
+
+// --------------------------- Interface e Bluetooth --------------------------
+const SVC = 'b6981800-7562-11e2-b50d-00163e46f8fe';
+const CH_TEXT = 'b6982901-7562-11e2-b50d-00163e46f8fe';
+const CH_RAW = 'b698290f-7562-11e2-b50d-00163e46f8fe';
+const OPTIONAL = [SVC, 'device_information', 'battery_service'];
+const $ = id => document.getElementById(id);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const pad = n => String(n).padStart(2, '0');
+const toPt = s => String(s).replace('.', ',');
+
+let device = null, chText = null, chRaw = null;
+let connected = false, manualDisconnect = false, retrying = false, wakeLock = null;
+let info = { model: '', serial: '', fw: '' };
+let last = null, lastKey = '', stableSince = 0;
+let records = [];
+const logLines = [];
+const lastHex = {};
+const T0 = performance.now();
+
+function log(msg) {
+  const t = ((performance.now() - T0) / 1000).toFixed(1).padStart(7);
+  logLines.push(t + 's ' + msg);
+  if (logLines.length > 300) logLines.shift();
+  $('log').textContent = logLines.slice(-40).join('\n');
+}
+
+function setStatus(text, level) {
+  $('statusText').textContent = text;
+  $('dot').className = 'dot ' + (level || '');
+}
+
+function updateButtons() {
+  const has = !!device;
+  $('btnConnect').hidden = connected;
+  $('btnConnect').textContent = has ? 'Reconectar' : 'Conectar ao alicate';
+  $('btnDisconnect').hidden = !connected;
+  $('btnOther').hidden = !has || connected;
+  const ok = connected && last && (last.kind === 'value' || last.kind === 'overload');
+  $('btnRecord').disabled = !ok;
+}
+
+function render() {
+  const p = last;
+  const chips = [];
+  if (!p || !connected) {
+    $('mode').textContent = '—';
+    $('valueNum').textContent = '--';
+    $('valueUnit').textContent = '';
+    $('chips').replaceChildren();
+    updateButtons();
+    return;
+  }
+  $('mode').textContent = p.modeLabel || (p.unitRaw ? '' : '—');
+  if (p.kind === 'value') $('valueNum').textContent = toPt(p.valueText);
+  else if (p.kind === 'overload') $('valueNum').textContent = 'OL';
+  else if (p.kind === 'settling') $('valueNum').textContent = '----';
+  else $('valueNum').textContent = '?';
+  $('valueUnit').textContent = p.unitLabel;
+
+  if (p.kind === 'overload') chips.push(['Fora de faixa', 'warn']);
+  if (p.kind === 'settling') chips.push(['Estabilizando…', '']);
+  if (p.kind === 'value' && performance.now() - stableSince > 1200) chips.push(['Estável', 'ok']);
+  if (p.star) chips.push(['* indicador do alicate', '']);
+  if (p.extra) chips.push(['Indicador: ' + p.extra.toUpperCase(), 'warn']);
+  if (p.kind === 'unknown') chips.push(['Formato não reconhecido', 'warn']);
+  else if (!p.known) chips.push(['Unidade nova: ' + p.unitRaw, 'warn']);
+  $('chips').replaceChildren(...chips.map(([t, c]) => {
+    const s = document.createElement('span'); s.className = 'chip ' + c; s.textContent = t; return s;
+  }));
+  updateButtons();
+}
+
+function handleText(dv) {
+  const bytes = new Uint8Array(dv.buffer, dv.byteOffset, dv.byteLength);
+  const hex = Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
+  const p = parseFrame(bytes);
+  if (lastHex['2901'] !== hex) {
+    lastHex['2901'] = hex;
+    log('2901 flag=' + pad(p.flag) + ' ' + JSON.stringify(p.main) + ' | ' + JSON.stringify(p.sub) + '  ' + hex);
+  }
+  const key = [p.kind, p.valueText, p.unitRaw, p.acdc].join('|');
+  if (key !== lastKey) { lastKey = key; stableSince = performance.now(); }
+  last = p;
+  render();
+}
+
+function handleRaw(dv) {
+  const bytes = new Uint8Array(dv.buffer, dv.byteOffset, dv.byteLength);
+  const hex = Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
+  if (lastHex['290f'] !== hex) { lastHex['290f'] = hex; log('290f ' + hex); }
+}
+
+const decodeStr = dv => new TextDecoder().decode(dv).replace(/\0+$/, '').trim();
+
+async function readInfo(server) {
+  try {
+    const s = await server.getPrimaryService('device_information');
+    const rd = async uuid => { try { return decodeStr(await (await s.getCharacteristic(uuid)).readValue()); } catch (e) { return ''; } };
+    info = { model: await rd('model_number_string'), serial: await rd('serial_number_string'), fw: await rd('firmware_revision_string') };
+    $('infoModel').textContent = info.model || '—';
+    $('infoSerial').textContent = info.serial || '—';
+    $('infoFw').textContent = info.fw || '—';
+    $('infoCard').hidden = false;
+    log('info ' + JSON.stringify(info));
+  } catch (e) { log('info indisponível: ' + e.message); }
+  try {
+    const b = await server.getPrimaryService('battery_service');
+    const c = await b.getCharacteristic('battery_level');
+    const show = dv => { $('battery').textContent = 'Bateria ' + dv.getUint8(0) + '%'; };
+    show(await c.readValue());
+    c.addEventListener('characteristicvaluechanged', e => show(e.target.value));
+    await c.startNotifications();
+  } catch (e) { log('bateria indisponível: ' + e.message); }
+}
+
+async function connectGatt() {
+  const server = await device.gatt.connect();
+  const svc = await server.getPrimaryService(SVC);
+  chText = await svc.getCharacteristic(CH_TEXT);
+  chText.addEventListener('characteristicvaluechanged', e => handleText(e.target.value));
+  await chText.startNotifications();
+  handleText(await chText.readValue());
+  try {
+    chRaw = await svc.getCharacteristic(CH_RAW);
+    chRaw.addEventListener('characteristicvaluechanged', e => handleRaw(e.target.value));
+    await chRaw.startNotifications();
+  } catch (e) { log('290f indisponível: ' + e.message); }
+  await readInfo(server);
+  connected = true;
+  setStatus('Conectado', 'ok');
+  keepAwake();
+  render();
+}
+
+async function connectWithRetry() {
+  if (retrying) return;
+  retrying = true;
+  const delays = [0, 1500, 3000, 6000, 10000, 20000];
+  try {
+    for (let i = 0; i < delays.length; i++) {
+      if (manualDisconnect) return;
+      if (delays[i]) await sleep(delays[i]);
+      if (manualDisconnect) return;
+      setStatus(i ? 'Reconectando (tentativa ' + (i + 1) + ')…' : 'Conectando…', 'warn');
+      try { await connectGatt(); return; }
+      catch (e) { log('falha ao conectar: ' + (e && e.message)); }
+    }
+    setStatus('Sem conexão. Ligue o Bluetooth do alicate e toque em Reconectar.', 'bad');
+  } finally { retrying = false; updateButtons(); }
+}
+
+function onDisconnected() {
+  connected = false;
+  releaseAwake();
+  log('desconectado');
+  render();
+  if (!manualDisconnect) {
+    setStatus('Conexão perdida', 'warn');
+    connectWithRetry();
+  } else {
+    setStatus('Desconectado', '');
+  }
+}
+
+async function chooseDevice() {
+  const showAll = $('showAll').checked;
+  const options = showAll
+    ? { acceptAllDevices: true, optionalServices: OPTIONAL }
+    : { filters: [{ services: [SVC] }, { namePrefix: '376' }], optionalServices: OPTIONAL };
+  const d = await navigator.bluetooth.requestDevice(options);
+  if (device && device !== d) device.removeEventListener('gattserverdisconnected', onDisconnected);
+  device = d;
+  device.addEventListener('gattserverdisconnected', onDisconnected);
+  log('escolhido: ' + (d.name || d.id));
+}
+
+async function onConnectClick() {
+  manualDisconnect = false;
+  try {
+    if (!device) await chooseDevice();   // requestDevice precisa ser o primeiro await do clique
+  } catch (e) {
+    setStatus(e && e.name === 'NotFoundError' ? 'Nenhum dispositivo escolhido' : 'Erro: ' + (e && e.message), 'bad');
+    return;
+  }
+  connectWithRetry();
+}
+
+async function onOtherClick() {
+  manualDisconnect = false;
+  const old = device;
+  device = null;
+  try { await chooseDevice(); }
+  catch (e) { device = old; setStatus('Nenhum dispositivo escolhido', 'bad'); updateButtons(); return; }
+  connectWithRetry();
+}
+
+function onDisconnectClick() {
+  manualDisconnect = true;
+  if (device && device.gatt.connected) device.gatt.disconnect(); else onDisconnected();
+}
+
+async function keepAwake() {
+  try { if ('wakeLock' in navigator) wakeLock = await navigator.wakeLock.request('screen'); } catch (e) { /* opcional */ }
+}
+function releaseAwake() { try { if (wakeLock) wakeLock.release(); } catch (e) { /* opcional */ } wakeLock = null; }
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && connected) keepAwake(); });
+
+// --------------------------- Registro de leituras --------------------------
+function loadRecords() { try { records = JSON.parse(localStorage.getItem('fluke376fc.records') || '[]'); } catch (e) { records = []; } }
+function saveRecords() { try { localStorage.setItem('fluke376fc.records', JSON.stringify(records)); } catch (e) { /* opcional */ } }
+const stamp = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds());
+
+function renderTable() {
+  const tb = $('tbody');
+  tb.replaceChildren(...records.map(r => {
+    const tr = document.createElement('tr');
+    const cells = [[r.t.slice(11), ''], [r.mode || '—', ''], [toPt(r.value), 'num'], [r.unit, '']];
+    for (const [text, cls] of cells) { const td = document.createElement('td'); td.textContent = text; if (cls) td.className = cls; tr.appendChild(td); }
+    return tr;
+  }));
+  $('tbl').hidden = !records.length;
+  $('emptyMsg').hidden = !!records.length;
+  $('btnCsv').disabled = !records.length;
+  $('btnClear').disabled = !records.length;
+}
+
+function recordReading() {
+  if (!last || !(last.kind === 'value' || last.kind === 'overload')) return;
+  records.push({
+    t: stamp(new Date()),
+    mode: last.modeLabel,
+    value: last.kind === 'overload' ? 'OL' : last.valueText,
+    unit: last.unitLabel,
+    raw: last.main.trim() + (last.sub.trim() ? ' / ' + last.sub.trim() : ''),
+    model: info.model, serial: info.serial, fw: info.fw,
+  });
+  saveRecords(); renderTable();
+}
+
+async function copyText(text, okMsg) {
+  try { await navigator.clipboard.writeText(text); setStatus(okMsg, 'ok'); return; } catch (e) { /* tenta o plano B */ }
+  const ta = document.createElement('textarea');
+  ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta); ta.select();
+  let ok = false; try { ok = document.execCommand('copy'); } catch (e) { /* nada */ }
+  ta.remove();
+  setStatus(ok ? okMsg : 'Não consegui copiar; selecione o texto do log manualmente', ok ? 'ok' : 'bad');
+}
+
+function csv() {
+  const head = ['n', 'data_hora', 'grandeza', 'valor', 'unidade', 'texto_bruto', 'modelo', 'serie', 'firmware'];
+  const rows = records.map((r, i) => [i + 1, r.t, r.mode, toPt(r.value), r.unit, r.raw, r.model, r.serial, r.fw]);
+  return [head].concat(rows).map(row => row.join(';')).join('\n');
+}
+
+// --------------------------- Início ----------------------------------------
+function init() {
+  loadRecords(); renderTable(); updateButtons();
+  const sup = $('support');
+  if (!window.isSecureContext) {
+    sup.hidden = false; sup.textContent = 'Esta página precisa ser aberta por HTTPS (ou localhost) para usar Bluetooth.';
+  } else if (!navigator.bluetooth) {
+    sup.hidden = false; sup.textContent = 'Este navegador não tem Web Bluetooth. No iPhone use o Bluefy; no PC ou Android, Chrome ou Edge.';
+  }
+  $('btnConnect').addEventListener('click', onConnectClick);
+  $('btnDisconnect').addEventListener('click', onDisconnectClick);
+  $('btnOther').addEventListener('click', onOtherClick);
+  $('btnRecord').addEventListener('click', recordReading);
+  $('btnCsv').addEventListener('click', () => copyText(csv(), 'CSV copiado'));
+  $('btnClear').addEventListener('click', () => { records = []; saveRecords(); renderTable(); });
+  $('btnLog').addEventListener('click', () => copyText(logLines.join('\n'), 'Log copiado'));
+  setInterval(() => { if (connected && last && last.kind === 'value') render(); }, 500);
+  if (location.hash === '#demo') demo();
+}
+
+// Modo demonstração (#demo): alimenta a interface com quadros reais capturados, sem alicate.
+function demo() {
+  const frames = [
+    '00202020302e3020560020206163202020', '0020202d2d2d2d20560020206163202020', '00203132382e39205600202061632a2020',
+    '00202020392e3520560020206463202020', '002d3131362e336d560020206463202020', '00202020304c204b4f484d002020202020',
+    '00202020302e34204f484d002020202020', '00202031312e3620410020206163202020', '00202020302e3020485a00202020202020',
+    '0020202d2d2d2d002020202020202a2020',
+  ];
+  let i = 0;
+  connected = true; info = { model: 'FLUKE 376FC', serial: 'demo', fw: '00.00.25' };
+  $('infoModel').textContent = info.model; $('infoSerial').textContent = info.serial; $('infoFw').textContent = info.fw; $('infoCard').hidden = false;
+  $('battery').textContent = 'Bateria 100%'; setStatus('Modo demonstração', 'warn');
+  const step = () => {
+    const h = frames[i++ % frames.length];
+    handleText(new DataView(new Uint8Array(h.match(/../g).map(x => parseInt(x, 16))).buffer));
+  };
+  step(); setInterval(step, 1800);
+}
+
+init();
+</script>
+</body>
+</html>
