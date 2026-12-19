@@ -63,6 +63,8 @@ const MODES = [
   { v: "dist", label: "Distância", icon: "ruler", title: "Dois cliques: régua" },
   { v: "path", label: "Trajeto", icon: "pen", title: "Tubo, eletroduto, cabo: soma os trechos" },
   { v: "count", label: "Contar", icon: "plus", title: "Pontos, ralos, tomadas…" },
+  { v: "offset", label: "Offset", icon: "offset", title: "Linha paralela a outra, na distância escolhida (como o OFFSET do AutoCAD)" },
+  { v: "arc", label: "Arco", icon: "arc", title: "Arco com o raio do Offset: centro, começo e fim" },
 ];
 if (Areas.mode === "measure") Areas.mode = "area";
 if (!MODES.some((m) => m.v === Areas.mode)) Areas.mode = "read";
@@ -581,6 +583,12 @@ async function areasTake(gone) {
   };
 }
 async function areasBack() {
+  if (Areas.mode === "offset" || Areas.mode === "arc") {
+    if (ofsCancel()) { toast("Arco em andamento cancelado."); return; }
+    if (!Doc.open || !Doc.journal.canUndo) { toast("Não há nada para voltar."); return; }
+    historyStep("undo");
+    return;
+  }
   const st = areasState();
   if (Areas.draft) { Areas.draft = null; ovClear("tool"); areasDrawAll(); toast("Desenho em andamento cancelado."); return; }
   let it = null;
@@ -591,6 +599,10 @@ async function areasBack() {
   toast(`Voltou: ${it.name ? "“" + it.name + "”" : areasModeWords(1)}${where}.`, { action: { label: "Pôr de volta", fn: undo } });
 }
 async function areasClearPage() {
+  if (Areas.mode === "offset" || Areas.mode === "arc") {
+    ofsCancel();
+    return toolClearPage({ many: "linhas de offset e arcos", one: "linha de offset ou arco", match: (o) => layerOf(o) === OFS_LAYER });
+  }
   const st = areasState(), i = View.page;
   const gone = st.items.filter((it) => areasModeMatch(it) && it.page === i);
   if (!gone.length) { toast(`Não há ${areasModeWords(2)} na folha ${i + 1}.`); return; }
@@ -858,7 +870,7 @@ function areasPanelOpen() { if (document.body.classList.contains("side-off") && 
 
 function areasSetMode(v) {
   if (v === "measure") v = "area";
-  Areas.mode = v; prefs.set("areasMode", v); Areas.draft = null; Areas.similar = null; ovClear("tool"); areasDrawAll();
+  Areas.mode = v; prefs.set("areasMode", v); Areas.draft = null; Areas.similar = null; OFS.arc = null; ovClear("tool"); areasDrawAll();
   areasPanelOpen(); renderPanel();
   if (v === "area") toast(areaMpp(View.page) ? "Clique nos cantos do ambiente." : "Confira a escala no painel da direita e clique nos cantos do ambiente.");
 }
@@ -925,6 +937,7 @@ function surveyModePanel(i) {
     P_.seg([{ v: false, label: "Somar" }, { v: true, label: "Recorte (descontar)" }], Areas.sub, (v) => { Areas.sub = v; renderPanel(); }),
     P_.hint("Clique nos cantos do ambiente. Para fechar, clique no primeiro ponto, clique com o <b>botão direito</b>, dê duplo clique ou aperte <kbd>Enter</kbd>. <kbd>Shift</kbd> deixa o lado reto; <kbd>Backspace</kbd> volta um ponto. O <b>recorte</b> desconta da soma (pilar, shaft, vazio)."),
   ];
+  if (mode === "offset" || mode === "arc") return ofsPanel(i);
   if (mode === "dist") return [P_.hint("Clique no começo e no fim (ou arraste). A medida aparece enquanto você move o mouse. <kbd>Shift</kbd> deixa reto.")];
   if (mode === "path") {
     const sel = el("select", { class: "field", "aria-label": "Sistema" }, SYSTEMS.map((s) => el("option", { value: s.v, text: s.label })));
@@ -973,11 +986,14 @@ async function areasNewCat() {
 Tools.areas = {
   id: "areas", label: "Medir e contar", short: "Medir", icon: "area", key: "M", cursor: "pointer", title: "Medir e contar na planta",
   undoBar() {
+    if (Areas.mode === "offset" || Areas.mode === "arc")
+      return undoBarEl(areasBack, areasClearPage, "Desfaz a última linha de offset ou arco, uma por clique (Ctrl+Z)",
+        "Apaga desta folha as linhas de offset e os arcos (camada Construção)");
     return undoBarEl(areasBack, areasClearPage, "Tira a última medida ou marca deste modo, uma por clique",
       "Apaga desta folha o que foi feito neste modo (no Contar: só as marcas do item escolhido)");
   },
   enter() { Areas.draft = null; Areas.cal = null; areasPanelOpen(); areasDrawAll(); },
-  leave() { Areas.draft = null; Areas.cal = null; Areas.placing = null; Areas.similar = null; ovClear("tool"); for (let i = 0; i < PV.length; i++) if (PV[i] && PV[i].near) ovSet(i, "pick", ""); },
+  leave() { Areas.draft = null; Areas.cal = null; Areas.placing = null; Areas.similar = null; OFS.arc = null; ovClear("tool"); for (let i = 0; i < PV.length; i++) if (PV[i] && PV[i].near) ovSet(i, "pick", ""); },
   panel() {
     const st = areasState(), i = View.page, S = surveySummary();
     const modes = el("div", { class: "mode-grid" }, MODES.map((m) => el("button", { class: m.v === Areas.mode ? "on" : "", title: m.title, onclick: () => areasSetMode(m.v) }, [ic(m.icon, 18), el("span", { text: m.label })])));
@@ -1030,6 +1046,7 @@ Tools.areas = {
       if (Areas.cal.a && Areas.cal.page === i) ovSet(i, "tool", `<line class="m-draw" x1="${Areas.cal.a[0]}" y1="${Areas.cal.a[1]}" x2="${at.x}" y2="${at.y}"/>`);
       return;
     }
+    if (Areas.mode === "offset" || Areas.mode === "arc") { ofsHover(i, [at.x, at.y], e.shiftKey); return; }
     if (Areas.mode === "area" || Areas.mode === "dist" || Areas.mode === "path") {
       setCursor("cross");
       const d = Areas.draft;
@@ -1097,6 +1114,7 @@ Tools.areas = {
         }
         if (Areas.mode === "area" || Areas.mode === "dist" || Areas.mode === "path") { areasClick(i, [at.x, at.y], ev.shiftKey); return; }
         if (Areas.mode === "count") { areasCountClick(i, [at.x, at.y]); return; }
+        if (Areas.mode === "offset" || Areas.mode === "arc") { ofsClick(i, [at.x, at.y]); return; }
         const lb = areaLabelAt(i, at.x, at.y);
         if (lb) areasToggleLabel(i, lb);
         else if (areaLabels(i) && !areaLabels(i).length) toast("Não há áreas escritas nesta folha para ler. Dá para medir clicando nos cantos do ambiente.", { kind: "warn", action: { label: "Medir agora", fn: () => areasSetMode("area") } });
@@ -1125,6 +1143,7 @@ Tools.areas = {
     return false;
   },
   escape() {
+    if (ofsCancel()) return true;
     if (similarCancel()) return true;
     if (Areas.draft || Areas.cal || Areas.placing) { Areas.draft = null; Areas.cal = null; Areas.placing = null; ovClear("tool"); renderPanel(); return true; }
     return false;

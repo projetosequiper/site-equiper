@@ -682,7 +682,7 @@ kbd { display: inline-block; min-width: 20px; padding: 1px 6px; border: 1px soli
 .m-tsel-box { fill: none; stroke: #2f6fdb; stroke-width: 1.2; stroke-dasharray: 5 3; vector-effect: non-scaling-stroke; }
 
 /* levantamento */
-.mode-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin-bottom: 10px; }
+.mode-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-bottom: 10px; }
 .mode-grid button { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 7px 2px 6px; border: 1px solid var(--line-soft); border-radius: 9px; background: var(--panel); color: var(--text-2); font: 600 11px var(--ui); cursor: pointer; }
 .mode-grid button:hover { background: var(--panel-2); }
 .mode-grid button.on { border-color: var(--red); color: var(--red); background: color-mix(in srgb, var(--red) 8%, var(--panel)); }
@@ -807,6 +807,12 @@ kbd { display: inline-block; min-width: 20px; padding: 1px 6px; border: 1px soli
 .undo-bar { display: flex; gap: 8px; padding: 10px 0 4px; position: sticky; top: 0; z-index: 2; background: var(--panel, var(--bg)); }
 .undo-bar .btn { flex: 1; justify-content: center; min-height: 36px; font-weight: 600; }
 .undo-bar .btn.danger { border-color: color-mix(in srgb, var(--red) 40%, transparent); }
+
+/* Offset e Arco (Medir) */
+.ofs-row { align-items: center; gap: 6px; }
+.ofs-row .field { width: 110px; font: 600 15px var(--tech); }
+.ofs-row .field.bad { border-color: var(--red); }
+.pg-quick .btn.sm.on { border-color: var(--red); color: var(--red); }
 </style>
 </head>
 <body class="no-doc">
@@ -901,7 +907,7 @@ kbd { display: inline-block; min-width: 20px; padding: 1px 6px; border: 1px soli
           <div class="tb-cell wide"><small>Programa</small><b>Editor de PDF</b></div>
           <div class="tb-cell wide"><small>Empresa</small><b>Equiper Engenharia</b></div>
           <div class="tb-cell"><small>Uso</small><b>Interno</b></div>
-          <div class="tb-cell"><small>Versão</small><b>3.28</b></div>
+          <div class="tb-cell"><small>Versão</small><b>3.29</b></div>
           <div class="tb-cell"><small>Folha</small><b>01/01</b></div>
         </div>
       </div>
@@ -4211,9 +4217,9 @@ if (typeof module !== "undefined" && module.exports) module.exports = { createEn
 })();
 </script>
 <script type="module">
-const APP_VERSION = "3.28";
+const APP_VERSION = "3.29";
 const BRAND = {"id":"equiper","p":"eqp","db":"equiper-editor-pdf","short":"Equiper","company":"Equiper Engenharia","logo":{"src":"brand/logo.jpg","w":150,"h":138},"iconTool":{"bat":"Icone_PDF_Equiper.bat","keep":true},"gift":false};
-const APP_BUILD = "2026-12-17 09:40";
+const APP_BUILD = "2026-12-18 21:59";
 const MUPDF_VERSION = "1.28.1";
 // ===== plan.js =====
 /*
@@ -4887,6 +4893,8 @@ const ICONS = {
   open: '<path d="M3 7.5a2 2 0 0 1 2-2h3.6a2 2 0 0 1 1.5.7l.8 1a2 2 0 0 0 1.5.7H19a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
   zip: '<path d="M6 3h8l4 4v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v4h4"/><path d="M10 9h1.5M11.5 11H13M10 13h1.5M11.5 15H13M10 17h3"/>',
   save: '<path d="M12 4v11"/><path d="m7.5 10.5 4.5 4.5 4.5-4.5"/><path d="M5 20h14"/>',
+  offset: '<path d="M4 18 18 4"/><path d="M8 21 21 8" stroke-dasharray="3 2.5"/><path d="M13 13.5l2.5 2.5" opacity=".6"/>',
+  arc: '<path d="M5 19A14 14 0 0 1 19 5"/><path d="M5 19h0" /><circle cx="5" cy="19" r="1.6"/><path d="M5 19 19 5" stroke-dasharray="2 2.5" opacity=".6"/>',
   closeOthers: '<rect x="8" y="3" width="13" height="11" rx="1.5"/><path d="M5 7H4.5A1.5 1.5 0 0 0 3 8.5v10A1.5 1.5 0 0 0 4.5 20h10a1.5 1.5 0 0 0 1.5-1.5V17"/><path d="m12 6.5 5 5M17 6.5l-5 5"/>',
   undo: '<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>',
   redo: '<path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/>',
@@ -9707,6 +9715,8 @@ const MODES = [
   { v: "dist", label: "Distância", icon: "ruler", title: "Dois cliques: régua" },
   { v: "path", label: "Trajeto", icon: "pen", title: "Tubo, eletroduto, cabo: soma os trechos" },
   { v: "count", label: "Contar", icon: "plus", title: "Pontos, ralos, tomadas…" },
+  { v: "offset", label: "Offset", icon: "offset", title: "Linha paralela a outra, na distância escolhida (como o OFFSET do AutoCAD)" },
+  { v: "arc", label: "Arco", icon: "arc", title: "Arco com o raio do Offset: centro, começo e fim" },
 ];
 if (Areas.mode === "measure") Areas.mode = "area";
 if (!MODES.some((m) => m.v === Areas.mode)) Areas.mode = "read";
@@ -10225,6 +10235,12 @@ async function areasTake(gone) {
   };
 }
 async function areasBack() {
+  if (Areas.mode === "offset" || Areas.mode === "arc") {
+    if (ofsCancel()) { toast("Arco em andamento cancelado."); return; }
+    if (!Doc.open || !Doc.journal.canUndo) { toast("Não há nada para voltar."); return; }
+    historyStep("undo");
+    return;
+  }
   const st = areasState();
   if (Areas.draft) { Areas.draft = null; ovClear("tool"); areasDrawAll(); toast("Desenho em andamento cancelado."); return; }
   let it = null;
@@ -10235,6 +10251,10 @@ async function areasBack() {
   toast(`Voltou: ${it.name ? "“" + it.name + "”" : areasModeWords(1)}${where}.`, { action: { label: "Pôr de volta", fn: undo } });
 }
 async function areasClearPage() {
+  if (Areas.mode === "offset" || Areas.mode === "arc") {
+    ofsCancel();
+    return toolClearPage({ many: "linhas de offset e arcos", one: "linha de offset ou arco", match: (o) => layerOf(o) === OFS_LAYER });
+  }
   const st = areasState(), i = View.page;
   const gone = st.items.filter((it) => areasModeMatch(it) && it.page === i);
   if (!gone.length) { toast(`Não há ${areasModeWords(2)} na folha ${i + 1}.`); return; }
@@ -10502,7 +10522,7 @@ function areasPanelOpen() { if (document.body.classList.contains("side-off") && 
 
 function areasSetMode(v) {
   if (v === "measure") v = "area";
-  Areas.mode = v; prefs.set("areasMode", v); Areas.draft = null; Areas.similar = null; ovClear("tool"); areasDrawAll();
+  Areas.mode = v; prefs.set("areasMode", v); Areas.draft = null; Areas.similar = null; OFS.arc = null; ovClear("tool"); areasDrawAll();
   areasPanelOpen(); renderPanel();
   if (v === "area") toast(areaMpp(View.page) ? "Clique nos cantos do ambiente." : "Confira a escala no painel da direita e clique nos cantos do ambiente.");
 }
@@ -10569,6 +10589,7 @@ function surveyModePanel(i) {
     P_.seg([{ v: false, label: "Somar" }, { v: true, label: "Recorte (descontar)" }], Areas.sub, (v) => { Areas.sub = v; renderPanel(); }),
     P_.hint("Clique nos cantos do ambiente. Para fechar, clique no primeiro ponto, clique com o <b>botão direito</b>, dê duplo clique ou aperte <kbd>Enter</kbd>. <kbd>Shift</kbd> deixa o lado reto; <kbd>Backspace</kbd> volta um ponto. O <b>recorte</b> desconta da soma (pilar, shaft, vazio)."),
   ];
+  if (mode === "offset" || mode === "arc") return ofsPanel(i);
   if (mode === "dist") return [P_.hint("Clique no começo e no fim (ou arraste). A medida aparece enquanto você move o mouse. <kbd>Shift</kbd> deixa reto.")];
   if (mode === "path") {
     const sel = el("select", { class: "field", "aria-label": "Sistema" }, SYSTEMS.map((s) => el("option", { value: s.v, text: s.label })));
@@ -10617,11 +10638,14 @@ async function areasNewCat() {
 Tools.areas = {
   id: "areas", label: "Medir e contar", short: "Medir", icon: "area", key: "M", cursor: "pointer", title: "Medir e contar na planta",
   undoBar() {
+    if (Areas.mode === "offset" || Areas.mode === "arc")
+      return undoBarEl(areasBack, areasClearPage, "Desfaz a última linha de offset ou arco, uma por clique (Ctrl+Z)",
+        "Apaga desta folha as linhas de offset e os arcos (camada Construção)");
     return undoBarEl(areasBack, areasClearPage, "Tira a última medida ou marca deste modo, uma por clique",
       "Apaga desta folha o que foi feito neste modo (no Contar: só as marcas do item escolhido)");
   },
   enter() { Areas.draft = null; Areas.cal = null; areasPanelOpen(); areasDrawAll(); },
-  leave() { Areas.draft = null; Areas.cal = null; Areas.placing = null; Areas.similar = null; ovClear("tool"); for (let i = 0; i < PV.length; i++) if (PV[i] && PV[i].near) ovSet(i, "pick", ""); },
+  leave() { Areas.draft = null; Areas.cal = null; Areas.placing = null; Areas.similar = null; OFS.arc = null; ovClear("tool"); for (let i = 0; i < PV.length; i++) if (PV[i] && PV[i].near) ovSet(i, "pick", ""); },
   panel() {
     const st = areasState(), i = View.page, S = surveySummary();
     const modes = el("div", { class: "mode-grid" }, MODES.map((m) => el("button", { class: m.v === Areas.mode ? "on" : "", title: m.title, onclick: () => areasSetMode(m.v) }, [ic(m.icon, 18), el("span", { text: m.label })])));
@@ -10674,6 +10698,7 @@ Tools.areas = {
       if (Areas.cal.a && Areas.cal.page === i) ovSet(i, "tool", `<line class="m-draw" x1="${Areas.cal.a[0]}" y1="${Areas.cal.a[1]}" x2="${at.x}" y2="${at.y}"/>`);
       return;
     }
+    if (Areas.mode === "offset" || Areas.mode === "arc") { ofsHover(i, [at.x, at.y], e.shiftKey); return; }
     if (Areas.mode === "area" || Areas.mode === "dist" || Areas.mode === "path") {
       setCursor("cross");
       const d = Areas.draft;
@@ -10741,6 +10766,7 @@ Tools.areas = {
         }
         if (Areas.mode === "area" || Areas.mode === "dist" || Areas.mode === "path") { areasClick(i, [at.x, at.y], ev.shiftKey); return; }
         if (Areas.mode === "count") { areasCountClick(i, [at.x, at.y]); return; }
+        if (Areas.mode === "offset" || Areas.mode === "arc") { ofsClick(i, [at.x, at.y]); return; }
         const lb = areaLabelAt(i, at.x, at.y);
         if (lb) areasToggleLabel(i, lb);
         else if (areaLabels(i) && !areaLabels(i).length) toast("Não há áreas escritas nesta folha para ler. Dá para medir clicando nos cantos do ambiente.", { kind: "warn", action: { label: "Medir agora", fn: () => areasSetMode("area") } });
@@ -10769,6 +10795,7 @@ Tools.areas = {
     return false;
   },
   escape() {
+    if (ofsCancel()) return true;
     if (similarCancel()) return true;
     if (Areas.draft || Areas.cal || Areas.placing) { Areas.draft = null; Areas.cal = null; Areas.placing = null; ovClear("tool"); renderPanel(); return true; }
     return false;
@@ -10833,6 +10860,216 @@ bus.on("view:zoom", () => { if (Tool === Tools.areas) { areasDrawAll(); areasDra
 bus.on("doc:open", () => { Areas.draft = null; Areas.cal = null; Areas.placing = null; if (Tool === Tools.areas) { areasDrawAll(); renderPanel(); } });
 bus.on("doc:struct", () => { const s = Areas.byDoc.get(Tabs.active); if (s) { s.items = []; s.n = {}; } for (const k of [...ScaleSeen.keys()]) if (k.startsWith(Tabs.active + ":")) ScaleSeen.delete(k); });
 bus.on("doc:close", () => { for (const id of [...Areas.byDoc.keys()]) if (!Tabs.list.some((t) => t.id === id)) Areas.byDoc.delete(id); });
+
+
+// ===== 64_areas_offset.js =====
+"use strict";
+/*
+ * Offset e Arco — dois modos do Medir, como o OFFSET do AutoCAD/Revit.
+ * Offset: passe o mouse perto de uma linha (da planta ou desenhada aqui) e clique do lado em que a cópia deve sair;
+ *         sai uma linha paralela na distância do campo, gravada no PDF (tracejada, camada "Construção").
+ * Arco:   clique no centro, depois onde o arco começa e onde termina; o raio é a mesma distância do Offset.
+ * Usa a escala do Medir (escrita na folha, escolhida ou calibrada).
+ */
+
+const OFS_LAYER = "Construção";
+const OFS = {
+  dist: prefs.get("offsetDist", 1),
+  color: [0.85, 0.12, 0.55],
+  arc: null,                // { page, c, a0, last, sweep, step: 1 = falta o início, 2 = falta o fim }
+  segs: new Map(),          // folha → { rect, segs, loading }
+};
+
+/** Distância do Offset em pontos do PDF na folha i (ou null sem escala). */
+function ofsPt(i) { const m = areaMpp(i); return m && OFS.dist > 0 ? OFS.dist / m : null; }
+
+/** Linhas da planta perto do ponto (pedidas ao motor por janelas, como no Croqui). */
+function ofsPdfSegs(i, p) {
+  const c = OFS.segs.get(i), R = 160;
+  if (c && c.rect && p[0] > c.rect[0] + 30 && p[0] < c.rect[2] - 30 && p[1] > c.rect[1] + 30 && p[1] < c.rect[3] - 30) return c.segs || [];
+  if (!c || !c.loading) {
+    const rect = [p[0] - R, p[1] - R, p[0] + R, p[1] + R], entry = { rect: c && c.segs ? c.rect : null, segs: c ? c.segs : [], loading: true };
+    OFS.segs.set(i, entry);
+    Engine.call("segsNear", i, rect, 5000).then((r) => {
+      entry.rect = rect; entry.segs = r.segs; entry.loading = false;
+      if (Tool === Tools.areas && (Areas.mode === "offset" || Areas.mode === "arc") && OFS.lastHover && OFS.lastHover.page === i) ofsHover(OFS.lastHover.page, OFS.lastHover.p, false);
+    }).catch(() => { entry.loading = false; });
+  }
+  return (c && c.segs) || [];
+}
+bus.on("doc:pages", (pages) => { for (const i of pages) OFS.segs.delete(i); });
+bus.on("doc:struct", () => OFS.segs.clear());
+bus.on("doc:open", () => { OFS.segs.clear(); OFS.arc = null; });
+
+/** Linhas feitas no editor nesta folha: traços (inclusive as próprias linhas de construção) e medidas. */
+function ofsOwnSegs(i) {
+  const out = [], st = PV[i];
+  for (const o of (st && st.objList) || []) {
+    if (!o.ours || !o.strokes) continue;
+    for (const s of o.strokes) for (let k = 1; k < s.length; k++) out.push([s[k - 1][0], s[k - 1][1], s[k][0], s[k][1]]);
+  }
+  for (const it of areasState().items) {
+    if (it.page !== i || !it.pts) continue;
+    const P = it.pts, closed = it.kind === "area";
+    for (let k = 1; k < P.length; k++) out.push([P[k - 1][0], P[k - 1][1], P[k][0], P[k][1]]);
+    if (closed && P.length > 2) out.push([P[P.length - 1][0], P[P.length - 1][1], P[0][0], P[0][1]]);
+  }
+  return out;
+}
+
+/** Linha mais perto do ponto (as feitas aqui têm preferência num empate). */
+function ofsNearestSeg(i, p) {
+  const tol = 10 / View.S();
+  let best = null, bd = tol;
+  for (const s of ofsOwnSegs(i)) { const d = distToSeg(p[0], p[1], [s[0], s[1]], [s[2], s[3]]) - 0.5 / View.S(); if (d < bd) { bd = d; best = s; } }
+  for (const s of ofsPdfSegs(i, p)) { const d = distToSeg(p[0], p[1], [s[0], s[1]], [s[2], s[3]]); if (d < bd) { bd = d; best = s; } }
+  return best;
+}
+
+/** Ponto com encaixe nas pontas das linhas (para o centro e as pontas do arco). */
+function ofsSnapPoint(i, p) {
+  const tol = 9 / View.S();
+  let best = null, bd = tol;
+  const cand = (x, y) => { const d = Math.hypot(x - p[0], y - p[1]); if (d < bd) { bd = d; best = [x, y]; } };
+  for (const s of ofsOwnSegs(i).concat(ofsPdfSegs(i, p))) { cand(s[0], s[1]); cand(s[2], s[3]); }
+  return best;
+}
+
+/** A cópia paralela de um trecho, do lado em que está o ponto p. */
+function ofsParallel(s, p, d) {
+  const dx = s[2] - s[0], dy = s[3] - s[1], L = Math.hypot(dx, dy);
+  if (L < 1e-6) return null;
+  const side = Math.sign(dx * (p[1] - s[1]) - dy * (p[0] - s[0])) || 1;
+  const nx = -dy / L * d * side, ny = dx / L * d * side;
+  return [[s[0] + nx, s[1] + ny], [s[2] + nx, s[3] + ny]];
+}
+
+function ofsArcPts(c, r, a0, sweep) {
+  const n = Math.max(8, Math.min(240, Math.ceil(Math.abs(sweep) * r / 3)));
+  const pts = [];
+  for (let k = 0; k <= n; k++) { const a = a0 + sweep * k / n; pts.push([c[0] + r * Math.cos(a), c[1] + r * Math.sin(a)]); }
+  return pts;
+}
+
+const ofsLabel = (x, y, t) => `<text class="m-area-t seg" x="${x}" y="${y}" font-size="${11 / View.S()}">${t}</text>`;
+const ofsPoly = (pts, cls, style) => `<polyline class="${cls}" ${style ? `style="${style}"` : ""} points="${pts.map((q) => q.join(",")).join(" ")}"/>`;
+const OFS_STYLE = "stroke:#d91f8c;stroke-width:2;stroke-dasharray:6 4";
+
+/** Mostra o que vai sair quando o mouse passa na folha. */
+function ofsHover(i, p, shift) {
+  OFS.lastHover = { page: i, p };
+  const S = 1 / View.S(), d = ofsPt(i);
+  if (Areas.mode === "offset") {
+    if (!d) { ovSet(i, "tool", ""); setCursor("not-allowed"); return; }
+    const s = ofsNearestSeg(i, p);
+    if (!s) { ovSet(i, "tool", ""); setCursor("cross"); return; }
+    const q = ofsParallel(s, p, d);
+    setCursor("pointer");
+    ovSet(i, "tool", ofsPoly([[s[0], s[1]], [s[2], s[3]]], "m-draw", "stroke:#2f6fdb;stroke-width:3;stroke-dasharray:none;opacity:.6")
+      + (q ? ofsPoly(q, "m-draw", OFS_STYLE) + ofsLabel((q[0][0] + q[1][0]) / 2 + 6 * S, (q[0][1] + q[1][1]) / 2 - 6 * S, fmtLen(OFS.dist) + " m") : ""));
+    return;
+  }
+  // arco
+  setCursor(d ? "cross" : "not-allowed");
+  if (!d) { ovSet(i, "tool", ""); return; }
+  const A = OFS.arc;
+  if (!A || A.page !== i) {
+    const sp = ofsSnapPoint(i, p) || p;
+    ovSet(i, "tool", `<circle class="m-draw" style="${OFS_STYLE};opacity:.45" cx="${sp[0]}" cy="${sp[1]}" r="${d}"/><circle class="m-vtx" cx="${sp[0]}" cy="${sp[1]}" r="${4 * S}"/>`);
+    return;
+  }
+  const ang = Math.atan2(p[1] - A.c[1], p[0] - A.c[0]);
+  let html = `<circle class="m-vtx" cx="${A.c[0]}" cy="${A.c[1]}" r="${4 * S}"/>`;
+  if (A.step === 1) {
+    const e = [A.c[0] + d * Math.cos(ang), A.c[1] + d * Math.sin(ang)];
+    html += `<circle class="m-draw" style="${OFS_STYLE};opacity:.35" cx="${A.c[0]}" cy="${A.c[1]}" r="${d}"/>` + ofsPoly([A.c, e], "m-draw") + ofsLabel(e[0] + 6 * S, e[1] - 6 * S, "R " + fmtLen(OFS.dist) + " m");
+  } else {
+    let delta = ang - A.last;
+    while (delta > Math.PI) delta -= 2 * Math.PI;
+    while (delta <= -Math.PI) delta += 2 * Math.PI;
+    A.sweep = clamp(A.sweep + delta, -2 * Math.PI, 2 * Math.PI); A.last = ang;
+    const pts = ofsArcPts(A.c, d, A.a0, A.sweep), e = pts[pts.length - 1];
+    html += ofsPoly([pts[0], A.c, e], "m-draw") + ofsPoly(pts, "m-draw", OFS_STYLE)
+      + ofsLabel(e[0] + 6 * S, e[1] - 6 * S, "R " + fmtLen(OFS.dist) + " m · " + Math.round(Math.abs(A.sweep) * 180 / Math.PI) + "°");
+  }
+  ovSet(i, "tool", html);
+}
+
+function ofsNoScale() {
+  toast("Para usar o Offset, a folha precisa de escala: escolha no painel ou calibre numa cota.", { kind: "warn" });
+}
+
+async function ofsAddLine(i, pts, label) {
+  const id = await objAdd(i, { kind: "pen", brush: "dash", pts, color: OFS.color, width: 1, smooth: false, layer: OFS_LAYER }, label);
+  if (id) { OFS.segs.delete(i); renderPanel(); }
+  return id;
+}
+
+/** Clique na folha nos modos Offset e Arco. */
+async function ofsClick(i, p) {
+  const d = ofsPt(i);
+  if (!d) { ofsNoScale(); return; }
+  if (Areas.mode === "offset") {
+    const s = ofsNearestSeg(i, p);
+    if (!s) { toast("Clique perto de uma linha, do lado em que a cópia deve sair."); return; }
+    const q = ofsParallel(s, p, d);
+    if (q) await ofsAddLine(i, q, "linha de offset de " + fmtLen(OFS.dist) + " m");
+    return;
+  }
+  const A = OFS.arc;
+  if (!A || A.page !== i) {
+    OFS.arc = { page: i, c: ofsSnapPoint(i, p) || p, step: 1 };
+    toast("Agora clique onde o arco começa.");
+    ofsHover(i, p);
+    return;
+  }
+  const ang = Math.atan2(p[1] - A.c[1], p[0] - A.c[0]);
+  if (A.step === 1) {
+    if (Math.hypot(p[0] - A.c[0], p[1] - A.c[1]) < 1) return;
+    Object.assign(A, { step: 2, a0: ang, last: ang, sweep: 0 });
+    toast("Gire o mouse no sentido do arco e clique onde ele termina.");
+    return;
+  }
+  ofsHover(i, p);
+  if (Math.abs(A.sweep) < 0.02) { toast("Gire o mouse para abrir o arco antes de clicar."); return; }
+  OFS.arc = null;
+  ovSet(i, "tool", "");
+  await ofsAddLine(i, ofsArcPts(A.c, d, A.a0, A.sweep), "arco de raio " + fmtLen(OFS.dist) + " m");
+}
+
+function ofsCancel() {
+  if (!OFS.arc) return false;
+  const i = OFS.arc.page;
+  OFS.arc = null;
+  ovSet(i, "tool", "");
+  return true;
+}
+
+/** Painel dos dois modos. */
+function ofsPanel(i) {
+  const f = el("input", { class: "field num", type: "text", inputmode: "decimal", "aria-label": "Distância do offset em metros" });
+  f.value = fmtLen(OFS.dist).replace(/,00$/, "");
+  const apply = () => {
+    const v = parseBR(f.value.replace(/\s*m$/i, "").trim());
+    if (v > 0) { OFS.dist = v; prefs.set("offsetDist", v); f.classList.remove("bad"); }
+    else f.classList.add("bad");
+  };
+  f.addEventListener("input", apply);
+  f.addEventListener("keydown", (e) => { e.stopPropagation(); if (e.key === "Enter" || e.key === "Escape") { e.preventDefault(); apply(); f.blur(); } });
+  const quick = el("div", { class: "pg-quick" }, [0.05, 0.1, 0.15, 0.6, 0.8, 1, 1.5].map((v) =>
+    el("button", { class: "btn sm" + (Math.abs(v - OFS.dist) < 1e-9 ? " on" : ""), text: fmtLen(v).replace(/,?0+$/, "").replace(/,$/, "") || "0", onclick: () => { OFS.dist = v; prefs.set("offsetDist", v); renderPanel(); } })));
+  const d = ofsPt(i);
+  return [
+    el("label", { class: "lbl", text: Areas.mode === "arc" ? "Raio (a mesma distância do Offset)" : "Distância do offset" }),
+    el("div", { class: "row ofs-row" }, [f, el("span", { class: "hint", text: "m" })]),
+    quick,
+    !d ? el("p", { class: "hint warn", html: "Sem escala nesta folha: escolha a escala abaixo ou <b>calibre</b> numa cota." }) : null,
+    P_.hint(Areas.mode === "offset"
+      ? "Passe o mouse perto de uma linha (da planta ou desenhada aqui): aparece a cópia paralela. <b>Clique do lado</b> em que ela deve sair. Pode repetir em outras linhas e fazer offset do offset."
+      : "Clique no <b>centro</b> (encaixa nas pontas das linhas), depois onde o arco <b>começa</b>, gire o mouse no sentido que quiser e clique onde ele <b>termina</b>. <kbd>Esc</kbd> cancela."),
+    P_.hint(`As linhas saem tracejadas, em rosa, na camada “${OFS_LAYER}”: dá para esconder em Camadas, mover ou apagar com Selecionar.`),
+  ];
+}
 
 
 // ===== 65_survey_export.js =====
@@ -13687,9 +13924,9 @@ const HELP_TOPICS = [
   { id: "carimbos", cat: "rev", ic: "stamp", pic: "stamp", title: "Carimbos, marcas e assinaturas", sub: "✓ ✕ ★, APROVADO, assinatura, equipamentos em escala.",
     steps: ["Abra <b>Carimbos</b>.", "Escolha uma marca, um carimbo ou a sua assinatura.", "Clique na folha quantas vezes quiser. <kbd>Esc</kbd> para."],
     tip: "O número no canto de cada carimbo mostra quantos já estão no PDF.", more: () => HELP_MORE.carimbos },
-  { id: "medir", cat: "pla", ic: "area", pic: "measure", title: "Medir áreas e distâncias", sub: "Área, perímetro, régua e trajeto de tubos.",
+  { id: "medir", cat: "pla", ic: "area", pic: "measure", title: "Medir áreas e distâncias", sub: "Área, perímetro, régua, trajeto, offset e arco.",
     steps: ["Escolha <b>Medir</b> (<kbd>M</kbd>) e confira a <b>escala</b> no painel.", "Escolha o modo: Ler áreas, Área, Distância ou Trajeto.", "Clique na planta. Termine com duplo clique, <kbd>Enter</kbd> ou botão direito."],
-    tip: "O resultado vai para o Excel pelo botão <b>Copiar</b> ou <b>Excel</b>.", more: () => HELP_MORE.medir },
+    tip: "A <b>calibração</b> vale para todos os modos e folhas do PDF aberto, mesmo saindo e voltando ao Medir. O resultado vai para o Excel pelo botão <b>Copiar</b> ou <b>Excel</b>.", more: () => HELP_MORE.medir },
   { id: "contar", cat: "pla", ic: "target", pic: "count", title: "Contar pontos", sub: "Tomadas, ralos, pontos de água…",
     steps: ["Em <b>Medir</b>, escolha <b>Contar</b> e o item.", "Clique em cada ponto da planta.", "Errou? <b>Botão direito</b> tira a marca."],
     tip: "Shift + arrastar um retângulo tira várias marcas de uma vez.", more: () => HELP_MORE.contar },
@@ -13806,6 +14043,7 @@ HELP_MORE.carimbos = [
   "Em <b>Carimbos</b>, os <b>equipamentos</b> (bomba, filtro, boiler, pressurizador, quadro…) entram no tamanho real, na escala da folha, com a identificação numerada sozinha (B-01, B-02…).",
 ];
 HELP_MORE.medir = [
+  "<b>Offset</b> (como no AutoCAD e no Revit): escreva a distância no campo (ex.: 0,60) ou use um dos botões prontos. Passe o mouse perto de uma linha — da planta ou desenhada aqui — e a cópia paralela aparece; clique do lado em que ela deve sair. Dá para repetir e fazer offset do offset. <b>Arco</b>: usa a mesma distância como raio. Clique no centro (encaixa nas pontas das linhas), depois onde começa, gire o mouse no sentido que quiser e clique onde termina. Bom para abertura de porta, alcance de mangueira ou raio de giro. As linhas saem tracejadas, em rosa, na camada “Construção”. <kbd>Esc</kbd> cancela o arco; <b>Voltar</b> e <b>Limpar tudo</b> do painel valem para elas.",
   "<b>Medir</b> (tecla M) tem cinco modos. <b>Ler áreas</b>: clique em cada ambiente e o editor acha a área escrita (ex.: 40,57 m²), o nome e o pé-direito. <b>Área</b>: clique nos cantos; dá a área e o perímetro, e o <b>recorte</b> desconta pilar ou vazio. Com pé-direito, sai o volume. <b>Distância</b>: dois cliques, como uma régua. <b>Trajeto</b>: clique ao longo do tubo, eletroduto ou cabo; soma os trechos por sistema (água fria, quente, esgoto, pluvial, gás, elétrica, piscina), com acréscimo em %. Se quiser, a linha é desenhada na folha, na cor do sistema e com o comprimento escrito, e dá para inserir a legenda. <b>Contar</b>: clique em cada ponto de água, ralo ou tomada (dá para criar outros itens), ou conte quantas vezes um texto como “TUG” aparece nas folhas. <b>Tirar marcas</b>: botão direito em cima de uma marca tira essa; botão direito fora das marcas tira a última do item escolhido; Shift + arrastar um retângulo tira todas as marcas do item dentro dele (o aviso tem “Pôr de volta”). <b>Achar iguais</b>: arraste um retângulo em volta de um símbolo de exemplo e o editor acha os desenhos iguais na folha aberta, também em pé, de cabeça para baixo e espelhados. Em plantas com alas inclinadas, marque <b>Também desenhos girados em outro ângulo</b> e escreva o ângulo (ex.: 45); o editor já sugere o ângulo das paredes da folha. Um desenho encostado no outro (tomada dupla, uma sobre a outra) conta separado. A cor também conta: um símbolo vermelho não é achado numa grelha cinza. O editor diferencia tomada baixa, média e alta (vazia, meio cheia, cheia) e com ou sem círculo em volta. Símbolos de desenho igual que mudam só pelo texto ao lado (ex.: 20A) se separam em <b>Texto junto do símbolo</b>: “Só com” ou “Só sem” o texto. Confira (clique num quadro para tirar) e confirme. Funciona em plantas exportadas do CAD, não em plantas escaneadas. Enquanto procura, o botão <b>Interromper</b> (ou <kbd>Esc</kbd>) para a procura a qualquer momento. Se a procura passar de 1 minuto, ele pergunta se continua ou interrompe (dá para marcar “Não perguntar de novo nesta procura”). Interrompendo, você confere e conta os que já foram achados.",
   "A escala é lida da folha (“ESC.: 1/50”), escolhida na lista ou calibrada clicando numa cota conhecida. <kbd>Shift</kbd> deixa o trecho reto. Na Área e no Trajeto, o <b>botão direito</b> do mouse termina o traço (o mesmo que duplo clique ou <kbd>Enter</kbd>). Ao calibrar ou trocar a escala, tudo é refeito: as medidas da lista, o comprimento escrito nos trajetos, a legenda, o quadro e os equipamentos colocados em escala (o que você editou ou redimensionou à mão fica como está). Calibrando numa folha que tem a escala escrita, as outras folhas recebem a mesma correção, proporcional à escala de cada uma.",
   "O resultado sai em <b>Copiar</b> (cola no Excel), <b>Excel</b> (.xlsx), <b>Relatório PDF</b> no padrão " + BRAND.short + ", com as folhas marcadas (na janela de impressão, escolha “Salvar como PDF”), ou <b>Inserir na folha</b>.",
