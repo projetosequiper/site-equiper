@@ -822,3 +822,6 @@ body.aq-pres .pg-n { display: none; }
 .aq-mtx td.na { font: 500 11.5px var(--ui); color: var(--text-3); text-align: left; padding: 6px 8px; line-height: 1.3; }
 .aqp-bar .seg button.off { opacity: .55; }
 .aqp-note { position: fixed; left: 50%; transform: translateX(-50%); bottom: 96px; max-width: min(560px, calc(100vw - 40px)); padding: 10px 14px; border-radius: 12px; background: #1d1d1d; color: #fff; font: 600 13px var(--ui); line-height: 1.35; z-index: 61; box-shadow: 0 8px 24px rgba(0, 0, 0, .25); }
+.aq-fb { position: absolute; transform: translate(-50%, calc(-100% - 10px)); display: flex; align-items: center; gap: 2px; padding: 3px; background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 4px 14px rgba(0, 0, 0, .18); z-index: 6; pointer-events: auto; white-space: nowrap; }
+.aq-fb-b, .aq-fb-a { display: flex; align-items: center; border: 0; background: transparent; color: var(--text); border-radius: 7px; padding: 4px 6px; cursor: pointer; font: 600 12px var(--tech, inherit); }
+.aq-fb-b:hover, .aq-fb-a:hover { background: var(--panel-2); }

@@ -13,10 +13,24 @@ try {
   ok((await p.inputValue("#panel select[aria-label='Escala da folha']")) === "50" && (await p.textContent("#panel")).includes("lida da folha"), "escala 1:50 lida da folha");
   // 1) equipamentos
   await p.click("#panel button.plan-mode >> text=Equipamentos"); await p.waitForTimeout(150);
-  await tile("Boiler vertical"); await click(1000, 170); await idle(p);
-  await tile("Aquecedor a gás"); await click(1064, 170); await idle(p);
+  await tile("Boiler vertical");
+  await p.selectOption("#panel select[aria-label='Volume do boiler']", "300"); await p.waitForTimeout(150);
+  await click(1000, 170); await idle(p); await p.waitForTimeout(200);
+  ok(await p.isVisible(".aq-fb"), "botões de girar aparecem logo depois de colocar");
+  await p.click(".aq-fb button[title^='Girar 90° para a direita']"); await idle(p); await p.waitForTimeout(200);
   let o = await aq();
+  ok(o.props.m.eq[0].rot === 90 && o.props.m.eq[0].vol === 300, "boiler 300 L (linha Solis) girado 90°", o.props.m.eq[0]);
+  await p.screenshot({ path: S + "aq0_girar.png" });
+  await tile("Aquecedor a gás");
+  await p.click("#panel .seg button:has-text('Grande 40/43 L')"); await p.waitForTimeout(150);
+  await click(1064, 170); await idle(p);
+  o = await aq();
+  const aqc = o.props.m.eq.find((e) => e.type === "aquecedor");
   ok(o && o.props.m.eq.length === 2 && o.props.m.eq[0].type === "boilerV" && o.props.layer === "Água quente", "boiler e aquecedor gravados (camada Água quente)", o && o.props.m.eq);
+  ok(aqc.model === "grande" && aqc.rot === 90, "aquecedor grande, já no mesmo giro do anterior", aqc);
+  await p.keyboard.press("Shift+R"); await idle(p);
+  o = await aq();
+  ok(o.props.m.eq.find((e) => e.type === "aquecedor").rot === 0, "Shift+R gira o que acabou de colocar", o.props.m.eq.map((e) => e.rot));
   // 2) tubo de ida: 28 até o lavatório, 22 até a ducha (troca a bitola no meio)
   await p.click("#panel button.plan-mode >> text=Tubos"); await p.waitForTimeout(150);
   await p.click("#panel .seg button >> text=Ida (água quente)");

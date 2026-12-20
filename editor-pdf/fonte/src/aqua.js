@@ -69,15 +69,48 @@ var AQUA = (function () {
   const RED = [0.84, 0.1, 0.12], ORANGE = [0.93, 0.52, 0.1], BLUE = [0.12, 0.4, 0.84], BLACK = [0, 0, 0], WHITE = [1, 1, 1], GRAY = [0.55, 0.58, 0.62];
   const drops = (pts) => pts.map(([x, y]) => ["circle", x, y, 5, { fill: "C" }]);
 
-  /** Símbolos (caixa em unidades; `u` = milímetros de papel para 100 unidades). "C" = cor do equipamento. */
+  /** Boilers da linha Solis: volume (L), diâmetro, comprimento tubo a tubo e distância entre os suportes (mm). */
+  const BOILERS = [[200, 530, 1460, 825], [300, 650, 1420, 670], [400, 650, 1710, 970], [500, 750, 1745, 865], [600, 750, 1855, 885], [800, 840, 2040, 1115], [1000, 840, 2410, 1210]];
+  function boilerSize(vol) {
+    let b = BOILERS[0];
+    for (const x of BOILERS) if (Math.abs(x[0] - vol) < Math.abs(b[0] - vol)) b = x;
+    return { vol: b[0], D: b[1], L: b[2], sup: b[3] };
+  }
+  /** Aquecedores a gás no formato Rinnai, vistos de cima: largura × profundidade (mm). */
+  const HEATERS = {
+    normal: { name: "Normal", long: "Normal · 35 × 17 cm", w: 350, d: 170 },
+    grande: { name: "Grande (40 ou 43 L)", long: "Grande 40/43 L · 47 × 27,6 cm", w: 470, d: 276 },
+  };
+  const FLAME = "M0 -32 C12 -16 22 -6 16 12 C12 24 4 30 0 30 C-10 30 -18 22 -18 10 C-18 -2 -8 -6 -6 -18 C-2 -10 2 -8 4 -2 C6 -12 4 -22 0 -32 Z";
+
+  /**
+   * Símbolos. Os de papel têm caixa em unidades (`u` = milímetros de papel para 100 unidades).
+   * Os de tamanho real (`real`) desenham em milímetros na escala da folha; neles a espessura do traço e a letra são em pt.
+   * "C" = cor do equipamento.
+   */
   const EQ = {
-    aquecedor: { name: "Aquecedor a gás", label: "Aquecedor", cat: "src", u: 9, box: [100, 100], color: BLACK, def: { t: 50, delay: 4 },
-      draw: [["rect", -44, -44, 44, 44, 6, { fill: WHITE, stroke: "C", sw: 5 }],
-        ["path", "M0 -32 C12 -16 22 -6 16 12 C12 24 4 30 0 30 C-10 30 -18 22 -18 10 C-18 -2 -8 -6 -6 -18 C-2 -10 2 -8 4 -2 C6 -12 4 -22 0 -32 Z", { fill: RED }]] },
-    boilerV: { name: "Boiler vertical", label: "Boiler", cat: "src", u: 10, box: [100, 100], color: BLACK, def: { vol: 200, t: 60 },
-      draw: [["circle", 0, 0, 44, { fill: WHITE, stroke: "C", sw: 5 }], ["circle", 0, 0, 35, { stroke: "C", sw: 3 }], ["text", 0, 11, "BL", 30]] },
-    boilerH: { name: "Boiler horizontal", label: "Boiler", cat: "src", u: 10, box: [150, 80], color: BLACK, def: { vol: 200, t: 60 },
-      draw: [["rect", -71, -36, 71, 36, 36, { fill: WHITE, stroke: "C", sw: 5 }], ["rect", -60, -27, 60, 27, 27, { stroke: "C", sw: 3 }], ["text", 0, 10, "BL", 28]] },
+    aquecedor: { name: "Aquecedor a gás", label: "Aquecedor", cat: "src", color: BLACK, def: { t: 50, delay: 4, model: "normal" },
+      real: (e) => {
+        const H = HEATERS[e.model] || HEATERS.normal, w = H.w, d = H.d, k = d * 0.62 / 62;
+        return { box: [w, d], draw: [["rect", -w / 2, -d / 2, w / 2, d / 2, 22, { fill: WHITE, stroke: "C", sw: 0.9 }],
+          ["rect", -w / 2 + 18, -d / 2 + 18, w / 2 - 18, d / 2 - 18, 12, { stroke: "C", sw: 0.35 }],
+          ["path", FLAME, { fill: RED }, k, 0, 0]] };
+      } },
+    boilerV: { name: "Boiler vertical", label: "Boiler", cat: "src", color: BLACK, def: { vol: 200, t: 60 },
+      real: (e) => {
+        const b = boilerSize(e.vol), r = b.D / 2, n = Math.max(40, b.D * 0.1), a1 = 22 * Math.PI / 180;
+        const stub = (sg) => { const x0 = r * Math.cos(a1) - 4, y0 = sg * r * Math.sin(a1); return ["path", `M${x0} ${y0} L${x0 + n} ${y0}`, { stroke: "C", sw: 1.4 }]; };
+        return { box: [b.D + 2 * n, b.D], draw: [stub(1), stub(-1), ["circle", 0, 0, r, { fill: WHITE, stroke: "C", sw: 0.9 }], ["circle", 0, 0, r * 0.82, { stroke: "C", sw: 0.4 }], ["text", 0, 0, "BL", 0.34, 8]] };
+      } },
+    boilerH: { name: "Boiler horizontal", label: "Boiler", cat: "src", color: BLACK, def: { vol: 200, t: 60 },
+      real: (e) => {
+        const b = boilerSize(e.vol), r = b.D / 2, body = b.L - 2 * Math.max(50, b.L * 0.04), hs = b.sup / 2;
+        return { box: [b.L, b.D + 80], draw: [
+          ["rect", -hs - 30, -r - 40, -hs + 30, r + 40, 0, { stroke: "C", sw: 0.5 }], ["rect", hs - 30, -r - 40, hs + 30, r + 40, 0, { stroke: "C", sw: 0.5 }],
+          ["path", `M${-b.L / 2} 0 L${b.L / 2} 0`, { stroke: "C", sw: 1.4 }],
+          ["rect", -body / 2, -r, body / 2, r, r * 0.45, { fill: WHITE, stroke: "C", sw: 0.9 }],
+          ["text", 0, 0, "BL", 0.34, 8]] };
+      } },
     bomba: { name: "Bomba de circulação", label: "Bomba", cat: "pump", u: 6.5, box: [100, 100], color: BLACK, def: { tOn: 40 },
       draw: [["circle", 0, 0, 44, { fill: WHITE, stroke: "C", sw: 6 }], ["path", "M-20 -26 L30 0 L-20 26 Z", { fill: "C" }]] },
     ducha: { name: "Ducha", label: "Ducha", cat: "use", u: 7, box: [100, 100], color: BLUE, def: { q: 12 },
@@ -102,20 +135,29 @@ var AQUA = (function () {
     out.st = Object.assign({}, DEF_ST, (m && m.st) || {});
     out.pipes = Array.isArray(out.pipes) ? out.pipes.filter((p) => p && Array.isArray(p.pts) && p.pts.length >= 2) : [];
     out.eq = Array.isArray(out.eq) ? out.eq.filter((e) => e && EQ[e.type] && Array.isArray(e.p)) : [];
-    for (const e of out.eq) for (const [k, v] of Object.entries(EQ[e.type].def)) if (e[k] == null) e[k] = v;
+    for (const e of out.eq) {
+      for (const [k, v] of Object.entries(EQ[e.type].def)) if (e[k] == null) e[k] = v;
+      if (e.type === "boilerV" || e.type === "boilerH") e.vol = boilerSize(+e.vol).vol;
+      if (e.type === "aquecedor" && !HEATERS[e.model]) e.model = "normal";
+    }
     for (const p of out.pipes) { if (!MATS[p.mat]) p.mat = "cpvc"; p.d = dims(p.mat, p.d).d; if (p.role !== "ret") p.role = "ida"; }
     return out;
   }
   const isEmpty = (m) => !(m && ((m.pipes && m.pipes.length) || (m.eq && m.eq.length)));
-  function newEq(type, p, rot) { return Object.assign({ id: newId(), type, p: [p[0], p[1]], rot: rot || 0 }, EQ[type].def); }
+  function newEq(type, p, rot, extra) { return Object.assign({ id: newId(), type, p: [p[0], p[1]], rot: rot || 0 }, EQ[type].def, extra || {}); }
 
-  /** Escala do símbolo: pontos da folha por unidade. */
-  const eqScale = (m, e) => EQ[e.type].u * MM / 100 * ((m.st && m.st.size) || 1);
+  const MPP50 = 25.4 / 72 * 50 / 1000;
+  /** Desenho do símbolo, caixa e escala (pt da folha por unidade). */
+  function shape(m, e) {
+    const d = EQ[e.type];
+    if (d.real) { const r = d.real(e); return { draw: r.draw, box: r.box, s: 1 / (1000 * (m.mpp || MPP50)), abs: true }; }
+    return { draw: d.draw, box: d.box, s: d.u * MM / 100 * ((m.st && m.st.size) || 1), abs: false };
+  }
   /** Raio do símbolo na folha (pt) — também a distância para "ligar" um tubo nele. */
-  function eqRadius(m, e) { const d = EQ[e.type], s = eqScale(m, e); return Math.hypot(d.box[0], d.box[1]) / 2 * s; }
+  function eqRadius(m, e) { const sh = shape(m, e); return Math.max(6, Math.hypot(sh.box[0], sh.box[1]) / 2 * sh.s); }
   function eqHalf(m, e) {
-    const d = EQ[e.type], s = eqScale(m, e), a = ((e.rot || 0) % 180 + 180) % 180;
-    const w = d.box[0] / 2 * s, h = d.box[1] / 2 * s, c = Math.abs(Math.cos(a * Math.PI / 180)), sn = Math.abs(Math.sin(a * Math.PI / 180));
+    const sh = shape(m, e), a = ((e.rot || 0) % 180 + 180) % 180;
+    const w = sh.box[0] / 2 * sh.s, h = sh.box[1] / 2 * sh.s, c = Math.abs(Math.cos(a * Math.PI / 180)), sn = Math.abs(Math.sin(a * Math.PI / 180));
     return [w * c + h * sn, w * sn + h * c];
   }
 
@@ -151,18 +193,25 @@ var AQUA = (function () {
   }
   /** Itens (linhas/polígonos) e textos do símbolo, já na folha. color: substitui a cor (realce). */
   function eqGeom(m, e, out, color) {
-    const d = EQ[e.type], s = eqScale(m, e), C = color || d.color, a = (e.rot || 0) * Math.PI / 180, ca = Math.cos(a), sa = Math.sin(a);
+    const d = EQ[e.type], sh = shape(m, e), s = sh.s, C = color || d.color, a = (e.rot || 0) * Math.PI / 180, ca = Math.cos(a), sa = Math.sin(a);
     const T = (x, y) => [e.p[0] + (x * ca - y * sa) * s, e.p[1] + (x * sa + y * ca) * s];
     const col = (v) => v === "C" ? C : v;
-    for (const pr of d.draw) {
+    for (const pr of sh.draw) {
       const t = pr[0];
-      if (t === "text") { out.texts.push({ s: pr[3], p: T(pr[1], pr[2]), r: [1, 0], size: pr[4] * s, bold: true, color: C, align: "c" }); continue; }
+      if (t === "text") {
+        // papel: tamanho em unidades; real: fração do menor lado, até um máximo em pt (centralizado na altura)
+        const size = sh.abs ? Math.min(pr[5] || 8, Math.min(sh.box[0], sh.box[1]) * s * pr[4]) : pr[4] * s;
+        const p = T(pr[1], pr[2]);
+        out.texts.push({ s: pr[3], p: sh.abs ? [p[0], p[1] + size * 0.36] : p, r: [1, 0], size, bold: true, color: C, align: "c" });
+        continue;
+      }
       const st = t === "circle" ? pr[4] : t === "rect" ? pr[6] : pr[2];
       let subs;
       if (t === "circle") subs = [{ pts: circlePts(pr[1], pr[2], pr[3]), closed: true }];
       else if (t === "rect") subs = [{ pts: rrectPts(pr[1], pr[2], pr[3], pr[4], pr[5]), closed: true }];
-      else subs = pathPts(pr[1]);
-      for (const sp of subs) out.items.push({ pts: sp.pts.map((q) => T(q[0], q[1])), closed: sp.closed, fill: st.fill ? col(st.fill) : null, stroke: st.stroke ? col(st.stroke) : null, w: (st.sw || 0) * s });
+      else { subs = pathPts(pr[1]); if (pr[3]) subs = subs.map((sp) => ({ pts: sp.pts.map((q) => [q[0] * pr[3] + (pr[4] || 0), q[1] * pr[3] + (pr[5] || 0)]), closed: sp.closed })); }
+      const w = sh.abs ? (st.sw || 0) : (st.sw || 0) * s;
+      for (const sp of subs) out.items.push({ pts: sp.pts.map((q) => T(q[0], q[1])), closed: sp.closed, fill: st.fill ? col(st.fill) : null, stroke: st.stroke ? col(st.stroke) : null, w });
     }
   }
 
@@ -233,7 +282,8 @@ var AQUA = (function () {
       for (const e of m.eq) {
         const d = EQ[e.type], h = eqHalf(m, e);
         let s = d.label;
-        if (d.cat === "src" && e.type !== "aquecedor") s += " " + Math.round(e.vol) + " L";
+        if (d.cat === "src" && e.type !== "aquecedor") s += " " + boilerSize(e.vol).vol + " L";
+        if (e.type === "aquecedor" && e.model === "grande") s += " 40/43 L";
         const w = s.length * fs * 0.56, gap = 1.6 * sz, asc = fs * 0.75, dsc = fs * 0.25;
         const cands = [
           { p: [e.p[0], e.p[1] + h[1] + gap + asc], align: "c", r: [e.p[0] - w / 2, e.p[1] + h[1] + gap, e.p[0] + w / 2, e.p[1] + h[1] + gap + asc + dsc] },
@@ -705,7 +755,7 @@ var AQUA = (function () {
         }
         if (an.boiler && an.source === an.boiler && base.q > 0) {
           const qMin = base.q * 60, Tb = +an.boiler.t, Tc = +par.tAmb;
-          r.boilerMin = Tb > T_MIX && T_MIX > Tc ? (+an.boiler.vol) * (Tb - Tc) / (T_MIX - Tc) / qMin : null;
+          r.boilerMin = Tb > T_MIX && T_MIX > Tc ? boilerSize(+an.boiler.vol).vol * (Tb - Tc) / (T_MIX - Tc) / qMin : null;
         }
       }
       out.points.push(r);
@@ -722,7 +772,7 @@ var AQUA = (function () {
   }
 
   return {
-    MM, MATS, EQ, EQ_ORDER, DEF_PAR, RED, ORANGE, BLUE, BLACK, GRAY,
+    MM, MATS, EQ, EQ_ORDER, DEF_PAR, BOILERS, HEATERS, boilerSize, RED, ORANGE, BLUE, BLACK, GRAY,
     fmt, fmtTime, newId, dims, equiv, pipeW, empty, norm, isEmpty, newEq, eqRadius, eqHalf, eqGeom,
     pipeLen, polyLenPt, dashed, geom, svg, cssRgb, moveAll, hit, snapPoints, nearPipe, removeItem, distToSeg, projOnSeg,
     analyze, pieceTherm, coolTau, headLoss, solveFlow, makeSlots, makeSim, standingTemp, results, tempColor, T_MIX,

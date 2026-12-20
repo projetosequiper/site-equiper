@@ -5,7 +5,7 @@
  * Cada folha tem um circuito (um objeto "aq", camada "Água quente"); cada alteração é um passo do Desfazer.
  */
 
-const AQ_DEF = { tab: "draw", mode: "eq", eq: "boilerV", role: "ida", mat: "cpvc", d: 28, ins: false, par: null };
+const AQ_DEF = { tab: "draw", mode: "eq", eq: "boilerV", role: "ida", mat: "cpvc", d: 28, ins: false, par: null, heater: "normal", vol: 200 };
 const AqCfg = Object.assign({}, AQ_DEF, prefs.get("aq", {}) || {});
 delete AqCfg.denom;   // a escala não vale para outros arquivos (era guardada até a 3.30)
 function aqSaveCfg() { prefs.set("aq", AqCfg); }
@@ -157,7 +157,7 @@ Tools.agua = {
     after: (i) => { Aq.cache.delete(i); Aq.sel = null; Aq.draft = null; Aq.res = null; ovClear("tool"); } },
   id: "agua", label: "Água quente", short: "Água q.", icon: "water", key: "U", cursor: "cross", title: "Água quente · circulação",
   enter() { Aq.draft = null; Aq.typed = ""; Aq.cal = null; const i = View.page; if (Doc.open) aqLoad(i).then(() => { if (Tool && Tool.id === "agua") renderPanel(); }); },
-  leave() { aqFinish(); Aq.sel = null; ovClear("tool"); ovClear("hover"); for (let i = 0; i < Doc.count; i++) aqHideReal(i, false); },
+  leave() { aqFinish(); Aq.sel = null; aqFbUpdate(); ovClear("tool"); ovClear("hover"); for (let i = 0; i < Doc.count; i++) aqHideReal(i, false); },
   panel() { return aqPanel(); },
   hover(e, at) {
     if (!e || !at || !at.inside) { if (!Aq.draft) { ovClear("hover"); if (AqCfg.tab === "draw" && AqCfg.mode === "eq") ovClear("tool"); } return; }
@@ -172,7 +172,7 @@ Tools.agua = {
   escape() {
     if (Aq.cal) { Aq.cal = null; ovClear("tool"); renderPanel(); return true; }
     if (Aq.draft) { aqFinish(); return true; }
-    if (Aq.sel) { Aq.sel = null; ovClear("hover"); renderPanel(); return true; }
+    if (Aq.sel) { Aq.sel = null; ovClear("hover"); aqFbUpdate(); renderPanel(); return true; }
     return false;
   },
   rightclick() { if (Aq.draft) { aqUndoPoint(); return true; } return false; },
@@ -204,7 +204,7 @@ function aqHover(i, raw, e) {
   if (mode === "eq") {
     const m = aqModel(i), sn = aqSnap(i, raw, { model: m });
     const one = AQUA.empty(m.mpp); one.st = m.st;
-    one.eq.push(AQUA.newEq(AqCfg.eq, sn.p, Aq.rot));
+    one.eq.push(AQUA.newEq(AqCfg.eq, sn.p, Aq.rot, aqPlaceExtra(AqCfg.eq)));
     Aq.cursor = sn.p;
     aqDraw(i, one, svgLabel(sn.p, AQUA.EQ[AqCfg.eq].name + " · R gira" + (sn.kind && sn.kind !== "ponto" ? " · " + sn.kind : "")));
     return;
@@ -231,6 +231,12 @@ function aqHover(i, raw, e) {
   }
 }
 
+/** Dados do equipamento a colocar (modelo do aquecedor, volume do boiler). */
+function aqPlaceExtra(type) {
+  if (type === "aquecedor") return { model: AqCfg.heater || "normal" };
+  if (type === "boilerV" || type === "boilerH") return { vol: AQUA.boilerSize(+AqCfg.vol || 200).vol };
+  return null;
+}
 const aqDraftLast = (d) => { const r = d.runs[d.runs.length - 1]; return r.pts[r.pts.length - 1]; };
 const aqDraftPts = (d) => d.runs.flatMap((r) => r.pts);
 
@@ -264,8 +270,10 @@ function aqDown(e, at) {
   if (!m.mpp) { toast("Escolha a escala da folha no painel."); return null; }
   if (mode === "eq") {
     const p = Aq.cursor && Aq.last && Aq.last.page === i ? Aq.cursor : aqSnap(i, raw, { model: m }).p;
-    m.eq.push(AQUA.newEq(AqCfg.eq, p, Aq.rot));
-    aqCommit(i, m, AQUA.EQ[AqCfg.eq].name.toLowerCase()).then(() => { aqHideReal(i, false); ovClear("tool"); });
+    const ne = AQUA.newEq(AqCfg.eq, p, Aq.rot, aqPlaceExtra(AqCfg.eq));
+    m.eq.push(ne);
+    // o que acabou de colocar fica escolhido, com os botões de girar em cima
+    aqCommit(i, m, AQUA.EQ[AqCfg.eq].name.toLowerCase()).then(() => { aqHideReal(i, false); ovClear("tool"); Aq.sel = { page: i, kind: "eq", id: ne.id }; aqFbUpdate(); });
     return { up() {} };
   }
   if (mode === "pipe") {
@@ -333,8 +341,8 @@ function aqKey(e) {
   }
   if (e.ctrlKey || e.metaKey || e.altKey) return false;
   const lower = k.toLowerCase();
-  if (lower === "r" && AqCfg.tab === "draw" && AqCfg.mode === "eq") { Aq.rot = (Aq.rot + (e.shiftKey ? 270 : 90)) % 360; aqRefresh(); return true; }
-  if (lower === "r" && Aq.sel && Aq.sel.kind === "eq") { aqEditSel((it) => { it.rot = ((it.rot || 0) + (e.shiftKey ? 270 : 90)) % 360; }, "equipamento girado"); return true; }
+  if (lower === "r" && Aq.sel && Aq.sel.kind === "eq") { aqRotateSel(e.shiftKey ? -90 : 90); return true; }
+  if (lower === "r" && AqCfg.tab === "draw" && AqCfg.mode === "eq") { Aq.rot = (Aq.rot + (e.shiftKey ? 270 : 90)) % 360; aqRefresh(); renderPanel(); return true; }
   if ((k === "Delete" || k === "Backspace") && Aq.sel) { aqDeleteSel(); return true; }
   return false;
 }
@@ -421,9 +429,16 @@ function aqEditEq(i, id, fn, label) {
 
 // ------------------------------------------------------------------ painel
 
-function aqEqTile(type, on) {
-  const m = AQUA.empty(0.01), e = AQUA.newEq(type, [0, 0], 0);
+/** Modelo com um equipamento só, numa escala que deixa o desenho com uns 40 pt (para os botões e ícones). */
+function aqEqAlone(type, extra) {
+  const e = AQUA.newEq(type, [0, 0], 0, extra), m0 = AQUA.empty(0.001);
+  m0.eq.push(e);
+  const h = AQUA.eqHalf(m0, e), m = AQUA.empty(AQUA.EQ[type].real ? Math.max(h[0], h[1]) * 2 / 1000 / 40 : 0.01);
   m.eq.push(e);
+  return m;
+}
+function aqEqTile(type, on) {
+  const m = aqEqAlone(type, aqPlaceExtra(type));
   const g = AQUA.geom(m, { noLabels: true }), r = g.rect, pad = 1;
   const vb = [r[0] - pad, r[1] - pad, r[2] - r[0] + 2 * pad, r[3] - r[1] + 2 * pad].map((v) => Math.round(v * 100) / 100).join(" ");
   const def = AQUA.EQ[type];
@@ -448,9 +463,10 @@ function aqEqFields(i, e) {
   const def = AQUA.EQ[e.type], set = (k, label) => (v) => aqEditEq(i, e.id, (x) => { x[k] = v; }, label);
   const rows = [];
   if (def.cat === "src" && e.type !== "aquecedor") {
-    rows.push(aqKv("Volume", aqNum(e.vol, 20, 5000, 10, "litros", "Volume do boiler", set("vol", "volume do boiler"))));
+    rows.push(aqKv("Volume (linha Solis)", aqVolSel(e.vol, set("vol", "volume do boiler")), aqBoilerTxt(e.vol)));
     rows.push(aqKv("Temperatura guardada", aqNum(e.t, 35, 85, 1, "°C", "Temperatura do boiler", set("t", "temperatura do boiler"))));
   } else if (e.type === "aquecedor") {
+    rows.push(P_.seg(aqHeaterOpts(), e.model || "normal", set("model", "modelo do aquecedor")));
     rows.push(aqKv("Temperatura de saída", aqNum(e.t, 30, 80, 1, "°C", "Temperatura de saída do aquecedor", set("t", "temperatura do aquecedor"))));
     rows.push(aqKv("Tempo para acender", aqNum(e.delay, 0, 60, 1, "s", "Tempo para o aquecedor acender", set("delay", "tempo do aquecedor")), "sem boiler e sem circulação"));
   } else if (e.type === "bomba") {
@@ -461,7 +477,51 @@ function aqEqFields(i, e) {
   return rows;
 }
 
+const aqHeaterOpts = () => Object.entries(AQUA.HEATERS).map(([v, h]) => ({ v, label: h.long }));
+function aqVolSel(vol, on) {
+  const sel = el("select", { class: "field", "aria-label": "Volume do boiler" }, AQUA.BOILERS.map((b) => el("option", { value: b[0], text: b[0] + " L" })));
+  sel.value = String(AQUA.boilerSize(+vol || 200).vol);
+  sel.addEventListener("change", () => on(+sel.value));
+  return sel;
+}
+function aqBoilerTxt(vol) { const b = AQUA.boilerSize(+vol || 200); return "Ø " + b.D + " mm · " + b.L + " mm tubo a tubo"; }
+
+/** Gira o equipamento escolhido (graus, + = horário); o próximo a colocar vem no mesmo giro. */
+function aqRotateSel(delta, abs) {
+  aqEditSel((it) => {
+    let r = abs != null ? abs : (it.rot || 0) + delta;
+    r = ((r % 360) + 360) % 360;
+    it.rot = Math.round(r * 10) / 10;
+    Aq.rot = it.rot;
+  }, "equipamento girado");
+}
+/** Botões de girar em cima do equipamento escolhido (logo depois de colocar e no Editar). */
+function aqFbUpdate() {
+  for (const n of document.querySelectorAll(".aq-fb")) n.remove();
+  const s = Aq.sel;
+  if (!s || s.kind !== "eq" || !Tool || Tool.id !== "agua" || AqPres.on || AqCfg.tab !== "draw") return;
+  const o = aqObj(s.page), st = PV[s.page], pg = Doc.pages[s.page];
+  if (!o || !st || !st.el || !pg) return;
+  const e = o.m.eq.find((x) => x.id === s.id);
+  if (!e) return;
+  const h = AQUA.eqHalf(o.m, e);
+  const b = (icon, title, fn) => el("button", { class: "aq-fb-b", title, "aria-label": title, onclick: fn }, [ic(icon, 18)]);
+  const ang = el("button", { class: "aq-fb-a", title: "Digitar o ângulo", onclick: async () => {
+    const v = await promptText({ title: "Girar", label: "Ângulo em graus, no sentido do relógio", value: String(e.rot || 0).replace(".", ","), placeholder: "Ex.: 45" });
+    if (v == null) return;
+    const n = parseBR(String(v).replace("°", ""));
+    if (isFinite(n)) aqRotateSel(0, n);
+  } }, [String(Math.round(e.rot || 0)) + "°"]);
+  const bar = el("div", { class: "aq-fb", style: { left: (e.p[0] / pg.w * 100) + "%", top: ((e.p[1] - h[1]) / pg.h * 100) + "%" } }, [
+    b("rotL", "Girar 90° para a esquerda (Shift+R)", () => aqRotateSel(-90)), ang, b("rotR", "Girar 90° para a direita (R)", () => aqRotateSel(90)),
+  ]);
+  bar.addEventListener("pointerdown", (ev) => ev.stopPropagation());
+  bar.addEventListener("mousedown", (ev) => ev.stopPropagation());
+  st.el.append(bar);
+}
+
 function aqPanel() {
+  setTimeout(aqFbUpdate, 0);
   const i = View.page, o = Doc.open ? aqObj(i) : null, tab = AqCfg.tab;
   const nodes = [];
   nodes.push(P_.seg([{ v: "draw", label: "Desenhar" }, { v: "data", label: "Dados e resultado" }], tab, aqSetTab));
@@ -473,9 +533,18 @@ function aqPanel() {
 
   if (AqCfg.mode === "eq") {
     const tiles = (types) => el("div", { class: "brush-grid" }, types.map((t) => aqEqTile(t, AqCfg.eq === t)));
+    const t = AqCfg.eq, opts = [];
+    if (t === "aquecedor") opts.push(P_.seg(aqHeaterOpts(), AqCfg.heater || "normal", (v) => { AqCfg.heater = v; aqSaveCfg(); renderPanel(); }));
+    if (t === "boilerV" || t === "boilerH") opts.push(aqKv("Volume (linha Solis)", aqVolSel(AqCfg.vol, (v) => { AqCfg.vol = v; aqSaveCfg(); renderPanel(); }), aqBoilerTxt(AqCfg.vol)));
+    const rotSet = (r) => { Aq.rot = ((r % 360) + 360) % 360; aqRefresh(); renderPanel(); };
+    opts.push(el("div", { class: "row rot-row" }, [el("span", { class: "grow", text: "Girar ao colocar" }),
+      el("button", { class: "btn icon", title: "Girar 90° para a esquerda", "aria-label": "Girar 90° para a esquerda", onclick: () => rotSet(Aq.rot - 90) }, [ic("rotL", 18)]),
+      el("button", { class: "btn rot-val" + (Aq.rot ? " on" : ""), title: "Voltar para 0°", onclick: () => rotSet(0), text: Math.round(Aq.rot) + "°" }),
+      el("button", { class: "btn icon", title: "Girar 90° para a direita (R)", "aria-label": "Girar 90° para a direita", onclick: () => rotSet(Aq.rot + 90) }, [ic("rotR", 18)])]));
     nodes.push(P_.sec("Equipamentos", [tiles(["aquecedor", "boilerV", "boilerH", "bomba"]),
-      el("div", { class: "sec-title aq-sub" }, ["Pontos de uso"]), tiles(["ducha", "lavatorio", "pia", "banheira"]),
-      P_.hint("Escolha e clique na planta. <kbd>R</kbd> gira. A ducha e o lavatório ligam no tubo quando ficam em cima da ponta (ou do meio) do tubo de ida; a bomba fica em cima do tubo de retorno.")]));
+      el("div", { class: "sec-title aq-sub" }, ["Pontos de uso"]), tiles(["ducha", "lavatorio", "pia", "banheira"])]));
+    nodes.push(P_.sec("Ao colocar: " + AQUA.EQ[t].name.toLowerCase(), [...opts,
+      P_.hint("Clique na planta para colocar. O aquecedor e os boilers ficam no tamanho real, na escala da folha. Logo depois de colocar, use os botões <b>↺ ↻</b> em cima do equipamento (ou <kbd>R</kbd>) para girar. A ducha e o lavatório ligam no tubo quando ficam em cima da ponta (ou do meio) do tubo de ida; a bomba fica em cima do tubo de retorno.")]));
   } else if (AqCfg.mode === "pipe") {
     const setP = (k, v) => { AqCfg[k] = v; aqSaveCfg(); if (Aq.draft) aqDraftRestyle(); renderPanel(); };
     nodes.push(P_.sec("Tubos", [
@@ -562,7 +631,7 @@ function aqEditPanel(i) {
   const del = P_.btn("Excluir", "trash", () => aqDeleteSel(), "danger");
   if (s.kind === "eq") {
     const def = AQUA.EQ[it.type];
-    return P_.sec(def.name, [...aqEqFields(i, it), P_.btn("Girar 90° (R)", "rotR", () => aqEditSel((x) => { x.rot = ((x.rot || 0) + 90) % 360; }, "equipamento girado")), del]);
+    return P_.sec(def.name, [...aqEqFields(i, it), P_.btn("Girar 90° (R)", "rotR", () => aqRotateSel(90)), del]);
   }
   const L = AQUA.pipeLen(m, it), dm = AQUA.dims(it.mat, it.d), vol = Math.PI * Math.pow(dm.di / 1000, 2) / 4 * L * 1000;
   return P_.sec(it.role === "ret" ? "Tubo de retorno" : "Tubo de água quente (ida)", [
@@ -625,7 +694,7 @@ function aqDataPanel(i, o) {
   if (!o) { nodes.push(P_.sec(null, [P_.hint("Desenhe o circuito na aba <b>Desenhar</b> para ver o resultado.")])); return nodes; }
   const eqs = m.eq.slice().sort((a, b) => AQUA.EQ_ORDER.indexOf(a.type) - AQUA.EQ_ORDER.indexOf(b.type));
   if (eqs.length) nodes.push(P_.sec("Equipamentos na planta", eqs.map((e) => el("div", { class: "aq-eq" }, [
-    el("div", { class: "aq-eqh" }, [el("span", { class: "aq-eqi", html: aqEqIcon(e.type) }), el("b", { text: AQUA.EQ[e.type].name })]),
+    el("div", { class: "aq-eqh" }, [el("span", { class: "aq-eqi", html: aqEqIcon(e.type, e) }), el("b", { text: AQUA.EQ[e.type].name })]),
     ...aqEqFields(i, e),
   ]))));
   const r = aqResults(i);
@@ -646,9 +715,8 @@ function aqRingWhy(an) {
   const t = an.issues.find((x) => /retorno|bomba|anel/i.test(x));
   return t || "Desenhe o tubo de retorno (Tubos › Retorno) da ducha até o boiler e ponha a bomba em cima dele.";
 }
-function aqEqIcon(type) {
-  const m = AQUA.empty(0.01), e = AQUA.newEq(type, [0, 0], 0);
-  m.eq.push(e);
+function aqEqIcon(type, extra) {
+  const m = aqEqAlone(type, extra);
   const g = AQUA.geom(m, { noLabels: true }), r = g.rect;
   return `<svg viewBox="${[r[0] - 1, r[1] - 1, r[2] - r[0] + 2, r[3] - r[1] + 2].map((v) => Math.round(v * 100) / 100).join(" ")}">${AQUA.svg(g)}</svg>`;
 }
