@@ -1,7 +1,7 @@
 {
   "name": "Editor de PDF · Equiper",
   "short_name": "Editor PDF",
-  "description": "Editor de PDF de uso interno da Equiper Engenharia. Os arquivos são processados neste computador.",
+  "description": "Editor de PDF cedido pela Equiper Engenharia a amigos e parceiros. Os arquivos são processados neste computador.",
   "lang": "pt-BR",
   "id": "./",
   "start_url": "./",

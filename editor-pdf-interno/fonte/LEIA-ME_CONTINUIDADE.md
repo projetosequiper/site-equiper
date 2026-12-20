@@ -2,7 +2,7 @@
 
 **Versões em uso (20/12/2026):**
 - **Equiper, uso interno: 3.32** em `https://www.equiper.com.br/editor-pdf-interno/` (build `equiper`, pasta `dist/`). Tem tudo, inclusive a Água quente. É a que a equipe da Equiper instala.
-- **Equiper para amigos e parceiros:** build `amigos` (pasta `dist-amigos/`), sem a Água quente e sem "uso interno". Vai para `https://www.equiper.com.br/editor-pdf/`, o endereço que já tinha sido passado a outras pessoas, **só depois que a equipe instalar a interna** (até lá `editor-pdf/` continua com a 3.31 interna).
+- **Equiper para amigos e parceiros:** build `amigos` (pasta `dist-amigos/`), sem a Água quente e sem "uso interno". Publicada em 20/12/2026 em `https://www.equiper.com.br/editor-pdf/`, o endereço que já tinha sido passado a outras pessoas (antes a equipe instalou a interna no endereço novo). Ao publicar, copie `dist-amigos/` por cima de `editor-pdf/` mantendo `ferramentas/`, `Ferramentas/` e `fonte/`.
 - **Braziline, Laer e ZD continuam na 3.29** (a pedido, da 3.30 em diante saiu só na Equiper).
 Para confirmar qual versão está no ar: `…/editor-pdf-interno/version.json` ou `…/editor-pdf/version.json`, ou o botão de versão na barra do programa.
 
