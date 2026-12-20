@@ -20,7 +20,6 @@ const Aq = {
   cursor: null,       // ponto com encaixe sob o mouse
   res: null,          // { key, r } resultados da simulação
   cal: null,          // calibração em andamento: { page, a }
-  pageScale: new Map(), // "aba:folha" -> { mpp, src } escolhida/calibrada antes de existir o circuito
 };
 
 const AQ_MODES = [{ v: "eq", label: "Equipamentos" }, { v: "pipe", label: "Tubos" }, { v: "edit", label: "Editar" }];
@@ -53,23 +52,20 @@ bus.on("doc:open", () => { Aq.cache.clear(); Aq.sel = null; Aq.draft = null; Aq.
 bus.on("doc:struct", () => { Aq.cache.clear(); Aq.sel = null; Aq.res = null; });
 bus.on("doc:pages", () => { if (Tool && Tool.id === "agua") renderPanel(); });
 
-/** Escala de um circuito novo e de onde ela veio: escolhida ou calibrada aqui / a do croqui / a do Medir / a escrita na folha / 1:50. */
+/** Escala de um circuito novo e de onde ela veio: a do documento (a mesma do Medir: calibrada, escolhida ou escrita na folha) / a do croqui / 1:50. */
 function aqScaleFor(i) {
-  const k = Tabs.active + ":" + i, own = Aq.pageScale.get(k);
-  if (own) return own;
+  const mpp = areaMpp(i);
+  if (mpp) return { mpp, src: areaScaleLabel(i) || "" };
   const po = typeof planObj === "function" ? planObj(i) : null;
   if (po && po.m && po.m.mpp) return { mpp: po.m.mpp, src: "a do croqui" };
-  const st = areasState().scale;
-  const mpp = areaMpp(i);
-  if (mpp) return { mpp, src: st && st.kind === "cal" ? "calibrada no Medir" : st && st.kind === "scale" ? "escolhida no Medir" : "lida da folha" };
   return { mpp: PT_MM * 50 / 1000, src: "padrão", guess: true };
 }
 const aqMppFor = (i) => aqScaleFor(i).mpp;
 function aqModel(i) {
   const o = aqObj(i);
   if (o) return JSON.parse(JSON.stringify(o.m));
-  const sc = aqScaleFor(i), m = AQUA.empty(sc.mpp);
-  m.scale = { src: sc.src, guess: !!sc.guess };
+  const sc = aqScaleFor(i), m = AQUA.empty(sc.mpp), ds = areasState().scale;
+  m.scale = { src: sc.src, guess: !!sc.guess, cal: ds && ds.kind === "cal" ? ds : null };
   if (AqCfg.par) m.par = Object.assign({}, m.par, AqCfg.par);
   return m;
 }
@@ -156,7 +152,7 @@ Tools.agua = {
   undoBar: { many: "circuitos de água quente", one: "circuito de água quente", match: (o) => o.kind === "aq",
     after: (i) => { Aq.cache.delete(i); Aq.sel = null; Aq.draft = null; Aq.res = null; ovClear("tool"); } },
   id: "agua", label: "Água quente", short: "Água q.", icon: "water", key: "U", cursor: "cross", title: "Água quente · circulação",
-  enter() { Aq.draft = null; Aq.typed = ""; Aq.cal = null; const i = View.page; if (Doc.open) aqLoad(i).then(() => { if (Tool && Tool.id === "agua") renderPanel(); }); },
+  enter() { Aq.draft = null; Aq.typed = ""; Aq.cal = null; const i = View.page; if (Doc.open) aqLoad(i).then((o) => { aqAdoptScale(i, o); if (Tool && Tool.id === "agua") renderPanel(); }); },
   leave() { aqFinish(); Aq.sel = null; aqFbUpdate(); ovClear("tool"); ovClear("hover"); for (let i = 0; i < Doc.count; i++) aqHideReal(i, false); },
   panel() { return aqPanel(); },
   hover(e, at) {
@@ -580,19 +576,42 @@ function aqScaleSec(i, o) {
   const scaleSel = el("select", { class: "field", "aria-label": "Escala da folha" }, SCALES.map((s) => el("option", { value: s, text: "1:" + s })));
   if (!SCALES.includes(denom)) scaleSel.prepend(el("option", { value: denom, text: "≈ 1:" + denom }));
   scaleSel.value = String(denom);
-  scaleSel.addEventListener("change", () => aqSetScale(i, PT_MM * (+scaleSel.value) / 1000, "escolhida"));
+  scaleSel.addEventListener("change", () => { const v = +scaleSel.value; aqSetDocScale(i, { kind: "scale", denom: v }, `Escala 1:${v}.`); });
   const nodes = [el("div", { class: "row" }, [scaleSel, el("span", { class: "unit", text: sc.src })])];
   if (sc.guess) nodes.push(el("p", { class: "hint warn", html: "Não achei a escala escrita na folha. Confira: <b>calibre</b> numa medida conhecida (uma cota, uma porta) ou escolha a escala certa." }));
   nodes.push(el("div", { class: "row" }, [P_.btn(Aq.cal ? "Clique nos 2 pontos…" : "Calibrar com uma medida", "ruler", aqCalStart, "grow" + (Aq.cal ? " on" : ""))]));
-  const md = areaMpp(i), st = areasState().scale;
-  if (o && md && st && st.kind === "cal" && Math.abs(md / o.m.mpp - 1) > 0.005) nodes.push(P_.btn("Usar a escala calibrada no Medir (≈ 1:" + Math.round(md * 1000 / PT_MM) + ")", "", () => aqSetScale(i, md, "calibrada no Medir"), "grow"));
+  const md = areaMpp(i);
+  if (o && md && Math.abs(md / o.m.mpp - 1) > 0.005) nodes.push(el("p", { class: "hint warn", html: `O Medir está em ${esc(areaScaleLabel(i) || "outra escala")} e este circuito em ≈ 1:${denom}.` }),
+    el("div", { class: "row" }, [P_.btn("Usar a do Medir", "", () => aqSetScale(i, md), "grow"), P_.btn("Usar a do circuito", "", () => aqSetScale(i, o.m.mpp), "grow")]));
   return P_.sec("Escala", nodes);
 }
-/** Troca a escala do circuito (ou a da folha, para o circuito que ainda vai ser desenhado). Comprimentos e tempos são refeitos. */
-async function aqSetScale(i, mpp, src) {
-  const o = aqObj(i);
-  if (o) { const m = JSON.parse(JSON.stringify(o.m)); m.mpp = mpp; m.scale = { src }; await aqCommit(i, m, "escala da água quente"); }
-  else { Aq.pageScale.set(Tabs.active + ":" + i, { mpp, src }); renderPanel(); }
+/**
+ * A escala é uma só para o PDF: a mesma do Medir. Escolher ou calibrar aqui muda a do Medir, e o que está
+ * em escala acompanha (medidas, equipamentos dos carimbos e o circuito, com o aquecedor e os boilers em tamanho real).
+ */
+async function aqSetDocScale(i, scale, msg) {
+  const before = surveySnapshot();
+  areasState().scale = scale;
+  await areasScaleChanged(before, msg);
+  // circuito sem nada a mudar pelo Medir (ex.: a mesma escala) — garante a escala nele
+  const o = await aqLoad(i), now = areaMpp(i);
+  if (o && now && Math.abs(now / o.m.mpp - 1) > 1e-6) { const m = JSON.parse(JSON.stringify(o.m)); m.mpp = now; m.scale = { src: areaScaleLabel(i) || "" }; await aqCommit(i, m, "escala da água quente"); }
+  Aq.cache.clear();
+  await aqLoad(i);
+  renderPanel();
+}
+function aqSetScale(i, mpp, src) {
+  const denom = Math.round(mpp * 1000 / PT_MM);
+  if (SCALES.includes(denom) && Math.abs(PT_MM * denom / 1000 / mpp - 1) < 1e-9) return aqSetDocScale(i, { kind: "scale", denom }, `Escala 1:${denom}.`);
+  const written = areaScaleFromPage(i);
+  return aqSetDocScale(i, { kind: "cal", mpp, label: "≈ 1:" + denom, page: i, ratio: written ? mpp / (PT_MM * written / 1000) : null }, `Escala calibrada: ≈ 1:${denom}.`);
+}
+/** Ao abrir um PDF já com circuito calibrado, o Medir passa a usar a mesma calibração (ela fica guardada no circuito). */
+function aqAdoptScale(i, o) {
+  const st = areasState();
+  if (!o || st.scale || st.items.length || !o.m.scale || !o.m.scale.cal) return;
+  const c = o.m.scale.cal;
+  st.scale = { kind: "cal", mpp: c.mpp || o.m.mpp, label: c.label || "≈ 1:" + Math.round(o.m.mpp * 1000 / PT_MM), page: c.page != null ? c.page : i, ratio: c.ratio || null };
 }
 function aqCalStart() {
   if (Aq.cal) { Aq.cal = null; ovClear("tool"); renderPanel(); return; }
@@ -619,9 +638,8 @@ async function aqCalClick(i, raw) {
   const t = await promptText({ title: "Calibrar a escala", label: "Comprimento real dessa medida (em metros)", value: "", okLabel: "Calibrar", text: "Ex.: 3,50" });
   const L = parseBR(String(t || "").replace(/\s*m$/i, ""));
   if (!(L > 0)) { renderPanel(); return; }
-  const mpp = L / d, denom = Math.round(mpp * 1000 / PT_MM);
-  await aqSetScale(i, mpp, "calibrada ≈ 1:" + denom);
-  toast("Escala calibrada: ≈ 1:" + denom + ". Comprimentos e tempos refeitos.");
+  const mpp = L / d, written = areaScaleFromPage(i), denom = Math.round(mpp * 1000 / PT_MM);
+  await aqSetDocScale(i, { kind: "cal", mpp, label: "≈ 1:" + denom, page: i, ratio: written ? mpp / (PT_MM * written / 1000) : null }, `Escala calibrada: ≈ 1:${denom}.`);
 }
 
 function aqEditPanel(i) {

@@ -834,11 +834,20 @@ async function areasScaleChanged(before, msg) {
     const S = surveySummary();
     for (const b of st.boards || []) await fixText(b, surveyBoardText());
     for (const lg of st.legends || []) for (const r of lg.rows) { const g = S.bySys.find((x) => x.sys.v === r.sys); if (g) await fixText(r, legendText(g, S)); }
-    // equipamentos colocados em escala
+    // equipamentos colocados em escala (e o circuito de água quente, com o aquecedor e os boilers em tamanho real)
     for (let pg = 0; pg < Doc.count; pg++) {
       const list = await getObjs(pg);
       for (const o of list) {
         const p = o.props || {};
+        if (o.kind === "aq" && p.m) {
+          const now = areaMpp(pg);
+          if (!now || Math.abs(now / (p.m.mpp || now) - 1) < 1e-6 && p.m.mpp) continue;
+          const m = JSON.parse(JSON.stringify(p.m));
+          m.mpp = now; m.scale = { src: areaScaleLabel(pg) || "", cal: areasState().scale && areasState().scale.kind === "cal" ? areasState().scale : null };
+          await Engine.call("updateObject", pg, o.id, { m });
+          n.aq = (n.aq || 0) + 1; changed.add(pg);
+          continue;
+        }
         if (o.kind !== "image" || !p.eq || p.mpp < 0) continue;
         const def = equipOf(p.eq), now = areaMpp(pg), was = p.mpp || null;
         if (!def || (now || 0) === (was || 0)) continue;
@@ -858,6 +867,7 @@ async function areasScaleChanged(before, msg) {
   if (n.items) parts.push(`${n.items} ${n.items === 1 ? "medida recalculada" : "medidas recalculadas"}`);
   if (n.texts) parts.push(`${n.texts} ${n.texts === 1 ? "texto da folha atualizado" : "textos da folha atualizados"}`);
   if (n.equip) parts.push(`${n.equip} ${n.equip === 1 ? "equipamento redimensionado" : "equipamentos redimensionados"}`);
+  if (n.aq) parts.push(`água quente refeita na escala nova (${n.aq === 1 ? "1 folha" : n.aq + " folhas"})`);
   toast(msg + (parts.length ? " " + parts.join(", ") + "." : "") + (n.kept ? ` ${n.kept} ${n.kept === 1 ? "item editado à mão ficou" : "itens editados à mão ficaram"} como estava${n.kept === 1 ? "" : "m"}.` : ""), { ms: 8000 });
   if (changed.size || n.items) logAction(msg + (parts.length ? " " + parts.join(", ") : ""));
   areasChanged();

@@ -110,6 +110,23 @@ section("rede: ligações com folga (desenho à mão)");
   ok(A.analyze(m7).issues.some((t) => /falta o tubo de retorno/.test(t)), "bomba sem retorno: avisa");
 }
 
+section("equipamentos em tamanho real");
+{
+  const mk = (mpp, type, extra) => { const m = A.empty(mpp), e = A.newEq(type, [100, 100], 0, extra); m.eq.push(e); return { m, e }; };
+  const a = mk(MPP, "boilerV", { vol: 1000 }), h = A.eqHalf(a.m, a.e);
+  ok(Math.abs(h[1] * 2 * MPP * 1000 - 840) < 0.5, "boiler vertical 1000 L: Ø 840 mm na escala", h[1] * 2 * MPP * 1000);
+  const b = mk(MPP * 2, "boilerV", { vol: 1000 }), h2 = A.eqHalf(b.m, b.e);
+  ok(Math.abs(h2[1] - h[1] / 2) < 1e-9, "calibrar a escala muda o tamanho do desenho");
+  const c = mk(MPP, "boilerH", { vol: 500 }), hc = A.eqHalf(c.m, c.e);
+  ok(Math.abs(hc[0] * 2 * MPP * 1000 - 1745) < 0.5, "boiler horizontal 500 L: 1745 mm tubo a tubo", hc[0] * 2 * MPP * 1000);
+  const d = mk(MPP, "aquecedor", { model: "grande" }), hd = A.eqHalf(d.m, d.e);
+  ok(Math.abs(hd[0] * 2 * MPP * 1000 - 470) < 0.5 && Math.abs(hd[1] * 2 * MPP * 1000 - 276) < 0.5, "aquecedor grande 47 × 27,6 cm", hd.map((v) => v * 2 * MPP * 1000));
+  const e = mk(MPP, "aquecedor", {}); e.e.rot = 90; const he = A.eqHalf(e.m, e.e);
+  ok(Math.abs(he[1] * 2 * MPP * 1000 - 350) < 0.5, "aquecedor normal girado 90°: 35 cm na vertical", he[1] * 2 * MPP * 1000);
+  ok(A.boilerSize(250).vol === 200 || A.boilerSize(250).vol === 300, "volume fora da linha vai para o mais perto");
+  ok(A.norm({ eq: [{ type: "boilerV", p: [0, 0], vol: 330 }] }).eq[0].vol === 300, "volume antigo vira o da linha Solis");
+}
+
 section("física");
 {
   // esfriamento: CPVC 28 sem isolamento ~ 1 h de constante de tempo; com isolamento bem mais

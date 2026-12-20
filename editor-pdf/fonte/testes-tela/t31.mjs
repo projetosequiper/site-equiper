@@ -133,9 +133,22 @@ try {
   o = await aq();
   const dpt = Math.hypot(L0.pts[1][0] - L0.pts[0][0], L0.pts[1][1] - L0.pts[0][1]);
   ok(Math.abs(o.props.m.mpp / (2.6 / dpt) - 1) < 0.005 && /calibrada/.test(o.props.m.scale.src), "calibrar: escala do circuito refeita", [o.props.m.mpp, 2.6 / dpt, o.props.m.scale]);
-  ok((await p.textContent("#panel")).includes("calibrada ≈ 1:"), "painel mostra a escala calibrada");
-  await p.keyboard.press("Control+z"); await idle(p);
-  ok(Math.abs((await aq()).props.m.mpp - 25.4 / 72 * 50 / 1000) < 1e-9, "Ctrl+Z volta a 1:50");
+  ok(/calibrada \(≈ 1:\d+\)/.test(await p.textContent("#panel")), "painel mostra a escala calibrada");
+  const bl2 = o.props.m.eq.find((e) => e.type === "boilerV");
+  ok(bl2 && bl2.vol === 300, "o boiler continua 300 L (o desenho dele segue a escala calibrada)");
+  // a calibração é a mesma do Medir
+  await p.evaluate(() => EQP.setTool("areas")); await p.waitForTimeout(300);
+  await p.click("#panel button:has-text('Distância')"); await p.waitForTimeout(300);
+  const medTxt = await p.evaluate(() => [...document.querySelectorAll("#panel select option")].map((x) => x.textContent).join("|") + " || " + document.getElementById("panel").innerText.slice(0, 400));
+  ok(/Calibrada ≈ 1:|calibrada \(≈ 1:/.test(medTxt), "o Medir passa a usar a mesma calibração", medTxt);
+  // e o contrário: escolher a escala no Medir refaz o circuito
+  const medSel = await p.$$eval("#panel select", (n) => n.map((x) => [...x.options].map((o) => o.value)));
+  await p.selectOption("#panel .sec select >> nth=0", "100").catch(async () => { await p.selectOption("#panel select >> nth=0", "100"); });
+  await idle(p); await p.waitForTimeout(400);
+  ok(Math.abs((await aq()).props.m.mpp - 25.4 / 72 * 100 / 1000) < 1e-9, "escala 1:100 no Medir: o circuito acompanha", [(await aq()).props.m.mpp, medSel]);
+  await p.evaluate(() => EQP.setTool("agua")); await p.waitForTimeout(300);
+  await p.selectOption("#panel select[aria-label='Escala da folha']", "50"); await idle(p); await p.waitForTimeout(300);
+  ok(Math.abs((await aq()).props.m.mpp - 25.4 / 72 * 50 / 1000) < 1e-9, "voltar a 1:50 pela Água quente", (await aq()).props.m.mpp);
 } catch (e) { ok(false, "erro: " + e.message); console.log(e.stack); }
 const bad = errs.filter((e) => !/favicon|DevTools|Download the React/.test(e));
 ok(bad.length === 0, "sem erros no console", bad.slice(0, 5));
