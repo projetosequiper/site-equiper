@@ -32,9 +32,9 @@ fs.mkdirSync(DIST, { recursive: true });
 
 // 1) index.html: estilo, motor (para o worker) e aplicação num arquivo só
 const css = read(path.join(SRC, "styles.css")) + (B.css ? "\n/* marca: " + B.id + " */\n" + BRAND_BAR_CSS + "\n" + B.css + "\n" : "");
-const engine = read(path.join(SRC, "plan.js")) + "\n" + read(path.join(SRC, "engine.js")) + "\n" + read(path.join(SRC, "worker.js"));
+const engine = read(path.join(SRC, "plan.js")) + "\n" + read(path.join(SRC, "aqua.js")) + "\n" + read(path.join(SRC, "engine.js")) + "\n" + read(path.join(SRC, "worker.js"));
 const appDir = path.join(SRC, "app");
-const app = "// ===== plan.js =====\n" + read(path.join(SRC, "plan.js")) + "\n\n" + fs.readdirSync(appDir).filter((f) => f.endsWith(".js")).sort()
+const app = "// ===== plan.js =====\n" + read(path.join(SRC, "plan.js")) + "\n\n// ===== aqua.js =====\n" + read(path.join(SRC, "aqua.js")) + "\n\n" + fs.readdirSync(appDir).filter((f) => f.endsWith(".js")).sort()
   .map((f) => `// ===== ${f} =====\n` + read(path.join(appDir, f))).join("\n\n");
 let html = read(path.join(SRC, "index.template.html"));
 const put = (mark, value) => {

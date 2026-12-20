@@ -1,0 +1,615 @@
+/*
+ * Água quente: desenhar o circuito (boiler/aquecedor, bomba, pontos de uso e os tubos de ida e de
+ * retorno, com material e bitola em cada trecho), informar os dados do apartamento e ver quanto a
+ * água quente demora para chegar. A geometria e a simulação ficam em aqua.js.
+ * Cada folha tem um circuito (um objeto "aq", camada "Água quente"); cada alteração é um passo do Desfazer.
+ */
+
+const AQ_DEF = { tab: "draw", mode: "eq", eq: "boilerV", role: "ida", mat: "cpvc", d: 28, ins: false, denom: 0, par: null };
+const AqCfg = Object.assign({}, AQ_DEF, prefs.get("aq", {}) || {});
+function aqSaveCfg() { prefs.set("aq", AqCfg); }
+
+const Aq = {
+  cache: new Map(),   // página -> { rev, obj: { id, m } | null }
+  draft: null,        // tubo em andamento: { page, role, runs: [{ d, mat, ins, pts }] }
+  sel: null,          // { page, kind: "eq"|"pipe", id } no modo Editar
+  rot: 0,             // giro do equipamento a pôr
+  typed: "",          // comprimento digitado
+  last: null,         // último ponto do mouse { page, raw, shift }
+  cursor: null,       // ponto com encaixe sob o mouse
+  res: null,          // { key, r } resultados da simulação
+};
+
+const AQ_MODES = [{ v: "eq", label: "Equipamentos" }, { v: "pipe", label: "Tubos" }, { v: "edit", label: "Editar" }];
+const AQ_ROLES = [{ v: "ida", label: "Ida (água quente)" }, { v: "ret", label: "Retorno" }];
+const AQ_MATS = [{ v: "cpvc", label: "CPVC" }, { v: "ppr20", label: "PPR PN 20" }, { v: "ppr25", label: "PPR PN 25" }];
+
+// ------------------------------------------------------------------ o circuito da folha
+
+function aqObj(i) {
+  const c = Aq.cache.get(i);
+  if (c && c.rev === Doc.rev[i]) return c.obj;
+  if (!c || c.rev !== Doc.rev[i]) aqLoad(i);
+  return c ? c.obj : null;
+}
+async function aqLoad(i) {
+  const rev = Doc.rev[i];
+  const entry = { rev, obj: null, loading: true };
+  const prev = Aq.cache.get(i);
+  if (prev) entry.obj = prev.obj;
+  Aq.cache.set(i, entry);
+  try {
+    const list = await Engine.call("objects", i);
+    const o = list.find((x) => x.kind === "aq");
+    entry.obj = o ? { id: o.id, m: AQUA.norm(o.props.m), rev } : null;
+  } catch (e) { entry.obj = null; }
+  entry.loading = false;
+  return entry.obj;
+}
+bus.on("doc:open", () => { Aq.cache.clear(); Aq.sel = null; Aq.draft = null; Aq.res = null; });
+bus.on("doc:struct", () => { Aq.cache.clear(); Aq.sel = null; Aq.res = null; });
+bus.on("doc:pages", () => { if (Tool && Tool.id === "agua") renderPanel(); });
+
+/** Escala de um circuito novo: a do croqui da folha / a do Medir / a escrita na folha / a escolhida / 1:50. */
+function aqMppFor(i) {
+  if (AqCfg.denom) return PT_MM * AqCfg.denom / 1000;
+  const po = typeof planObj === "function" ? planObj(i) : null;
+  if (po && po.m && po.m.mpp) return po.m.mpp;
+  return areaMpp(i) || PT_MM * 50 / 1000;
+}
+function aqModel(i) {
+  const o = aqObj(i);
+  if (o) return JSON.parse(JSON.stringify(o.m));
+  const m = AQUA.empty(aqMppFor(i));
+  if (AqCfg.par) m.par = Object.assign({}, m.par, AqCfg.par);
+  return m;
+}
+/** Grava o circuito da folha (um passo do Desfazer). */
+async function aqCommit(i, m, label) {
+  const o = await aqLoad(i);
+  let ok;
+  if (o) ok = await objUpdate(i, o.id, { m });
+  else if (!AQUA.isEmpty(m)) ok = await objAdd(i, { kind: "aq", m, layer: "Água quente" }, label || "água quente");
+  AqCfg.par = Object.assign({}, m.par); aqSaveCfg();
+  await aqLoad(i);
+  if (ok && o) logAction((label ? label[0].toUpperCase() + label.slice(1) : "Água quente") + " na folha " + (i + 1));
+  if (Tool && Tool.id === "agua") renderPanel();
+  return ok;
+}
+function aqHideReal(i, hide) {
+  const o = aqObj(i), st = PV[i];
+  if (!o || !st) return;
+  const rec = st.objs.get(o.id);
+  if (rec && rec.canvas) rec.canvas.style.opacity = hide ? "0.12" : "";
+}
+/** Resultados da simulação do circuito da folha (guardados até o circuito mudar). */
+function aqResults(i) {
+  const o = aqObj(i);
+  if (!o) return null;
+  const key = i + ":" + o.rev + ":" + o.id;
+  if (Aq.res && Aq.res.key === key) return Aq.res.r;
+  let r = null;
+  try { r = AQUA.results(o.m); } catch (e) { console.error(e); r = null; }
+  Aq.res = { key, r };
+  return r;
+}
+
+// ------------------------------------------------------------------ encaixe
+
+/** Ponto com encaixe: equipamentos, pontas e cantos dos tubos, o meio de um tubo e, depois, o do croqui (ângulos, linhas da planta). */
+function aqSnap(i, raw, opt) {
+  opt = opt || {};
+  const tol = 9 / View.S(), m = opt.model || aqModel(i);
+  let best = null, bd = tol;
+  const skip = opt.skip || [];
+  const cand = (p, kind) => {
+    if (skip.some((q) => Math.hypot(q[0] - p[0], q[1] - p[1]) < 0.3)) return;
+    const d = Math.hypot(p[0] - raw[0], p[1] - raw[1]);
+    if (d < bd) { bd = d; best = { p: [p[0], p[1]], kind }; }
+  };
+  for (const s of AQUA.snapPoints(m)) cand(s.p, s.kind);
+  if (opt.extra) for (const q of opt.extra) cand(q, "ponto");
+  if (best) return best;
+  const np = opt.noPipe ? null : AQUA.nearPipe(m, raw, tol * 0.8);
+  const ps = planSnap(i, raw, { from: opt.from, shift: opt.shift });
+  if (np && (!opt.from || !ps.kind || ps.kind === "linha")) return { p: np.p, kind: "no tubo" };
+  return ps;
+}
+
+// ------------------------------------------------------------------ desenho na tela
+
+function aqDraw(i, m, extraSvg, hl) {
+  let html = "";
+  if (m && !AQUA.isEmpty(m)) { try { html = AQUA.svg(AQUA.geom(m), "aq-prev"); } catch (e) { html = ""; } }
+  ovSet(i, "tool", html + (extraSvg || ""));
+  ovSet(i, "hover", hl || "");
+}
+/** Realce de um item (modo Editar). */
+function aqHl(m, h, withGrips) {
+  if (!h) return "";
+  const S = View.S();
+  if (h.kind === "eq") {
+    const e = m.eq.find((x) => x.id === h.id);
+    if (!e) return "";
+    const hh = AQUA.eqHalf(m, e), pad = 3 / S;
+    return `<rect class="aq-hl" x="${e.p[0] - hh[0] - pad}" y="${e.p[1] - hh[1] - pad}" width="${2 * (hh[0] + pad)}" height="${2 * (hh[1] + pad)}" rx="${3 / S}"/>`;
+  }
+  const p = m.pipes.find((x) => x.id === h.id);
+  if (!p) return "";
+  let s = `<polyline class="aq-hl-line" points="${p.pts.map((q) => q.join(",")).join(" ")}" style="stroke-width:${AQUA.pipeW(p) + 5 / S}px"/>`;
+  if (withGrips) for (const q of p.pts) s += svgDot(q, "plan-grip");
+  return s;
+}
+
+// ------------------------------------------------------------------ ferramenta
+
+Tools.agua = {
+  undoBar: { many: "circuitos de água quente", one: "circuito de água quente", match: (o) => o.kind === "aq",
+    after: (i) => { Aq.cache.delete(i); Aq.sel = null; Aq.draft = null; Aq.res = null; ovClear("tool"); } },
+  id: "agua", label: "Água quente", short: "Água q.", icon: "water", key: "U", cursor: "cross", title: "Água quente · circulação",
+  enter() { Aq.draft = null; Aq.typed = ""; const i = View.page; if (Doc.open) aqLoad(i).then(() => { if (Tool && Tool.id === "agua") renderPanel(); }); },
+  leave() { aqFinish(); Aq.sel = null; ovClear("tool"); ovClear("hover"); for (let i = 0; i < Doc.count; i++) aqHideReal(i, false); },
+  panel() { return aqPanel(); },
+  hover(e, at) {
+    if (!e || !at || !at.inside) { if (!Aq.draft) { ovClear("hover"); if (AqCfg.tab === "draw" && AqCfg.mode === "eq") ovClear("tool"); } return; }
+    Aq.last = { page: at.page, raw: [at.x, at.y], shift: e.shiftKey };
+    aqHover(at.page, [at.x, at.y], e);
+  },
+  down(e, at) {
+    if (!at || !at.inside) return null;
+    return aqDown(e, at);
+  },
+  dblclick() { if (Aq.draft) { aqFinish(); return true; } return false; },
+  escape() {
+    if (Aq.draft) { aqFinish(); return true; }
+    if (Aq.sel) { Aq.sel = null; ovClear("hover"); renderPanel(); return true; }
+    return false;
+  },
+  rightclick() { if (Aq.draft) { aqUndoPoint(); return true; } return false; },
+  keydown(e) { return aqKey(e); },
+};
+
+function aqSetMode(v) {
+  aqFinish();
+  AqCfg.mode = v; AqCfg.tab = "draw"; aqSaveCfg();
+  Aq.sel = null; Aq.typed = "";
+  ovClear("tool"); ovClear("hover");
+  renderPanel();
+}
+function aqSetTab(v) {
+  aqFinish();
+  AqCfg.tab = v; aqSaveCfg();
+  ovClear("tool"); ovClear("hover");
+  renderPanel();
+}
+
+// ---- passar o mouse
+
+function aqHover(i, raw, e) {
+  if (AqPres.on) return;
+  if (AqCfg.tab !== "draw") { ovClear("hover"); return; }
+  const mode = AqCfg.mode, d = Aq.draft;
+  if (d && d.page !== i) return;
+  if (mode === "eq") {
+    const m = aqModel(i), sn = aqSnap(i, raw, { model: m });
+    const one = AQUA.empty(m.mpp); one.st = m.st;
+    one.eq.push(AQUA.newEq(AqCfg.eq, sn.p, Aq.rot));
+    Aq.cursor = sn.p;
+    aqDraw(i, one, svgLabel(sn.p, AQUA.EQ[AqCfg.eq].name + " · R gira" + (sn.kind && sn.kind !== "ponto" ? " · " + sn.kind : "")));
+    return;
+  }
+  if (mode === "pipe") {
+    const from = d ? aqDraftLast(d) : null;
+    const sn = aqSnap(i, raw, { from, shift: e && e.shiftKey, extra: d ? aqDraftPts(d) : null });
+    let p = sn.p;
+    if (from && Aq.typed) {
+      const L = parseFloat(Aq.typed.replace(",", "."));
+      if (L > 0) { const m = aqModel(i), dx = p[0] - from[0], dy = p[1] - from[1], l = Math.hypot(dx, dy) || 1; p = [from[0] + dx / l * L / m.mpp, from[1] + dy / l * L / m.mpp]; }
+    }
+    Aq.cursor = p;
+    aqDraftPreview(i, p, sn.kind);
+    return;
+  }
+  if (mode === "edit") {
+    const o = aqObj(i);
+    if (!o) { ovClear("hover"); return; }
+    const h = AQUA.hit(o.m, raw, 6 / View.S());
+    setCursor(h ? (h.kind === "eq" || h.vertex != null ? "move" : "pointer") : "");
+    const selH = Aq.sel && Aq.sel.page === i ? aqHl(o.m, Aq.sel, Aq.sel.kind === "pipe") : "";
+    ovSet(i, "hover", selH + (h && !(Aq.sel && Aq.sel.id === h.id) ? aqHl(o.m, h, false) : ""));
+  }
+}
+
+const aqDraftLast = (d) => { const r = d.runs[d.runs.length - 1]; return r.pts[r.pts.length - 1]; };
+const aqDraftPts = (d) => d.runs.flatMap((r) => r.pts);
+
+/** Modelo com os trechos do tubo em andamento. */
+function aqWithDraft(m, d, cursor) {
+  const mm = JSON.parse(JSON.stringify(m));
+  d.runs.forEach((r, k) => {
+    const pts = k === d.runs.length - 1 && cursor ? r.pts.concat([cursor]) : r.pts;
+    if (pts.length >= 2) mm.pipes.push({ id: "draft" + k, role: d.role, mat: r.mat, d: r.d, ins: r.ins, pts: pts.map((q) => q.slice()) });
+  });
+  return mm;
+}
+function aqDraftPreview(i, p, kind) {
+  const d = Aq.draft, m = aqModel(i);
+  if (!d) { aqDraw(i, null, svgDot(p) + (kind ? svgLabel(p, kind) : "")); return; }
+  aqHideReal(i, true);
+  const a = aqDraftLast(d), L = Math.hypot(p[0] - a[0], p[1] - a[1]) * m.mpp, run = d.runs[d.runs.length - 1];
+  aqDraw(i, aqWithDraft(m, d, p), svgDot(p) + svgLabel(p, AQUA.fmt(L) + " m · " + run.d + (Aq.typed ? " (digitado: " + Aq.typed + ")" : "") + (kind ? " · " + kind : "")));
+}
+
+// ---- clique
+
+function aqDown(e, at) {
+  if (AqPres.on) return null;
+  const i = at.page, raw = [at.x, at.y];
+  if (AqCfg.tab !== "draw") { toast("Para desenhar, volte para a aba Desenhar."); return null; }
+  const mode = AqCfg.mode;
+  if (mode === "edit") return aqEditDown(e, i, raw);
+  const m = aqModel(i);
+  if (!m.mpp) { toast("Escolha a escala da folha no painel."); return null; }
+  if (mode === "eq") {
+    const p = Aq.cursor && Aq.last && Aq.last.page === i ? Aq.cursor : aqSnap(i, raw, { model: m }).p;
+    m.eq.push(AQUA.newEq(AqCfg.eq, p, Aq.rot));
+    aqCommit(i, m, AQUA.EQ[AqCfg.eq].name.toLowerCase()).then(() => { aqHideReal(i, false); ovClear("tool"); });
+    return { up() {} };
+  }
+  if (mode === "pipe") {
+    let d = Aq.draft;
+    if (d && d.page !== i) { aqFinish(); d = null; }
+    const p = Aq.cursor && Aq.last && Aq.last.page === i ? Aq.cursor : aqSnap(i, raw, { from: d ? aqDraftLast(d) : null, shift: e.shiftKey }).p;
+    if (!d) {
+      Aq.draft = d = { page: i, role: AqCfg.role, runs: [{ d: AqCfg.d, mat: AqCfg.mat, ins: !!AqCfg.ins, pts: [p.slice()] }] };
+      Aq.typed = ""; aqDraftPreview(i, p, ""); renderPanel();
+      return { up() {} };
+    }
+    const last = aqDraftLast(d);
+    if (Math.hypot(p[0] - last[0], p[1] - last[1]) < 0.5) return { up() {} };
+    d.runs[d.runs.length - 1].pts.push(p.slice()); Aq.typed = "";
+    aqDraftPreview(i, p, "");
+    return { up() {} };
+  }
+  return null;
+}
+
+/** Trocou bitola, material ou isolamento no meio do tubo: o trecho seguinte começa no último ponto. */
+function aqDraftRestyle() {
+  const d = Aq.draft;
+  if (!d) return;
+  const run = d.runs[d.runs.length - 1];
+  if (run.pts.length >= 2) d.runs.push({ d: AqCfg.d, mat: AqCfg.mat, ins: !!AqCfg.ins, pts: [run.pts[run.pts.length - 1].slice()] });
+  else Object.assign(run, { d: AqCfg.d, mat: AqCfg.mat, ins: !!AqCfg.ins });
+  if (Aq.last) aqHover(Aq.last.page, Aq.last.raw, { shiftKey: Aq.last.shift });
+}
+
+/** Termina o tubo em andamento e grava. */
+function aqFinish() {
+  const d = Aq.draft;
+  Aq.draft = null; Aq.typed = "";
+  if (!d) return;
+  const i = d.page, m = aqModel(i);
+  ovClear("tool"); ovClear("hover");
+  aqHideReal(i, false);
+  let n = 0;
+  for (const r of d.runs) if (r.pts.length >= 2) { m.pipes.push({ id: AQUA.newId(), role: d.role, mat: r.mat, d: r.d, ins: !!r.ins, pts: r.pts }); n++; }
+  if (n) aqCommit(i, m, d.role === "ret" ? "tubo de retorno" : "tubo de água quente");
+  else if (Tool && Tool.id === "agua") renderPanel();
+}
+function aqUndoPoint() {
+  const d = Aq.draft;
+  if (!d) return;
+  const run = d.runs[d.runs.length - 1];
+  if (run.pts.length > 1) run.pts.pop();
+  else if (d.runs.length > 1) { d.runs.pop(); const r = d.runs[d.runs.length - 1]; Object.assign(AqCfg, { d: r.d, mat: r.mat, ins: r.ins }); renderPanel(); }
+  else { Aq.draft = null; ovClear("tool"); aqHideReal(d.page, false); renderPanel(); return; }
+  if (Aq.last) aqHover(d.page, Aq.last.raw, null);
+}
+
+// ---- teclado
+
+function aqKey(e) {
+  const k = e.key, d = Aq.draft;
+  if (d) {
+    if (/^[0-9]$/.test(k) || ((k === "," || k === ".") && !/[,.]/.test(Aq.typed))) { Aq.typed += k === "." ? "," : k; aqRefresh(); return true; }
+    if (k === "Backspace") { if (Aq.typed) Aq.typed = Aq.typed.slice(0, -1); else aqUndoPoint(); aqRefresh(); return true; }
+    if (k === "Enter") {
+      if (Aq.typed && Aq.cursor) { d.runs[d.runs.length - 1].pts.push(Aq.cursor.slice()); Aq.typed = ""; aqRefresh(); return true; }
+      aqFinish(); return true;
+    }
+  }
+  if (e.ctrlKey || e.metaKey || e.altKey) return false;
+  const lower = k.toLowerCase();
+  if (lower === "r" && AqCfg.tab === "draw" && AqCfg.mode === "eq") { Aq.rot = (Aq.rot + (e.shiftKey ? 270 : 90)) % 360; aqRefresh(); return true; }
+  if (lower === "r" && Aq.sel && Aq.sel.kind === "eq") { aqEditSel((it) => { it.rot = ((it.rot || 0) + (e.shiftKey ? 270 : 90)) % 360; }, "equipamento girado"); return true; }
+  if ((k === "Delete" || k === "Backspace") && Aq.sel) { aqDeleteSel(); return true; }
+  return false;
+}
+function aqRefresh() { if (Aq.last) aqHover(Aq.last.page, Aq.last.raw, { shiftKey: Aq.last.shift }); }
+
+// ---- Editar: escolher, arrastar equipamentos e cantos dos tubos
+
+function aqEditDown(e, i, raw) {
+  const o = aqObj(i);
+  if (!o) return null;
+  const h = AQUA.hit(o.m, raw, 6 / View.S());
+  if (!h) { if (Aq.sel) { Aq.sel = null; ovClear("hover"); renderPanel(); } return null; }
+  Aq.sel = { page: i, kind: h.kind, id: h.id };
+  renderPanel();
+  ovSet(i, "hover", aqHl(o.m, Aq.sel, h.kind === "pipe"));
+  const base = o.m;
+  // o que anda junto: num equipamento, as pontas de tubo em cima dele; num canto, os cantos de outros tubos no mesmo lugar
+  let origin = null;
+  if (h.kind === "eq") origin = base.eq.find((x) => x.id === h.id).p;
+  else if (h.vertex != null) origin = base.pipes.find((x) => x.id === h.id).pts[h.vertex];
+  if (!origin) return { up() {} };
+  const moving = [];
+  base.pipes.forEach((pp, pi) => pp.pts.forEach((q, qi) => { if (Math.hypot(q[0] - origin[0], q[1] - origin[1]) < 0.3) moving.push([pi, qi]); }));
+  let cur = null;
+  aqHideReal(i, true);
+  return {
+    move(ev) {
+      const p = ptOn(i, ev);
+      const m = JSON.parse(JSON.stringify(base));
+      let to;
+      if (h.kind === "eq") {
+        const sn = aqSnap(i, [origin[0] + p[0] - raw[0], origin[1] + p[1] - raw[1]], { model: base, skip: [origin], noPipe: true });
+        to = sn.kind === "tubo" ? sn.p : [origin[0] + p[0] - raw[0], origin[1] + p[1] - raw[1]];
+        m.eq.find((x) => x.id === h.id).p = to;
+      } else {
+        const pp = base.pipes.find((x) => x.id === h.id), nb = pp.pts[h.vertex > 0 ? h.vertex - 1 : 1];
+        to = aqSnap(i, p, { model: base, skip: [origin], from: nb, shift: ev.shiftKey }).p;
+      }
+      for (const [pi, qi] of moving) m.pipes[pi].pts[qi] = [to[0], to[1]];
+      cur = m;
+      aqDraw(i, m, "", aqHl(m, h, h.kind === "pipe"));
+    },
+    up(ev, moved) {
+      if (!moved || !cur) { aqHideReal(i, false); ovClear("tool"); return; }
+      aqCommit(i, cur, h.kind === "eq" ? "equipamento movido" : "tubo alterado").then(() => { aqHideReal(i, false); ovClear("tool"); const o2 = aqObj(i); ovSet(i, "hover", o2 && Aq.sel ? aqHl(o2.m, Aq.sel, Aq.sel.kind === "pipe") : ""); });
+    },
+    cancel() { aqHideReal(i, false); ovClear("tool"); },
+  };
+}
+function aqSelItem() {
+  const s = Aq.sel;
+  if (!s) return null;
+  const o = aqObj(s.page);
+  if (!o) return null;
+  const item = (s.kind === "eq" ? o.m.eq : o.m.pipes).find((x) => x.id === s.id);
+  return item ? { o, item } : null;
+}
+function aqEditSel(fn, label) {
+  const s = Aq.sel, r = aqSelItem();
+  if (!r) return;
+  const m = JSON.parse(JSON.stringify(r.o.m));
+  const it = (s.kind === "eq" ? m.eq : m.pipes).find((x) => x.id === s.id);
+  if (fn(it, m) === false) return;
+  aqCommit(s.page, m, label || "água quente alterada").then(() => { const o2 = aqObj(s.page); if (o2 && Aq.sel) ovSet(s.page, "hover", aqHl(o2.m, Aq.sel, Aq.sel.kind === "pipe")); });
+}
+function aqDeleteSel() {
+  const s = Aq.sel, r = aqSelItem();
+  if (!r) return;
+  const m = JSON.parse(JSON.stringify(r.o.m));
+  AQUA.removeItem(m, s.kind, s.id);
+  Aq.sel = null; ovClear("hover");
+  if (AQUA.isEmpty(m)) { objDelete(s.page, [r.o.id]).then(() => aqLoad(s.page)).then(() => renderPanel()); return; }
+  aqCommit(s.page, m, s.kind === "eq" ? "equipamento excluído" : "tubo excluído");
+}
+/** Muda um dado de um equipamento (aba Dados ou Editar). */
+function aqEditEq(i, id, fn, label) {
+  const o = aqObj(i);
+  if (!o) return;
+  const m = JSON.parse(JSON.stringify(o.m)), e = m.eq.find((x) => x.id === id);
+  if (!e) return;
+  fn(e);
+  aqCommit(i, m, label || "dados do equipamento");
+}
+
+// ------------------------------------------------------------------ painel
+
+function aqEqTile(type, on) {
+  const m = AQUA.empty(0.01), e = AQUA.newEq(type, [0, 0], 0);
+  m.eq.push(e);
+  const g = AQUA.geom(m, { noLabels: true }), r = g.rect, pad = 1;
+  const vb = [r[0] - pad, r[1] - pad, r[2] - r[0] + 2 * pad, r[3] - r[1] + 2 * pad].map((v) => Math.round(v * 100) / 100).join(" ");
+  const def = AQUA.EQ[type];
+  return el("button", { class: "brush aq-tile" + (on ? " on" : ""), title: def.name, "aria-label": def.name, "aria-pressed": String(!!on),
+    onclick: () => { AqCfg.eq = type; AqCfg.mode = "eq"; aqSaveCfg(); renderPanel(); } },
+  [el("span", { class: "brush-ico", html: `<svg viewBox="${vb}" style="height:30px;width:44px">${AQUA.svg(g)}</svg>` }), el("span", { text: def.name.replace(" de cozinha", "") })]);
+}
+function aqBitolas(mat, d, onPick) {
+  return el("div", { class: "aq-bit" }, AQUA.MATS[mat].sizes.map((s) => {
+    const dm = AQUA.dims(mat, s[0]);
+    return el("button", { class: dm.d === d ? "on" : "", "aria-pressed": String(dm.d === d), title: AQUA.MATS[mat].name + " " + dm.d + " · externo " + AQUA.fmt(dm.de, 1) + " mm, parede " + AQUA.fmt(dm.e, 1) + " mm", onclick: () => onPick(dm.d) },
+      [el("b", { text: String(dm.d) }), el("small", { text: "int. " + AQUA.fmt(dm.di, 1) })]);
+  }));
+}
+function aqKv(label, node, sub) {
+  return el("div", { class: "aq-kv" }, [el("span", null, [label, sub ? el("small", { text: sub }) : null]), node]);
+}
+const aqNum = (v, min, max, step, unit, label, on) => P_.num(Math.round(v * 100) / 100, { min, max, step, unit, label, onChange: on });
+
+/** Campos de um equipamento (aba Dados e modo Editar). */
+function aqEqFields(i, e) {
+  const def = AQUA.EQ[e.type], set = (k, label) => (v) => aqEditEq(i, e.id, (x) => { x[k] = v; }, label);
+  const rows = [];
+  if (def.cat === "src" && e.type !== "aquecedor") {
+    rows.push(aqKv("Volume", aqNum(e.vol, 20, 5000, 10, "litros", "Volume do boiler", set("vol", "volume do boiler"))));
+    rows.push(aqKv("Temperatura guardada", aqNum(e.t, 35, 85, 1, "°C", "Temperatura do boiler", set("t", "temperatura do boiler"))));
+  } else if (e.type === "aquecedor") {
+    rows.push(aqKv("Temperatura de saída", aqNum(e.t, 30, 80, 1, "°C", "Temperatura de saída do aquecedor", set("t", "temperatura do aquecedor"))));
+    rows.push(aqKv("Tempo para acender", aqNum(e.delay, 0, 60, 1, "s", "Tempo para o aquecedor acender", set("delay", "tempo do aquecedor")), "sem boiler e sem circulação"));
+  } else if (e.type === "bomba") {
+    rows.push(aqKv("Religa abaixo de", aqNum(e.tOn, 25, 70, 1, "°C", "Temperatura em que a bomba religa", set("tOn", "temperatura da bomba")), "temperatura do retorno"));
+  } else {
+    rows.push(aqKv("Vazão", aqNum(e.q, 1, 80, 0.5, "L/min", "Vazão de " + def.label, set("q", "vazão de " + def.label.toLowerCase()))));
+  }
+  return rows;
+}
+
+function aqPanel() {
+  const i = View.page, o = Doc.open ? aqObj(i) : null, tab = AqCfg.tab;
+  const nodes = [];
+  nodes.push(P_.seg([{ v: "draw", label: "Desenhar" }, { v: "data", label: "Dados e resultado" }], tab, aqSetTab));
+  if (tab === "data") return nodes.concat(aqDataPanel(i, o));
+
+  // escala
+  const mpp = o ? o.m.mpp : (Doc.open ? aqMppFor(i) : null);
+  const denom = mpp ? Math.round(mpp * 1000 / PT_MM) : 50;
+  const scaleSel = el("select", { class: "field", "aria-label": "Escala da folha" }, SCALES.map((s) => el("option", { value: s, text: "1:" + s })));
+  if (!SCALES.includes(denom)) scaleSel.prepend(el("option", { value: denom, text: "1:" + denom }));
+  scaleSel.value = String(denom);
+  scaleSel.addEventListener("change", async () => {
+    const v = +scaleSel.value;
+    if (o) { const m = JSON.parse(JSON.stringify(o.m)); m.mpp = PT_MM * v / 1000; await aqCommit(i, m, "escala da água quente"); }
+    else { AqCfg.denom = v; aqSaveCfg(); renderPanel(); }
+  });
+  nodes.push(P_.sec("Escala", [el("div", { class: "row" }, [scaleSel, o ? null : el("span", { class: "unit", text: AqCfg.denom ? "escolhida" : areaMpp(i) ? "a da folha" : "padrão" })])]));
+  nodes.push(P_.sec(null, [el("div", { class: "brush-grid aq-modes" }, AQ_MODES.map((md) => el("button", { class: "brush plan-mode" + (AqCfg.mode === md.v ? " on" : ""), "aria-pressed": String(AqCfg.mode === md.v), onclick: () => aqSetMode(md.v) }, [el("span", { text: md.label })])))]));
+
+  if (AqCfg.mode === "eq") {
+    const tiles = (types) => el("div", { class: "brush-grid" }, types.map((t) => aqEqTile(t, AqCfg.eq === t)));
+    nodes.push(P_.sec("Equipamentos", [tiles(["aquecedor", "boilerV", "boilerH", "bomba"]),
+      el("div", { class: "sec-title aq-sub" }, ["Pontos de uso"]), tiles(["ducha", "lavatorio", "pia", "banheira"]),
+      P_.hint("Escolha e clique na planta. <kbd>R</kbd> gira. A ducha e o lavatório ligam no tubo quando ficam em cima da ponta (ou do meio) do tubo de ida; a bomba fica em cima do tubo de retorno.")]));
+  } else if (AqCfg.mode === "pipe") {
+    const setP = (k, v) => { AqCfg[k] = v; aqSaveCfg(); if (Aq.draft) aqDraftRestyle(); renderPanel(); };
+    nodes.push(P_.sec("Tubos", [
+      P_.seg(AQ_ROLES, AqCfg.role, (v) => { aqFinish(); AqCfg.role = v; aqSaveCfg(); renderPanel(); }),
+      P_.seg(AQ_MATS, AqCfg.mat, (v) => { const d = AQUA.equiv(v, AqCfg.d, AqCfg.mat); AqCfg.mat = v; setP("d", d); }),
+      el("div", { class: "sec-title aq-sub" }, ["Bitola do trecho", el("small", { text: Aq.draft ? "troque antes do próximo clique" : "" })]),
+      aqBitolas(AqCfg.mat, AqCfg.d, (d) => setP("d", d)),
+      P_.check("Tubo com isolamento térmico", !!AqCfg.ins, (v) => setP("ins", v)),
+      P_.hint("Clique do boiler (ou do aquecedor) até a ducha, ponto a ponto. Para mudar a bitola no meio, como 28 → 22 no lavatório, escolha a nova antes do próximo clique. Digite o comprimento (ex.: 3,20) e <kbd>Enter</kbd> para dar a medida. <kbd>Shift</kbd> trava em 0°/45°/90°. Termine com <kbd>Enter</kbd>, duplo clique ou <kbd>Esc</kbd>; botão direito volta um ponto. O retorno sai do último ponto de uso e volta para o boiler."),
+    ]));
+  } else {
+    nodes.push(aqEditPanel(i));
+  }
+  if (o) nodes.push(aqTrechos(i, o));
+  if (o) {
+    const r = aqResults(i);
+    if (r) nodes.push(aqSummary(i, r));
+  }
+  if (o) nodes.push(P_.sec("Aparência", [
+    P_.check("Etiquetas (bitola, comprimento, equipamentos)", o.m.st.labels !== false, (v) => { const m = JSON.parse(JSON.stringify(o.m)); m.st.labels = v; aqCommit(i, m, "etiquetas da água quente"); }),
+    P_.sizeMm(Math.round((o.m.st.size || 1) * 100) / 10, { min: 5, max: 30, label: "Símbolos", onChange: (v) => { const m = JSON.parse(JSON.stringify(o.m)); m.st.size = v / 10; aqCommit(i, m, "tamanho dos símbolos"); } }),
+    P_.btn("Apagar o circuito desta folha", "trash", async () => {
+      if (!(await confirmDialog("Apagar a água quente da folha " + (i + 1) + "?", "Tubos, equipamentos e dados desta folha saem. Dá para voltar com Ctrl+Z.", "Apagar", true))) return;
+      await objDelete(i, [o.id]); Aq.sel = null; await aqLoad(i); renderPanel();
+    }, "danger"),
+  ]));
+  return nodes;
+}
+
+function aqEditPanel(i) {
+  const r = aqSelItem();
+  if (!r) return P_.sec("Editar", [P_.hint("Clique num tubo ou equipamento para escolher. Arraste um equipamento ou o canto de um tubo para mover: os tubos ligados acompanham. <kbd>R</kbd> gira o equipamento; <kbd>Delete</kbd> exclui o escolhido.")]);
+  const s = Aq.sel, it = r.item, m = r.o.m;
+  const del = P_.btn("Excluir", "trash", () => aqDeleteSel(), "danger");
+  if (s.kind === "eq") {
+    const def = AQUA.EQ[it.type];
+    return P_.sec(def.name, [...aqEqFields(i, it), P_.btn("Girar 90° (R)", "rotR", () => aqEditSel((x) => { x.rot = ((x.rot || 0) + 90) % 360; }, "equipamento girado")), del]);
+  }
+  const L = AQUA.pipeLen(m, it), dm = AQUA.dims(it.mat, it.d), vol = Math.PI * Math.pow(dm.di / 1000, 2) / 4 * L * 1000;
+  return P_.sec(it.role === "ret" ? "Tubo de retorno" : "Tubo de água quente (ida)", [
+    P_.seg(AQ_ROLES, it.role, (v) => aqEditSel((x) => { x.role = v; }, "tubo alterado")),
+    P_.seg(AQ_MATS, it.mat, (v) => aqEditSel((x) => { x.d = AQUA.equiv(v, x.d, x.mat); x.mat = v; }, "material do tubo")),
+    aqBitolas(it.mat, it.d, (d) => aqEditSel((x) => { x.d = d; }, "bitola do tubo")),
+    P_.check("Tubo com isolamento térmico", !!it.ins, (v) => aqEditSel((x) => { x.ins = v; }, "isolamento do tubo")),
+    P_.hint(`Comprimento <b>${AQUA.fmt(L)} m</b> · diâmetro interno ${AQUA.fmt(dm.di, 1)} mm · <b>${AQUA.fmt(vol, 2)} L</b> de água dentro.`),
+    del,
+  ]);
+}
+
+function aqTrechos(i, o) {
+  const m = o.m, mixed = new Set(m.pipes.map((p) => p.mat)).size > 1;
+  const list = el("div", { class: "mklist" }, m.pipes.map((p) => {
+    const on = Aq.sel && Aq.sel.id === p.id;
+    return el("div", { class: "mk" + (on ? " on" : "") }, [
+      el("span", { class: "mk-dot", style: { background: p.role === "ret" ? "#ee8418" : "#d71a1f" } }),
+      el("button", { class: "mk-t", text: (p.role === "ret" ? "Retorno" : "Ida") + (mixed ? " · " + AQUA.MATS[p.mat].name : "") + (p.ins ? " · isolado" : ""), title: "Escolher este tubo",
+        onclick: () => { AqCfg.mode = "edit"; AqCfg.tab = "draw"; aqSaveCfg(); Aq.sel = { page: i, kind: "pipe", id: p.id }; renderPanel(); ovSet(i, "hover", aqHl(m, Aq.sel, true)); } }),
+      el("span", { class: "aq-d", text: String(p.d) }),
+      el("span", { class: "mk-v", text: AQUA.fmt(AQUA.pipeLen(m, p)) + " m" }),
+    ]);
+  }));
+  return P_.sec("Trechos", [m.pipes.length ? list : P_.hint("Nenhum tubo ainda.")], m.pipes.length || null);
+}
+
+/** Resumo na aba Desenhar: o que falta e a espera na ducha. */
+function aqSummary(i, r) {
+  const rows = [];
+  for (const s of r.issues) rows.push(el("div", { class: "aq-issue", text: s }));
+  for (const p of r.points) {
+    if (!p.ok) continue;
+    const sp = p.scen.sp, cp = p.scen.cp;
+    rows.push(el("div", { class: "aq-sumrow" }, [el("span", { text: p.name }), el("b", { text: AQUA.fmtTime(sp.t) + (cp ? " → " + AQUA.fmtTime(cp.t) : "") })]));
+  }
+  if (r.points.some((p) => p.ok)) rows.push(el("div", { class: "row" }, [P_.btn("Dados e resultado", "", () => aqSetTab("data"), "grow"), P_.btn("Apresentar", "", () => aqPresent(i), "primary grow")]));
+  return P_.sec("Espera pela água quente", rows, r.an.ring ? "sem → com circulação" : null);
+}
+
+function aqDataPanel(i, o) {
+  const nodes = [];
+  const m = o ? o.m : aqModel(i), par = m.par;
+  const setPar = (k, label) => (v) => {
+    const mm = JSON.parse(JSON.stringify(m)); mm.par[k] = v;
+    if (o) aqCommit(i, mm, label || "dados da água quente");
+    else { AqCfg.par = Object.assign({}, mm.par); aqSaveCfg(); renderPanel(); }
+  };
+  const pSem = (+par.floors) * (+par.mcaFloor);
+  nodes.push(P_.sec("Apartamento", [
+    aqKv("Andares acima do apartamento", aqNum(par.floors, 0, 80, 1, "andares", "Andares acima", setPar("floors", "andares acima"))),
+    el("div", { class: "aq-note", html: `Sem pressurização: ${par.floors} × ${AQUA.fmt(par.mcaFloor, par.mcaFloor % 1 ? 1 : 0)} mca = <b>${AQUA.fmt(pSem, pSem % 1 ? 1 : 0)} mca</b>` }),
+    aqKv("Pressão por andar", aqNum(par.mcaFloor, 1, 5, 0.5, "mca", "Pressão por andar", setPar("mcaFloor", "pressão por andar"))),
+    aqKv("Com pressurizador", aqNum(par.pPress, 0, 100, 1, "mca", "Pressão com pressurizador", setPar("pPress", "pressão com pressurizador")), "0 = sem pressurizador"),
+    aqKv("As vazões valem com", aqNum(par.pRef, 1, 60, 1, "mca", "Pressão das vazões informadas", setPar("pRef", "pressão das vazões")), "pressão da vazão da ducha"),
+    aqKv("Ambiente e água fria", aqNum(par.tAmb, 5, 40, 1, "°C", "Temperatura ambiente", setPar("tAmb", "temperatura ambiente")), "forro, parede"),
+    aqKv("“Quente” a partir de", aqNum(par.tHot, 25, 60, 1, "°C", "Temperatura de água quente", setPar("tHot", "temperatura de água quente"))),
+    aqKv("Tubo parado há", aqNum(par.hours, 0, 48, 0.5, "horas", "Tempo com o tubo parado", setPar("hours", "tempo parado"))),
+  ]));
+  if (!o) { nodes.push(P_.sec(null, [P_.hint("Desenhe o circuito na aba <b>Desenhar</b> para ver o resultado.")])); return nodes; }
+  const eqs = m.eq.slice().sort((a, b) => AQUA.EQ_ORDER.indexOf(a.type) - AQUA.EQ_ORDER.indexOf(b.type));
+  if (eqs.length) nodes.push(P_.sec("Equipamentos na planta", eqs.map((e) => el("div", { class: "aq-eq" }, [
+    el("div", { class: "aq-eqh" }, [el("span", { class: "aq-eqi", html: aqEqIcon(e.type) }), el("b", { text: AQUA.EQ[e.type].name })]),
+    ...aqEqFields(i, e),
+  ]))));
+  const r = aqResults(i);
+  if (!r) return nodes;
+  const res = [];
+  for (const s of r.issues) res.push(el("div", { class: "aq-issue", text: s }));
+  for (const p of r.points) {
+    if (!p.ok) { res.push(el("div", { class: "aq-issue", text: p.name + ": " + p.issue })); continue; }
+    res.push(aqResultCard(m, r, p));
+  }
+  nodes.push(P_.sec("Espera pela água quente", res));
+  if (r.points.some((p) => p.ok)) nodes.push(P_.sec(null, [P_.btn("Apresentar ao cliente", "", () => aqPresent(i), "primary full"),
+    P_.hint("A apresentação não muda o PDF. Para apresentar de novo depois de salvar e reabrir, salve com <b>Manter textos e marcações editáveis</b>.")]));
+  return nodes;
+}
+function aqEqIcon(type) {
+  const m = AQUA.empty(0.01), e = AQUA.newEq(type, [0, 0], 0);
+  m.eq.push(e);
+  const g = AQUA.geom(m, { noLabels: true }), r = g.rect;
+  return `<svg viewBox="${[r[0] - 1, r[1] - 1, r[2] - r[0] + 2, r[3] - r[1] + 2].map((v) => Math.round(v * 100) / 100).join(" ")}">${AQUA.svg(g)}</svg>`;
+}
+function aqResultCard(m, r, p) {
+  const s = p.scen, hasC = !!s.cp, hasP = !!s.sP;
+  const cell = (x, good) => el("td", { class: good ? "good" : "bad", text: x ? AQUA.fmtTime(x.t) : "—" });
+  const head = el("tr", null, [el("th"), el("th", { text: "Sem pressurização" }), hasP ? el("th", { text: "Com pressurização" }) : null]);
+  const rows = [el("tr", null, [el("th", { class: "r", text: "Sem circulação" }), cell(s.sp, false), hasP ? cell(s.sP, false) : null])];
+  if (hasC) rows.push(el("tr", null, [el("th", { class: "r", text: "Com circulação" }), cell(s.cp, true), hasP ? cell(s.cP, true) : null]));
+  const line = (a, b) => el("div", { class: "aq-tot" }, [el("span", { text: a }), el("b", { text: b })]);
+  const q = (x) => AQUA.fmt(x.q * 60, 1) + " L/min";
+  const out = [el("div", { class: "aq-ptitle" }, [el("span", { class: "aq-eqi", html: aqEqIcon(p.eq.type) }), el("b", { text: p.name })]), el("table", { class: "aq-mtx" }, [head, ...rows])];
+  out.push(line("Vazão " + (hasP ? "sem / com pressurização" : ""), q(s.sp) + (hasP ? " / " + q(s.sP) : "")));
+  out.push(line("Pressão na saída", AQUA.fmt(s.sp.P - s.sp.hf, 1) + (hasP ? " / " + AQUA.fmt(s.sP.P - s.sP.hf, 1) : "") + " mca"));
+  out.push(line("Velocidade da água", p.vel.map((v) => v.d + ": " + AQUA.fmt(v.v, 2)).join(" · ") + " m/s"));
+  out.push(line("Água no tubo até aqui", AQUA.fmt(p.V, 1) + " L em " + AQUA.fmt(p.L, 1) + " m"));
+  if (s.sp.wasted != null) out.push(line("Água fria no ralo, sem circulação", AQUA.fmt(s.sp.wasted, 1) + " L por banho"));
+  if (p.boilerMin) out.push(line("Boiler cheio dá", "~" + Math.round(p.boilerMin) + " min de banho a 40 °C"));
+  if (p.vel.some((v) => v.v > 3)) out.push(el("div", { class: "aq-issue", text: "Velocidade acima de 3 m/s (NBR 5626): aumente a bitola." }));
+  return el("div", { class: "aq-card" }, out);
+}

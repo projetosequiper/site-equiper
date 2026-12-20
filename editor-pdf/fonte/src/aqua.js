@@ -1,0 +1,703 @@
+/*
+ * Editor de PDF · Equiper — água quente: circuito (tubos, equipamentos, pontos de uso) e simulação
+ *
+ * Usado pelo motor (desenho no PDF), pela tela (prévia, painel, apresentação) e pelos testes.
+ * Não acessa o PDF nem a tela: recebe o modelo e devolve desenho, rede e resultados.
+ *
+ * Modelo (pontos da folha, origem no canto superior esquerdo, y para baixo):
+ *   { v: 1, mpp: metros por ponto (a escala),
+ *     pipes: [{ id, role: "ida"|"ret", mat: "cpvc"|"ppr20"|"ppr25", d: bitola nominal (mm), ins: isolado, pts: [[x, y], ...] }],
+ *     eq:    [{ id, type, p: [x, y], rot: graus (horário na tela), ...dados do equipamento }],
+ *     par:   { pRef, floors, mcaFloor, pPress, tAmb, tHot, hours },
+ *     st:    { labels, size } }
+ *
+ * Equipamentos: aquecedor { t, delay } · boilerV/boilerH { vol, t } · bomba { tOn } · ducha/lavatorio/pia/banheira { q }.
+ */
+var AQUA = (function () {
+  "use strict";
+
+  const MM = 72 / 25.4;
+  const sub = (a, b) => [a[0] - b[0], a[1] - b[1]];
+  const add = (a, b) => [a[0] + b[0], a[1] + b[1]];
+  const mul = (a, k) => [a[0] * k, a[1] * k];
+  const dot = (a, b) => a[0] * b[0] + a[1] * b[1];
+  const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+  function fmt(v, dec) {
+    const d = dec == null ? 2 : dec, k = Math.pow(10, d);
+    return (Math.round(v * k) / k).toFixed(d).replace(".", ",");
+  }
+  function fmtTime(s) {
+    if (s == null || !isFinite(s)) return "mais de 10 min";
+    if (s < 1) return "menos de 1 s";
+    if (s < 60) return Math.round(s) + " s";
+    const m = Math.floor(s / 60), r = Math.round(s - m * 60);
+    return r ? m + " min " + String(r).padStart(2, "0") + " s" : m + " min";
+  }
+  let idSeq = 0;
+  const newId = () => "a" + Date.now().toString(36) + (++idSeq).toString(36);
+
+  // ------------------------------------------------------------------ tubos
+
+  /** Diâmetro externo e parede (mm). CPVC: Tigre Aquatherm. PPR: PN 20 (SDR 7,4) e PN 25 (SDR 6). */
+  const MATS = {
+    cpvc: { name: "CPVC", long: "CPVC (Aquatherm)", k: 0.14, rho: 1550, c: 1000,
+      sizes: [[15, 15.9, 1.8], [22, 22.2, 2.1], [28, 28.6, 2.6], [35, 34.9, 3.2], [42, 41.3, 3.8], [54, 54.0, 4.9]] },
+    ppr20: { name: "PPR PN 20", long: "PPR PN 20", k: 0.24, rho: 900, c: 1900,
+      sizes: [[20, 20, 2.8], [25, 25, 3.5], [32, 32, 4.4], [40, 40, 5.5], [50, 50, 6.9], [63, 63, 8.6]] },
+    ppr25: { name: "PPR PN 25", long: "PPR PN 25", k: 0.24, rho: 900, c: 1900,
+      sizes: [[20, 20, 3.4], [25, 25, 4.2], [32, 32, 5.4], [40, 40, 6.7], [50, 50, 8.3], [63, 63, 10.5]] },
+  };
+  /** Medidas da bitola (mm): { d, de, e, di }. */
+  function dims(mat, d) {
+    const M = MATS[mat] || MATS.cpvc;
+    const s = M.sizes.find((x) => x[0] === +d) || M.sizes[2];
+    return { d: s[0], de: s[1], e: s[2], di: Math.round((s[1] - 2 * s[2]) * 100) / 100 };
+  }
+  /** Bitola do outro material com o diâmetro interno mais parecido (28 CPVC → 32 PPR). */
+  function equiv(toMat, d, fromMat) {
+    const di = dims(fromMat, d).di, M = MATS[toMat] || MATS.cpvc;
+    let best = M.sizes[0], bd = Infinity;
+    for (const s of M.sizes) { const e = Math.abs(s[1] - 2 * s[2] - di); if (e < bd - 1e-9) { bd = e; best = s; } }
+    return best[0];
+  }
+  const pipeW = (p) => 0.55 + dims(p.mat, p.d).de * 0.045;
+
+  // ------------------------------------------------------------------ equipamentos
+
+  const RED = [0.84, 0.1, 0.12], ORANGE = [0.93, 0.52, 0.1], BLUE = [0.12, 0.4, 0.84], BLACK = [0, 0, 0], WHITE = [1, 1, 1], GRAY = [0.55, 0.58, 0.62];
+  const drops = (pts) => pts.map(([x, y]) => ["circle", x, y, 5, { fill: "C" }]);
+
+  /** Símbolos (caixa em unidades; `u` = milímetros de papel para 100 unidades). "C" = cor do equipamento. */
+  const EQ = {
+    aquecedor: { name: "Aquecedor a gás", label: "Aquecedor", cat: "src", u: 9, box: [100, 100], color: BLACK, def: { t: 50, delay: 4 },
+      draw: [["rect", -44, -44, 44, 44, 6, { fill: WHITE, stroke: "C", sw: 5 }],
+        ["path", "M0 -32 C12 -16 22 -6 16 12 C12 24 4 30 0 30 C-10 30 -18 22 -18 10 C-18 -2 -8 -6 -6 -18 C-2 -10 2 -8 4 -2 C6 -12 4 -22 0 -32 Z", { fill: RED }]] },
+    boilerV: { name: "Boiler vertical", label: "Boiler", cat: "src", u: 10, box: [100, 100], color: BLACK, def: { vol: 200, t: 60 },
+      draw: [["circle", 0, 0, 44, { fill: WHITE, stroke: "C", sw: 5 }], ["circle", 0, 0, 35, { stroke: "C", sw: 3 }], ["text", 0, 11, "BL", 30]] },
+    boilerH: { name: "Boiler horizontal", label: "Boiler", cat: "src", u: 10, box: [150, 80], color: BLACK, def: { vol: 200, t: 60 },
+      draw: [["rect", -71, -36, 71, 36, 36, { fill: WHITE, stroke: "C", sw: 5 }], ["rect", -60, -27, 60, 27, 27, { stroke: "C", sw: 3 }], ["text", 0, 10, "BL", 28]] },
+    bomba: { name: "Bomba de circulação", label: "Bomba", cat: "pump", u: 6.5, box: [100, 100], color: BLACK, def: { tOn: 40 },
+      draw: [["circle", 0, 0, 44, { fill: WHITE, stroke: "C", sw: 6 }], ["path", "M-20 -26 L30 0 L-20 26 Z", { fill: "C" }]] },
+    ducha: { name: "Ducha", label: "Ducha", cat: "use", u: 7, box: [100, 100], color: BLUE, def: { q: 12 },
+      draw: [["circle", 0, -16, 24, { fill: WHITE, stroke: "C", sw: 7 }], ...drops([[-22, 22], [-8, 30], [8, 30], [22, 22], [0, 16], [0, 42], [-15, 40], [15, 40]])] },
+    lavatorio: { name: "Lavatório", label: "Lavatório", cat: "use", u: 7, box: [100, 100], color: BLUE, def: { q: 6 },
+      draw: [["path", "M-38 -18 L38 -18 L38 2 C38 24 21 36 0 36 C-21 36 -38 24 -38 2 Z", { fill: WHITE, stroke: "C", sw: 6 }], ["circle", 0, 8, 7, { fill: "C" }],
+        ["path", "M0 -18 L0 -38 L18 -38", { stroke: "C", sw: 6 }]] },
+    pia: { name: "Pia de cozinha", label: "Pia", cat: "use", u: 7, box: [100, 100], color: BLUE, def: { q: 8 },
+      draw: [["rect", -44, -30, 44, 32, 8, { fill: WHITE, stroke: "C", sw: 6 }], ["rect", -32, -18, 32, 20, 6, { stroke: "C", sw: 3.5 }], ["circle", 0, 1, 6, { fill: "C" }]] },
+    banheira: { name: "Banheira", label: "Banheira", cat: "use", u: 8, box: [150, 80], color: BLUE, def: { q: 20 },
+      draw: [["rect", -71, -36, 71, 36, 14, { fill: WHITE, stroke: "C", sw: 6 }], ["rect", -58, -25, 58, 25, 11, { stroke: "C", sw: 3.5 }], ["circle", 50, 0, 6, { fill: "C" }]] },
+  };
+  const EQ_ORDER = ["aquecedor", "boilerV", "boilerH", "bomba", "ducha", "lavatorio", "pia", "banheira"];
+
+  const DEF_PAR = { pRef: 10, floors: 4, mcaFloor: 3, pPress: 25, tAmb: 22, tHot: 38, hours: 2 };
+  const DEF_ST = { labels: true, size: 1 };
+
+  function empty(mpp) { return { v: 1, mpp: mpp || null, pipes: [], eq: [], par: Object.assign({}, DEF_PAR), st: Object.assign({}, DEF_ST) }; }
+  function norm(m) {
+    const out = Object.assign(empty(m && m.mpp), m || {});
+    out.par = Object.assign({}, DEF_PAR, (m && m.par) || {});
+    out.st = Object.assign({}, DEF_ST, (m && m.st) || {});
+    out.pipes = Array.isArray(out.pipes) ? out.pipes.filter((p) => p && Array.isArray(p.pts) && p.pts.length >= 2) : [];
+    out.eq = Array.isArray(out.eq) ? out.eq.filter((e) => e && EQ[e.type] && Array.isArray(e.p)) : [];
+    for (const e of out.eq) for (const [k, v] of Object.entries(EQ[e.type].def)) if (e[k] == null) e[k] = v;
+    for (const p of out.pipes) { if (!MATS[p.mat]) p.mat = "cpvc"; p.d = dims(p.mat, p.d).d; if (p.role !== "ret") p.role = "ida"; }
+    return out;
+  }
+  const isEmpty = (m) => !(m && ((m.pipes && m.pipes.length) || (m.eq && m.eq.length)));
+  function newEq(type, p, rot) { return Object.assign({ id: newId(), type, p: [p[0], p[1]], rot: rot || 0 }, EQ[type].def); }
+
+  /** Escala do símbolo: pontos da folha por unidade. */
+  const eqScale = (m, e) => EQ[e.type].u * MM / 100 * ((m.st && m.st.size) || 1);
+  /** Raio do símbolo na folha (pt) — também a distância para "ligar" um tubo nele. */
+  function eqRadius(m, e) { const d = EQ[e.type], s = eqScale(m, e); return Math.hypot(d.box[0], d.box[1]) / 2 * s; }
+  function eqHalf(m, e) {
+    const d = EQ[e.type], s = eqScale(m, e), a = ((e.rot || 0) % 180 + 180) % 180;
+    const w = d.box[0] / 2 * s, h = d.box[1] / 2 * s, c = Math.abs(Math.cos(a * Math.PI / 180)), sn = Math.abs(Math.sin(a * Math.PI / 180));
+    return [w * c + h * sn, w * sn + h * c];
+  }
+
+  // ---- desenho dos símbolos (pontos na folha)
+
+  function circlePts(cx, cy, r, n) { const out = []; n = n || 36; for (let k = 0; k < n; k++) { const t = k / n * Math.PI * 2; out.push([cx + r * Math.cos(t), cy + r * Math.sin(t)]); } return out; }
+  function rrectPts(x0, y0, x1, y1, r) {
+    r = Math.min(r || 0, (x1 - x0) / 2, (y1 - y0) / 2);
+    if (r <= 0) return [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
+    const out = [], arc = (cx, cy, a0) => { for (let k = 0; k <= 6; k++) { const t = (a0 + k * 15) * Math.PI / 180; out.push([cx + r * Math.cos(t), cy + r * Math.sin(t)]); } };
+    arc(x1 - r, y0 + r, -90); arc(x1 - r, y1 - r, 0); arc(x0 + r, y1 - r, 90); arc(x0 + r, y0 + r, 180);
+    return out;
+  }
+  function pathPts(d) {
+    const tok = d.match(/[MLCZ]|-?\d*\.?\d+/g) || [], subs = [];
+    let cur = null, k = 0, cmd = "", pos = [0, 0];
+    const num = () => +tok[k++];
+    while (k < tok.length) {
+      if (/[MLCZ]/.test(tok[k])) cmd = tok[k++];
+      if (cmd === "M") { pos = [num(), num()]; cur = { pts: [pos], closed: false }; subs.push(cur); cmd = "L"; }
+      else if (cmd === "L") { pos = [num(), num()]; cur.pts.push(pos); }
+      else if (cmd === "C") {
+        const c1 = [num(), num()], c2 = [num(), num()], e = [num(), num()], p0 = pos;
+        for (let s = 1; s <= 10; s++) {
+          const t = s / 10, u = 1 - t;
+          cur.pts.push([u * u * u * p0[0] + 3 * u * u * t * c1[0] + 3 * u * t * t * c2[0] + t * t * t * e[0], u * u * u * p0[1] + 3 * u * u * t * c1[1] + 3 * u * t * t * c2[1] + t * t * t * e[1]]);
+        }
+        pos = e;
+      } else if (cmd === "Z") { if (cur) cur.closed = true; }
+      else k++;
+    }
+    return subs;
+  }
+  /** Itens (linhas/polígonos) e textos do símbolo, já na folha. color: substitui a cor (realce). */
+  function eqGeom(m, e, out, color) {
+    const d = EQ[e.type], s = eqScale(m, e), C = color || d.color, a = (e.rot || 0) * Math.PI / 180, ca = Math.cos(a), sa = Math.sin(a);
+    const T = (x, y) => [e.p[0] + (x * ca - y * sa) * s, e.p[1] + (x * sa + y * ca) * s];
+    const col = (v) => v === "C" ? C : v;
+    for (const pr of d.draw) {
+      const t = pr[0];
+      if (t === "text") { out.texts.push({ s: pr[3], p: T(pr[1], pr[2]), r: [1, 0], size: pr[4] * s, bold: true, color: C, align: "c" }); continue; }
+      const st = t === "circle" ? pr[4] : t === "rect" ? pr[6] : pr[2];
+      let subs;
+      if (t === "circle") subs = [{ pts: circlePts(pr[1], pr[2], pr[3]), closed: true }];
+      else if (t === "rect") subs = [{ pts: rrectPts(pr[1], pr[2], pr[3], pr[4], pr[5]), closed: true }];
+      else subs = pathPts(pr[1]);
+      for (const sp of subs) out.items.push({ pts: sp.pts.map((q) => T(q[0], q[1])), closed: sp.closed, fill: st.fill ? col(st.fill) : null, stroke: st.stroke ? col(st.stroke) : null, w: (st.sw || 0) * s });
+    }
+  }
+
+  // ------------------------------------------------------------------ medidas
+
+  const polyLenPt = (pts) => { let L = 0; for (let k = 1; k < pts.length; k++) L += dist(pts[k], pts[k - 1]); return L; };
+  const pipeLen = (m, p) => polyLenPt(p.pts) * (m.mpp || 0);
+
+  function dashed(pts, on, off) {
+    const out = [];
+    let cur = [pts[0]], left = on, draw = true;
+    for (let k = 1; k < pts.length; k++) {
+      let a = pts[k - 1];
+      const b = pts[k];
+      let L = dist(a, b);
+      while (L > 1e-9) {
+        if (L >= left) {
+          const p = add(a, mul(sub(b, a), left / L));
+          if (draw) { cur.push(p); out.push(cur); }
+          draw = !draw; cur = [p]; a = p; L -= left; left = draw ? on : off;
+        } else { if (draw) cur.push(b); left -= L; L = 0; }
+      }
+    }
+    if (draw && cur.length > 1) out.push(cur);
+    return out;
+  }
+
+  // ------------------------------------------------------------------ desenho completo
+
+  /**
+   * Linhas, polígonos e textos do circuito.
+   * items: { pts, closed, fill: [r,g,b]|null, stroke: [r,g,b]|null, w } (na ordem de desenho)
+   * texts: { s, p, r: direção de leitura, size, bold, color, align: "c"|"l" }
+   */
+  function geom(model, opt) {
+    opt = opt || {};
+    const m = norm(model), out = { items: [], texts: [] }, sz = m.st.size || 1;
+    const lineOf = (pts, w, color) => out.items.push({ pts, closed: false, fill: null, stroke: color, w });
+    const mixed = new Set(m.pipes.map((p) => p.mat)).size > 1;
+    for (const role of opt.noPipes || opt.noPipeLines ? [] : ["ret", "ida"]) {
+      for (const p of m.pipes) {
+        if (p.role !== role) continue;
+        const w = pipeW(p) * sz, col = opt.color || (role === "ida" ? RED : ORANGE);
+        if (role === "ret") for (const seg of dashed(p.pts, 4.2 * sz, 2.6 * sz)) lineOf(seg, w, col);
+        else lineOf(p.pts, w, col);
+      }
+    }
+    for (const e of m.eq) eqGeom(m, e, out, opt.color);
+    if (m.st.labels !== false && !opt.noLabels) {
+      const fs = 5.6 * sz;
+      for (const p of opt.noPipes ? [] : m.pipes) {
+        let best = -1, bl = 0;
+        for (let k = 1; k < p.pts.length; k++) { const l = dist(p.pts[k], p.pts[k - 1]); if (l > bl) { bl = l; best = k; } }
+        if (best < 0 || bl < 4) continue;
+        const a = p.pts[best - 1], b = p.pts[best];
+        let r = mul(sub(b, a), 1 / bl);
+        if (r[0] < -1e-6 || (Math.abs(r[0]) <= 1e-6 && r[1] > 0)) r = mul(r, -1);
+        const up = [r[1], -r[0]], mid = mul(add(a, b), 0.5), off = pipeW(p) * sz / 2 + 1.6 * sz;
+        const txt = (p.role === "ida" ? "AQ " : "RET ") + p.d + (mixed ? " " + MATS[p.mat].name : "") + (p.ins ? " isol." : "") + (m.mpp ? " · " + fmt(pipeLen(m, p)) + " m" : "");
+        out.texts.push({ s: txt, p: add(mid, mul(up, off)), r, size: fs, bold: true, color: opt.color || (p.role === "ida" ? RED : ORANGE), align: "c" });
+      }
+      // nome do equipamento: embaixo, em cima, à direita ou à esquerda — onde não cruzar tubo nem outro símbolo
+      const segs = [];
+      for (const p of m.pipes) for (let k = 1; k < p.pts.length; k++) segs.push([p.pts[k - 1], p.pts[k], pipeW(p) * sz / 2 + 0.6]);
+      const boxes = m.eq.map((e) => { const h = eqHalf(m, e); return { id: e.id, r: [e.p[0] - h[0], e.p[1] - h[1], e.p[0] + h[0], e.p[1] + h[1]] }; });
+      const taken = [];
+      const free = (r, id) => !segs.some((sg) => segHitsRect(sg[0], sg[1], r, sg[2])) && !boxes.some((b) => b.id !== id && rectsHit(b.r, r, 0.5)) && !taken.some((t) => rectsHit(t, r, 0.5));
+      for (const e of m.eq) {
+        const d = EQ[e.type], h = eqHalf(m, e);
+        let s = d.label;
+        if (d.cat === "src" && e.type !== "aquecedor") s += " " + Math.round(e.vol) + " L";
+        const w = s.length * fs * 0.56, gap = 1.6 * sz, asc = fs * 0.75, dsc = fs * 0.25;
+        const cands = [
+          { p: [e.p[0], e.p[1] + h[1] + gap + asc], align: "c", r: [e.p[0] - w / 2, e.p[1] + h[1] + gap, e.p[0] + w / 2, e.p[1] + h[1] + gap + asc + dsc] },
+          { p: [e.p[0] + h[0] + gap, e.p[1] + asc / 2], align: "l", r: [e.p[0] + h[0] + gap, e.p[1] - asc / 2, e.p[0] + h[0] + gap + w, e.p[1] + asc / 2 + dsc] },
+          { p: [e.p[0], e.p[1] - h[1] - gap - dsc], align: "c", r: [e.p[0] - w / 2, e.p[1] - h[1] - gap - asc - dsc, e.p[0] + w / 2, e.p[1] - h[1] - gap] },
+          { p: [e.p[0] - h[0] - gap - w, e.p[1] + asc / 2], align: "l", r: [e.p[0] - h[0] - gap - w, e.p[1] - asc / 2, e.p[0] - h[0] - gap, e.p[1] + asc / 2 + dsc] },
+        ];
+        const c = cands.find((k) => free(k.r, e.id)) || cands[0];
+        taken.push(c.r);
+        out.texts.push({ s, p: c.p, r: [1, 0], size: fs, bold: true, color: opt.color || (d.cat === "use" ? BLUE : BLACK), align: c.align });
+      }
+    }
+    return finish(out);
+  }
+  function rectsHit(a, b, pad) { return a[0] - pad < b[2] && a[2] + pad > b[0] && a[1] - pad < b[3] && a[3] + pad > b[1]; }
+  /** O segmento (engrossado em `pad`) toca o retângulo? */
+  function segHitsRect(a, b, r, pad) {
+    const R = [r[0] - pad, r[1] - pad, r[2] + pad, r[3] + pad];
+    const inside = (p) => p[0] >= R[0] && p[0] <= R[2] && p[1] >= R[1] && p[1] <= R[3];
+    if (inside(a) || inside(b)) return true;
+    const cr = (p, q, u, v) => { const d = (q[0] - p[0]) * (v[1] - u[1]) - (q[1] - p[1]) * (v[0] - u[0]); if (Math.abs(d) < 1e-12) return false; const t = ((u[0] - p[0]) * (v[1] - u[1]) - (u[1] - p[1]) * (v[0] - u[0])) / d, s2 = ((u[0] - p[0]) * (q[1] - p[1]) - (u[1] - p[1]) * (q[0] - p[0])) / d; return t >= 0 && t <= 1 && s2 >= 0 && s2 <= 1; };
+    const c = [[R[0], R[1]], [R[2], R[1]], [R[2], R[3]], [R[0], R[3]]];
+    for (let k = 0; k < 4; k++) if (cr(a, b, c[k], c[(k + 1) % 4])) return true;
+    return false;
+  }
+  function finish(out) {
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    const g = (p, r) => { if (p[0] - r < x0) x0 = p[0] - r; if (p[1] - r < y0) y0 = p[1] - r; if (p[0] + r > x1) x1 = p[0] + r; if (p[1] + r > y1) y1 = p[1] + r; };
+    for (const it of out.items) for (const p of it.pts) g(p, (it.w || 0) / 2 + 1);
+    for (const t of out.texts) {
+      const w = t.s.length * t.size * 0.6 + 2, up = [t.r[1], -t.r[0]];
+      const o = t.align === "l" ? t.p : add(t.p, mul(t.r, -w / 2));
+      for (const c of [o, add(o, mul(t.r, w)), add(o, mul(up, t.size * 1.1)), add(add(o, mul(t.r, w)), mul(up, t.size * 1.1)), add(o, mul(up, -t.size * 0.35))]) g(c, 1);
+    }
+    out.rect = isFinite(x0) ? [x0, y0, x1, y1] : null;
+    return out;
+  }
+
+  const cssRgb = (c) => `rgb(${Math.round(c[0] * 255)},${Math.round(c[1] * 255)},${Math.round(c[2] * 255)})`;
+  const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
+  /** SVG (pontos da folha) para a prévia na tela. */
+  function svg(g, extraCls) {
+    const f = (v) => Math.round(v * 100) / 100, parts = [];
+    for (const it of g.items) {
+      const pts = it.pts.map((p) => f(p[0]) + "," + f(p[1])).join(" ");
+      parts.push(`<${it.closed ? "polygon" : "polyline"} points="${pts}" fill="${it.fill ? cssRgb(it.fill) : "none"}" stroke="${it.stroke ? cssRgb(it.stroke) : "none"}" stroke-width="${f(it.w || 0)}" stroke-linejoin="round" stroke-linecap="round" style="vector-effect:none"/>`);
+    }
+    for (const t of g.texts) {
+      const ang = Math.atan2(t.r[1], t.r[0]) * 180 / Math.PI;
+      parts.push(`<text x="0" y="0" transform="translate(${f(t.p[0])} ${f(t.p[1])}) rotate(${f(ang)})" font-size="${f(t.size)}" font-family="Arial, Helvetica, sans-serif"${t.bold ? ' font-weight="700"' : ""} text-anchor="${t.align === "l" ? "start" : "middle"}" fill="${cssRgb(t.color || BLACK)}">${esc(t.s)}</text>`);
+    }
+    return `<g${extraCls ? ` class="${extraCls}"` : ""}>${parts.join("")}</g>`;
+  }
+
+  // ------------------------------------------------------------------ edição
+
+  function moveAll(model, dx, dy) {
+    const m = norm(JSON.parse(JSON.stringify(model)));
+    for (const p of m.pipes) p.pts = p.pts.map((q) => [q[0] + dx, q[1] + dy]);
+    for (const e of m.eq) e.p = [e.p[0] + dx, e.p[1] + dy];
+    return m;
+  }
+  function distToSeg(p, a, b) {
+    const ab = sub(b, a), L2 = dot(ab, ab);
+    if (L2 < 1e-12) return dist(p, a);
+    const t = clamp(dot(sub(p, a), ab) / L2, 0, 1);
+    return dist(p, add(a, mul(ab, t)));
+  }
+  function projOnSeg(p, a, b) {
+    const ab = sub(b, a), L2 = dot(ab, ab);
+    const t = L2 < 1e-12 ? 0 : clamp(dot(sub(p, a), ab) / L2, 0, 1);
+    return { t, p: add(a, mul(ab, t)) };
+  }
+  /** O que está sob o ponto: { kind: "eq", id } | { kind: "pipe", id, vertex?, seg } (equipamentos por cima). */
+  function hit(model, p, tol) {
+    const m = norm(model);
+    for (let k = m.eq.length - 1; k >= 0; k--) { const e = m.eq[k], h = eqHalf(m, e); if (Math.abs(p[0] - e.p[0]) <= h[0] + tol * 0.5 && Math.abs(p[1] - e.p[1]) <= h[1] + tol * 0.5) return { kind: "eq", id: e.id }; }
+    let best = null, bd = tol;
+    for (const pp of m.pipes) {
+      pp.pts.forEach((q, k) => { const d = dist(p, q); if (d < bd) { bd = d; best = { kind: "pipe", id: pp.id, vertex: k }; } });
+    }
+    if (best) return best;
+    bd = tol;
+    for (const pp of m.pipes) for (let k = 1; k < pp.pts.length; k++) { const d = distToSeg(p, pp.pts[k - 1], pp.pts[k]); if (d < bd) { bd = d; best = { kind: "pipe", id: pp.id, seg: k }; } }
+    return best;
+  }
+  /** Pontos de encaixe: centros dos equipamentos e pontas/cantos dos tubos. */
+  function snapPoints(model) {
+    const m = norm(model), out = [];
+    for (const e of m.eq) out.push({ p: e.p, kind: EQ[e.type].label.toLowerCase() });
+    for (const pp of m.pipes) for (const q of pp.pts) out.push({ p: q, kind: "tubo" });
+    return out;
+  }
+  /** Ponto mais perto sobre um tubo (para começar um ramal no meio do tubo). */
+  function nearPipe(model, p, tol) {
+    const m = norm(model);
+    let best = null, bd = tol;
+    for (const pp of m.pipes) for (let k = 1; k < pp.pts.length; k++) {
+      const pr = projOnSeg(p, pp.pts[k - 1], pp.pts[k]), d = dist(p, pr.p);
+      if (d < bd) { bd = d; best = { p: pr.p, pipe: pp, seg: k }; }
+    }
+    return best;
+  }
+  function removeItem(model, kind, id) {
+    if (kind === "eq") model.eq = model.eq.filter((e) => e.id !== id);
+    else model.pipes = model.pipes.filter((p) => p.id !== id);
+  }
+
+  // ------------------------------------------------------------------ rede: do boiler até cada ponto de uso
+
+  /**
+   * Liga tubos e equipamentos e acha, para cada ponto de uso, o caminho desde o boiler/aquecedor.
+   * Devolve { issues, source, pump, ring, points: [{ eq, ok, issue, pieces: [{ a, b, L, mat, d, ins, ring }], L, V, Vdead }] }.
+   */
+  function analyze(model) {
+    const m = norm(model), issues = [], TOL = 1.2;
+    const res = { issues, source: null, pump: null, ring: false, ringNote: "", points: [], m };
+    const srcs = m.eq.filter((e) => EQ[e.type].cat === "src"), uses = m.eq.filter((e) => EQ[e.type].cat === "use"), pumps = m.eq.filter((e) => e.type === "bomba");
+    const ida = m.pipes.filter((p) => p.role === "ida"), ret = m.pipes.filter((p) => p.role === "ret");
+    if (!m.mpp) issues.push("Escolha a escala da folha.");
+    if (!srcs.length) issues.push("Ponha o boiler ou o aquecedor (Equipamentos).");
+    if (!uses.length) issues.push("Ponha a ducha ou outro ponto de uso (Equipamentos).");
+    if (!ida.length) issues.push("Desenhe o tubo de água quente (ida), do boiler até a ducha.");
+    // segmentos e pontos de corte (pontas de tubo sobre outro tubo, equipamentos sobre o meio de um tubo)
+    const segs = [];
+    for (const pp of m.pipes) for (let k = 1; k < pp.pts.length; k++) if (dist(pp.pts[k], pp.pts[k - 1]) > 0.05) segs.push({ pipe: pp, a: pp.pts[k - 1], b: pp.pts[k], cuts: [] });
+    const cutAt = (pt, tol) => { for (const s of segs) { const pr = projOnSeg(pt, s.a, s.b), L = dist(s.a, s.b); if (dist(pt, pr.p) <= tol && pr.t * L > TOL && (1 - pr.t) * L > TOL) s.cuts.push(pr.t); } };
+    for (const pp of m.pipes) { cutAt(pp.pts[0], TOL); cutAt(pp.pts[pp.pts.length - 1], TOL); }
+    const attach = new Map();   // eq.id -> ponto onde liga
+    for (const e of m.eq) {
+      const R = eqRadius(m, e) + 2;
+      let best = null, bd = R;
+      for (const pp of m.pipes) for (const q of pp.pts) { const d = dist(q, e.p); if (d < bd) { bd = d; best = q; } }
+      if (!best) {
+        for (const s of segs) { const pr = projOnSeg(e.p, s.a, s.b), d = dist(e.p, pr.p); if (d < bd) { bd = d; best = pr.p; } }
+        if (best) cutAt(best, 0.01);
+      }
+      if (best) attach.set(e.id, best);
+    }
+    // nós e trechos
+    const nodes = [];
+    const nodeAt = (p) => { for (const n of nodes) if (dist(n.p, p) <= TOL) return n.i; nodes.push({ p: [p[0], p[1]], i: nodes.length, adj: [] }); return nodes.length - 1; };
+    const edges = [];
+    for (const s of segs) {
+      const ts = [0].concat(s.cuts.sort((x, y) => x - y), [1]);
+      for (let k = 1; k < ts.length; k++) {
+        if (ts[k] - ts[k - 1] < 1e-6) continue;
+        const a = add(s.a, mul(sub(s.b, s.a), ts[k - 1])), b = add(s.a, mul(sub(s.b, s.a), ts[k]));
+        const u = nodeAt(a), v = nodeAt(b);
+        if (u === v) continue;
+        const ed = { i: edges.length, u, v, a, b, L: dist(a, b) * (m.mpp || 0), pipe: s.pipe, role: s.pipe.role };
+        edges.push(ed); nodes[u].adj.push(ed); nodes[v].adj.push(ed);
+      }
+    }
+    const nodeOf = (e) => { const p = attach.get(e.id); if (!p) return -1; for (const n of nodes) if (dist(n.p, p) <= TOL) return n.i; return -1; };
+    const dijkstra = (from, role) => {
+      const D = new Float64Array(nodes.length).fill(Infinity), prev = new Array(nodes.length).fill(null), done = new Uint8Array(nodes.length);
+      if (from < 0) return { D, prev };
+      D[from] = 0;
+      for (;;) {
+        let u = -1, best = Infinity;
+        for (let k = 0; k < nodes.length; k++) if (!done[k] && D[k] < best) { best = D[k]; u = k; }
+        if (u < 0) break;
+        done[u] = 1;
+        for (const ed of nodes[u].adj) {
+          if (role && ed.role !== role) continue;
+          const v = ed.u === u ? ed.v : ed.u, nd = D[u] + (ed.L || dist(ed.a, ed.b));
+          if (nd < D[v] - 1e-12) { D[v] = nd; prev[v] = ed; }
+        }
+      }
+      return { D, prev };
+    };
+    const pathTo = (dj, from, to) => {
+      if (to < 0 || !isFinite(dj.D[to])) return null;
+      const list = [];
+      let cur = to;
+      while (cur !== from) { const ed = dj.prev[cur]; if (!ed) return null; const prv = ed.u === cur ? ed.v : ed.u; list.push({ ed, from: prv, to: cur }); cur = prv; }
+      return list.reverse();
+    };
+    // fonte: boiler (de preferência) ligado à rede de ida
+    const srcOrder = srcs.slice().sort((x, y) => (x.type === "aquecedor") - (y.type === "aquecedor"));
+    let src = null, srcNode = -1, dj = null, bestReach = -1;
+    for (const s of srcOrder) {
+      const n = nodeOf(s);
+      if (n < 0 || !nodes[n].adj.some((ed) => ed.role === "ida")) continue;
+      const d = dijkstra(n, "ida");
+      const reach = uses.filter((u) => { const un = nodeOf(u); return un >= 0 && isFinite(d.D[un]); }).length;
+      if (reach > bestReach) { src = s; srcNode = n; dj = d; bestReach = reach; }
+    }
+    if (srcs.length && ida.length && !src) issues.push("Ligue o tubo de ida ao " + EQ[srcOrder[0].type].label.toLowerCase() + " (comece o tubo em cima dele).");
+    res.source = src;
+    res.boiler = srcs.find((s) => s.type !== "aquecedor") || null;
+    // retorno: liga a ida (num nó R) de volta à fonte
+    const ringEdges = new Set();
+    if (src && ret.length) {
+      const srcR = eqRadius(m, src) + 2;
+      const comp = new Set(), stack = [];
+      // nós do retorno perto da fonte
+      for (const n of nodes) if (n.adj.some((ed) => ed.role === "ret") && dist(n.p, src.p) <= srcR) stack.push(n.i);
+      for (const k of stack) comp.add(k);
+      while (stack.length) {
+        const u = stack.pop();
+        for (const ed of nodes[u].adj) if (ed.role === "ret") { const v = ed.u === u ? ed.v : ed.u; if (!comp.has(v)) { comp.add(v); stack.push(v); } }
+      }
+      if (!comp.size) { issues.push("O retorno precisa voltar até o " + EQ[src.type].label.toLowerCase() + "."); res.ringNote = "retorno solto"; }
+      else {
+        const Rs = [...comp].filter((k) => k !== srcNode && nodes[k].adj.some((ed) => ed.role === "ida") && dist(nodes[k].p, src.p) > srcR);
+        if (!Rs.length) { issues.push("Ligue o retorno no tubo de ida (perto do último ponto de uso)."); res.ringNote = "retorno solto"; }
+        for (const R of Rs) { const pth = pathTo(dj, srcNode, R); if (pth) for (const st of pth) ringEdges.add(st.ed.i); }
+      }
+      const pumpOnRet = pumps.find((pu) => { const n = nodeOf(pu); return n >= 0 && nodes[n].adj.some((ed) => ed.role === "ret"); });
+      res.pump = pumpOnRet || pumps[0] || null;
+      if (ringEdges.size && !res.pump) { issues.push("Falta a bomba de circulação no retorno."); res.ringNote = "sem bomba"; }
+      else if (ringEdges.size && !pumpOnRet) { issues.push("Ponha a bomba em cima do tubo de retorno."); res.ringNote = "bomba fora do retorno"; }
+      res.ring = ringEdges.size > 0 && !!pumpOnRet;
+    } else if (pumps.length && src && !ret.length) {
+      issues.push("Tem bomba de circulação, mas falta o tubo de retorno.");
+      res.pump = pumps[0];
+    }
+    // cada ponto de uso
+    for (const u of uses) {
+      const pt = { eq: u, ok: false, issue: "", pieces: [], L: 0, V: 0, Vdead: 0 };
+      const un = nodeOf(u);
+      if (!src) pt.issue = "sem boiler/aquecedor ligado";
+      else if (un < 0) pt.issue = EQ[u.type].label + " longe dos tubos (ponha em cima da ponta do tubo)";
+      else {
+        const pth = pathTo(dj, srcNode, un);
+        if (!pth) pt.issue = EQ[u.type].label + " não está ligada ao " + EQ[src.type].label.toLowerCase() + " pelo tubo de ida";
+        else {
+          pt.ok = true;
+          for (const st of pth) {
+            const a = nodes[st.from].p, b = nodes[st.to].p, pp = st.ed.pipe, L = dist(a, b) * m.mpp;
+            const pc = { a, b, L, mat: pp.mat, d: pp.d, ins: !!pp.ins, ring: res.ring && ringEdges.has(st.ed.i), pipe: pp.id };
+            pt.pieces.push(pc);
+            const di = dims(pp.mat, pp.d).di / 1000, vol = Math.PI * di * di / 4 * L * 1000;
+            pt.L += L; pt.V += vol; if (!pc.ring) pt.Vdead += vol;
+          }
+          // trecho morto: depois do último pedaço do anel
+          let lastRing = -1;
+          pt.pieces.forEach((pc, k) => { if (pc.ring) lastRing = k; });
+          pt.pieces.forEach((pc, k) => { if (k < lastRing) pc.ring = true; });
+          pt.Vdead = pt.pieces.reduce((acc, pc) => acc + (pc.ring ? 0 : Math.PI * Math.pow(dims(pc.mat, pc.d).di / 1000, 2) / 4 * pc.L * 1000), 0);
+        }
+      }
+      res.points.push(pt);
+    }
+    res.ringPipes = new Set(edges.filter((ed) => ringEdges.has(ed.i)).map((ed) => ed.pipe.id));
+    res.edges = edges;
+    res.ringEdgeSet = ringEdges;
+    return res;
+  }
+
+  // ------------------------------------------------------------------ física
+
+  const RHOC_W = 4.15e6;               // J/(m³·K), água a ~45 °C
+  const K_W = 0.64, NU_W = 0.6e-6, PR_W = 3.5;
+  const H_STILL = 60, H_OUT = 10;      // W/(m²·K): água parada dentro · ar parado fora (convecção + radiação)
+  const INS = { e: 0.010, k: 0.036 };  // isolamento: espuma elastomérica de 10 mm
+  const T_MIX = 40;                    // temperatura do banho (rendimento do boiler)
+
+  /** Propriedades por metro de tubo. */
+  function pieceTherm(pc) {
+    const dm = dims(pc.mat, pc.d), M = MATS[pc.mat] || MATS.cpvc, di = dm.di / 1000, de = dm.de / 1000;
+    const Aw = Math.PI * di * di / 4, Am = Math.PI * (de * de - di * di) / 4, dmid = Math.sqrt(di * de);
+    const Rw1 = Math.log(dmid / di) / (2 * Math.PI * M.k);
+    let Rout = Math.log(de / dmid) / (2 * Math.PI * M.k), dext = de;
+    if (pc.ins) { const d2 = de + 2 * INS.e; Rout += Math.log(d2 / de) / (2 * Math.PI * INS.k); dext = d2; }
+    Rout += 1 / (H_OUT * Math.PI * dext);
+    return { di, de, Aw, Cw: RHOC_W * Aw, Cm: M.rho * M.c * Am, Rw1, Rout };
+  }
+  function hIn(v, di) {
+    if (!(v > 0)) return H_STILL;
+    const Re = v * di / NU_W, Nu = Re > 2300 ? 0.023 * Math.pow(Re, 0.8) * Math.pow(PR_W, 0.3) : 4.36;
+    return Math.max(H_STILL, Nu * K_W / di);
+  }
+  /** Constante de tempo do esfriamento do tubo parado (s). */
+  function coolTau(pc) { const t = pieceTherm(pc); return (t.Cw + t.Cm) * (1 / (H_STILL * Math.PI * t.di) + t.Rw1 + t.Rout); }
+
+  /** Perda de carga (mca), Fair-Whipple-Hsiao para plástico, +30% das conexões. q em L/s. */
+  function headLoss(pieces, q) {
+    let h = 0;
+    for (const pc of pieces) h += 8.695e5 * Math.pow(q, 1.75) / Math.pow(dims(pc.mat, pc.d).di, 4.75) * pc.L;
+    return h * 1.3;
+  }
+  /** Vazão (L/s) com a pressão P (mca): a ducha dá q0 (L/min) a pRef; a vazão cresce com a raiz da pressão que sobra. */
+  function solveFlow(pieces, q0, pRef, P) {
+    if (!(P > 0) || !(q0 > 0) || !(pRef > 0)) return { q: 0, hf: 0, pd: 0 };
+    const K = q0 / 60 / Math.sqrt(pRef);
+    let lo = 0, hi = K * Math.sqrt(P);
+    for (let k = 0; k < 60; k++) { const mid = (lo + hi) / 2, f = K * Math.sqrt(Math.max(0, P - headLoss(pieces, mid))) - mid; if (f > 0) lo = mid; else hi = mid; }
+    const q = (lo + hi) / 2, hf = headLoss(pieces, q);
+    return { q, hf, pd: P - hf };
+  }
+
+  /**
+   * Água do caminho dividida em fatias de volume igual. Cada passo de escoamento empurra a água uma fatia;
+   * em cada fatia, a água troca calor com a parede e a parede com o ar.
+   */
+  function makeSlots(pieces) {
+    const th = pieces.map(pieceTherm);
+    let V = 0;
+    th.forEach((t, k) => { V += t.Aw * pieces[k].L; });
+    const N = V > 0 ? clamp(Math.round(V * 1000 / 0.008), 40, 480) : 0, dV = N ? V / N : 0;
+    const S = { N, V, dV, Cm: new Float64Array(N), Gout: new Float64Array(N), parts: [], ring: new Uint8Array(N), geo: [] };
+    let k = 0, acc = 0, ringLen = new Float64Array(N), lenTot = new Float64Array(N);
+    for (let s = 0; s < N; s++) { S.parts.push([]); S.geo.push([]); }
+    for (let j = 0; j < pieces.length && N; j++) {
+      const pc = pieces[j], t = th[j], Vp = t.Aw * pc.L;
+      let used = 0;
+      while (used < Vp - 1e-15 && k < N) {
+        const room = dV - acc, take = Math.min(room, Vp - used), len = take / t.Aw;
+        S.Cm[k] += t.Cm * len; S.Gout[k] += len / t.Rout;
+        S.parts[k].push({ len, di: t.di, Aw: t.Aw, Rw1: t.Rw1 });
+        const f0 = used / Vp, f1 = (used + take) / Vp;
+        S.geo[k].push([add(pc.a, mul(sub(pc.b, pc.a), f0)), add(pc.a, mul(sub(pc.b, pc.a), f1)), pc.d, pc.mat]);
+        if (pc.ring) ringLen[k] += len;
+        lenTot[k] += len;
+        used += take; acc += take;
+        if (acc >= dV - 1e-15) { acc = 0; k++; }
+      }
+    }
+    for (let s = 0; s < N; s++) S.ring[s] = ringLen[s] > lenTot[s] * 0.5 ? 1 : 0;
+    return S;
+  }
+  /** Condutância água → parede (W/K) de cada fatia, para a vazão q (L/s; 0 = parada). */
+  function ginFor(S, q) {
+    const G = new Float64Array(S.N);
+    for (let s = 0; s < S.N; s++) for (const p of S.parts[s]) { const v = q > 0 ? q / 1000 / p.Aw : 0; G[s] += p.len / (1 / (hIn(v, p.di) * Math.PI * p.di) + p.Rw1); }
+    return G;
+  }
+
+  /**
+   * Simulação de um ponto de uso num cenário.
+   * scen: { circ: com circulação, press: com pressurização }
+   */
+  function makeSim(model, an, pointIdx, scen) {
+    const m = norm(model), par = m.par, pt = an.points[pointIdx];
+    if (!pt || !pt.ok) return null;
+    const src = an.source, Tsrc = +src.t || 50, Ta = +par.tAmb;
+    const circ = !!(scen.circ && an.ring), P = scen.press ? +par.pPress : (+par.floors) * (+par.mcaFloor);
+    const flow = solveFlow(pt.pieces, +pt.eq.q, +par.pRef, P);
+    const S = makeSlots(pt.pieces), N = S.N;
+    const tOn = an.pump ? +an.pump.tOn : 40, Tring = (Tsrc + Math.min(tOn, Tsrc)) / 2;
+    const Cw = RHOC_W * S.dV, gStill = ginFor(S, 0), gFlow = ginFor(S, flow.q);
+    const sim = {
+      N, S, flow, P, circ, Tsrc, Ta, Tring, tHotLimit: +par.tHot, heaterDelay: src.type === "aquecedor" && !circ ? +src.delay || 0 : 0,
+      Tw: new Float64Array(N), Tm: new Float64Array(N), t: 0, out: Ta, wasted: 0, dt: flow.q > 0 ? S.dV * 1000 / flow.q : Infinity, acc: 0, hours: 0,
+      /** Tubo cheio de água quente (logo depois de um banho) e parado por `hours` horas. */
+      reset(hours) {
+        this.Tw.fill(Tsrc); this.Tm.fill(Tsrc); this.t = 0; this.wasted = 0; this.acc = 0; this.out = Ta; this.hours = hours;
+        this.cool((hours || 0) * 3600);
+        this.out = N ? this.Tw[N - 1] : Ta;
+        return this;
+      },
+      cool(sec) {
+        const dt = 30;
+        let left = sec;
+        if (circ) for (let s = 0; s < N; s++) if (S.ring[s]) { this.Tw[s] = Tring; this.Tm[s] = Tring; }
+        while (left > 1e-9) {
+          const h = Math.min(dt, left);
+          for (let s = 0; s < N; s++) {
+            if (circ && S.ring[s]) continue;
+            exchange(this.Tw, this.Tm, s, Cw, S.Cm[s], gStill[s], S.Gout[s], Ta, h);
+          }
+          left -= h;
+        }
+      },
+      /** Um passo do chuveiro aberto: a água anda uma fatia. */
+      step() {
+        if (!(this.dt < Infinity)) return false;
+        const Tin = this.t < this.heaterDelay ? Ta : Tsrc;
+        this.out = this.Tw[N - 1];
+        for (let s = N - 1; s > 0; s--) this.Tw[s] = this.Tw[s - 1];
+        this.Tw[0] = Tin;
+        for (let s = 0; s < N; s++) exchange(this.Tw, this.Tm, s, Cw, S.Cm[s], gFlow[s], S.Gout[s], Ta, this.dt);
+        this.t += this.dt; this.wasted += S.dV * 1000;
+        return true;
+      },
+      advance(sec) {
+        if (!(this.dt < Infinity)) { this.t += sec; return; }
+        this.acc += sec;
+        while (this.acc >= this.dt) { this.acc -= this.dt; this.step(); }
+      },
+      /** Tempo até sair água quente (s) e água jogada fora (L), a partir do estado atual. */
+      timeToHot(maxSec) {
+        if (!(this.dt < Infinity)) return { t: null, wasted: 0 };
+        const c = { Tw: Float64Array.from(this.Tw), Tm: Float64Array.from(this.Tm), t: this.t, wasted: this.wasted, out: this.out };
+        const lim = this.tHotLimit, max = maxSec || 600;
+        let tHot = null;
+        if (this.out >= lim && this.t === 0 && N && this.Tw[N - 1] >= lim) tHot = 0;
+        while (tHot == null && this.t < max) {
+          const prevOut = this.out, prevT = this.t;
+          this.step();
+          if (this.out >= lim) { const f = this.out > prevOut ? (lim - prevOut) / (this.out - prevOut) : 1; tHot = prevT + clamp(f, 0, 1) * this.dt; }
+        }
+        const r = { t: tHot, wasted: tHot == null ? null : tHot * flow.q };
+        Object.assign(this, { Tw: c.Tw, Tm: c.Tm, t: c.t, wasted: c.wasted, out: c.out });
+        return r;
+      },
+    };
+    return sim;
+  }
+  /** Troca de calor numa fatia durante dt (implícito: estável com qualquer passo). */
+  function exchange(Tw, Tm, s, Cw, Cm, Gi, Go, Ta, dt) {
+    const a11 = Cw + Gi * dt, a12 = -Gi * dt, a21 = -Gi * dt, a22 = Cm + Gi * dt + Go * dt;
+    const b1 = Cw * Tw[s], b2 = Cm * Tm[s] + Go * dt * Ta, det = a11 * a22 - a12 * a21;
+    Tw[s] = (b1 * a22 - a12 * b2) / det;
+    Tm[s] = (a11 * b2 - a21 * b1) / det;
+  }
+
+  /** Temperatura de um tubo parado há `hours` (fora do caminho simulado). */
+  function standingTemp(pipe, Tsrc, Ta, hours) {
+    const tau = coolTau({ mat: pipe.mat, d: pipe.d, ins: pipe.ins });
+    return Ta + (Tsrc - Ta) * Math.exp(-(hours || 0) * 3600 / tau);
+  }
+
+  /**
+   * Resultados de todos os pontos de uso: vazões, velocidades e o tempo até a água quente nos quatro cenários.
+   */
+  function results(model) {
+    const m = norm(model), an = analyze(m), par = m.par, out = { an, issues: an.issues, points: [] };
+    const hasPress = +par.pPress > 0;
+    an.points.forEach((pt, idx) => {
+      const r = { name: EQ[pt.eq.type].label, eq: pt.eq, ok: pt.ok, issue: pt.issue, L: pt.L, V: pt.V, Vdead: pt.Vdead, scen: {} };
+      if (pt.ok) {
+        for (const circ of an.ring ? [false, true] : [false]) for (const press of hasPress ? [false, true] : [false]) {
+          const sim = makeSim(m, an, idx, { circ, press }).reset(+par.hours);
+          const th = sim.timeToHot(600);
+          r.scen[(circ ? "c" : "s") + (press ? "P" : "p")] = { q: sim.flow.q, P: sim.P, hf: sim.flow.hf, t: th.t, wasted: th.wasted, out0: sim.out };
+        }
+        const base = r.scen.sp;
+        const seen = new Set();
+        r.vel = [];
+        for (const pc of pt.pieces) {
+          const key = pc.mat + pc.d;
+          if (seen.has(key)) continue;
+          seen.add(key);
+          const di = dims(pc.mat, pc.d).di / 1000;
+          r.vel.push({ d: pc.d, mat: pc.mat, v: base.q / 1000 / (Math.PI * di * di / 4), vP: r.scen.sP ? r.scen.sP.q / 1000 / (Math.PI * di * di / 4) : null });
+        }
+        if (an.boiler && an.source === an.boiler && base.q > 0) {
+          const qMin = base.q * 60, Tb = +an.boiler.t, Tc = +par.tAmb;
+          r.boilerMin = Tb > T_MIX && T_MIX > Tc ? (+an.boiler.vol) * (Tb - Tc) / (T_MIX - Tc) / qMin : null;
+        }
+      }
+      out.points.push(r);
+    });
+    return out;
+  }
+
+  /** Cor da temperatura: azul (fria) → roxo (morna) → vermelho a partir da temperatura de "quente" (Th). */
+  function tempColor(T, Tc, Th) {
+    const f = clamp((T - Tc) / Math.max(1, Th - Tc), 0, 1);
+    const A = [0.18, 0.5, 0.88], B = [0.58, 0.27, 0.68], C = [0.84, 0.1, 0.12];
+    const mix = (x, y, t) => [x[0] + (y[0] - x[0]) * t, x[1] + (y[1] - x[1]) * t, x[2] + (y[2] - x[2]) * t];
+    return f < 0.65 ? mix(A, B, f / 0.65) : mix(B, C, (f - 0.65) / 0.35);
+  }
+
+  return {
+    MM, MATS, EQ, EQ_ORDER, DEF_PAR, RED, ORANGE, BLUE, BLACK, GRAY,
+    fmt, fmtTime, newId, dims, equiv, pipeW, empty, norm, isEmpty, newEq, eqRadius, eqHalf, eqGeom,
+    pipeLen, polyLenPt, dashed, geom, svg, cssRgb, moveAll, hit, snapPoints, nearPipe, removeItem, distToSeg, projOnSeg,
+    analyze, pieceTherm, coolTau, headLoss, solveFlow, makeSlots, makeSim, standingTemp, results, tempColor, T_MIX,
+  };
+})();
+
+if (typeof module !== "undefined" && module.exports) module.exports = AQUA;

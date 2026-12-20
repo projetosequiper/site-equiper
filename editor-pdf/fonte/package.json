@@ -6,7 +6,7 @@
   "type": "commonjs",
   "scripts": {
     "build": "node build.mjs",
-    "test": "node test/engine.test.mjs"
+    "test": "node test/engine.test.mjs && node test/aqua.test.mjs"
   },
   "dependencies": {
     "mupdf": "1.28.1"

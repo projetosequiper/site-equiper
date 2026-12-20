@@ -753,6 +753,50 @@ section("girar carimbos, marcas, equipamentos e imagens");
   ok(JSON.stringify(E.objects(0).find((o) => o.id === im2.id).bounds.map(Math.round)) === "[120,80,160,160]" && col(140, 90) === "R" && col(140, 150) === "B", "em folha girada, 90° também é horário na tela", [col(140, 90), col(140, 150)]);
 }
 
+section("água quente (tubos, equipamentos e simulação no PDF)");
+{
+  const A = require("../src/aqua.js");
+  E.open(read("doc_a4.pdf"), "doc_a4.pdf");
+  E.pageOp({ op: "blank", at: 0 });
+  const mpp = 0.3528 * 50 / 1000;
+  const m = A.empty(mpp);
+  m.eq.push(Object.assign(A.newEq("boilerV", [100, 100]), { id: "bl" }), Object.assign(A.newEq("ducha", [300, 250]), { id: "du" }));
+  m.pipes.push({ id: "p1", role: "ida", mat: "cpvc", d: 28, pts: [[100, 100], [100, 200], [250, 200]] }, { id: "p2", role: "ida", mat: "cpvc", d: 22, pts: [[250, 200], [300, 200], [300, 250]] });
+  const r = E.addObject(0, { kind: "aq", m });
+  const obj = () => E.objects(0).find((o) => o.kind === "aq");
+  ok(obj() && obj().props.layer === "Água quente" && obj().props.m.pipes.length === 2, "circuito gravado na folha, camada Água quente", obj() && obj().props.layer);
+  const px = (x, y) => { const p = E.renderRegion({ page: 0, k: 4, x: x * 4, y: y * 4, w: 1, h: 1, annots: true }).pixels; return [p[0], p[1], p[2]]; };
+  const red = (c) => c[0] > 150 && c[1] < 90 && c[2] < 90;
+  ok(red(px(100, 160)) && red(px(180, 200)), "tubo de ida desenhado em vermelho", [px(100, 160), px(180, 200)]);
+  const b = obj().bounds;
+  ok(b[0] < 90 && b[1] < 90 && b[2] > 305 && b[3] > 255, "caixa cobre tubos, símbolos e etiquetas", b);
+  // retorno e bomba
+  const m2 = JSON.parse(JSON.stringify(obj().props.m));
+  m2.pipes.push({ id: "r1", role: "ret", mat: "cpvc", d: 22, pts: [[300, 250], [320, 250], [320, 120], [112, 120], [110, 112]] });
+  m2.eq.push(A.newEq("bomba", [220, 120]));
+  E.updateObject(0, r.id, { m: m2 });
+  ok(obj().props.m.pipes.length === 3 && obj().props.m.eq.length === 3, "retorno e bomba gravados");
+  const orange = (c) => c[0] > 180 && c[1] > 80 && c[1] < 170 && c[2] < 90;
+  const ret = []; for (let y = 150; y < 160; y += 0.5) ret.push(px(320, y));
+  ok(ret.some(orange) && ret.some((c) => c[0] > 240 && c[1] > 240), "retorno tracejado em laranja", ret);
+  const res = A.results(obj().props.m);
+  ok(res.an.ring && res.points[0].scen.cp && res.points[0].scen.sp.t > 5, "dados gravados dão a simulação", res.issues);
+  E.updateObject(0, r.id, { move: [10, 0] });
+  ok(obj().props.m.eq[0].p[0] === 110 && obj().props.m.pipes[0].pts[0][0] === 110, "mover leva o circuito junto");
+  const d = E.duplicateObject(0, r.id, 0, 300);
+  ok(E.objects(0).filter((o) => o.kind === "aq").length === 2 && E.objects(0).find((o) => o.id === d.id).props.m.eq[0].p[1] === 400, "duplicar");
+  E.updateObject(0, d.id, { m: A.empty(mpp) });
+  ok(E.objects(0).filter((o) => o.kind === "aq").length === 1, "circuito vazio sai da folha");
+  const ex = E.exportDoc({ flatten: true });
+  const doc = reopen(ex.bytes), pg = doc.loadPage(0), pix = pg.toPixmap([2, 0, 0, 2, 0, 0], mupdf.ColorSpace.DeviceRGB, false, true), pp = pix.getPixels(), W = pix.getWidth();
+  const at = (x, y) => { const q = (Math.round(y * 2) * W + Math.round(x * 2)) * 3; return [pp[q], pp[q + 1], pp[q + 2]]; };
+  ok(red(at(110, 160)), "salvo (achatado): o tubo continua no PDF", at(110, 160));
+  const keep = E.exportDoc({ flatten: false });
+  E.open(keep.bytes, "x.pdf");
+  ok(E.objects(0).some((o) => o.kind === "aq" && o.props.m.pipes.length === 3), "salvo editável: reabre com o circuito para continuar");
+  E.close();
+}
+
 console.log(`\n${failN ? "FALHOU" : "OK"}: ${pass} passaram, ${failN} falharam`);
 if (failN) { for (const f of failures) console.log(" -", f); }
 const relevant = warnings.filter((w) => !/unknown search option|dropping unprocessed/.test(w));

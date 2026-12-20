@@ -699,6 +699,53 @@ function createEngine(mupdf, options) {
     return p;
   }
 
+  // ---- água quente (kind "aq"): tubos, equipamentos e pontos de uso, com cores (aqua.js)
+
+  const AQX = typeof AQUA !== "undefined" ? AQUA : (typeof require === "function" ? require("./aqua.js") : null);
+
+  function buildAq(model) {
+    const g = AQX.geom(model);
+    if (!g.rect) fail("O circuito de água quente está vazio.");
+    const r = g.rect, T = [1, 0, 0, 1, -r[0], -r[1]];
+    const list = new mupdf.DisplayList([0, 0, r[2] - r[0], r[3] - r[1]]);
+    const dev = new mupdf.DisplayListDevice(list);
+    try {
+      for (const it of g.items) {
+        if (it.pts.length < 2) continue;
+        const path = new mupdf.Path();
+        path.moveTo(it.pts[0][0], it.pts[0][1]);
+        for (let k = 1; k < it.pts.length; k++) path.lineTo(it.pts[k][0], it.pts[k][1]);
+        if (it.closed) path.closePath();
+        if (it.fill) dev.fillPath(path, false, T, RGB, it.fill, 1);
+        if (it.stroke && it.w > 0) {
+          const st = new mupdf.StrokeState({ lineCap: "Round", lineJoin: "Round", lineWidth: it.w, miterLimit: 10 });
+          dev.strokePath(path, st, T, RGB, it.stroke, 1);
+          st.destroy();
+        }
+        path.destroy();
+      }
+      for (const t of g.texts) {
+        const rec = fontFor("sans", !!t.bold, false), tw = measure(rec, t.s, t.size, 1);
+        const ox = t.align === "l" ? t.p[0] : t.p[0] - t.r[0] * tw / 2, oy = t.align === "l" ? t.p[1] : t.p[1] - t.r[1] * tw / 2;
+        showLine(dev, [t.r[0], t.r[1], -t.r[1], t.r[0], ox - r[0], oy - r[1]], rec, t.s, t.size, 1, 0, 0, t.color || [0, 0, 0]);
+      }
+      dev.close();
+    } finally { dev.destroy(); }
+    return { list, rect: r };
+  }
+  function placeAq(pg, an, props) {
+    const b = buildAq(props.m);
+    setCustom(pg, an, b.rect, b.list);
+    writeMark(an, props);
+    applyCustom(pg, an, b.list);
+  }
+  function cleanAqProps(s) {
+    const p = { k: "aq", m: AQX.norm(s.m || s.model) };
+    if (AQX.isEmpty(p.m)) fail("O circuito de água quente está vazio.");
+    p.layer = s.layer || "Água quente";
+    return p;
+  }
+
   // ---- traço à mão livre com aparência própria (kind "pen"): pincéis, tracejados, seta e nome no traço
 
   const PEN_BRUSHES = { pen: 1, marker: 1, brush: 1, sketch: 1, dash: 1, dot: 1, axis: 1 };
@@ -1145,7 +1192,7 @@ function createEngine(mupdf, options) {
 
   function addObject(i, s) {
     need();
-    const names = { plan: "Croqui", pen: "Desenho", ink: "Desenho", rect: "Retângulo", cloud: "Nuvem de revisão", arrow: "Seta", highlight: "Marca-texto", text: "Texto", note: "Nota", image: "Imagem", stamp: "Carimbo" };
+    const names = { plan: "Croqui", aq: "Água quente", pen: "Desenho", ink: "Desenho", rect: "Retângulo", cloud: "Nuvem de revisão", arrow: "Seta", highlight: "Marca-texto", text: "Texto", note: "Nota", image: "Imagem", stamp: "Carimbo" };
     return op("Inserir " + (names[s.kind] || "objeto").toLowerCase(), [i], () => {
       const pg = P(i);
       let an;
@@ -1179,6 +1226,9 @@ function createEngine(mupdf, options) {
       } else if (s.kind === "plan") {
         an = pg.createAnnotation("Stamp");
         placePlan(pg, an, cleanPlanProps(s));
+      } else if (s.kind === "aq") {
+        an = pg.createAnnotation("Stamp");
+        placeAq(pg, an, cleanAqProps(s));
       } else {
         an = createShape(pg, s);
       }
@@ -1269,6 +1319,12 @@ function createEngine(mupdf, options) {
         const hasAny = model.walls.length + model.dims.length + model.lvls.length + model.rooms.length + model.furn.length;
         if (!hasAny) { pg.deleteAnnotation(an); return { id, deleted: true }; }
         placePlan(pg, an, Object.assign({}, data, { m: model }));
+      } else if (k === "aq") {
+        let model = AQX.norm(patch.m || data.m);
+        if (mv) model = AQX.moveAll(model, mv[0], mv[1]);
+        if (patch.rect) { const o = an.getRect(), r = normRect(patch.rect); model = AQX.moveAll(model, r[0] - o[0], r[1] - o[1]); }
+        if (AQX.isEmpty(model)) { pg.deleteAnnotation(an); return { id, deleted: true }; }
+        placeAq(pg, an, Object.assign({}, data, { m: model }));
       } else if (k === "pen") {
         const props = Object.assign({}, data);
         for (const key of ["brush", "width", "color", "opacity", "smooth", "arrow", "label", "lsize", "lrep"]) if (patch[key] !== undefined) props[key] = patch[key];
@@ -1369,6 +1425,9 @@ function createEngine(mupdf, options) {
       } else if (data.k === "plan") {
         an = pg.createAnnotation("Stamp");
         placePlan(pg, an, Object.assign({}, data, { m: PL.moveAll(data.m, dx, dy) }));
+      } else if (data.k === "aq") {
+        an = pg.createAnnotation("Stamp");
+        placeAq(pg, an, Object.assign({}, data, { m: AQX.moveAll(data.m, dx, dy) }));
       } else if (data.k === "pen") {
         an = pg.createAnnotation("Stamp");
         placePen(pg, an, cleanPenProps(Object.assign({}, data, { pts: (data.pts || []).map((q) => [q[0] + dx, q[1] + dy]) })));

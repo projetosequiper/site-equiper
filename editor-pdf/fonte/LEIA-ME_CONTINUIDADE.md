@@ -17,7 +17,7 @@ O editor foi feito ao longo de muitas conversas em outra conta do Claude. **Voc�
 
 **Primeiros passos:**
 1. Leia este arquivo inteiro, sobretudo as seções 2 (entregas) e 6 (decisões).
-2. `npm install && npm test && npm run build`. O resultado deve ser 205 testes do motor passando (eram 187 na 3.29, antes do girar carimbos) e a pasta `dist/` montada.
+2. `npm install && npm test && npm run build`. O resultado deve ser 216 testes do motor passando (eram 187 na 3.29; 205 com o girar carimbos) e mais 47 da água quente (`test/aqua.test.mjs`), e a pasta `dist/` montada.
 3. Antes de mexer em abrir, salvar, janelas ou atualização, rode os testes de `testes-instalado/` (seção 4).
 4. Ao entregar, siga a seção 2 à risca.
 
@@ -36,6 +36,7 @@ Programa **para uso interno da Equiper Engenharia**. É um editor de PDF que rod
 - **Equipamentos em escala** (nos Carimbos): bomba, bomba submersa, pressurizador, filtro, boiler, aquecedor a gás, coletor solar, reservatório, quadro elétrico, quadro de comando, gerador de vapor e registro, numerados sozinhos (B-01, B-02…).
 - **Linhas em branco:** inserir espaço ou remover uma faixa, com o resto da folha acompanhando.
 - **Páginas:** girar, excluir, duplicar, reordenar arrastando as miniaturas, juntar e extrair.
+- **Água quente e circulação** (ferramenta `agua`, tecla U): boiler/aquecedor, bomba, pontos de uso e tubos de ida e retorno em CPVC ou PPR com a bitola de cada trecho; calcula quanto a água quente demora em cada ponto (sem e com circulação, sem e com pressurização) e tem uma apresentação em tela cheia para o cliente, com a água andando e esfriando no tubo.
 - **Camadas** das marcações (Geral, Hidráulica, Esgoto e pluvial, Gás, Elétrica, Piscina, Sauna, Revisões, e outras criadas pela pessoa): esconder e mostrar, e salvar sem as camadas escondidas.
 
 **Planta**
@@ -131,6 +132,7 @@ npm run build        # gera a pasta dist/ — é o conteúdo de editor-pdf/ no s
 | `t27` | alinhar à mão na comparação (usa `areas/planta_antiga.pdf`) |
 | `t29` | 3.28: botão "+" (tela inicial sem fechar arquivos), ordem da barra, fechar as outras, regras da barra de título própria |
 | `t30` | girar carimbos, marcas, equipamentos e imagens: girar ao colocar (painel e R), bolinha, ↺ ↻, digitar o ângulo, Ctrl+Z, tamanho girado, duplicar |
+| `t31` | água quente: equipamentos, tubo com troca de bitola no meio, retorno com bomba, dados e quadro de tempos, editar (bitola, arrastar o boiler com os tubos), apresentação (abrir o chuveiro, com circulação, Esc) |
 | `t28` | 3.26: opção "o editor vem para a frente" (troca do manifesto, tela de Configurações em 1366×768), vigia do carregamento interrompido e arquivos recuperados |
 | `t3`, `t4`, `t8`, `t10`, `t14` | A0 e tema escuro, sem internet, atualização, carga (mais antigos; alguns esperam versões antigas) |
 
@@ -352,7 +354,7 @@ Tudo foi desenvolvido e testado em Linux (Chromium, inclusive como programa inst
 | 3.27 | **Em abas, e o editor vem para a frente** passou a ser a opção de fábrica. Quem já tinha escolhido outra opção nas Configurações continua com ela. Teste novo `p18`; `p2`, `p17`, `t16`, `t17` e `t28` acertados para o padrão novo |
 | 3.28 | Botão **+** ao lado das abas mostra a tela inicial (arquivos recentes) sem fechar nada. Botão de fechar as outras abas logo depois do nome do programa. **Barra de título própria**: clicando uma vez na setinha da barra de título do programa instalado, a barra preta do editor vira a barra de título. Teste novo `t29` |
 | 3.29 | Medir ganhou os modos **Offset** e **Arco** (64_areas_offset.js; estado OFS, distância em prefs "offsetDist"). Offset: linha mais perto (traços/medidas do editor + linhas da planta via segsNear) → cópia paralela do lado do clique. Arco: centro (encaixa em pontas), início, fim; o ângulo acumula conforme o mouse gira (até 360°). Saem como objeto "pen" brush "dash", rosa, camada "Construção", usando areaMpp (escala/calibração do Medir). Voltar = Desfazer; Limpar tudo = camada Construção da folha. | (Feita em paralelo com as 3.26–3.28 de outra conversa e juntada a elas na 3.29.)
-| próxima (pronta, ainda não publicada) | **Girar carimbos, marcas, equipamentos e imagens** (pedido em 20/12/2026 para entrar junto com a próxima publicação). Feita no ramo `carimbos-girar` do repositório, só com o código em `editor-pdf/fonte/` (sem `index.html` montado). Quem for publicar a próxima versão junta esse ramo (`git merge origin/carimbos-girar`), aumenta `VERSION`, monta e publica as quatro marcas. Junto: correção de um defeito antigo — mudar a cor de um carimbo duplicado mudava também a do original. Testes: 18 novos no motor (205) e `t30` |
+| próxima (pronta, ainda não publicada) | **Girar carimbos, marcas, equipamentos e imagens** e **Água quente e circulação** (os dois pedidos em 20/12/2026 para entrar juntos na próxima publicação). Feitos nos ramos `carimbos-girar` e `agua-quente` (este já contém o outro), só com o código em `editor-pdf/fonte/` (sem `index.html` montado). Quem for publicar a próxima versão junta **o ramo `agua-quente`** (`git merge origin/agua-quente`, que já traz o `carimbos-girar`), aumenta `VERSION`, monta e publica as quatro marcas. Junto: correção de um defeito antigo — mudar a cor de um carimbo duplicado mudava também a do original. Testes: 29 novos no motor (216), `test/aqua.test.mjs` (47), `t30` e `t31` |
 
 ---
 
@@ -397,4 +399,16 @@ Tudo foi desenvolvido e testado em Linux (Chromium, inclusive como programa inst
 - **Cada objeto tem a sua ficha `/AP`:** duplicar passou a criar uma ficha nova apontando para o mesmo desenho (antes a ficha era dividida, e girar ou mudar a cor de um mudava o outro). Trocar texto ou cor de um carimbo apaga a `/AP` antes de refazer.
 - **Tela:** bolinha `.grip.rot` acima da caixa (`gripsFor`, `rotateDrag` em 50_tools.js; Shift = 15 em 15°, encaixa perto de 0/90/180/270); botões ↺, ângulo (clique para digitar) e ↻ na barra flutuante (`rotNodes`); a barra sobe 34 px para não cobrir a bolinha; tecla `R` / `Shift+R` com a peça selecionada.
 - **Carimbos:** “Girar ao colocar” (`Lib.rot`, não fica guardado entre sessões) com prévia girada; `R` / `Shift+R` enquanto escolhe o lugar; arrastar define a caixa da peça já girada. `libPlace` põe `PlaceRot`, que `objAdd` aplica às peças `stamp`/`image`.
+
+### Água quente e circulação (ramo `agua-quente`)
+- **Pedido (20/12/2026):** desenhar a tubulação saindo do aquecedor/boiler e o retorno, e mostrar ao cliente, **durante a apresentação** (não é para enviar), a água quente andando e esfriando no tubo, para ele entender a circulação de conforto. Dados: vazão do chuveiro, pressão do apartamento sem pressurização (andares acima × 3 mca) e com pressurizador, bitola de cada trecho (ex.: 28 do aquecedor e no teto, 28 até o lavatório e 22 até a ducha), material CPVC ou PPR. Pediu também os aquecedores, o boiler (vertical ou horizontal) e a bomba de circulação junto, para a simulação.
+- **Geometria e simulação** em `src/aqua.js` (global `AQUA`; como o `plan.js`, vai na frente do motor e do app no `build.mjs` e é `require`-ável nos testes). Modelo `{v, mpp, pipes:[{id, role: ida|ret, mat: cpvc|ppr20|ppr25, d, ins, pts}], eq:[{id, type, p, rot, …dados}], par:{pRef, floors, mcaFloor, pPress, tAmb, tHot, hours}, st:{labels, size}}` em pt da folha.
+- **Tubos:** CPVC Tigre Aquatherm 15–54 (diâmetro externo e parede da tabela da Tigre); PPR PN 20 (SDR 7,4) e PN 25 (SDR 6) 20–63. `equiv()` troca para a bitola do outro material com o diâmetro interno mais parecido (28 CPVC ↔ 32 PPR, 22 → 25).
+- **Equipamentos:** símbolos desenhados em vetor (tamanho fixo no papel, × `st.size`): aquecedor, boilerV, boilerH, bomba; pontos de uso ducha, lavatório, pia, banheira (vazão própria). Um tubo liga num equipamento quando um canto do tubo cai dentro do símbolo, ou o símbolo cai em cima do meio do tubo (o trecho é cortado ali). As etiquetas dos equipamentos procuram um lado sem tubo (embaixo, direita, em cima, esquerda).
+- **Rede (`analyze`):** nós nos cantos dos tubos (cortes em T e nos equipamentos), Dijkstra pela ida da fonte (boiler de preferência; senão o aquecedor) até cada ponto de uso. Anel de circulação = caminho da fonte até onde o retorno sai da ida (o retorno tem de voltar à fonte e ter a bomba em cima). Trecho morto = parte do caminho depois do anel.
+- **Física:** vazão = q0·√(P_sobra/pRef), com perda de carga Fair-Whipple-Hsiao (plástico) +30% das conexões, resolvida por bisseção. Água dividida em fatias de volume igual; com o chuveiro aberto, cada passo empurra uma fatia (sem difusão numérica) e cada fatia troca calor água↔parede (Dittus-Boelter) e parede↔ar (h = 10 W/m²K; CPVC 0,14 e PPR 0,24 W/m·K; isolamento de 10 mm, 0,036). Parado, esfria a partir da temperatura da fonte. Com circulação, o anel fica na média entre a fonte e a temperatura em que a bomba religa. Aquecedor de passagem sem boiler soma o tempo de acender. `results()` dá os 4 cenários, velocidades e minutos de banho do boiler.
+- **Motor:** objeto `kind: "aq"` (Stamp com aparência própria, cores, camada "Água quente"), um por folha, como o croqui. `updateObject(…, {m})`; circuito vazio sai da folha.
+- **App:** `src/app/71_aguaquente.js` (abas Desenhar e Dados e resultado; modos Equipamentos, Tubos, Editar; trocar a bitola no meio do tubo começa um trecho novo no último ponto) e `src/app/72_aguaquente_apres.js` (apresentação: esconde as barras, enquadra o circuito — se a rolagem não alcança, desloca a folha com `transform` —, esconde o desenho do PDF e redesenha tudo num canvas por cima: tubos na cor da temperatura, setinhas andando, símbolos e etiquetas maiores; quadro com cronômetro, temperatura no ponto, água jogada fora e comparação; Espaço abre/pausa, Esc sai).
+- **Salvar:** o desenho vai para o PDF; para continuar editando ou apresentar depois de reabrir, é preciso salvar com "Manter textos e marcações editáveis" (achatado, os dados da simulação não voltam).
+- Testes: `test/aqua.test.mjs` (rede, física, simulação, desenho), seção "água quente" em `test/engine.test.mjs`, `testes-tela/t31.mjs`.
 
