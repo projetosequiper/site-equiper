@@ -358,18 +358,25 @@ var AQUA = (function () {
     if (!uses.length) issues.push("Ponha a ducha ou outro ponto de uso (Equipamentos).");
     if (!ida.length) issues.push("Desenhe o tubo de água quente (ida), do boiler até a ducha.");
     // segmentos e pontos de corte (pontas de tubo sobre outro tubo, equipamentos sobre o meio de um tubo)
+    const JOIN = 4;             // a ponta do retorno liga na ida até esta distância (pt)
     const segs = [];
-    for (const pp of m.pipes) for (let k = 1; k < pp.pts.length; k++) if (dist(pp.pts[k], pp.pts[k - 1]) > 0.05) segs.push({ pipe: pp, a: pp.pts[k - 1], b: pp.pts[k], cuts: [] });
-    const cutAt = (pt, tol) => { for (const s of segs) { const pr = projOnSeg(pt, s.a, s.b), L = dist(s.a, s.b); if (dist(pt, pr.p) <= tol && pr.t * L > TOL && (1 - pr.t) * L > TOL) s.cuts.push(pr.t); } };
-    for (const pp of m.pipes) { cutAt(pp.pts[0], TOL); cutAt(pp.pts[pp.pts.length - 1], TOL); }
+    for (const pp of m.pipes) for (let k = 1; k < pp.pts.length; k++) if (dist(pp.pts[k], pp.pts[k - 1]) > 0.05) segs.push({ pipe: pp, role: pp.role, a: pp.pts[k - 1], b: pp.pts[k], cuts: [] });
+    const cutAt = (pt, tol, role) => { for (const s of segs) { if (role && s.role !== role) continue; const pr = projOnSeg(pt, s.a, s.b), L = dist(s.a, s.b); if (dist(pt, pr.p) <= tol && pr.t * L > TOL && (1 - pr.t) * L > TOL) s.cuts.push(pr.t); } };
+    for (const pp of m.pipes) for (const q of [pp.pts[0], pp.pts[pp.pts.length - 1]]) { cutAt(q, TOL); if (pp.role === "ret") cutAt(q, JOIN, "ida"); }
+    // onde cada equipamento liga: fonte e pontos de uso na ida; a bomba no retorno (ou, se não houver, na ida)
+    const ROLES = { src: ["ida"], use: ["ida"], pump: ["ret", "ida"] };
     const attach = new Map();   // eq.id -> ponto onde liga
     for (const e of m.eq) {
       const R = eqRadius(m, e) + 2;
-      let best = null, bd = R;
-      for (const pp of m.pipes) for (const q of pp.pts) { const d = dist(q, e.p); if (d < bd) { bd = d; best = q; } }
-      if (!best) {
-        for (const s of segs) { const pr = projOnSeg(e.p, s.a, s.b), d = dist(e.p, pr.p); if (d < bd) { bd = d; best = pr.p; } }
-        if (best) cutAt(best, 0.01);
+      let best = null;
+      for (const role of ROLES[EQ[e.type].cat]) {
+        let bd = R;
+        for (const pp of m.pipes) if (pp.role === role) for (const q of pp.pts) { const d = dist(q, e.p); if (d < bd) { bd = d; best = q; } }
+        if (!best) {
+          for (const s of segs) if (s.role === role) { const pr = projOnSeg(e.p, s.a, s.b), d = dist(e.p, pr.p); if (d < bd) { bd = d; best = pr.p; } }
+          if (best) cutAt(best, 0.01, role);
+        }
+        if (best) break;
       }
       if (best) attach.set(e.id, best);
     }
@@ -426,32 +433,54 @@ var AQUA = (function () {
     if (srcs.length && ida.length && !src) issues.push("Ligue o tubo de ida ao " + EQ[srcOrder[0].type].label.toLowerCase() + " (comece o tubo em cima dele).");
     res.source = src;
     res.boiler = srcs.find((s) => s.type !== "aquecedor") || null;
-    // retorno: liga a ida (num nó R) de volta à fonte
+    // retorno: sai da ida (num nó R) e volta para o boiler/aquecedor; a bomba faz a água andar
     const ringEdges = new Set();
+    const hasIda = (n) => n.adj.some((ed) => ed.role === "ida");
     if (src && ret.length) {
-      const srcR = eqRadius(m, src) + 2;
+      const nearSrc = (p) => srcs.some((s) => dist(p, s.p) <= eqRadius(m, s) + 4) || dist(p, nodes[srcNode].p) <= JOIN;
+      const joinIda = (n) => {
+        if (hasIda(n)) return n.i;
+        let best = -1, bd = JOIN;
+        for (const q of nodes) if (hasIda(q)) { const d = dist(q.p, n.p); if (d <= bd) { bd = d; best = q.i; } }
+        if (best >= 0) return best;
+        for (const u of uses) { const un = nodeOf(u); if (un >= 0 && dist(n.p, u.p) <= eqRadius(m, u) + 2) return un; }
+        return -1;
+      };
       const comp = new Set(), stack = [];
-      // nós do retorno perto da fonte
-      for (const n of nodes) if (n.adj.some((ed) => ed.role === "ret") && dist(n.p, src.p) <= srcR) stack.push(n.i);
-      for (const k of stack) comp.add(k);
+      for (const n of nodes) if (n.adj.some((ed) => ed.role === "ret") && nearSrc(n.p)) { comp.add(n.i); stack.push(n.i); }
       while (stack.length) {
         const u = stack.pop();
         for (const ed of nodes[u].adj) if (ed.role === "ret") { const v = ed.u === u ? ed.v : ed.u; if (!comp.has(v)) { comp.add(v); stack.push(v); } }
       }
-      if (!comp.size) { issues.push("O retorno precisa voltar até o " + EQ[src.type].label.toLowerCase() + "."); res.ringNote = "retorno solto"; }
+      if (!comp.size) { issues.push("O retorno precisa voltar até o " + EQ[src.type].label.toLowerCase() + ": termine o tubo de retorno em cima dele."); res.ringNote = "retorno solto"; }
       else {
-        const Rs = [...comp].filter((k) => k !== srcNode && nodes[k].adj.some((ed) => ed.role === "ida") && dist(nodes[k].p, src.p) > srcR);
-        if (!Rs.length) { issues.push("Ligue o retorno no tubo de ida (perto do último ponto de uso)."); res.ringNote = "retorno solto"; }
+        const Rs = new Set();
+        for (const k of comp) { const n = nodes[k]; if (nearSrc(n.p)) continue; const j = joinIda(n); if (j >= 0 && j !== srcNode) Rs.add(j); }
+        if (!Rs.size) { issues.push("O retorno precisa sair do tubo de ida: comece o retorno em cima da ducha (ou do último ponto de uso)."); res.ringNote = "retorno solto"; }
         for (const R of Rs) { const pth = pathTo(dj, srcNode, R); if (pth) for (const st of pth) ringEdges.add(st.ed.i); }
       }
-      const pumpOnRet = pumps.find((pu) => { const n = nodeOf(pu); return n >= 0 && nodes[n].adj.some((ed) => ed.role === "ret"); });
-      res.pump = pumpOnRet || pumps[0] || null;
-      if (ringEdges.size && !res.pump) { issues.push("Falta a bomba de circulação no retorno."); res.ringNote = "sem bomba"; }
-      else if (ringEdges.size && !pumpOnRet) { issues.push("Ponha a bomba em cima do tubo de retorno."); res.ringNote = "bomba fora do retorno"; }
-      res.ring = ringEdges.size > 0 && !!pumpOnRet;
+      const onLoop = (pu) => { const n = nodeOf(pu); return n >= 0 && (comp.has(n) || nodes[n].adj.some((ed) => ringEdges.has(ed.i))); };
+      res.pump = pumps.find(onLoop) || pumps[0] || null;
+      if (ringEdges.size && !pumps.length) { issues.push("Falta a bomba de circulação: ponha a bomba em cima do tubo de retorno."); res.ringNote = "sem bomba"; }
+      res.ring = ringEdges.size > 0 && pumps.length > 0;
     } else if (pumps.length && src && !ret.length) {
-      issues.push("Tem bomba de circulação, mas falta o tubo de retorno.");
+      issues.push("Tem bomba de circulação, mas falta o tubo de retorno: desenhe o retorno (Tubos › Retorno) da ducha até o " + EQ[src.type].label.toLowerCase() + ".");
       res.pump = pumps[0];
+    }
+    // tubos de ida fechando um anel: provavelmente o retorno foi desenhado como ida
+    if (!res.ring) {
+      // o que encosta no boiler/aquecedor conta como um nó só
+      const rep = (k) => { const n = nodes[k]; for (const sq of srcs) if (dist(n.p, sq.p) <= eqRadius(m, sq) + 4) return "s" + sq.id; return k; };
+      const idaEdges = edges.filter((ed) => ed.role === "ida"), seen = new Set(), adj = new Map();
+      for (const ed of idaEdges) { const u = rep(ed.u), v = rep(ed.v); if (u === v) continue; if (!adj.has(u)) adj.set(u, []); if (!adj.has(v)) adj.set(v, []); adj.get(u).push([v, ed.i]); adj.get(v).push([u, ed.i]); }
+      for (const k0 of adj.keys()) {
+        if (seen.has(k0)) continue;
+        let nN = 0;
+        const st = [k0], es = new Set();
+        seen.add(k0);
+        while (st.length) { const u = st.pop(); nN++; for (const [v, ei] of adj.get(u)) { es.add(ei); if (!seen.has(v)) { seen.add(v); st.push(v); } } }
+        if (es.size >= nN) { issues.push("Os tubos de ida fecham um anel. Se um deles é o retorno, escolha-o em Editar e troque para Retorno."); break; }
+      }
     }
     // cada ponto de uso
     for (const u of uses) {

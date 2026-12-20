@@ -74,6 +74,42 @@ section("rede");
   ok(A.analyze(m7).issues.some((s) => /boiler/.test(s)), "sem boiler: aviso");
 }
 
+section("rede: ligações com folga (desenho à mão)");
+{
+  // ida começa na borda do boiler e o retorno termina no centro dele
+  const m1 = exemplo();
+  m1.pipes.find((p) => p.id === "p1").pts[0] = [1000, 184];
+  m1.pipes.find((p) => p.id === "r1").pts = [[852, 610], [892, 622], [892, 312], [1016, 312], [1016, 190], [1000, 170]];
+  const a1 = A.analyze(m1);
+  ok(a1.source && a1.source.id === "bl" && a1.ring, "retorno no centro do boiler, ida na borda: liga e circula", a1.issues);
+  // retorno começando 3 pt fora da ponta da ida
+  const m2 = exemplo();
+  m2.pipes.find((p) => p.id === "r1").pts[0] = [855, 612];
+  ok(A.analyze(m2).ring, "retorno começando perto da ponta da ida", A.analyze(m2).issues);
+  // retorno começando no centro da ducha, que está ao lado do meio do tubo
+  const m3 = exemplo();
+  m3.pipes.find((p) => p.id === "p2").pts = [[872, 420], [872, 640]];
+  m3.eq.find((e) => e.id === "du").p = [877, 600];
+  m3.pipes.find((p) => p.id === "r1").pts[0] = [877, 600];
+  const a3 = A.analyze(m3);
+  ok(a3.ring && a3.points.find((p) => p.eq.id === "du").ok, "retorno saindo da ducha ao lado do tubo", a3.issues);
+  // bomba fora do retorno: ainda circula
+  const m4 = exemplo(); m4.eq.find((e) => e.id === "bb").p = [1100, 260];
+  const a4 = A.analyze(m4);
+  ok(a4.ring && a4.pump && a4.pump.id === "bb", "bomba fora do retorno: circula assim mesmo", a4.issues);
+  // retorno terminando no aquecedor (apoio do boiler)
+  const m5 = exemplo();
+  m5.pipes.find((p) => p.id === "r1").pts = [[852, 610], [892, 622], [892, 312], [1064, 312], [1064, 176]];
+  ok(A.analyze(m5).ring, "retorno voltando pelo aquecedor", A.analyze(m5).issues);
+  // retorno desenhado como ida: aviso
+  const m6 = exemplo({ pump: false }); m6.pipes.find((p) => p.id === "r1").role = "ida";
+  const a6 = A.analyze(m6);
+  ok(!a6.ring && a6.issues.some((t) => /fecham um anel/.test(t)), "retorno marcado como ida: avisa", a6.issues);
+  // só a bomba, sem retorno
+  const m7 = exemplo({ ret: false }); m7.eq.push(A.newEq("bomba", [1016, 240]));
+  ok(A.analyze(m7).issues.some((t) => /falta o tubo de retorno/.test(t)), "bomba sem retorno: avisa");
+}
+
 section("física");
 {
   // esfriamento: CPVC 28 sem isolamento ~ 1 h de constante de tempo; com isolamento bem mais

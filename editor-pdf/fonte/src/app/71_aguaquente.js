@@ -5,8 +5,9 @@
  * Cada folha tem um circuito (um objeto "aq", camada "Água quente"); cada alteração é um passo do Desfazer.
  */
 
-const AQ_DEF = { tab: "draw", mode: "eq", eq: "boilerV", role: "ida", mat: "cpvc", d: 28, ins: false, denom: 0, par: null };
+const AQ_DEF = { tab: "draw", mode: "eq", eq: "boilerV", role: "ida", mat: "cpvc", d: 28, ins: false, par: null };
 const AqCfg = Object.assign({}, AQ_DEF, prefs.get("aq", {}) || {});
+delete AqCfg.denom;   // a escala não vale para outros arquivos (era guardada até a 3.30)
 function aqSaveCfg() { prefs.set("aq", AqCfg); }
 
 const Aq = {
@@ -18,6 +19,8 @@ const Aq = {
   last: null,         // último ponto do mouse { page, raw, shift }
   cursor: null,       // ponto com encaixe sob o mouse
   res: null,          // { key, r } resultados da simulação
+  cal: null,          // calibração em andamento: { page, a }
+  pageScale: new Map(), // "aba:folha" -> { mpp, src } escolhida/calibrada antes de existir o circuito
 };
 
 const AQ_MODES = [{ v: "eq", label: "Equipamentos" }, { v: "pipe", label: "Tubos" }, { v: "edit", label: "Editar" }];
@@ -50,17 +53,23 @@ bus.on("doc:open", () => { Aq.cache.clear(); Aq.sel = null; Aq.draft = null; Aq.
 bus.on("doc:struct", () => { Aq.cache.clear(); Aq.sel = null; Aq.res = null; });
 bus.on("doc:pages", () => { if (Tool && Tool.id === "agua") renderPanel(); });
 
-/** Escala de um circuito novo: a do croqui da folha / a do Medir / a escrita na folha / a escolhida / 1:50. */
-function aqMppFor(i) {
-  if (AqCfg.denom) return PT_MM * AqCfg.denom / 1000;
+/** Escala de um circuito novo e de onde ela veio: escolhida ou calibrada aqui / a do croqui / a do Medir / a escrita na folha / 1:50. */
+function aqScaleFor(i) {
+  const k = Tabs.active + ":" + i, own = Aq.pageScale.get(k);
+  if (own) return own;
   const po = typeof planObj === "function" ? planObj(i) : null;
-  if (po && po.m && po.m.mpp) return po.m.mpp;
-  return areaMpp(i) || PT_MM * 50 / 1000;
+  if (po && po.m && po.m.mpp) return { mpp: po.m.mpp, src: "a do croqui" };
+  const st = areasState().scale;
+  const mpp = areaMpp(i);
+  if (mpp) return { mpp, src: st && st.kind === "cal" ? "calibrada no Medir" : st && st.kind === "scale" ? "escolhida no Medir" : "lida da folha" };
+  return { mpp: PT_MM * 50 / 1000, src: "padrão", guess: true };
 }
+const aqMppFor = (i) => aqScaleFor(i).mpp;
 function aqModel(i) {
   const o = aqObj(i);
   if (o) return JSON.parse(JSON.stringify(o.m));
-  const m = AQUA.empty(aqMppFor(i));
+  const sc = aqScaleFor(i), m = AQUA.empty(sc.mpp);
+  m.scale = { src: sc.src, guess: !!sc.guess };
   if (AqCfg.par) m.par = Object.assign({}, m.par, AqCfg.par);
   return m;
 }
@@ -147,7 +156,7 @@ Tools.agua = {
   undoBar: { many: "circuitos de água quente", one: "circuito de água quente", match: (o) => o.kind === "aq",
     after: (i) => { Aq.cache.delete(i); Aq.sel = null; Aq.draft = null; Aq.res = null; ovClear("tool"); } },
   id: "agua", label: "Água quente", short: "Água q.", icon: "water", key: "U", cursor: "cross", title: "Água quente · circulação",
-  enter() { Aq.draft = null; Aq.typed = ""; const i = View.page; if (Doc.open) aqLoad(i).then(() => { if (Tool && Tool.id === "agua") renderPanel(); }); },
+  enter() { Aq.draft = null; Aq.typed = ""; Aq.cal = null; const i = View.page; if (Doc.open) aqLoad(i).then(() => { if (Tool && Tool.id === "agua") renderPanel(); }); },
   leave() { aqFinish(); Aq.sel = null; ovClear("tool"); ovClear("hover"); for (let i = 0; i < Doc.count; i++) aqHideReal(i, false); },
   panel() { return aqPanel(); },
   hover(e, at) {
@@ -161,6 +170,7 @@ Tools.agua = {
   },
   dblclick() { if (Aq.draft) { aqFinish(); return true; } return false; },
   escape() {
+    if (Aq.cal) { Aq.cal = null; ovClear("tool"); renderPanel(); return true; }
     if (Aq.draft) { aqFinish(); return true; }
     if (Aq.sel) { Aq.sel = null; ovClear("hover"); renderPanel(); return true; }
     return false;
@@ -187,6 +197,7 @@ function aqSetTab(v) {
 
 function aqHover(i, raw, e) {
   if (AqPres.on) return;
+  if (Aq.cal) { aqCalHover(i, raw); return; }
   if (AqCfg.tab !== "draw") { ovClear("hover"); return; }
   const mode = AqCfg.mode, d = Aq.draft;
   if (d && d.page !== i) return;
@@ -245,6 +256,7 @@ function aqDraftPreview(i, p, kind) {
 function aqDown(e, at) {
   if (AqPres.on) return null;
   const i = at.page, raw = [at.x, at.y];
+  if (Aq.cal) { aqCalClick(i, raw); return { up() {} }; }
   if (AqCfg.tab !== "draw") { toast("Para desenhar, volte para a aba Desenhar."); return null; }
   const mode = AqCfg.mode;
   if (mode === "edit") return aqEditDown(e, i, raw);
@@ -456,17 +468,7 @@ function aqPanel() {
   if (tab === "data") return nodes.concat(aqDataPanel(i, o));
 
   // escala
-  const mpp = o ? o.m.mpp : (Doc.open ? aqMppFor(i) : null);
-  const denom = mpp ? Math.round(mpp * 1000 / PT_MM) : 50;
-  const scaleSel = el("select", { class: "field", "aria-label": "Escala da folha" }, SCALES.map((s) => el("option", { value: s, text: "1:" + s })));
-  if (!SCALES.includes(denom)) scaleSel.prepend(el("option", { value: denom, text: "1:" + denom }));
-  scaleSel.value = String(denom);
-  scaleSel.addEventListener("change", async () => {
-    const v = +scaleSel.value;
-    if (o) { const m = JSON.parse(JSON.stringify(o.m)); m.mpp = PT_MM * v / 1000; await aqCommit(i, m, "escala da água quente"); }
-    else { AqCfg.denom = v; aqSaveCfg(); renderPanel(); }
-  });
-  nodes.push(P_.sec("Escala", [el("div", { class: "row" }, [scaleSel, o ? null : el("span", { class: "unit", text: AqCfg.denom ? "escolhida" : areaMpp(i) ? "a da folha" : "padrão" })])]));
+  nodes.push(aqScaleSec(i, o));
   nodes.push(P_.sec(null, [el("div", { class: "brush-grid aq-modes" }, AQ_MODES.map((md) => el("button", { class: "brush plan-mode" + (AqCfg.mode === md.v ? " on" : ""), "aria-pressed": String(AqCfg.mode === md.v), onclick: () => aqSetMode(md.v) }, [el("span", { text: md.label })])))]));
 
   if (AqCfg.mode === "eq") {
@@ -501,6 +503,56 @@ function aqPanel() {
     }, "danger"),
   ]));
   return nodes;
+}
+
+function aqScaleSec(i, o) {
+  const sc = o ? { mpp: o.m.mpp, src: (o.m.scale && o.m.scale.src) || "", guess: !!(o.m.scale && o.m.scale.guess) } : (Doc.open ? aqScaleFor(i) : { mpp: PT_MM * 50 / 1000, src: "padrão" });
+  const denom = sc.mpp ? Math.round(sc.mpp * 1000 / PT_MM) : 50;
+  const scaleSel = el("select", { class: "field", "aria-label": "Escala da folha" }, SCALES.map((s) => el("option", { value: s, text: "1:" + s })));
+  if (!SCALES.includes(denom)) scaleSel.prepend(el("option", { value: denom, text: "≈ 1:" + denom }));
+  scaleSel.value = String(denom);
+  scaleSel.addEventListener("change", () => aqSetScale(i, PT_MM * (+scaleSel.value) / 1000, "escolhida"));
+  const nodes = [el("div", { class: "row" }, [scaleSel, el("span", { class: "unit", text: sc.src })])];
+  if (sc.guess) nodes.push(el("p", { class: "hint warn", html: "Não achei a escala escrita na folha. Confira: <b>calibre</b> numa medida conhecida (uma cota, uma porta) ou escolha a escala certa." }));
+  nodes.push(el("div", { class: "row" }, [P_.btn(Aq.cal ? "Clique nos 2 pontos…" : "Calibrar com uma medida", "ruler", aqCalStart, "grow" + (Aq.cal ? " on" : ""))]));
+  const md = areaMpp(i), st = areasState().scale;
+  if (o && md && st && st.kind === "cal" && Math.abs(md / o.m.mpp - 1) > 0.005) nodes.push(P_.btn("Usar a escala calibrada no Medir (≈ 1:" + Math.round(md * 1000 / PT_MM) + ")", "", () => aqSetScale(i, md, "calibrada no Medir"), "grow"));
+  return P_.sec("Escala", nodes);
+}
+/** Troca a escala do circuito (ou a da folha, para o circuito que ainda vai ser desenhado). Comprimentos e tempos são refeitos. */
+async function aqSetScale(i, mpp, src) {
+  const o = aqObj(i);
+  if (o) { const m = JSON.parse(JSON.stringify(o.m)); m.mpp = mpp; m.scale = { src }; await aqCommit(i, m, "escala da água quente"); }
+  else { Aq.pageScale.set(Tabs.active + ":" + i, { mpp, src }); renderPanel(); }
+}
+function aqCalStart() {
+  if (Aq.cal) { Aq.cal = null; ovClear("tool"); renderPanel(); return; }
+  aqFinish();
+  AqCfg.tab = "draw"; aqSaveCfg();
+  Aq.cal = { page: -1, a: null };
+  Aq.sel = null;
+  toast("Clique no começo e no fim de uma medida conhecida (ex.: uma cota).", { ms: 6000 });
+  renderPanel();
+}
+function aqCalHover(i, raw) {
+  const sn = planSnap(i, raw, {}), p = sn.p, c = Aq.cal;
+  if (!c.a || c.page !== i) { ovSet(i, "tool", svgDot(p) + svgLabel(p, "começo da medida" + (sn.kind ? " · " + sn.kind : ""))); return; }
+  const L = Math.hypot(p[0] - c.a[0], p[1] - c.a[1]) * aqModel(i).mpp;
+  ovSet(i, "tool", `<line class="m-draw" x1="${c.a[0]}" y1="${c.a[1]}" x2="${p[0]}" y2="${p[1]}"/>` + svgDot(c.a) + svgDot(p) + svgLabel(p, AQUA.fmt(L) + " m na escala atual" + (sn.kind ? " · " + sn.kind : "")));
+}
+async function aqCalClick(i, raw) {
+  const p = planSnap(i, raw, {}).p, c = Aq.cal;
+  if (!c.a || c.page !== i) { Aq.cal = { page: i, a: p }; return; }
+  Aq.cal = null;
+  ovClear("tool");
+  const d = Math.hypot(p[0] - c.a[0], p[1] - c.a[1]);
+  if (d < 2) { renderPanel(); return; }
+  const t = await promptText({ title: "Calibrar a escala", label: "Comprimento real dessa medida (em metros)", value: "", okLabel: "Calibrar", text: "Ex.: 3,50" });
+  const L = parseBR(String(t || "").replace(/\s*m$/i, ""));
+  if (!(L > 0)) { renderPanel(); return; }
+  const mpp = L / d, denom = Math.round(mpp * 1000 / PT_MM);
+  await aqSetScale(i, mpp, "calibrada ≈ 1:" + denom);
+  toast("Escala calibrada: ≈ 1:" + denom + ". Comprimentos e tempos refeitos.");
 }
 
 function aqEditPanel(i) {
@@ -589,6 +641,11 @@ function aqDataPanel(i, o) {
     P_.hint("A apresentação não muda o PDF. Para apresentar de novo depois de salvar e reabrir, salve com <b>Manter textos e marcações editáveis</b>.")]));
   return nodes;
 }
+/** Por que a circulação não roda (curto, para o quadro e a apresentação). */
+function aqRingWhy(an) {
+  const t = an.issues.find((x) => /retorno|bomba|anel/i.test(x));
+  return t || "Desenhe o tubo de retorno (Tubos › Retorno) da ducha até o boiler e ponha a bomba em cima dele.";
+}
 function aqEqIcon(type) {
   const m = AQUA.empty(0.01), e = AQUA.newEq(type, [0, 0], 0);
   m.eq.push(e);
@@ -601,6 +658,7 @@ function aqResultCard(m, r, p) {
   const head = el("tr", null, [el("th"), el("th", { text: "Sem pressurização" }), hasP ? el("th", { text: "Com pressurização" }) : null]);
   const rows = [el("tr", null, [el("th", { class: "r", text: "Sem circulação" }), cell(s.sp, false), hasP ? cell(s.sP, false) : null])];
   if (hasC) rows.push(el("tr", null, [el("th", { class: "r", text: "Com circulação" }), cell(s.cp, true), hasP ? cell(s.cP, true) : null]));
+  else rows.push(el("tr", null, [el("th", { class: "r", text: "Com circulação" }), el("td", { class: "na", colspan: hasP ? 2 : 1, text: aqRingWhy(r.an) })]));
   const line = (a, b) => el("div", { class: "aq-tot" }, [el("span", { text: a }), el("b", { text: b })]);
   const q = (x) => AQUA.fmt(x.q * 60, 1);
   const out = [el("div", { class: "aq-ptitle" }, [el("span", { class: "aq-eqi", html: aqEqIcon(p.eq.type) }), el("b", { text: p.name })]), el("table", { class: "aq-mtx" }, [head, ...rows])];

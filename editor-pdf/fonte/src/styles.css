@@ -819,3 +819,6 @@ body.aq-pres #top, body.aq-pres #rail, body.aq-pres #thumbs, body.aq-pres #side,
 body.aq-pres #viewer { background: #fff; }
 body.aq-pres .pg { box-shadow: none; }
 body.aq-pres .pg-n { display: none; }
+.aq-mtx td.na { font: 500 11.5px var(--ui); color: var(--text-3); text-align: left; padding: 6px 8px; line-height: 1.3; }
+.aqp-bar .seg button.off { opacity: .55; }
+.aqp-note { position: fixed; left: 50%; transform: translateX(-50%); bottom: 96px; max-width: min(560px, calc(100vw - 40px)); padding: 10px 14px; border-radius: 12px; background: #1d1d1d; color: #fff; font: 600 13px var(--ui); line-height: 1.35; z-index: 61; box-shadow: 0 8px 24px rgba(0, 0, 0, .25); }

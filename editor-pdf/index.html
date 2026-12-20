@@ -899,6 +899,9 @@ body.aq-pres #top, body.aq-pres #rail, body.aq-pres #thumbs, body.aq-pres #side,
 body.aq-pres #viewer { background: #fff; }
 body.aq-pres .pg { box-shadow: none; }
 body.aq-pres .pg-n { display: none; }
+.aq-mtx td.na { font: 500 11.5px var(--ui); color: var(--text-3); text-align: left; padding: 6px 8px; line-height: 1.3; }
+.aqp-bar .seg button.off { opacity: .55; }
+.aqp-note { position: fixed; left: 50%; transform: translateX(-50%); bottom: 96px; max-width: min(560px, calc(100vw - 40px)); padding: 10px 14px; border-radius: 12px; background: #1d1d1d; color: #fff; font: 600 13px var(--ui); line-height: 1.35; z-index: 61; box-shadow: 0 8px 24px rgba(0, 0, 0, .25); }
 </style>
 </head>
 <body class="no-doc">
@@ -993,7 +996,7 @@ body.aq-pres .pg-n { display: none; }
           <div class="tb-cell wide"><small>Programa</small><b>Editor de PDF</b></div>
           <div class="tb-cell wide"><small>Empresa</small><b>Equiper Engenharia</b></div>
           <div class="tb-cell"><small>Uso</small><b>Interno</b></div>
-          <div class="tb-cell"><small>Versão</small><b>3.30</b></div>
+          <div class="tb-cell"><small>Versão</small><b>3.31</b></div>
           <div class="tb-cell"><small>Folha</small><b>01/01</b></div>
         </div>
       </div>
@@ -1974,18 +1977,25 @@ var AQUA = (function () {
     if (!uses.length) issues.push("Ponha a ducha ou outro ponto de uso (Equipamentos).");
     if (!ida.length) issues.push("Desenhe o tubo de água quente (ida), do boiler até a ducha.");
     // segmentos e pontos de corte (pontas de tubo sobre outro tubo, equipamentos sobre o meio de um tubo)
+    const JOIN = 4;             // a ponta do retorno liga na ida até esta distância (pt)
     const segs = [];
-    for (const pp of m.pipes) for (let k = 1; k < pp.pts.length; k++) if (dist(pp.pts[k], pp.pts[k - 1]) > 0.05) segs.push({ pipe: pp, a: pp.pts[k - 1], b: pp.pts[k], cuts: [] });
-    const cutAt = (pt, tol) => { for (const s of segs) { const pr = projOnSeg(pt, s.a, s.b), L = dist(s.a, s.b); if (dist(pt, pr.p) <= tol && pr.t * L > TOL && (1 - pr.t) * L > TOL) s.cuts.push(pr.t); } };
-    for (const pp of m.pipes) { cutAt(pp.pts[0], TOL); cutAt(pp.pts[pp.pts.length - 1], TOL); }
+    for (const pp of m.pipes) for (let k = 1; k < pp.pts.length; k++) if (dist(pp.pts[k], pp.pts[k - 1]) > 0.05) segs.push({ pipe: pp, role: pp.role, a: pp.pts[k - 1], b: pp.pts[k], cuts: [] });
+    const cutAt = (pt, tol, role) => { for (const s of segs) { if (role && s.role !== role) continue; const pr = projOnSeg(pt, s.a, s.b), L = dist(s.a, s.b); if (dist(pt, pr.p) <= tol && pr.t * L > TOL && (1 - pr.t) * L > TOL) s.cuts.push(pr.t); } };
+    for (const pp of m.pipes) for (const q of [pp.pts[0], pp.pts[pp.pts.length - 1]]) { cutAt(q, TOL); if (pp.role === "ret") cutAt(q, JOIN, "ida"); }
+    // onde cada equipamento liga: fonte e pontos de uso na ida; a bomba no retorno (ou, se não houver, na ida)
+    const ROLES = { src: ["ida"], use: ["ida"], pump: ["ret", "ida"] };
     const attach = new Map();   // eq.id -> ponto onde liga
     for (const e of m.eq) {
       const R = eqRadius(m, e) + 2;
-      let best = null, bd = R;
-      for (const pp of m.pipes) for (const q of pp.pts) { const d = dist(q, e.p); if (d < bd) { bd = d; best = q; } }
-      if (!best) {
-        for (const s of segs) { const pr = projOnSeg(e.p, s.a, s.b), d = dist(e.p, pr.p); if (d < bd) { bd = d; best = pr.p; } }
-        if (best) cutAt(best, 0.01);
+      let best = null;
+      for (const role of ROLES[EQ[e.type].cat]) {
+        let bd = R;
+        for (const pp of m.pipes) if (pp.role === role) for (const q of pp.pts) { const d = dist(q, e.p); if (d < bd) { bd = d; best = q; } }
+        if (!best) {
+          for (const s of segs) if (s.role === role) { const pr = projOnSeg(e.p, s.a, s.b), d = dist(e.p, pr.p); if (d < bd) { bd = d; best = pr.p; } }
+          if (best) cutAt(best, 0.01, role);
+        }
+        if (best) break;
       }
       if (best) attach.set(e.id, best);
     }
@@ -2042,32 +2052,54 @@ var AQUA = (function () {
     if (srcs.length && ida.length && !src) issues.push("Ligue o tubo de ida ao " + EQ[srcOrder[0].type].label.toLowerCase() + " (comece o tubo em cima dele).");
     res.source = src;
     res.boiler = srcs.find((s) => s.type !== "aquecedor") || null;
-    // retorno: liga a ida (num nó R) de volta à fonte
+    // retorno: sai da ida (num nó R) e volta para o boiler/aquecedor; a bomba faz a água andar
     const ringEdges = new Set();
+    const hasIda = (n) => n.adj.some((ed) => ed.role === "ida");
     if (src && ret.length) {
-      const srcR = eqRadius(m, src) + 2;
+      const nearSrc = (p) => srcs.some((s) => dist(p, s.p) <= eqRadius(m, s) + 4) || dist(p, nodes[srcNode].p) <= JOIN;
+      const joinIda = (n) => {
+        if (hasIda(n)) return n.i;
+        let best = -1, bd = JOIN;
+        for (const q of nodes) if (hasIda(q)) { const d = dist(q.p, n.p); if (d <= bd) { bd = d; best = q.i; } }
+        if (best >= 0) return best;
+        for (const u of uses) { const un = nodeOf(u); if (un >= 0 && dist(n.p, u.p) <= eqRadius(m, u) + 2) return un; }
+        return -1;
+      };
       const comp = new Set(), stack = [];
-      // nós do retorno perto da fonte
-      for (const n of nodes) if (n.adj.some((ed) => ed.role === "ret") && dist(n.p, src.p) <= srcR) stack.push(n.i);
-      for (const k of stack) comp.add(k);
+      for (const n of nodes) if (n.adj.some((ed) => ed.role === "ret") && nearSrc(n.p)) { comp.add(n.i); stack.push(n.i); }
       while (stack.length) {
         const u = stack.pop();
         for (const ed of nodes[u].adj) if (ed.role === "ret") { const v = ed.u === u ? ed.v : ed.u; if (!comp.has(v)) { comp.add(v); stack.push(v); } }
       }
-      if (!comp.size) { issues.push("O retorno precisa voltar até o " + EQ[src.type].label.toLowerCase() + "."); res.ringNote = "retorno solto"; }
+      if (!comp.size) { issues.push("O retorno precisa voltar até o " + EQ[src.type].label.toLowerCase() + ": termine o tubo de retorno em cima dele."); res.ringNote = "retorno solto"; }
       else {
-        const Rs = [...comp].filter((k) => k !== srcNode && nodes[k].adj.some((ed) => ed.role === "ida") && dist(nodes[k].p, src.p) > srcR);
-        if (!Rs.length) { issues.push("Ligue o retorno no tubo de ida (perto do último ponto de uso)."); res.ringNote = "retorno solto"; }
+        const Rs = new Set();
+        for (const k of comp) { const n = nodes[k]; if (nearSrc(n.p)) continue; const j = joinIda(n); if (j >= 0 && j !== srcNode) Rs.add(j); }
+        if (!Rs.size) { issues.push("O retorno precisa sair do tubo de ida: comece o retorno em cima da ducha (ou do último ponto de uso)."); res.ringNote = "retorno solto"; }
         for (const R of Rs) { const pth = pathTo(dj, srcNode, R); if (pth) for (const st of pth) ringEdges.add(st.ed.i); }
       }
-      const pumpOnRet = pumps.find((pu) => { const n = nodeOf(pu); return n >= 0 && nodes[n].adj.some((ed) => ed.role === "ret"); });
-      res.pump = pumpOnRet || pumps[0] || null;
-      if (ringEdges.size && !res.pump) { issues.push("Falta a bomba de circulação no retorno."); res.ringNote = "sem bomba"; }
-      else if (ringEdges.size && !pumpOnRet) { issues.push("Ponha a bomba em cima do tubo de retorno."); res.ringNote = "bomba fora do retorno"; }
-      res.ring = ringEdges.size > 0 && !!pumpOnRet;
+      const onLoop = (pu) => { const n = nodeOf(pu); return n >= 0 && (comp.has(n) || nodes[n].adj.some((ed) => ringEdges.has(ed.i))); };
+      res.pump = pumps.find(onLoop) || pumps[0] || null;
+      if (ringEdges.size && !pumps.length) { issues.push("Falta a bomba de circulação: ponha a bomba em cima do tubo de retorno."); res.ringNote = "sem bomba"; }
+      res.ring = ringEdges.size > 0 && pumps.length > 0;
     } else if (pumps.length && src && !ret.length) {
-      issues.push("Tem bomba de circulação, mas falta o tubo de retorno.");
+      issues.push("Tem bomba de circulação, mas falta o tubo de retorno: desenhe o retorno (Tubos › Retorno) da ducha até o " + EQ[src.type].label.toLowerCase() + ".");
       res.pump = pumps[0];
+    }
+    // tubos de ida fechando um anel: provavelmente o retorno foi desenhado como ida
+    if (!res.ring) {
+      // o que encosta no boiler/aquecedor conta como um nó só
+      const rep = (k) => { const n = nodes[k]; for (const sq of srcs) if (dist(n.p, sq.p) <= eqRadius(m, sq) + 4) return "s" + sq.id; return k; };
+      const idaEdges = edges.filter((ed) => ed.role === "ida"), seen = new Set(), adj = new Map();
+      for (const ed of idaEdges) { const u = rep(ed.u), v = rep(ed.v); if (u === v) continue; if (!adj.has(u)) adj.set(u, []); if (!adj.has(v)) adj.set(v, []); adj.get(u).push([v, ed.i]); adj.get(v).push([u, ed.i]); }
+      for (const k0 of adj.keys()) {
+        if (seen.has(k0)) continue;
+        let nN = 0;
+        const st = [k0], es = new Set();
+        seen.add(k0);
+        while (st.length) { const u = st.pop(); nN++; for (const [v, ei] of adj.get(u)) { es.add(ei); if (!seen.has(v)) { seen.add(v); st.push(v); } } }
+        if (es.size >= nN) { issues.push("Os tubos de ida fecham um anel. Se um deles é o retorno, escolha-o em Editar e troque para Retorno."); break; }
+      }
     }
     // cada ponto de uso
     for (const u of uses) {
@@ -5146,9 +5178,9 @@ if (typeof module !== "undefined" && module.exports) module.exports = { createEn
 })();
 </script>
 <script type="module">
-const APP_VERSION = "3.30";
+const APP_VERSION = "3.31";
 const BRAND = {"id":"equiper","p":"eqp","db":"equiper-editor-pdf","short":"Equiper","company":"Equiper Engenharia","logo":{"src":"brand/logo.jpg","w":150,"h":138},"iconTool":{"bat":"Icone_PDF_Equiper.bat","keep":true},"gift":false};
-const APP_BUILD = "2026-12-20 16:37";
+const APP_BUILD = "2026-12-20 18:06";
 const MUPDF_VERSION = "1.28.1";
 // ===== plan.js =====
 /*
@@ -6107,18 +6139,25 @@ var AQUA = (function () {
     if (!uses.length) issues.push("Ponha a ducha ou outro ponto de uso (Equipamentos).");
     if (!ida.length) issues.push("Desenhe o tubo de água quente (ida), do boiler até a ducha.");
     // segmentos e pontos de corte (pontas de tubo sobre outro tubo, equipamentos sobre o meio de um tubo)
+    const JOIN = 4;             // a ponta do retorno liga na ida até esta distância (pt)
     const segs = [];
-    for (const pp of m.pipes) for (let k = 1; k < pp.pts.length; k++) if (dist(pp.pts[k], pp.pts[k - 1]) > 0.05) segs.push({ pipe: pp, a: pp.pts[k - 1], b: pp.pts[k], cuts: [] });
-    const cutAt = (pt, tol) => { for (const s of segs) { const pr = projOnSeg(pt, s.a, s.b), L = dist(s.a, s.b); if (dist(pt, pr.p) <= tol && pr.t * L > TOL && (1 - pr.t) * L > TOL) s.cuts.push(pr.t); } };
-    for (const pp of m.pipes) { cutAt(pp.pts[0], TOL); cutAt(pp.pts[pp.pts.length - 1], TOL); }
+    for (const pp of m.pipes) for (let k = 1; k < pp.pts.length; k++) if (dist(pp.pts[k], pp.pts[k - 1]) > 0.05) segs.push({ pipe: pp, role: pp.role, a: pp.pts[k - 1], b: pp.pts[k], cuts: [] });
+    const cutAt = (pt, tol, role) => { for (const s of segs) { if (role && s.role !== role) continue; const pr = projOnSeg(pt, s.a, s.b), L = dist(s.a, s.b); if (dist(pt, pr.p) <= tol && pr.t * L > TOL && (1 - pr.t) * L > TOL) s.cuts.push(pr.t); } };
+    for (const pp of m.pipes) for (const q of [pp.pts[0], pp.pts[pp.pts.length - 1]]) { cutAt(q, TOL); if (pp.role === "ret") cutAt(q, JOIN, "ida"); }
+    // onde cada equipamento liga: fonte e pontos de uso na ida; a bomba no retorno (ou, se não houver, na ida)
+    const ROLES = { src: ["ida"], use: ["ida"], pump: ["ret", "ida"] };
     const attach = new Map();   // eq.id -> ponto onde liga
     for (const e of m.eq) {
       const R = eqRadius(m, e) + 2;
-      let best = null, bd = R;
-      for (const pp of m.pipes) for (const q of pp.pts) { const d = dist(q, e.p); if (d < bd) { bd = d; best = q; } }
-      if (!best) {
-        for (const s of segs) { const pr = projOnSeg(e.p, s.a, s.b), d = dist(e.p, pr.p); if (d < bd) { bd = d; best = pr.p; } }
-        if (best) cutAt(best, 0.01);
+      let best = null;
+      for (const role of ROLES[EQ[e.type].cat]) {
+        let bd = R;
+        for (const pp of m.pipes) if (pp.role === role) for (const q of pp.pts) { const d = dist(q, e.p); if (d < bd) { bd = d; best = q; } }
+        if (!best) {
+          for (const s of segs) if (s.role === role) { const pr = projOnSeg(e.p, s.a, s.b), d = dist(e.p, pr.p); if (d < bd) { bd = d; best = pr.p; } }
+          if (best) cutAt(best, 0.01, role);
+        }
+        if (best) break;
       }
       if (best) attach.set(e.id, best);
     }
@@ -6175,32 +6214,54 @@ var AQUA = (function () {
     if (srcs.length && ida.length && !src) issues.push("Ligue o tubo de ida ao " + EQ[srcOrder[0].type].label.toLowerCase() + " (comece o tubo em cima dele).");
     res.source = src;
     res.boiler = srcs.find((s) => s.type !== "aquecedor") || null;
-    // retorno: liga a ida (num nó R) de volta à fonte
+    // retorno: sai da ida (num nó R) e volta para o boiler/aquecedor; a bomba faz a água andar
     const ringEdges = new Set();
+    const hasIda = (n) => n.adj.some((ed) => ed.role === "ida");
     if (src && ret.length) {
-      const srcR = eqRadius(m, src) + 2;
+      const nearSrc = (p) => srcs.some((s) => dist(p, s.p) <= eqRadius(m, s) + 4) || dist(p, nodes[srcNode].p) <= JOIN;
+      const joinIda = (n) => {
+        if (hasIda(n)) return n.i;
+        let best = -1, bd = JOIN;
+        for (const q of nodes) if (hasIda(q)) { const d = dist(q.p, n.p); if (d <= bd) { bd = d; best = q.i; } }
+        if (best >= 0) return best;
+        for (const u of uses) { const un = nodeOf(u); if (un >= 0 && dist(n.p, u.p) <= eqRadius(m, u) + 2) return un; }
+        return -1;
+      };
       const comp = new Set(), stack = [];
-      // nós do retorno perto da fonte
-      for (const n of nodes) if (n.adj.some((ed) => ed.role === "ret") && dist(n.p, src.p) <= srcR) stack.push(n.i);
-      for (const k of stack) comp.add(k);
+      for (const n of nodes) if (n.adj.some((ed) => ed.role === "ret") && nearSrc(n.p)) { comp.add(n.i); stack.push(n.i); }
       while (stack.length) {
         const u = stack.pop();
         for (const ed of nodes[u].adj) if (ed.role === "ret") { const v = ed.u === u ? ed.v : ed.u; if (!comp.has(v)) { comp.add(v); stack.push(v); } }
       }
-      if (!comp.size) { issues.push("O retorno precisa voltar até o " + EQ[src.type].label.toLowerCase() + "."); res.ringNote = "retorno solto"; }
+      if (!comp.size) { issues.push("O retorno precisa voltar até o " + EQ[src.type].label.toLowerCase() + ": termine o tubo de retorno em cima dele."); res.ringNote = "retorno solto"; }
       else {
-        const Rs = [...comp].filter((k) => k !== srcNode && nodes[k].adj.some((ed) => ed.role === "ida") && dist(nodes[k].p, src.p) > srcR);
-        if (!Rs.length) { issues.push("Ligue o retorno no tubo de ida (perto do último ponto de uso)."); res.ringNote = "retorno solto"; }
+        const Rs = new Set();
+        for (const k of comp) { const n = nodes[k]; if (nearSrc(n.p)) continue; const j = joinIda(n); if (j >= 0 && j !== srcNode) Rs.add(j); }
+        if (!Rs.size) { issues.push("O retorno precisa sair do tubo de ida: comece o retorno em cima da ducha (ou do último ponto de uso)."); res.ringNote = "retorno solto"; }
         for (const R of Rs) { const pth = pathTo(dj, srcNode, R); if (pth) for (const st of pth) ringEdges.add(st.ed.i); }
       }
-      const pumpOnRet = pumps.find((pu) => { const n = nodeOf(pu); return n >= 0 && nodes[n].adj.some((ed) => ed.role === "ret"); });
-      res.pump = pumpOnRet || pumps[0] || null;
-      if (ringEdges.size && !res.pump) { issues.push("Falta a bomba de circulação no retorno."); res.ringNote = "sem bomba"; }
-      else if (ringEdges.size && !pumpOnRet) { issues.push("Ponha a bomba em cima do tubo de retorno."); res.ringNote = "bomba fora do retorno"; }
-      res.ring = ringEdges.size > 0 && !!pumpOnRet;
+      const onLoop = (pu) => { const n = nodeOf(pu); return n >= 0 && (comp.has(n) || nodes[n].adj.some((ed) => ringEdges.has(ed.i))); };
+      res.pump = pumps.find(onLoop) || pumps[0] || null;
+      if (ringEdges.size && !pumps.length) { issues.push("Falta a bomba de circulação: ponha a bomba em cima do tubo de retorno."); res.ringNote = "sem bomba"; }
+      res.ring = ringEdges.size > 0 && pumps.length > 0;
     } else if (pumps.length && src && !ret.length) {
-      issues.push("Tem bomba de circulação, mas falta o tubo de retorno.");
+      issues.push("Tem bomba de circulação, mas falta o tubo de retorno: desenhe o retorno (Tubos › Retorno) da ducha até o " + EQ[src.type].label.toLowerCase() + ".");
       res.pump = pumps[0];
+    }
+    // tubos de ida fechando um anel: provavelmente o retorno foi desenhado como ida
+    if (!res.ring) {
+      // o que encosta no boiler/aquecedor conta como um nó só
+      const rep = (k) => { const n = nodes[k]; for (const sq of srcs) if (dist(n.p, sq.p) <= eqRadius(m, sq) + 4) return "s" + sq.id; return k; };
+      const idaEdges = edges.filter((ed) => ed.role === "ida"), seen = new Set(), adj = new Map();
+      for (const ed of idaEdges) { const u = rep(ed.u), v = rep(ed.v); if (u === v) continue; if (!adj.has(u)) adj.set(u, []); if (!adj.has(v)) adj.set(v, []); adj.get(u).push([v, ed.i]); adj.get(v).push([u, ed.i]); }
+      for (const k0 of adj.keys()) {
+        if (seen.has(k0)) continue;
+        let nN = 0;
+        const st = [k0], es = new Set();
+        seen.add(k0);
+        while (st.length) { const u = st.pop(); nN++; for (const [v, ei] of adj.get(u)) { es.add(ei); if (!seen.has(v)) { seen.add(v); st.push(v); } } }
+        if (es.size >= nN) { issues.push("Os tubos de ida fecham um anel. Se um deles é o retorno, escolha-o em Editar e troque para Retorno."); break; }
+      }
     }
     // cada ponto de uso
     for (const u of uses) {
@@ -14401,8 +14462,9 @@ bus.on("cfg", async (k) => {
  * Cada folha tem um circuito (um objeto "aq", camada "Água quente"); cada alteração é um passo do Desfazer.
  */
 
-const AQ_DEF = { tab: "draw", mode: "eq", eq: "boilerV", role: "ida", mat: "cpvc", d: 28, ins: false, denom: 0, par: null };
+const AQ_DEF = { tab: "draw", mode: "eq", eq: "boilerV", role: "ida", mat: "cpvc", d: 28, ins: false, par: null };
 const AqCfg = Object.assign({}, AQ_DEF, prefs.get("aq", {}) || {});
+delete AqCfg.denom;   // a escala não vale para outros arquivos (era guardada até a 3.30)
 function aqSaveCfg() { prefs.set("aq", AqCfg); }
 
 const Aq = {
@@ -14414,6 +14476,8 @@ const Aq = {
   last: null,         // último ponto do mouse { page, raw, shift }
   cursor: null,       // ponto com encaixe sob o mouse
   res: null,          // { key, r } resultados da simulação
+  cal: null,          // calibração em andamento: { page, a }
+  pageScale: new Map(), // "aba:folha" -> { mpp, src } escolhida/calibrada antes de existir o circuito
 };
 
 const AQ_MODES = [{ v: "eq", label: "Equipamentos" }, { v: "pipe", label: "Tubos" }, { v: "edit", label: "Editar" }];
@@ -14446,17 +14510,23 @@ bus.on("doc:open", () => { Aq.cache.clear(); Aq.sel = null; Aq.draft = null; Aq.
 bus.on("doc:struct", () => { Aq.cache.clear(); Aq.sel = null; Aq.res = null; });
 bus.on("doc:pages", () => { if (Tool && Tool.id === "agua") renderPanel(); });
 
-/** Escala de um circuito novo: a do croqui da folha / a do Medir / a escrita na folha / a escolhida / 1:50. */
-function aqMppFor(i) {
-  if (AqCfg.denom) return PT_MM * AqCfg.denom / 1000;
+/** Escala de um circuito novo e de onde ela veio: escolhida ou calibrada aqui / a do croqui / a do Medir / a escrita na folha / 1:50. */
+function aqScaleFor(i) {
+  const k = Tabs.active + ":" + i, own = Aq.pageScale.get(k);
+  if (own) return own;
   const po = typeof planObj === "function" ? planObj(i) : null;
-  if (po && po.m && po.m.mpp) return po.m.mpp;
-  return areaMpp(i) || PT_MM * 50 / 1000;
+  if (po && po.m && po.m.mpp) return { mpp: po.m.mpp, src: "a do croqui" };
+  const st = areasState().scale;
+  const mpp = areaMpp(i);
+  if (mpp) return { mpp, src: st && st.kind === "cal" ? "calibrada no Medir" : st && st.kind === "scale" ? "escolhida no Medir" : "lida da folha" };
+  return { mpp: PT_MM * 50 / 1000, src: "padrão", guess: true };
 }
+const aqMppFor = (i) => aqScaleFor(i).mpp;
 function aqModel(i) {
   const o = aqObj(i);
   if (o) return JSON.parse(JSON.stringify(o.m));
-  const m = AQUA.empty(aqMppFor(i));
+  const sc = aqScaleFor(i), m = AQUA.empty(sc.mpp);
+  m.scale = { src: sc.src, guess: !!sc.guess };
   if (AqCfg.par) m.par = Object.assign({}, m.par, AqCfg.par);
   return m;
 }
@@ -14543,7 +14613,7 @@ Tools.agua = {
   undoBar: { many: "circuitos de água quente", one: "circuito de água quente", match: (o) => o.kind === "aq",
     after: (i) => { Aq.cache.delete(i); Aq.sel = null; Aq.draft = null; Aq.res = null; ovClear("tool"); } },
   id: "agua", label: "Água quente", short: "Água q.", icon: "water", key: "U", cursor: "cross", title: "Água quente · circulação",
-  enter() { Aq.draft = null; Aq.typed = ""; const i = View.page; if (Doc.open) aqLoad(i).then(() => { if (Tool && Tool.id === "agua") renderPanel(); }); },
+  enter() { Aq.draft = null; Aq.typed = ""; Aq.cal = null; const i = View.page; if (Doc.open) aqLoad(i).then(() => { if (Tool && Tool.id === "agua") renderPanel(); }); },
   leave() { aqFinish(); Aq.sel = null; ovClear("tool"); ovClear("hover"); for (let i = 0; i < Doc.count; i++) aqHideReal(i, false); },
   panel() { return aqPanel(); },
   hover(e, at) {
@@ -14557,6 +14627,7 @@ Tools.agua = {
   },
   dblclick() { if (Aq.draft) { aqFinish(); return true; } return false; },
   escape() {
+    if (Aq.cal) { Aq.cal = null; ovClear("tool"); renderPanel(); return true; }
     if (Aq.draft) { aqFinish(); return true; }
     if (Aq.sel) { Aq.sel = null; ovClear("hover"); renderPanel(); return true; }
     return false;
@@ -14583,6 +14654,7 @@ function aqSetTab(v) {
 
 function aqHover(i, raw, e) {
   if (AqPres.on) return;
+  if (Aq.cal) { aqCalHover(i, raw); return; }
   if (AqCfg.tab !== "draw") { ovClear("hover"); return; }
   const mode = AqCfg.mode, d = Aq.draft;
   if (d && d.page !== i) return;
@@ -14641,6 +14713,7 @@ function aqDraftPreview(i, p, kind) {
 function aqDown(e, at) {
   if (AqPres.on) return null;
   const i = at.page, raw = [at.x, at.y];
+  if (Aq.cal) { aqCalClick(i, raw); return { up() {} }; }
   if (AqCfg.tab !== "draw") { toast("Para desenhar, volte para a aba Desenhar."); return null; }
   const mode = AqCfg.mode;
   if (mode === "edit") return aqEditDown(e, i, raw);
@@ -14852,17 +14925,7 @@ function aqPanel() {
   if (tab === "data") return nodes.concat(aqDataPanel(i, o));
 
   // escala
-  const mpp = o ? o.m.mpp : (Doc.open ? aqMppFor(i) : null);
-  const denom = mpp ? Math.round(mpp * 1000 / PT_MM) : 50;
-  const scaleSel = el("select", { class: "field", "aria-label": "Escala da folha" }, SCALES.map((s) => el("option", { value: s, text: "1:" + s })));
-  if (!SCALES.includes(denom)) scaleSel.prepend(el("option", { value: denom, text: "1:" + denom }));
-  scaleSel.value = String(denom);
-  scaleSel.addEventListener("change", async () => {
-    const v = +scaleSel.value;
-    if (o) { const m = JSON.parse(JSON.stringify(o.m)); m.mpp = PT_MM * v / 1000; await aqCommit(i, m, "escala da água quente"); }
-    else { AqCfg.denom = v; aqSaveCfg(); renderPanel(); }
-  });
-  nodes.push(P_.sec("Escala", [el("div", { class: "row" }, [scaleSel, o ? null : el("span", { class: "unit", text: AqCfg.denom ? "escolhida" : areaMpp(i) ? "a da folha" : "padrão" })])]));
+  nodes.push(aqScaleSec(i, o));
   nodes.push(P_.sec(null, [el("div", { class: "brush-grid aq-modes" }, AQ_MODES.map((md) => el("button", { class: "brush plan-mode" + (AqCfg.mode === md.v ? " on" : ""), "aria-pressed": String(AqCfg.mode === md.v), onclick: () => aqSetMode(md.v) }, [el("span", { text: md.label })])))]));
 
   if (AqCfg.mode === "eq") {
@@ -14897,6 +14960,56 @@ function aqPanel() {
     }, "danger"),
   ]));
   return nodes;
+}
+
+function aqScaleSec(i, o) {
+  const sc = o ? { mpp: o.m.mpp, src: (o.m.scale && o.m.scale.src) || "", guess: !!(o.m.scale && o.m.scale.guess) } : (Doc.open ? aqScaleFor(i) : { mpp: PT_MM * 50 / 1000, src: "padrão" });
+  const denom = sc.mpp ? Math.round(sc.mpp * 1000 / PT_MM) : 50;
+  const scaleSel = el("select", { class: "field", "aria-label": "Escala da folha" }, SCALES.map((s) => el("option", { value: s, text: "1:" + s })));
+  if (!SCALES.includes(denom)) scaleSel.prepend(el("option", { value: denom, text: "≈ 1:" + denom }));
+  scaleSel.value = String(denom);
+  scaleSel.addEventListener("change", () => aqSetScale(i, PT_MM * (+scaleSel.value) / 1000, "escolhida"));
+  const nodes = [el("div", { class: "row" }, [scaleSel, el("span", { class: "unit", text: sc.src })])];
+  if (sc.guess) nodes.push(el("p", { class: "hint warn", html: "Não achei a escala escrita na folha. Confira: <b>calibre</b> numa medida conhecida (uma cota, uma porta) ou escolha a escala certa." }));
+  nodes.push(el("div", { class: "row" }, [P_.btn(Aq.cal ? "Clique nos 2 pontos…" : "Calibrar com uma medida", "ruler", aqCalStart, "grow" + (Aq.cal ? " on" : ""))]));
+  const md = areaMpp(i), st = areasState().scale;
+  if (o && md && st && st.kind === "cal" && Math.abs(md / o.m.mpp - 1) > 0.005) nodes.push(P_.btn("Usar a escala calibrada no Medir (≈ 1:" + Math.round(md * 1000 / PT_MM) + ")", "", () => aqSetScale(i, md, "calibrada no Medir"), "grow"));
+  return P_.sec("Escala", nodes);
+}
+/** Troca a escala do circuito (ou a da folha, para o circuito que ainda vai ser desenhado). Comprimentos e tempos são refeitos. */
+async function aqSetScale(i, mpp, src) {
+  const o = aqObj(i);
+  if (o) { const m = JSON.parse(JSON.stringify(o.m)); m.mpp = mpp; m.scale = { src }; await aqCommit(i, m, "escala da água quente"); }
+  else { Aq.pageScale.set(Tabs.active + ":" + i, { mpp, src }); renderPanel(); }
+}
+function aqCalStart() {
+  if (Aq.cal) { Aq.cal = null; ovClear("tool"); renderPanel(); return; }
+  aqFinish();
+  AqCfg.tab = "draw"; aqSaveCfg();
+  Aq.cal = { page: -1, a: null };
+  Aq.sel = null;
+  toast("Clique no começo e no fim de uma medida conhecida (ex.: uma cota).", { ms: 6000 });
+  renderPanel();
+}
+function aqCalHover(i, raw) {
+  const sn = planSnap(i, raw, {}), p = sn.p, c = Aq.cal;
+  if (!c.a || c.page !== i) { ovSet(i, "tool", svgDot(p) + svgLabel(p, "começo da medida" + (sn.kind ? " · " + sn.kind : ""))); return; }
+  const L = Math.hypot(p[0] - c.a[0], p[1] - c.a[1]) * aqModel(i).mpp;
+  ovSet(i, "tool", `<line class="m-draw" x1="${c.a[0]}" y1="${c.a[1]}" x2="${p[0]}" y2="${p[1]}"/>` + svgDot(c.a) + svgDot(p) + svgLabel(p, AQUA.fmt(L) + " m na escala atual" + (sn.kind ? " · " + sn.kind : "")));
+}
+async function aqCalClick(i, raw) {
+  const p = planSnap(i, raw, {}).p, c = Aq.cal;
+  if (!c.a || c.page !== i) { Aq.cal = { page: i, a: p }; return; }
+  Aq.cal = null;
+  ovClear("tool");
+  const d = Math.hypot(p[0] - c.a[0], p[1] - c.a[1]);
+  if (d < 2) { renderPanel(); return; }
+  const t = await promptText({ title: "Calibrar a escala", label: "Comprimento real dessa medida (em metros)", value: "", okLabel: "Calibrar", text: "Ex.: 3,50" });
+  const L = parseBR(String(t || "").replace(/\s*m$/i, ""));
+  if (!(L > 0)) { renderPanel(); return; }
+  const mpp = L / d, denom = Math.round(mpp * 1000 / PT_MM);
+  await aqSetScale(i, mpp, "calibrada ≈ 1:" + denom);
+  toast("Escala calibrada: ≈ 1:" + denom + ". Comprimentos e tempos refeitos.");
 }
 
 function aqEditPanel(i) {
@@ -14985,6 +15098,11 @@ function aqDataPanel(i, o) {
     P_.hint("A apresentação não muda o PDF. Para apresentar de novo depois de salvar e reabrir, salve com <b>Manter textos e marcações editáveis</b>.")]));
   return nodes;
 }
+/** Por que a circulação não roda (curto, para o quadro e a apresentação). */
+function aqRingWhy(an) {
+  const t = an.issues.find((x) => /retorno|bomba|anel/i.test(x));
+  return t || "Desenhe o tubo de retorno (Tubos › Retorno) da ducha até o boiler e ponha a bomba em cima dele.";
+}
 function aqEqIcon(type) {
   const m = AQUA.empty(0.01), e = AQUA.newEq(type, [0, 0], 0);
   m.eq.push(e);
@@ -14997,6 +15115,7 @@ function aqResultCard(m, r, p) {
   const head = el("tr", null, [el("th"), el("th", { text: "Sem pressurização" }), hasP ? el("th", { text: "Com pressurização" }) : null]);
   const rows = [el("tr", null, [el("th", { class: "r", text: "Sem circulação" }), cell(s.sp, false), hasP ? cell(s.sP, false) : null])];
   if (hasC) rows.push(el("tr", null, [el("th", { class: "r", text: "Com circulação" }), cell(s.cp, true), hasP ? cell(s.cP, true) : null]));
+  else rows.push(el("tr", null, [el("th", { class: "r", text: "Com circulação" }), el("td", { class: "na", colspan: hasP ? 2 : 1, text: aqRingWhy(r.an) })]));
   const line = (a, b) => el("div", { class: "aq-tot" }, [el("span", { text: a }), el("b", { text: b })]);
   const q = (x) => AQUA.fmt(x.q * 60, 1);
   const out = [el("div", { class: "aq-ptitle" }, [el("span", { class: "aq-eqi", html: aqEqIcon(p.eq.type) }), el("b", { text: p.name })]), el("table", { class: "aq-mtx" }, [head, ...rows])];
@@ -15305,13 +15424,24 @@ function aqPresUiState() {
   const segBtn = (on, label, fn, dis, title) => el("button", { class: on ? "on" : "", "aria-pressed": String(on), disabled: dis || false, title: title || "", onclick: fn, text: label });
   u.segC.textContent = "";
   const noRing = !P.an.ring;
-  u.segC.append(segBtn(!P.circ, "Sem circulação", () => { P.circ = false; aqPresRebuild(); }),
-    segBtn(P.circ, "Com circulação", () => { P.circ = true; aqPresRebuild(); }, noRing, noRing ? "Desenhe o retorno com a bomba para mostrar a circulação" : ""));
+  const cBtn = segBtn(P.circ, "Com circulação", () => { if (noRing) { aqPresNote(aqRingWhy(P.an)); return; } P.circ = true; aqPresRebuild(); }, false, noRing ? aqRingWhy(P.an) : "");
+  if (noRing) cBtn.classList.add("off");
+  u.segC.append(segBtn(!P.circ, "Sem circulação", () => { P.circ = false; aqPresRebuild(); }), cBtn);
   u.segP.textContent = "";
   u.segP.hidden = !(+P.m.par.pPress > 0);
   u.segP.append(segBtn(!P.press, "Sem pressurização", () => { P.press = false; aqPresRebuild(); }), segBtn(P.press, "Com pressurização", () => { P.press = true; aqPresRebuild(); }));
   u.hoursLbl.textContent = "Tubo parado há " + aqHoursTxt(P.hours);
   for (const b of u.speed.children) b.classList.toggle("on", +b.dataset.s === P.speed);
+}
+/** Aviso dentro da apresentação (os avisos normais ficam escondidos nela). */
+function aqPresNote(text) {
+  const P = AqPres;
+  if (!P.ui) return;
+  if (P.ui.note) P.ui.note.remove();
+  const n = el("div", { class: "aqp-note", role: "status", text });
+  document.body.append(n);
+  P.ui.note = n; P.ui.roots.note = n;
+  setTimeout(() => { if (P.ui && P.ui.note === n) { n.remove(); P.ui.note = null; delete P.ui.roots.note; } }, 6000);
 }
 function aqHoursTxt(h) {
   if (h <= 0) return "0 min (logo depois de um banho)";
@@ -16815,9 +16945,11 @@ HELP_MORE.folhas = [
 HELP_MORE.aguaquente = [
   "<b>Equipamentos:</b> aquecedor a gás, boiler vertical, boiler horizontal e bomba de circulação; pontos de uso: ducha, lavatório, pia e banheira. <kbd>R</kbd> gira. Um ponto de uso liga no tubo quando fica em cima da ponta (ou do meio) do tubo de ida; a bomba fica em cima do tubo de retorno.",
   "<b>Tubos:</b> ida (vermelho) e retorno (laranja tracejado), em CPVC (15, 22, 28, 35, 42 e 54) ou PPR PN 20 / PN 25 (20, 25, 32, 40, 50 e 63). Cada trecho guarda a sua bitola: mude a bitola no painel antes do próximo clique e o trecho seguinte começa ali (ex.: 28 até o lavatório e 22 até a ducha). Os cliques encaixam no boiler, nos pontos de uso, nas pontas e no meio dos tubos (um ramal começa em T). Digite o comprimento e <kbd>Enter</kbd> para dar a medida; <kbd>Shift</kbd> trava em 0°/45°/90°.",
+  "<b>Escala:</b> vem do croqui, do Medir ou da escala escrita na folha (“ESC.: 1/50”); se não achar, o painel avisa. Para conferir, use <b>Calibrar com uma medida</b>: clique no começo e no fim de uma cota (ou de uma porta) e digite o comprimento real. Comprimentos, etiquetas e tempos são refeitos.",
   "<b>Editar:</b> clique num tubo para trocar ida/retorno, material, bitola e isolamento; clique num equipamento para mudar os dados. Arraste um equipamento ou o canto de um tubo: os tubos ligados acompanham. <kbd>Delete</kbd> exclui.",
   "<b>Dados e resultado:</b> andares acima do apartamento (3 mca por andar, sem pressurização), pressão com pressurizador, a pressão em que valem as vazões dos pontos de uso, a temperatura ambiente, a de “quente” e há quanto tempo o tubo está parado. O quadro mostra a espera em cada ponto de uso sem e com circulação e sem e com pressurização, a vazão, a velocidade da água em cada bitola, a água fria jogada fora por banho e quantos minutos de banho o boiler cheio dá.",
   "<b>Como é calculado:</b> a vazão de cada ponto cresce com a raiz da pressão que sobra depois da perda de carga nos tubos (Fair-Whipple-Hsiao, mais 30% das conexões). A água do tubo é dividida em fatias: parada, ela esfria trocando calor com a parede do tubo e com o ar (CPVC 0,14 W/m·K, PPR 0,24 W/m·K, isolamento de 10 mm); com o chuveiro aberto, a água quente empurra a fria e esquenta a parede no caminho. Com circulação, a bomba mantém o anel (do boiler até onde o retorno sai) quente, e só o trecho depois dele espera. Aquecedor de passagem sem boiler soma o tempo de acender.",
+  "<b>Para a circulação funcionar:</b> o tubo de <b>retorno</b> (Tubos › Retorno) sai da ducha (ou do último ponto de uso) e termina em cima do boiler ou do aquecedor, e a <b>bomba de circulação</b> fica em cima dele. Enquanto faltar algo, o quadro de tempos e o botão Com circulação dizem o quê.",
   "<b>Apresentar ao cliente</b> abre a planta em tela cheia: os tubos têm a cor da temperatura (azul fria, roxo morna, vermelho quente), a barra <b>Tubo parado há</b> e o botão <b>Ver esfriando</b> mostram o tubo esfriando, e <b>Abrir o chuveiro</b> mostra a água andando, com o cronômetro, a temperatura na ducha e a água fria jogada fora. Troque entre sem e com circulação e com e sem pressurização. <kbd>Espaço</kbd> abre ou pausa; <kbd>Esc</kbd> sai. A apresentação não muda o PDF.",
   "Tudo fica no PDF (camada <b>Água quente</b>), com as etiquetas de bitola e comprimento. Para continuar mexendo ou apresentar de novo depois de salvar, salve com <b>Manter textos e marcações editáveis</b> (em Salvar como…); sem essa opção o desenho fica gravado na folha, mas os dados da simulação não voltam.",
 ];

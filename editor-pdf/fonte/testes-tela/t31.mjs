@@ -10,7 +10,7 @@ try {
   await idle(p);
   await p.evaluate(() => EQP.setTool("agua")); await p.waitForTimeout(300);
   ok(await p.isVisible("#panel >> text=Dados e resultado"), "painel com as abas Desenhar e Dados");
-  ok((await p.inputValue("#panel select[aria-label='Escala da folha']")) === "50", "escala 1:50 lida da folha");
+  ok((await p.inputValue("#panel select[aria-label='Escala da folha']")) === "50" && (await p.textContent("#panel")).includes("lida da folha"), "escala 1:50 lida da folha");
   // 1) equipamentos
   await p.click("#panel button.plan-mode >> text=Equipamentos"); await p.waitForTimeout(150);
   await tile("Boiler vertical"); await click(1000, 170); await idle(p);
@@ -36,6 +36,11 @@ try {
   await p.click("#panel button.plan-mode >> text=Equipamentos"); await p.waitForTimeout(150);
   await tile("Ducha"); await click(852, 610); await idle(p);
   await tile("Lavatório"); await click(872, 420); await idle(p);
+  // sem retorno: o quadro diz o que falta para a circulação
+  await p.click("#panel .seg button >> text=Dados e resultado"); await p.waitForTimeout(300);
+  const na = await p.$$eval("#panel .aq-mtx td.na", (n) => n.map((x) => x.textContent));
+  ok(na.length >= 1 && /retorno/.test(na[0]), "sem retorno: o quadro explica o que falta para a circulação", na);
+  await p.click("#panel .seg button >> text=Desenhar"); await p.waitForTimeout(200);
   // 4) retorno e bomba
   await p.click("#panel button.plan-mode >> text=Tubos"); await p.waitForTimeout(150);
   await p.click("#panel .seg button >> text=Retorno"); await p.waitForTimeout(100);
@@ -105,6 +110,18 @@ try {
   await p.keyboard.press("Escape"); await p.waitForTimeout(500);
   ok(await p.evaluate(() => !document.body.classList.contains("aq-pres") && !document.querySelector(".aq-pres-cv") && !document.querySelector(".aqp-card")), "Esc sai da apresentação");
   ok((await aq()).props.m.eq.length === 5, "apresentar não muda o PDF");
+  // 8) calibrar a escala numa medida conhecida
+  await p.click("#panel .seg button >> text=Desenhar"); await p.waitForTimeout(200);
+  const L0 = (await aq()).props.m.pipes.find((x) => x.d === 28);
+  await p.click("#panel button:has-text('Calibrar com uma medida')"); await p.waitForTimeout(200);
+  await click(1000, 170); await click(1000, 300);
+  await p.fill("#dialogs input", "2,60"); await p.keyboard.press("Enter"); await idle(p); await p.waitForTimeout(300);
+  o = await aq();
+  const dpt = Math.hypot(L0.pts[1][0] - L0.pts[0][0], L0.pts[1][1] - L0.pts[0][1]);
+  ok(Math.abs(o.props.m.mpp / (2.6 / dpt) - 1) < 0.005 && /calibrada/.test(o.props.m.scale.src), "calibrar: escala do circuito refeita", [o.props.m.mpp, 2.6 / dpt, o.props.m.scale]);
+  ok((await p.textContent("#panel")).includes("calibrada ≈ 1:"), "painel mostra a escala calibrada");
+  await p.keyboard.press("Control+z"); await idle(p);
+  ok(Math.abs((await aq()).props.m.mpp - 25.4 / 72 * 50 / 1000) < 1e-9, "Ctrl+Z volta a 1:50");
 } catch (e) { ok(false, "erro: " + e.message); console.log(e.stack); }
 const bad = errs.filter((e) => !/favicon|DevTools|Download the React/.test(e));
 ok(bad.length === 0, "sem erros no console", bad.slice(0, 5));

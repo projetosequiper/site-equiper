@@ -291,13 +291,24 @@ function aqPresUiState() {
   const segBtn = (on, label, fn, dis, title) => el("button", { class: on ? "on" : "", "aria-pressed": String(on), disabled: dis || false, title: title || "", onclick: fn, text: label });
   u.segC.textContent = "";
   const noRing = !P.an.ring;
-  u.segC.append(segBtn(!P.circ, "Sem circulação", () => { P.circ = false; aqPresRebuild(); }),
-    segBtn(P.circ, "Com circulação", () => { P.circ = true; aqPresRebuild(); }, noRing, noRing ? "Desenhe o retorno com a bomba para mostrar a circulação" : ""));
+  const cBtn = segBtn(P.circ, "Com circulação", () => { if (noRing) { aqPresNote(aqRingWhy(P.an)); return; } P.circ = true; aqPresRebuild(); }, false, noRing ? aqRingWhy(P.an) : "");
+  if (noRing) cBtn.classList.add("off");
+  u.segC.append(segBtn(!P.circ, "Sem circulação", () => { P.circ = false; aqPresRebuild(); }), cBtn);
   u.segP.textContent = "";
   u.segP.hidden = !(+P.m.par.pPress > 0);
   u.segP.append(segBtn(!P.press, "Sem pressurização", () => { P.press = false; aqPresRebuild(); }), segBtn(P.press, "Com pressurização", () => { P.press = true; aqPresRebuild(); }));
   u.hoursLbl.textContent = "Tubo parado há " + aqHoursTxt(P.hours);
   for (const b of u.speed.children) b.classList.toggle("on", +b.dataset.s === P.speed);
+}
+/** Aviso dentro da apresentação (os avisos normais ficam escondidos nela). */
+function aqPresNote(text) {
+  const P = AqPres;
+  if (!P.ui) return;
+  if (P.ui.note) P.ui.note.remove();
+  const n = el("div", { class: "aqp-note", role: "status", text });
+  document.body.append(n);
+  P.ui.note = n; P.ui.roots.note = n;
+  setTimeout(() => { if (P.ui && P.ui.note === n) { n.remove(); P.ui.note = null; delete P.ui.roots.note; } }, 6000);
 }
 function aqHoursTxt(h) {
   if (h <= 0) return "0 min (logo depois de um banho)";
