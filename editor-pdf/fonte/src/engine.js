@@ -935,6 +935,65 @@ function createEngine(mupdf, options) {
     applyCustom(pg, an, b.list);
   }
 
+  /**
+   * Gira um carimbo ou imagem (kinds "stamp" e "image") em torno do centro.
+   * deg = ângulo final em graus, no sentido horário como se vê na tela (0 = sem giro).
+   * A aparência original não é tocada: ela vai dentro de um quadro (Form XObject) girado,
+   * marcado com /EQPRot. Assim girar várias vezes não perde qualidade nem duplica a imagem,
+   * e duplicados que dividem a mesma aparência não se afetam.
+   * Na marca ficam rot (graus) e rw, rh (largura e altura sem giro, em pt da folha).
+   */
+  function rotateAppearance(pg, an, deg) {
+    const data = readMark(an) || {};
+    deg = ((+deg || 0) % 360 + 540) % 360 - 180;          // (-180, 180]
+    if (Math.abs(deg) < 0.05 || Math.abs(Math.abs(deg) - 360) < 0.05) deg = 0;
+    if (deg === -180) deg = 180;
+    const r = an.getRect();
+    const cur = +data.rot || 0;
+    const w = cur && data.rw ? +data.rw : r[2] - r[0], h = cur && data.rh ? +data.rh : r[3] - r[1];
+    const cx = (r[0] + r[2]) / 2, cy = (r[1] + r[3]) / 2;
+    const th = deg * Math.PI / 180, c = Math.abs(Math.cos(th)), sn = Math.abs(Math.sin(th));
+    const W = w * c + h * sn, H = w * sn + h * c;
+    const ap = an.getObject().get("AP");
+    if (!ap || !ap.isDictionary()) fail("Este objeto não tem desenho para girar.");
+    let base = ap.get("N");
+    const isWrap = (o) => o && o.isStream() && o.get("EQPRot").isNumber();
+    if (isWrap(base)) {
+      const res = base.get("Resources"), xo = res.isDictionary() ? res.get("XObject") : null;
+      const x0 = xo && xo.isDictionary() ? xo.get("X0") : null;
+      if (x0 && x0.isStream()) base = x0;
+    }
+    if (!base || !base.isStream()) fail("Este objeto não tem desenho para girar.");
+    // ficha de aparência nova: a antiga pode ser dividida com um duplicado
+    const nap = pdf.newDictionary();
+    an.getObject().put("AP", nap);
+    if (deg === 0) {
+      nap.put("N", base);
+      delete data.rot; delete data.rw; delete data.rh;
+    } else {
+      // caixa do desenho original já transformada pela matriz dele
+      const num = (arr, k, d) => (arr && arr.isArray() && arr.length > k ? arr.get(k).asNumber() : d);
+      const bx = base.get("BBox"), mx = base.get("Matrix");
+      const b = [num(bx, 0, 0), num(bx, 1, 0), num(bx, 2, w), num(bx, 3, h)];
+      const m = [num(mx, 0, 1), num(mx, 1, 0), num(mx, 2, 0), num(mx, 3, 1), num(mx, 4, 0), num(mx, 5, 0)];
+      const pts = [[b[0], b[1]], [b[2], b[1]], [b[0], b[3]], [b[2], b[3]]].map(([x, y]) => [m[0] * x + m[2] * y + m[4], m[1] * x + m[3] * y + m[5]]);
+      const bb = [Math.min(...pts.map((q) => q[0])), Math.min(...pts.map((q) => q[1])), Math.max(...pts.map((q) => q[0])), Math.max(...pts.map((q) => q[1]))];
+      // o PDF tem y para cima: horário na tela = ângulo negativo no PDF
+      const ca = Math.cos(-th), sa = Math.sin(-th), ox = (bb[0] + bb[2]) / 2, oy = (bb[1] + bb[3]) / 2;
+      const M = [ca, sa, -sa, ca, ox - (ca * ox - sa * oy), oy - (sa * ox + ca * oy)];
+      const res = pdf.newDictionary(), xo = pdf.newDictionary();
+      xo.put("X0", base); res.put("XObject", xo);
+      const box = pdf.newArray(); for (const v of bb) box.push(pdf.newReal(v));
+      const mat = pdf.newArray(); for (const v of M) mat.push(pdf.newReal(v));
+      const form = pdf.addStream("q /X0 Do Q", { Type: "XObject", Subtype: "Form", BBox: box, Matrix: mat, Resources: res, EQPRot: pdf.newInteger(1) });
+      nap.put("N", form);
+      data.rot = Math.round(deg * 100) / 100; data.rw = w; data.rh = h;
+    }
+    const nw = deg === 0 ? w : W, nh = deg === 0 ? h : H;
+    putRectDirect(pg, an, [cx - nw / 2, cy - nh / 2, cx + nw / 2, cy + nh / 2]);
+    writeMark(an, data);
+  }
+
   function buildImage(image, w, h) {
     const list = new mupdf.DisplayList([0, 0, w, h]);
     const dev = new mupdf.DisplayListDevice(list);
@@ -1103,6 +1162,7 @@ function createEngine(mupdf, options) {
         writeMark(an, Object.assign({ k: "image", name: s.name || "" }, s.layer ? { layer: s.layer } : {}, s.meta || {}));
         applyCustom(pg, an, list);
         img.destroy();
+        if (s.rot) rotateAppearance(pg, an, s.rot);
       } else if (s.kind === "stamp") {
         an = pg.createAnnotation("Stamp");
         const props = { k: "stamp", text: String(s.text || ""), sub: s.sub ? String(s.sub) : "", color: s.color || [0.84, 0.1, 0.12] };
@@ -1112,6 +1172,7 @@ function createEngine(mupdf, options) {
         setCustom(pg, an, [s.x, s.y, s.x + b.w * scale, s.y + b.h * scale], b.list);
         writeMark(an, props);
         applyCustom(pg, an, b.list);
+        if (s.rot) rotateAppearance(pg, an, s.rot);
       } else if (s.kind === "pen") {
         an = pg.createAnnotation("Stamp");
         placePen(pg, an, cleanPenProps(s));
@@ -1170,20 +1231,36 @@ function createEngine(mupdf, options) {
           placeText(pg, an, props);
         }
       } else if (k === "image" || k === "stamp") {
-        let r = an.getRect();
+        const r0 = an.getRect();
+        let r = r0;
+        const rot = +data.rot || 0;
         if (mv) r = [r[0] + mv[0], r[1] + mv[1], r[2] + mv[0], r[3] + mv[1]];
         if (patch.rect) r = normRect(patch.rect);
         if (k === "stamp" && (patch.text !== undefined || patch.sub !== undefined || patch.color !== undefined)) {
           const props = Object.assign({}, data);
           for (const key of ["text", "sub", "color"]) if (patch[key] !== undefined) props[key] = patch[key];
+          delete props.rot; delete props.rw; delete props.rh;
+          // aparência nova em folha: a antiga pode ser dividida com um duplicado (ou ser o quadro girado)
+          an.getObject().delete("AP");
           const b = buildStamp(props);
-          const hgt = r[3] - r[1], wid = b.w * (hgt / b.h);
-          setCustom(pg, an, [r[0], r[1], r[0] + wid, r[1] + hgt], b.list);
+          // girado: refaz sem giro no mesmo centro e gira de novo
+          const hgt = rot && data.rh ? +data.rh : r[3] - r[1], wid = b.w * (hgt / b.h);
+          const cx = (r[0] + r[2]) / 2, cy = (r[1] + r[3]) / 2;
+          const nr = rot ? [cx - wid / 2, cy - hgt / 2, cx + wid / 2, cy + hgt / 2] : [r[0], r[1], r[0] + wid, r[1] + hgt];
+          setCustom(pg, an, nr, b.list);
           writeMark(an, props);
           applyCustom(pg, an, b.list);
+          if (rot) rotateAppearance(pg, an, rot);
         } else {
           putRectDirect(pg, an, r);
+          // girado e com tamanho novo: a medida sem giro acompanha
+          if (rot && patch.rect && r0[2] > r0[0]) {
+            const f = (r[2] - r[0]) / (r0[2] - r0[0]);
+            data.rw = +data.rw * f; data.rh = +data.rh * f;
+            writeMark(an, data);
+          }
         }
+        if (patch.rot !== undefined) rotateAppearance(pg, an, patch.rot);
       } else if (k === "plan") {
         let model = patch.m ? PL.norm(patch.m) : PL.norm(data.m);
         if (mv) model = PL.moveAll(model, mv[0], mv[1]);
@@ -1300,7 +1377,10 @@ function createEngine(mupdf, options) {
         an = pg.createAnnotation("Stamp");
         an.setRect([r[0] + dx, r[1] + dy, r[2] + dx, r[3] + dy]);
         an.update();
-        an.getObject().put("AP", src.getObject().get("AP"));   // a mesma aparência (imagem) serve às duas
+        // o mesmo desenho (imagem) serve aos dois, mas cada um com a sua ficha /AP (girar um não gira o outro)
+        const nap = pdf.newDictionary();
+        nap.put("N", src.getObject().get("AP").get("N"));
+        an.getObject().put("AP", nap);
         writeMark(an, data);
       } else if (data.k === "arrow") {
         const l = src.getLine();

@@ -17,7 +17,7 @@ O editor foi feito ao longo de muitas conversas em outra conta do Claude. **Voc�
 
 **Primeiros passos:**
 1. Leia este arquivo inteiro, sobretudo as seções 2 (entregas) e 6 (decisões).
-2. `npm install && npm test && npm run build`. O resultado deve ser 187 testes do motor passando (eram 152 na 3.20) e a pasta `dist/` montada.
+2. `npm install && npm test && npm run build`. O resultado deve ser 205 testes do motor passando (eram 187 na 3.29, antes do girar carimbos) e a pasta `dist/` montada.
 3. Antes de mexer em abrir, salvar, janelas ou atualização, rode os testes de `testes-instalado/` (seção 4).
 4. Ao entregar, siga a seção 2 à risca.
 
@@ -130,6 +130,7 @@ npm run build        # gera a pasta dist/ — é o conteúdo de editor-pdf/ no s
 | `t26` | separar aba em outra janela |
 | `t27` | alinhar à mão na comparação (usa `areas/planta_antiga.pdf`) |
 | `t29` | 3.28: botão "+" (tela inicial sem fechar arquivos), ordem da barra, fechar as outras, regras da barra de título própria |
+| `t30` | girar carimbos, marcas, equipamentos e imagens: girar ao colocar (painel e R), bolinha, ↺ ↻, digitar o ângulo, Ctrl+Z, tamanho girado, duplicar |
 | `t28` | 3.26: opção "o editor vem para a frente" (troca do manifesto, tela de Configurações em 1366×768), vigia do carregamento interrompido e arquivos recuperados |
 | `t3`, `t4`, `t8`, `t10`, `t14` | A0 e tema escuro, sem internet, atualização, carga (mais antigos; alguns esperam versões antigas) |
 
@@ -351,6 +352,7 @@ Tudo foi desenvolvido e testado em Linux (Chromium, inclusive como programa inst
 | 3.27 | **Em abas, e o editor vem para a frente** passou a ser a opção de fábrica. Quem já tinha escolhido outra opção nas Configurações continua com ela. Teste novo `p18`; `p2`, `p17`, `t16`, `t17` e `t28` acertados para o padrão novo |
 | 3.28 | Botão **+** ao lado das abas mostra a tela inicial (arquivos recentes) sem fechar nada. Botão de fechar as outras abas logo depois do nome do programa. **Barra de título própria**: clicando uma vez na setinha da barra de título do programa instalado, a barra preta do editor vira a barra de título. Teste novo `t29` |
 | 3.29 | Medir ganhou os modos **Offset** e **Arco** (64_areas_offset.js; estado OFS, distância em prefs "offsetDist"). Offset: linha mais perto (traços/medidas do editor + linhas da planta via segsNear) → cópia paralela do lado do clique. Arco: centro (encaixa em pontas), início, fim; o ângulo acumula conforme o mouse gira (até 360°). Saem como objeto "pen" brush "dash", rosa, camada "Construção", usando areaMpp (escala/calibração do Medir). Voltar = Desfazer; Limpar tudo = camada Construção da folha. | (Feita em paralelo com as 3.26–3.28 de outra conversa e juntada a elas na 3.29.)
+| próxima (pronta, ainda não publicada) | **Girar carimbos, marcas, equipamentos e imagens** (pedido em 20/12/2026 para entrar junto com a próxima publicação). Feita no ramo `carimbos-girar` do repositório, só com o código em `editor-pdf/fonte/` (sem `index.html` montado). Quem for publicar a próxima versão junta esse ramo (`git merge origin/carimbos-girar`), aumenta `VERSION`, monta e publica as quatro marcas. Junto: correção de um defeito antigo — mudar a cor de um carimbo duplicado mudava também a do original. Testes: 18 novos no motor (205) e `t30` |
 
 ---
 
@@ -387,4 +389,12 @@ Tudo foi desenvolvido e testado em Linux (Chromium, inclusive como programa inst
 - No código do app, use `BRAND.short`, `BRAND.company`, `BRAND.p`, `BRAND.logo.src` em vez de escrever "Equiper". A cor da marca na folha clara é `--brand`; nos botões, `--red`.
 - `node build.mjs laer` monta só uma marca.
 - Publicação: Equiper em `site-equiper/editor-pdf/`; Laer em `site-equiper/editor-pdf-laer/` (https://www.equiper.com.br/editor-pdf-laer/); ZD Arquitetura (Zinho Martinho; sem logo próprio, o logo de letras "ZD" foi feito aqui) em `site-equiper/editor-pdf-zd/` (https://www.equiper.com.br/editor-pdf-zd/); Braziline em `site-equiper/editor-pdf-brasiline/` (https://www.equiper.com.br/editor-pdf-brasiline/, com S no endereço, a pedido do Marcelo). O endereço antigo (marceloratto.github.io/editor-pdf-braziline) vai ser desligado pelo Marcelo; o que estava guardado lá (assinaturas, carimbos) não passa sozinho para o endereço novo.
+
+### Girar carimbos, marcas, equipamentos e imagens (ramo `carimbos-girar`)
+- **Motor** (`rotateAppearance` em engine.js): vale para os kinds `stamp` e `image` (carimbos de texto, marcas, equipamentos, assinaturas, imagens). A aparência original **não é refeita nem tocada**: a ficha `/AP` do objeto passa a apontar para um quadro novo (Form XObject com `/Matrix` de giro e `/EQPRot 1`) que desenha a original como `/X0`. Girar de novo ou voltar a 0° troca só esse quadro (não perde qualidade, não duplica a imagem). O `/Rect` vira a caixa em volta da peça girada, com o mesmo centro.
+- **Marca EQP:** `rot` (graus, sentido horário como se vê na tela, entre −180 e 180) e `rw`, `rh` (largura e altura sem giro, em pt). Sem giro, esses campos não existem.
+- `updateObject(i, id, { rot })` gira; `addObject` aceita `rot` (gira em volta do centro da caixa dada). Mover, mudar o tamanho pelo canto (`rw`/`rh` acompanham), duplicar, desfazer, salvar achatado e salvar editável mantêm o giro; em folha com `/Rotate`, o sentido continua o da tela.
+- **Cada objeto tem a sua ficha `/AP`:** duplicar passou a criar uma ficha nova apontando para o mesmo desenho (antes a ficha era dividida, e girar ou mudar a cor de um mudava o outro). Trocar texto ou cor de um carimbo apaga a `/AP` antes de refazer.
+- **Tela:** bolinha `.grip.rot` acima da caixa (`gripsFor`, `rotateDrag` em 50_tools.js; Shift = 15 em 15°, encaixa perto de 0/90/180/270); botões ↺, ângulo (clique para digitar) e ↻ na barra flutuante (`rotNodes`); a barra sobe 34 px para não cobrir a bolinha; tecla `R` / `Shift+R` com a peça selecionada.
+- **Carimbos:** “Girar ao colocar” (`Lib.rot`, não fica guardado entre sessões) com prévia girada; `R` / `Shift+R` enquanto escolhe o lugar; arrastar define a caixa da peça já girada. `libPlace` põe `PlaceRot`, que `objAdd` aplica às peças `stamp`/`image`.
 
