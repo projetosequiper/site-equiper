@@ -198,6 +198,8 @@ HELP_MORE.folhas = [
   "<b>Páginas</b> gira, exclui, duplica, muda a ordem (arraste as miniaturas), junta outro PDF e extrai folhas.",
   "A0 e A1 abrem leves: só a parte visível é desenhada em detalhe. Aproxime com <kbd>Ctrl</kbd> + rodinha até 6400%.",
 ];
+// a versão para amigos e parceiros não tem a Água quente
+if (BRAND.agua === false) { const k = HELP_TOPICS.findIndex((t) => t.id === "aguaquente"); if (k >= 0) HELP_TOPICS.splice(k, 1); }
 HELP_MORE.aguaquente = [
   "<b>Equipamentos:</b> aquecedor a gás no formato Rinnai, em tamanho real (normal 35 × 17 cm ou grande 40/43 L, 47 × 27,6 cm), boiler vertical e horizontal com as medidas da linha Solis (200, 300, 400, 500, 600, 800 e 1000 L) e bomba de circulação; pontos de uso: ducha, lavatório, pia e banheira. Escolha o modelo ou o volume no painel antes de clicar. Logo depois de colocar, aparecem os botões <b>↺ ↻</b> em cima do equipamento para girar 90° (o número no meio deixa digitar o ângulo); <kbd>R</kbd> e <kbd>Shift</kbd>+<kbd>R</kbd> também giram, e o próximo vem no mesmo giro. Um ponto de uso liga no tubo quando fica em cima da ponta (ou do meio) do tubo de ida; a bomba fica em cima do tubo de retorno.",
   "<b>Tubos:</b> ida (vermelho) e retorno (laranja tracejado), em CPVC (15, 22, 28, 35, 42 e 54) ou PPR PN 20 / PN 25 (20, 25, 32, 40, 50 e 63). Cada trecho guarda a sua bitola: mude a bitola no painel antes do próximo clique e o trecho seguinte começa ali (ex.: 28 até o lavatório e 22 até a ducha). Os cliques encaixam no boiler, nos pontos de uso, nas pontas e no meio dos tubos (um ramal começa em T). Digite o comprimento e <kbd>Enter</kbd> para dar a medida; <kbd>Shift</kbd> trava em 0°/45°/90°.",

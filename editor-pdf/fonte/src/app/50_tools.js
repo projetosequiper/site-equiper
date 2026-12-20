@@ -4,7 +4,7 @@
  */
 
 const Tools = {};
-const TOOL_ORDER = ["select", "textsel", "|", "erase", "replace", "search", "areas", "compare", "|", "text", "note", "library", "|", "draw", "cloud", "arrow", "rect", "highlight", "plan", "agua", "|", "space", "pages"];
+const TOOL_ORDER = ["select", "textsel", "|", "erase", "replace", "search", "areas", "compare", "|", "text", "note", "library", "|", "draw", "cloud", "arrow", "rect", "highlight", "plan", "agua", "|", "space", "pages"].filter((id) => id !== "agua" || BRAND.agua !== false);
 let Tool = null;
 
 function railBuild() {

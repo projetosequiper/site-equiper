@@ -1,14 +1,28 @@
 // Marcas do editor: o mesmo programa sai com o visual de cada empresa (node build.mjs monta todas).
 // p: prefixo dos dados guardados no navegador (não mude depois de publicado: as assinaturas e preferências ficam nele).
 export const BRANDS = {
+  // Editor da Equiper, de uso interno, com tudo (inclusive a Água quente). Publicado em editor-pdf-interno/ desde a 3.32.
+  // w: prefixo das janelas (caixa de entrada, canais); diferente do da versão para amigos, para as duas não trocarem PDFs entre si
+  // num computador que tenha as duas instaladas. Os dados (p, db) são os mesmos: assinaturas e preferências continuam.
   equiper: {
-    id: "equiper", out: "dist", p: "eqp", db: "equiper-editor-pdf",
+    id: "equiper", out: "dist", p: "eqp", w: "eqpi", db: "equiper-editor-pdf",
+    short: "Equiper", company: "Equiper Engenharia", theme: "#000000", name: "Editor de PDF · Equiper (interno)",
+    header: '<img class="mark" src="brand/mark.png" width="30" height="30" alt=""><span class="wordmark">equiper</span>',
+    logo: { src: "brand/logo.jpg", w: 150, h: 138 },
+    shell: ["brand/mark.png", "brand/logo.jpg"],
+    iconTool: { bat: "Icone_PDF_Equiper.bat", keep: true },
+    gift: false, css: "", equiperAssets: true,
+  },
+  // Editor da Equiper cedido a amigos e parceiros (no endereço que já tinha sido passado: editor-pdf/).
+  // Sem a Água quente e sem "uso interno". Mesmos dados (p, db) do endereço antigo: quem já usava não perde nada.
+  amigos: {
+    id: "amigos", out: "dist-amigos", p: "eqp", w: "eqp", db: "equiper-editor-pdf",
     short: "Equiper", company: "Equiper Engenharia", theme: "#000000",
     header: '<img class="mark" src="brand/mark.png" width="30" height="30" alt=""><span class="wordmark">equiper</span>',
     logo: { src: "brand/logo.jpg", w: 150, h: 138 },
     shell: ["brand/mark.png", "brand/logo.jpg"],
     iconTool: { bat: "Icone_PDF_Equiper.bat", keep: true },
-    gift: false, css: "",
+    gift: false, guest: true, agua: false, css: "", equiperAssets: true,
   },
   braziline: {
     id: "braziline", out: "dist-braziline", p: "brz", db: "braziline-editor-pdf",

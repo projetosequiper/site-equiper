@@ -6,7 +6,7 @@
 /* Vigia: se a página chegar incompleta ou for interrompida (o programa fica no fim do arquivo e não começa), recarrega sozinha.
    Fica no começo do arquivo de propósito: uma página interrompida logo no início (3.26, ver abaixo) nem chega ao <body>. */
 (function () {
-  var KEY = "__BRAND_P__.bootRetry", acted = false;
+  var KEY = "__BRAND_W__.bootRetry", acted = false;
   function check() {
     if (window.__eqpStarted) { try { sessionStorage.removeItem(KEY); } catch (e) {} return; }
     if (acted) return;
@@ -46,7 +46,7 @@
       setTimeout(function () {
         if (!files.length) { leave(); return; }
         try {
-          var q = indexedDB.open("__BRAND_P__-pdf-inbox", 1);
+          var q = indexedDB.open("__BRAND_W__-pdf-inbox", 1);
           q.onupgradeneeded = function () { q.result.createObjectStore("items", { keyPath: "id" }); };
           q.onerror = q.onblocked = leave;
           q.onsuccess = function () {
@@ -65,7 +65,7 @@
 </script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Editor de PDF · __BRAND_SHORT__</title>
-<meta name="description" content="Editor de PDF de uso interno da __BRAND_COMPANY__. Os arquivos são processados neste computador.">
+<meta name="description" content="__BRAND_DESC__">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="__BRAND_THEME__">
 <meta name="color-scheme" content="light dark">
@@ -171,7 +171,7 @@ try { var lm = localStorage.getItem("__BRAND_P__.cfg.launchMode"); if (lm === nu
           <div class="tb-cell tb-logo">__BRAND_LOGO__</div>
           <div class="tb-cell wide"><small>Programa</small><b>Editor de PDF</b></div>
           <div class="tb-cell wide"><small>Empresa</small><b>__BRAND_COMPANY__</b></div>
-          <div class="tb-cell"><small>Uso</small><b>Interno</b></div>
+          <div class="tb-cell">__BRAND_USE_TB__</div>
           <div class="tb-cell"><small>Versão</small><b>__VERSION__</b></div>
           <div class="tb-cell"><small>Folha</small><b>01/01</b></div>__BRAND_GIFT__
         </div>
@@ -189,7 +189,7 @@ try { var lm = localStorage.getItem("__BRAND_P__.cfg.launchMode"); if (lm === nu
   <button class="lg-cell lg-btn" id="lgLayers" hidden title="Camadas das marcações: esconder, mostrar e escolher onde entram as novas"><small>Camada</small><b id="lgLayersN">Geral</b></button>
   <button class="lg-cell lg-btn" id="lgLog" hidden title="Ver o que foi feito nesta sessão"><small>Registro</small><b id="lgLogN">0</b></button>
   <div class="lg-cell brandcell"><b>__BRAND_COMPANY__</b></div>
-  <div class="lg-cell brandcell"><small>Uso</small><b>interno</b></div>
+  <div class="lg-cell brandcell">__BRAND_USE__</div>
 </footer>
 
 <div id="dialogs"></div>

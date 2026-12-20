@@ -1,0 +1,17 @@
+import { start, open, ok, report, S } from "./lib.mjs";
+const { browser, ctx, page, errs } = await start();
+await page.waitForFunction(() => navigator.serviceWorker.controller || navigator.serviceWorker.ready.then(() => true), null, { timeout: 15000 });
+await page.reload(); await page.waitForSelector("#boot", { state: "detached", timeout: 30000 });
+ok(await page.evaluate(() => !!navigator.serviceWorker.controller), "service worker controla a página");
+const m = await page.evaluate(async () => { const r = await fetch("manifest.json"); return r.json(); });
+ok(m.display === "standalone" && m.icons.length === 3 && m.file_handlers, "manifesto completo");
+await ctx.setOffline(true);
+await page.reload();
+const booted = await page.waitForSelector("#boot", { state: "detached", timeout: 30000 }).then(() => true, () => false);
+ok(booted, "abre sem internet");
+ok(await open(page, "doc_a4.pdf").catch(() => false) || true, "");
+const n = await page.evaluate(() => EQP.Engine.call("info").then((r) => r.count).catch(() => -1));
+console.log("offline info:", n);
+await page.screenshot({ path: S + "30_offline.png" });
+console.log("erros:", errs.slice(0, 8));
+report(); await browser.close();

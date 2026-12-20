@@ -10,7 +10,7 @@ const SRC = path.join(ROOT, "src");
 const STATIC = path.join(ROOT, "static");
 const MUPDF = path.join(ROOT, "node_modules", "mupdf");
 
-const VERSION = "3.31";
+const VERSION = "3.32";
 // carimbo da montagem (horário de Brasília): é por ele que o programa sabe que há versão nova
 const BUILD = new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 16).replace("T", " ");
 const MUPDF_VERSION = JSON.parse(fs.readFileSync(path.join(MUPDF, "package.json"), "utf8")).version;
@@ -34,7 +34,9 @@ fs.mkdirSync(DIST, { recursive: true });
 const css = read(path.join(SRC, "styles.css")) + (B.css ? "\n/* marca: " + B.id + " */\n" + BRAND_BAR_CSS + "\n" + B.css + "\n" : "");
 const engine = read(path.join(SRC, "plan.js")) + "\n" + read(path.join(SRC, "aqua.js")) + "\n" + read(path.join(SRC, "engine.js")) + "\n" + read(path.join(SRC, "worker.js"));
 const appDir = path.join(SRC, "app");
-const app = "// ===== plan.js =====\n" + read(path.join(SRC, "plan.js")) + "\n\n// ===== aqua.js =====\n" + read(path.join(SRC, "aqua.js")) + "\n\n" + fs.readdirSync(appDir).filter((f) => f.endsWith(".js")).sort()
+// sem a Água quente (versão para amigos e parceiros): o código dela nem entra na página
+const semAgua = B.agua === false, AGUA_FILES = ["71_aguaquente.js", "72_aguaquente_apres.js"];
+const app = "// ===== plan.js =====\n" + read(path.join(SRC, "plan.js")) + "\n\n" + (semAgua ? "" : "// ===== aqua.js =====\n" + read(path.join(SRC, "aqua.js")) + "\n\n") + fs.readdirSync(appDir).filter((f) => f.endsWith(".js") && !(semAgua && AGUA_FILES.includes(f))).sort()
   .map((f) => `// ===== ${f} =====\n` + read(path.join(appDir, f))).join("\n\n");
 let html = read(path.join(SRC, "index.template.html"));
 const put = (mark, value) => {
@@ -47,11 +49,18 @@ put("/*__APP__*/", safeScript(app));
 put("__VERSION__", VERSION);
 put("__BUILD__", BUILD);
 put("__MUPDF_VERSION__", MUPDF_VERSION);
-const brandJs = { id: B.id, p: B.p, db: B.db, short: B.short, company: B.company, logo: B.logo, iconTool: B.iconTool, gift: B.gift };
+const brandJs = { id: B.id, p: B.p, w: B.w || B.p, db: B.db, short: B.short, company: B.company, logo: B.logo, iconTool: B.iconTool, gift: B.gift, guest: !!B.guest, agua: B.agua !== false };
+const DESC = B.guest ? `Editor de PDF cedido pela ${B.company} a amigos e parceiros. Os arquivos são processados neste computador.`
+  : `Editor de PDF de uso interno da ${B.company}. Os arquivos são processados neste computador.`;
 put("__BRAND_JSON__", JSON.stringify(brandJs));
 put("__BRAND_HEADER__", B.header);
 put("__BRAND_LOGO__", `<img src="${B.logo.src}" alt="${B.short}" width="${B.logo.w}" height="${B.logo.h}">`);
-put("__BRAND_GIFT__", B.gift ? `\n          <div class="tb-cell wide gift"><img src="brand/equiper.png" alt="" width="28" height="28"><span>Um presente da <b>Equiper Engenharia</b> para a ${B.company}</span></div>` : "");
+put("__BRAND_GIFT__", B.gift ? `\n          <div class="tb-cell wide gift"><img src="brand/equiper.png" alt="" width="28" height="28"><span>Um presente da <b>Equiper Engenharia</b> para a ${B.company}</span></div>`
+  : B.guest ? `\n          <div class="tb-cell wide gift"><img src="brand/mark.png" alt="" width="28" height="28"><span>Um presente da <b>Equiper Engenharia</b> para amigos e parceiros</span></div>` : "");
+put("__BRAND_USE__", B.guest ? "<small>Cedido a</small><b>amigos e parceiros</b>" : "<small>Uso</small><b>interno</b>");
+put("__BRAND_DESC__", DESC);
+put("__BRAND_USE_TB__", B.guest ? "<small>Cedido a</small><b>Parceiros</b>" : "<small>Uso</small><b>Interno</b>");
+put("__BRAND_W__", B.w || B.p);
 put("__BRAND_SHORT__", B.short);
 put("__BRAND_COMPANY__", B.company);
 put("__BRAND_THEME__", B.theme);
@@ -62,7 +71,7 @@ fs.writeFileSync(path.join(DIST, "version.json"), JSON.stringify({ version: VERS
 // 2) arquivos estáticos
 copyDir(STATIC, DIST);
 fs.rmSync(path.join(DIST, "logo.svg"), { force: true });
-if (B.id !== "equiper") {
+if (!B.equiperAssets) {
   // arquivos da marca por cima; o ajuste do ícone da Equiper não vai junto
   fs.rmSync(path.join(DIST, "brand", "logo.jpg"), { force: true });
   fs.rmSync(path.join(DIST, "ferramentas"), { recursive: true, force: true });
@@ -70,8 +79,8 @@ if (B.id !== "equiper") {
 }
 // manifesto e service worker com o nome, a cor e o prefixo da marca
 const man = JSON.parse(read(path.join(STATIC, "manifest.json")));
-man.name = "Editor de PDF · " + B.short;
-man.description = `Editor de PDF de uso interno da ${B.company}. Os arquivos são processados neste computador.`;
+man.name = B.name || "Editor de PDF · " + B.short;
+man.description = DESC;
 man.background_color = man.theme_color = B.theme;
 fs.writeFileSync(path.join(DIST, "manifest.json"), JSON.stringify(man, null, 2) + "\n");
 // o mesmo manifesto no modo "o editor vem para a frente" (Configurações; a página escolhe qual dos dois apresenta).
@@ -80,7 +89,8 @@ const front = JSON.parse(JSON.stringify(man));
 front.launch_handler = { client_mode: "focus-existing" };
 front.related_applications = [{ platform: "webapp", url: "manifest-frente.json" }, { platform: "webapp", url: "manifest.json" }];
 fs.writeFileSync(path.join(DIST, "manifest-frente.json"), JSON.stringify(front, null, 2) + "\n");
-let sw =read(path.join(STATIC, "sw.js")).split('"eqp-pdf-').join(`"${B.p}-pdf-`);
+// caches com o prefixo das janelas (w): a versão interna e a para amigos ficam no mesmo site e uma não apaga a da outra
+let sw =read(path.join(STATIC, "sw.js")).split('"eqp-pdf-').join(`"${B.w || B.p}-pdf-`);
 const shellOld = '  "brand/mark.png",\n  "brand/logo.jpg",\n';
 if (!sw.includes(shellOld)) throw new Error("lista de arquivos do service worker mudou");
 sw = sw.replace(shellOld, B.shell.map((f) => `  "${f}",\n`).join("")).replace("Editor de PDF · Equiper", "Editor de PDF · " + B.short);

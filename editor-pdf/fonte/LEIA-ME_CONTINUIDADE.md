@@ -1,7 +1,10 @@
 # Editor de PDF · Equiper — documento de continuidade
 
-**Versão em uso: 3.31 na versão Equiper** (publicada em 20/12/2026), em `https://www.equiper.com.br/editor-pdf/`. **Braziline, Laer e ZD continuam na 3.29** (a pedido, a 3.30 e a 3.31 saíram só na Equiper).
-Para confirmar qual versão está no ar: `https://www.equiper.com.br/editor-pdf/version.json`, ou o botão de versão na barra do programa.
+**Versões em uso (20/12/2026):**
+- **Equiper, uso interno: 3.32** em `https://www.equiper.com.br/editor-pdf-interno/` (build `equiper`, pasta `dist/`). Tem tudo, inclusive a Água quente. É a que a equipe da Equiper instala.
+- **Equiper para amigos e parceiros:** build `amigos` (pasta `dist-amigos/`), sem a Água quente e sem "uso interno". Vai para `https://www.equiper.com.br/editor-pdf/`, o endereço que já tinha sido passado a outras pessoas, **só depois que a equipe instalar a interna** (até lá `editor-pdf/` continua com a 3.31 interna).
+- **Braziline, Laer e ZD continuam na 3.29** (a pedido, da 3.30 em diante saiu só na Equiper).
+Para confirmar qual versão está no ar: `…/editor-pdf-interno/version.json` ou `…/editor-pdf/version.json`, ou o botão de versão na barra do programa.
 
 Este documento tem tudo para outra pessoa, ou outro Claude, continuar o Editor de PDF da Equiper de onde ele parou: o que o programa faz, como é publicado, como montar e testar, o mapa do código, as decisões já tomadas e o jeito como a equipe gosta de receber as entregas.
 
@@ -79,7 +82,7 @@ Programa **para uso interno da Equiper Engenharia**. É um editor de PDF que rod
 
 ## 3. Onde está publicado
 
-- Repositório **`projetosequiper/site-equiper`** (GitHub Pages, domínio `equiper.com.br`). O editor fica na pasta **`editor-pdf/`**; o resto do repositório é o site institucional, que não deve ser tocado.
+- Repositório **`projetosequiper/site-equiper`** (GitHub Pages, domínio `equiper.com.br`). O editor fica nas pastas **`editor-pdf-interno/`** (equipe da Equiper) e **`editor-pdf/`** (amigos e parceiros), além das das outras empresas; o resto do repositório é o site institucional, que não deve ser tocado.
 - A página tem `noindex` (uso interno; não deve aparecer no Google).
 - Conteúdo de `editor-pdf/`:
   - `index.html`: o programa inteiro, com o código embutido;
@@ -133,6 +136,7 @@ npm run build        # gera a pasta dist/ — é o conteúdo de editor-pdf/ no s
 | `t29` | 3.28: botão "+" (tela inicial sem fechar arquivos), ordem da barra, fechar as outras, regras da barra de título própria |
 | `t30` | girar carimbos, marcas, equipamentos e imagens: girar ao colocar (painel e R), bolinha, ↺ ↻, digitar o ângulo, Ctrl+Z, tamanho girado, duplicar |
 | `t31` | água quente: equipamentos, tubo com troca de bitola no meio, retorno com bomba, dados e quadro de tempos, editar (bitola, arrastar o boiler com os tubos), apresentação (abrir o chuveiro, com circulação, Esc) |
+| `t32` | 3.32: versão interna × amigos e parceiros (barra, Sobre, ajuda, manifesto, botão e tecla da Água quente, prefixo das janelas). Rodar nas duas (`EQP_URL`). |
 | `t28` | 3.26: opção "o editor vem para a frente" (troca do manifesto, tela de Configurações em 1366×768), vigia do carregamento interrompido e arquivos recuperados |
 | `t3`, `t4`, `t8`, `t10`, `t14` | A0 e tema escuro, sem internet, atualização, carga (mais antigos; alguns esperam versões antigas) |
 
@@ -356,6 +360,7 @@ Tudo foi desenvolvido e testado em Linux (Chromium, inclusive como programa inst
 | 3.29 | Medir ganhou os modos **Offset** e **Arco** (64_areas_offset.js; estado OFS, distância em prefs "offsetDist"). Offset: linha mais perto (traços/medidas do editor + linhas da planta via segsNear) → cópia paralela do lado do clique. Arco: centro (encaixa em pontas), início, fim; o ângulo acumula conforme o mouse gira (até 360°). Saem como objeto "pen" brush "dash", rosa, camada "Construção", usando areaMpp (escala/calibração do Medir). Voltar = Desfazer; Limpar tudo = camada Construção da folha. | (Feita em paralelo com as 3.26–3.28 de outra conversa e juntada a elas na 3.29.)
 | 3.30 | **Girar carimbos, marcas, equipamentos e imagens** e **Água quente e circulação** (ferramenta `agua`, tecla U: boiler/aquecedor, bomba, pontos de uso, tubos de ida e retorno em CPVC ou PPR com bitola por trecho, tempo até a água quente sem/com circulação e sem/com pressurização, apresentação em tela cheia para o cliente). Correção de um defeito antigo: mudar a cor de um carimbo duplicado mudava também a do original. **Publicada só na versão Equiper** (20/12/2026, a pedido); Braziline, Laer e ZD ficaram na 3.29 — para levá-las, é só montar as outras marcas (`node build.mjs`) e publicar as pastas delas. Testes: motor 216, `test/aqua.test.mjs` 47, `t30` e `t31` |
 | 3.31 | Água quente: **calibrar a escala** numa medida conhecida (como no Medir) e aviso quando a escala não foi achada na folha; a escala escolhida não fica mais guardada para outros arquivos (era um defeito: valia para tudo). **Circulação mais fácil de ligar** (ele não conseguia rodar com circulação): a fonte liga pelo tubo de ida mesmo com o retorno terminando no centro do boiler; o retorno liga na ida com folga de 4 pt ou dentro do símbolo da ducha, pode voltar pelo aquecedor, e a bomba conta mesmo fora do retorno; aviso quando o retorno foi desenhado como ida. O quadro de tempos e o botão Com circulação dizem o que falta. **Equipamentos em tamanho real:** aquecedor a gás no formato Rinnai (normal 350 × 170 mm; grande 40/43 L 470 × 276 mm, campo `model`) e boilers da linha Solis (`BOILERS` em `aqua.js`: volume, diâmetro, comprimento tubo a tubo e distância entre suportes, 200 a 1000 L; o volume escolhe o tamanho). Botões ↺ ângulo ↻ em cima do equipamento logo depois de colocar e no Editar (`aqFbUpdate`); R/Shift+R giram o escolhido e o próximo vem no mesmo giro. **Escala única:** a escala da Água quente é a do Medir (`areasState().scale`): escolher ou calibrar na Água quente chama `areasScaleChanged`, e este refaz também os circuitos `aq` de todas as folhas (o aquecedor e os boilers mudam de tamanho junto); a calibração fica guardada em `m.scale.cal` e é retomada pelo Medir ao reabrir. Só na versão Equiper. Testes: aqua 61, t31 39 |
+| 3.32 | **Duas versões da Equiper:** a interna (com tudo) passa para `editor-pdf-interno/`, e `editor-pdf/` vira a versão cedida a amigos e parceiros (sem Água quente e sem "uso interno"; build `amigos`). Prefixo `w` das janelas e caches separado entre as duas. Corrigido o "null" que aparecia no Sobre. |
 
 ---
 
@@ -391,6 +396,13 @@ Tudo foi desenvolvido e testado em Linux (Chromium, inclusive como programa inst
 - `brands/<id>/static/`: logo, ícones e o selo da Equiper (`brand/equiper.png`) da marca; vão por cima de `static/`.
 - No código do app, use `BRAND.short`, `BRAND.company`, `BRAND.p`, `BRAND.logo.src` em vez de escrever "Equiper". A cor da marca na folha clara é `--brand`; nos botões, `--red`.
 - `node build.mjs laer` monta só uma marca.
+- **Interna × amigos e parceiros (3.32).** As duas usam o logo e as cores da Equiper e **os mesmos dados** (`p: "eqp"`, `db: "equiper-editor-pdf"`): assinaturas, carimbos e preferências ficam no site equiper.com.br e servem às duas. O que muda:
+  - `w`: prefixo das janelas (caixa de entrada, canais `-caixa`/`-split`, trava `-coletora`, `bootRetry`) e dos caches do service worker. Interna `eqpi`, amigos `eqp` (o mesmo de antes, para quem já tinha instalado não precisar reinstalar). Assim, num computador com as duas, uma não manda PDFs para a janela da outra e uma não apaga o cache da outra.
+  - `guest: true` (amigos): troca "Uso interno" por "Cedido a amigos e parceiros" (barra de baixo, quadro da tela inicial, Sobre, descrição da página e do manifesto) e mostra a faixa "Um presente da Equiper Engenharia para amigos e parceiros".
+  - `agua: false` (amigos): `71_aguaquente.js`, `72_aguaquente_apres.js` e o `aqua.js` do app ficam fora da página; o botão, a tecla U e o tópico da ajuda somem. O motor continua com o `aqua.js` (um PDF com circuito feito na interna abre normal, só não dá para mexer no circuito).
+  - `name` (interna): o programa instalado se chama "Editor de PDF · Equiper (interno)", para a equipe distinguir no menu Iniciar. O `.bat` do ícone procura "Editor de PDF" e "Equiper" no nome, então serve às duas.
+  - `equiperAssets: true`: as duas ficam com os arquivos da Equiper (`brand/logo.jpg`); a pasta `ferramentas/` (o `.bat` do ícone) não sai do build — ela está só no site, em `editor-pdf/ferramentas/`, e foi copiada para `editor-pdf-interno/ferramentas/`.
+  - Teste `t32` (rodar nas duas): `EQP_URL=http://localhost:8766/` aponta os testes de tela para outro endereço (ex.: `dist-amigos/` servido na 8766).
 - Publicação: Equiper em `site-equiper/editor-pdf/`; Laer em `site-equiper/editor-pdf-laer/` (https://www.equiper.com.br/editor-pdf-laer/); ZD Arquitetura (Zinho Martinho; sem logo próprio, o logo de letras "ZD" foi feito aqui) em `site-equiper/editor-pdf-zd/` (https://www.equiper.com.br/editor-pdf-zd/); Braziline em `site-equiper/editor-pdf-brasiline/` (https://www.equiper.com.br/editor-pdf-brasiline/, com S no endereço, a pedido do Marcelo). O endereço antigo (marceloratto.github.io/editor-pdf-braziline) vai ser desligado pelo Marcelo; o que estava guardado lá (assinaturas, carimbos) não passa sozinho para o endereço novo.
 
 ### Girar carimbos, marcas, equipamentos e imagens (3.30)
