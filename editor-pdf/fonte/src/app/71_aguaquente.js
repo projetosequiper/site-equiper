@@ -602,13 +602,13 @@ function aqResultCard(m, r, p) {
   const rows = [el("tr", null, [el("th", { class: "r", text: "Sem circulação" }), cell(s.sp, false), hasP ? cell(s.sP, false) : null])];
   if (hasC) rows.push(el("tr", null, [el("th", { class: "r", text: "Com circulação" }), cell(s.cp, true), hasP ? cell(s.cP, true) : null]));
   const line = (a, b) => el("div", { class: "aq-tot" }, [el("span", { text: a }), el("b", { text: b })]);
-  const q = (x) => AQUA.fmt(x.q * 60, 1) + " L/min";
+  const q = (x) => AQUA.fmt(x.q * 60, 1);
   const out = [el("div", { class: "aq-ptitle" }, [el("span", { class: "aq-eqi", html: aqEqIcon(p.eq.type) }), el("b", { text: p.name })]), el("table", { class: "aq-mtx" }, [head, ...rows])];
-  out.push(line("Vazão " + (hasP ? "sem / com pressurização" : ""), q(s.sp) + (hasP ? " / " + q(s.sP) : "")));
+  out.push(line("Vazão" + (hasP ? " sem / com pressurização" : ""), q(s.sp) + (hasP ? " / " + q(s.sP) : "") + " L/min"));
   out.push(line("Pressão na saída", AQUA.fmt(s.sp.P - s.sp.hf, 1) + (hasP ? " / " + AQUA.fmt(s.sP.P - s.sP.hf, 1) : "") + " mca"));
   out.push(line("Velocidade da água", p.vel.map((v) => v.d + ": " + AQUA.fmt(v.v, 2)).join(" · ") + " m/s"));
   out.push(line("Água no tubo até aqui", AQUA.fmt(p.V, 1) + " L em " + AQUA.fmt(p.L, 1) + " m"));
-  if (s.sp.wasted != null) out.push(line("Água fria no ralo, sem circulação", AQUA.fmt(s.sp.wasted, 1) + " L por banho"));
+  if (s.sp.wasted != null) out.push(line("Água fria no ralo por banho, sem circulação", AQUA.fmt(s.sp.wasted, 1) + " L"));
   if (p.boilerMin) out.push(line("Boiler cheio dá", "~" + Math.round(p.boilerMin) + " min de banho a 40 °C"));
   if (p.vel.some((v) => v.v > 3)) out.push(el("div", { class: "aq-issue", text: "Velocidade acima de 3 m/s (NBR 5626): aumente a bitola." }));
   return el("div", { class: "aq-card" }, out);

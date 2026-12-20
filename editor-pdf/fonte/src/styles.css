@@ -775,7 +775,8 @@ svg.ov .aq-hl-line { fill: none; stroke: #1f6fe5; stroke-opacity: .35; stroke-li
 .aq-mtx td.bad { color: #c0392b; }
 .aq-mtx td.good { color: #1e8a4c; background: color-mix(in srgb, #1e8a4c 8%, var(--panel)); }
 .aq-tot { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-size: 12px; padding: 4px 2px 0; color: var(--text-2); }
-.aq-tot b { font: 600 12.5px var(--tech, inherit); text-align: right; color: var(--text); }
+.aq-tot b { font: 600 12.5px var(--tech, inherit); text-align: right; color: var(--text); white-space: nowrap; }
+.aq-tot span { min-width: 0; }
 .aq-d { flex: none; font: 700 11px var(--tech, inherit); border: 1px solid var(--line-soft); border-radius: 6px; padding: 1px 6px; color: var(--text-2); }
 body.aq-pres #top, body.aq-pres #rail, body.aq-pres #thumbs, body.aq-pres #side, body.aq-pres #legend, body.aq-pres #sideOpen, body.aq-pres #thumbsOpen, body.aq-pres #floatbar, body.aq-pres #toasts { display: none !important; }
 .aq-pres-cv { position: absolute; pointer-events: none; }
