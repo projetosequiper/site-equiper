@@ -230,7 +230,6 @@ select.field { padding-right: 6px; }
 .brand::after { content: ""; position: absolute; left: 8px; right: 12px; bottom: -6px; height: 2px; background: var(--red); border-radius: 2px; }
 .wordmark { font: 700 18px/1 var(--ui); letter-spacing: -.02em; }
 .wordmark .wm-sub { font-weight: 500; opacity: .72; }
-.app-name { font: 500 15px/1 var(--tech); color: #b6b9bf; padding-left: 10px; border-left: 1px solid #3a3a3a; letter-spacing: .01em; }
 .tb {
   display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: 36px; padding: 0 11px;
   border: 0; border-radius: var(--r-ctl); background: transparent; color: #f0f0f0; font-weight: 550; white-space: nowrap;
@@ -635,7 +634,7 @@ kbd { display: inline-block; min-width: 20px; padding: 1px 6px; border: 1px soli
 #boot.err .boot-bar { display: none; }
 
 @media (max-width: 980px) {
-  .app-name, .tb-label { display: none; }
+  .tb-label { display: none; }
   #side { width: 276px; }
   .sheet-body { grid-template-columns: 1fr; }
   .sheet-side { border-left: 0; border-top: 1.6px solid #000; }
@@ -1002,7 +1001,6 @@ body.aq-pres .pg-n { display: none; }
 <header id="top">
   <button id="brand" class="brand" title="Sobre o programa">
     <img class="mark" src="brand/mark.png" width="30" height="30" alt=""><span class="wordmark">equiper <span class="wm-sub">studio pro</span></span>
-    <span class="app-name">Editor de PDF</span>
   </button>
   <button id="closeOthersBtn" class="tb sq" hidden title="Fechar as outras abas: fica aberta só a que está na tela" aria-label="Fechar as outras abas"><span data-ic="closeOthers"></span></button>
   <button id="openBtn" class="tb" title="Abrir PDF (Ctrl+O)"><span data-ic="open"></span><span class="tb-label">Abrir</span></button>
@@ -1081,7 +1079,7 @@ body.aq-pres .pg-n { display: none; }
           <div class="tb-cell tb-icon"><img src="brand/app.png" alt="Equiper" width="84" height="84"></div>
           <div class="tb-cell tb-name"><small>Empresa</small><b>Equiper Engenharia</b></div>
           <div class="tb-cell tb-first"><small>Uso</small><b>Interno</b></div>
-          <div class="tb-cell"><small>Versão</small><b>3.38</b></div>
+          <div class="tb-cell"><small>Versão</small><b>3.39</b></div>
           <div class="tb-cell"><small>Folha</small><b>01/01</b></div>
         </div>
       </div>
@@ -5804,9 +5802,9 @@ if (typeof module !== "undefined" && module.exports) module.exports = { createEn
 })();
 </script>
 <script type="module">
-const APP_VERSION = "3.38";
+const APP_VERSION = "3.39";
 const BRAND = {"id":"equiper","p":"eqp","w":"eqpi","db":"equiper-editor-pdf","short":"Equiper","company":"Equiper Engenharia","product":"Equiper Studio Pro","program":"Equiper Studio Pro","appIcon":"brand/app.png","logo":{"src":"brand/logo.jpg","w":150,"h":138},"iconTool":{"bat":"Icone_PDF_Equiper.bat","keep":true},"gift":false,"guest":false,"agua":true};
-const APP_BUILD = "2026-12-21 15:22";
+const APP_BUILD = "2026-12-21 16:04";
 const MUPDF_VERSION = "1.28.1";
 // ===== plan.js =====
 /*
@@ -18731,6 +18729,9 @@ function installHelp() {
 //            only: "agua" (só onde existe a Água quente) | "interna" (só na versão interna da Equiper) | "equiper" (as duas da Equiper) }
 // Escreva para quem usa o programa: o que dá para fazer agora, sem nomes de arquivo ou de função.
 const REVS = [
+  { v: "3.39", d: "21/12/2026", items: [
+    { t: "Barra de cima mais enxuta", s: "Saiu o texto “Editor de PDF” ao lado do nome do programa. Clicar no nome ou no ícone continua abrindo o Sobre." },
+  ] },
   { v: "3.38", d: "21/12/2026", items: [
     { t: "Medidas com texto legível", s: "O texto das medidas fica preso à folha e é proporcional à escala: aproximando a vista, cresce junto com a planta. Vale também para as cotas do Croqui e para o comprimento escrito nos trajetos." },
     { t: "Calibrar já vem preenchido", s: "O campo traz o que a medida clicada dá na escala atual. Se estiver certo, é só dar Enter; se não, digite a medida real." },

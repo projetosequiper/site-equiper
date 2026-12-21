@@ -7,6 +7,9 @@
 //            only: "agua" (só onde existe a Água quente) | "interna" (só na versão interna da Equiper) | "equiper" (as duas da Equiper) }
 // Escreva para quem usa o programa: o que dá para fazer agora, sem nomes de arquivo ou de função.
 const REVS = [
+  { v: "3.39", d: "21/12/2026", items: [
+    { t: "Barra de cima mais enxuta", s: "Saiu o texto “Editor de PDF” ao lado do nome do programa. Clicar no nome ou no ícone continua abrindo o Sobre." },
+  ] },
   { v: "3.38", d: "21/12/2026", items: [
     { t: "Medidas com texto legível", s: "O texto das medidas fica preso à folha e é proporcional à escala: aproximando a vista, cresce junto com a planta. Vale também para as cotas do Croqui e para o comprimento escrito nos trajetos." },
     { t: "Calibrar já vem preenchido", s: "O campo traz o que a medida clicada dá na escala atual. Se estiver certo, é só dar Enter; se não, digite a medida real." },

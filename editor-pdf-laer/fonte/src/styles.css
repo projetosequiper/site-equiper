@@ -150,7 +150,6 @@ select.field { padding-right: 6px; }
 .brand::after { content: ""; position: absolute; left: 8px; right: 12px; bottom: -6px; height: 2px; background: var(--red); border-radius: 2px; }
 .wordmark { font: 700 18px/1 var(--ui); letter-spacing: -.02em; }
 .wordmark .wm-sub { font-weight: 500; opacity: .72; }
-.app-name { font: 500 15px/1 var(--tech); color: #b6b9bf; padding-left: 10px; border-left: 1px solid #3a3a3a; letter-spacing: .01em; }
 .tb {
   display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: 36px; padding: 0 11px;
   border: 0; border-radius: var(--r-ctl); background: transparent; color: #f0f0f0; font-weight: 550; white-space: nowrap;
@@ -555,7 +554,7 @@ kbd { display: inline-block; min-width: 20px; padding: 1px 6px; border: 1px soli
 #boot.err .boot-bar { display: none; }
 
 @media (max-width: 980px) {
-  .app-name, .tb-label { display: none; }
+  .tb-label { display: none; }
   #side { width: 276px; }
   .sheet-body { grid-template-columns: 1fr; }
   .sheet-side { border-left: 0; border-top: 1.6px solid #000; }
