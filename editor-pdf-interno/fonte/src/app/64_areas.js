@@ -805,6 +805,30 @@ async function areasCalDone(i, a, b) {
 }
 
 /** Estado da escala antes de mudar (para saber o que estava na folha). */
+/** Marca da escala guardada no croqui e no circuito de água quente: de onde veio e, se foi calibrada, a calibração (para valer ao reabrir o PDF). */
+function docScaleMark(pg) {
+  const sc = areasState().scale;
+  return { src: areaScaleLabel(pg) || "", cal: sc && sc.kind === "cal" ? sc : null };
+}
+/**
+ * A escala é uma só para o PDF, seja qual for a ferramenta em que foi calibrada. Ao reabrir um PDF, a calibração guardada no
+ * croqui ou no circuito de água quente da folha volta a valer para todas (Medir, Offset, carimbos de equipamento, croqui, água quente).
+ * Só quando o documento ainda não tem escala escolhida nem medidas feitas.
+ */
+function docScaleAdopt(i, list) {
+  const st = areasState();
+  if (st.scale || st.items.length || !Array.isArray(list)) return false;
+  for (const o of list) {
+    const m = o && o.props && o.props.m, c = m && m.scale && m.scale.cal;
+    if (!c || (o.kind !== "aq" && o.kind !== "plan") || !(m.mpp > 0)) continue;
+    st.scale = { kind: "cal", mpp: c.mpp || m.mpp, label: c.label || "≈ 1:" + Math.round(m.mpp * 1000 / PT_MM), page: c.page != null ? c.page : i, ratio: c.ratio || null };
+    return true;
+  }
+  return false;
+}
+async function docScaleAdoptPage(i) {
+  try { return docScaleAdopt(i, await Engine.call("objects", i)); } catch (e) { return false; }
+}
 function surveySnapshot() { const m = []; for (let i = 0; i < Doc.count; i++) m.push(areaMpp(i)); return m; }
 
 /**
@@ -834,11 +858,21 @@ async function areasScaleChanged(before, msg) {
     const S = surveySummary();
     for (const b of st.boards || []) await fixText(b, surveyBoardText());
     for (const lg of st.legends || []) for (const r of lg.rows) { const g = S.bySys.find((x) => x.sys.v === r.sys); if (g) await fixText(r, legendText(g, S)); }
-    // equipamentos colocados em escala (e o circuito de água quente, com o aquecedor e os boilers em tamanho real)
+    // equipamentos colocados em escala, o croqui (cotas, áreas e paredes) e o circuito de água quente (aquecedor e boilers em tamanho real)
     for (let pg = 0; pg < Doc.count; pg++) {
       const list = await getObjs(pg);
       for (const o of list) {
         const p = o.props || {};
+        if (o.kind === "plan" && p.m) {
+          // o croqui fica no mesmo lugar na folha; mudam as medidas (cotas, áreas) e a espessura das paredes
+          const now = areaMpp(pg);
+          if (!now || (p.m.mpp && Math.abs(now / p.m.mpp - 1) < 1e-6)) continue;
+          const m = JSON.parse(JSON.stringify(p.m));
+          m.mpp = now; m.scale = docScaleMark(pg);
+          await Engine.call("updateObject", pg, o.id, { m });
+          n.plan = (n.plan || 0) + 1; changed.add(pg);
+          continue;
+        }
         if (o.kind === "aq" && p.m) {
           const now = areaMpp(pg);
           if (!now || Math.abs(now / (p.m.mpp || now) - 1) < 1e-6 && p.m.mpp) continue;
@@ -867,6 +901,7 @@ async function areasScaleChanged(before, msg) {
   if (n.items) parts.push(`${n.items} ${n.items === 1 ? "medida recalculada" : "medidas recalculadas"}`);
   if (n.texts) parts.push(`${n.texts} ${n.texts === 1 ? "texto da folha atualizado" : "textos da folha atualizados"}`);
   if (n.equip) parts.push(`${n.equip} ${n.equip === 1 ? "equipamento redimensionado" : "equipamentos redimensionados"}`);
+  if (n.plan) parts.push(`croqui refeito na escala nova (${n.plan === 1 ? "1 folha" : n.plan + " folhas"})`);
   if (n.aq) parts.push(`água quente refeita na escala nova (${n.aq === 1 ? "1 folha" : n.aq + " folhas"})`);
   toast(msg + (parts.length ? " " + parts.join(", ") + "." : "") + (n.kept ? ` ${n.kept} ${n.kept === 1 ? "item editado à mão ficou" : "itens editados à mão ficaram"} como estava${n.kept === 1 ? "" : "m"}.` : ""), { ms: 8000 });
   if (changed.size || n.items) logAction(msg + (parts.length ? " " + parts.join(", ") : ""));
@@ -1002,7 +1037,11 @@ Tools.areas = {
     return undoBarEl(areasBack, areasClearPage, "Tira a última medida ou marca deste modo, uma por clique",
       "Apaga desta folha o que foi feito neste modo (no Contar: só as marcas do item escolhido)");
   },
-  enter() { Areas.draft = null; Areas.cal = null; areasPanelOpen(); areasDrawAll(); },
+  enter() {
+    Areas.draft = null; Areas.cal = null; areasPanelOpen(); areasDrawAll();
+    // a calibração feita no croqui ou na água quente (guardada neles) vale aqui também
+    if (Doc.open) docScaleAdoptPage(View.page).then((got) => { if (got && Tool === Tools.areas) areasChanged(); });
+  },
   leave() { Areas.draft = null; Areas.cal = null; Areas.placing = null; Areas.similar = null; OFS.arc = null; ovClear("tool"); for (let i = 0; i < PV.length; i++) if (PV[i] && PV[i].near) ovSet(i, "pick", ""); },
   panel() {
     const st = areasState(), i = View.page, S = surveySummary();

@@ -940,6 +940,7 @@ body.aq-pres .pg-n { display: none; }
 .aqb-sl.q input[type=range] { accent-color: #c0161c; }
 .aqb-sl.f input[type=range] { accent-color: #2f7fe0; }
 .aqb-sl.t input[type=range] { accent-color: #e07b12; }
+.aqb-speed button { min-width: 34px; }
 .aqb-again { display: flex; align-items: center; gap: 6px; border: 1px solid var(--line); background: var(--panel); color: var(--text); border-radius: 10px; padding: 8px 12px; font: 600 13px var(--ui); cursor: pointer; white-space: nowrap; }
 .aq-ban { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 6px 0; }
 .aq-ban > div { min-width: 0; display: flex; flex-direction: column; font-size: 13px; }
@@ -950,6 +951,15 @@ body.aq-pres .pg-n { display: none; }
 .aq-fb { position: absolute; transform: translate(-50%, calc(-100% - 10px)); display: flex; align-items: center; gap: 2px; padding: 3px; background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 4px 14px rgba(0, 0, 0, .18); z-index: 6; pointer-events: auto; white-space: nowrap; }
 .aq-fb-b, .aq-fb-a { display: flex; align-items: center; border: 0; background: transparent; color: var(--text); border-radius: 7px; padding: 4px 6px; cursor: pointer; font: 600 12px var(--tech, inherit); }
 .aq-fb-b:hover, .aq-fb-a:hover { background: var(--panel-2); }
+
+/* Reduzir o tamanho do PDF */
+.shrink-dlg p { margin: 0 0 10px; }
+.shrink-max { display: flex; align-items: center; gap: 8px; font-weight: 600; color: var(--text); margin: 2px 0 4px; }
+.shrink-hint { font-size: 12.5px; color: var(--text-2); }
+.shrink-warn { border-left: 3px solid var(--red); padding: 6px 10px; background: color-mix(in srgb, var(--red) 8%, transparent); border-radius: 4px; }
+.shrink-res { font-size: 17px; }
+.shrink-res.ok b:last-of-type { color: #1e8a4c; }
+.shrink-res.no b:last-of-type { color: var(--red); }
 </style>
 </head>
 <body class="no-doc">
@@ -1044,7 +1054,7 @@ body.aq-pres .pg-n { display: none; }
           <div class="tb-cell wide"><small>Programa</small><b>Editor de PDF</b></div>
           <div class="tb-cell wide"><small>Empresa</small><b>Equiper Engenharia</b></div>
           <div class="tb-cell"><small>Uso</small><b>Interno</b></div>
-          <div class="tb-cell"><small>Versão</small><b>3.36</b></div>
+          <div class="tb-cell"><small>Versão</small><b>3.37</b></div>
           <div class="tb-cell"><small>Folha</small><b>01/01</b></div>
         </div>
       </div>
@@ -4725,6 +4735,124 @@ function createEngine(mupdf, options) {
     } finally { copy.destroy(); }
   }
 
+  // ------------------------------------------------------------------ reduzir o tamanho do PDF (Salvar › Reduzir o tamanho)
+
+  /**
+   * Reduz o PDF sem deixar de ser PDF. `step` nulo: só recompacta (nada muda na folha). Com `step = { dpi, q, requant }`:
+   * as fotos e imagens que estão na folha com mais de `dpi` pontos por polegada são diminuídas até esse valor e gravadas em
+   * JPEG de qualidade `q`; `requant` regrava também as que já são JPEG e não precisam diminuir. Textos e desenhos em linha
+   * não são tocados. Ficam como estão: imagens de 1 bit (digitalização em preto e branco), máscaras, cores especiais (CMYK
+   * etc.), imagens pequenas e as que não diminuiriam. A transparência (SMask) é mantida.
+   * O tamanho na folha vem de desenhar cada página num aparelho que só anota as imagens.
+   */
+  const SHRINK_SAVE = "garbage=deduplicate,compress,compress-fonts,compress-images,objstms";
+  function shrinkOnce(bytes, step) {
+    const doc = new mupdf.PDFDocument(bytes.slice());
+    const st = { images: 0, eligible: 0, changed: 0, before: 0, after: 0, skipped: {} };
+    const skip = (why) => { st.skipped[why] = (st.skipped[why] || 0) + 1; };
+    try {
+      if (step) {
+        const list = [], byPtr = new Map(), bySig = new Map();
+        const n = doc.countObjects();
+        for (let i = 1; i < n; i++) {
+          let o;
+          try { o = doc.newIndirect(i); if (!o.isStream()) continue; const s = o.get("Subtype"); if (!s || !s.isName() || s.asName() !== "Image") continue; } catch (e) { continue; }
+          let img; try { img = doc.loadImage(o); } catch (e) { continue; }
+          const it = { o, img, W: img.getWidth(), H: img.getHeight(), w: 0, h: 0 };
+          list.push(it); byPtr.set(img.pointer, it);
+          const sig = it.W + "x" + it.H; (bySig.get(sig) || bySig.set(sig, []).get(sig)).push(it);
+        }
+        st.images = list.length;
+        const seen = (image, ctm) => {
+          const w = Math.hypot(ctm[0], ctm[1]), h = Math.hypot(ctm[2], ctm[3]);
+          const hit = byPtr.get(image.pointer), all = hit ? [hit] : bySig.get(image.getWidth() + "x" + image.getHeight()) || [];
+          for (const it of all) { if (w > it.w) it.w = w; if (h > it.h) it.h = h; }
+        };
+        const dev = new mupdf.Device({ fillImage: (image, ctm) => seen(image, ctm) });
+        const np = doc.countPages();
+        for (let p = 0; p < np; p++) { try { const pg = doc.loadPage(p); pg.run(dev, mupdf.Matrix.identity); pg.destroy(); } catch (e) { /* segue */ } }
+        try { dev.close(); } catch (e) { /* segue */ }
+        for (const it of list) {
+          try {
+            const { o, img, W, H } = it;
+            if (!(it.w > 0 && it.h > 0)) { skip("sem uso nas folhas"); continue; }
+            if (img.getImageMask() || img.getBitsPerComponent() === 1) { skip("1 bit"); continue; }
+            const mk = o.get("Mask"); if (mk && mk.isArray()) { skip("cor transparente"); continue; }
+            const raw = o.readRawStream(), rawLen = raw.getLength(); raw.destroy();
+            if (W * H < 200 * 200 || rawLen < 12000) { skip("pequena"); continue; }
+            const f = o.get("Filter"), fname = f && f.isName() ? f.asName() : f && f.isArray() && f.length === 1 ? f.get(0).asName() : f && f.isArray() ? "varios" : "";
+            const isJpeg = fname === "DCTDecode" || fname === "JPXDecode";
+            const dpi = Math.max(W / (it.w / 72), H / (it.h / 72));
+            let k = Math.min(1, step.dpi / dpi); if (k > 0.9) k = 1;
+            if (k === 1 && isJpeg && !step.requant) { skip("já está boa"); continue; }
+            st.eligible++;
+            let pix = img.toPixmap();
+            let cs = pix.getColorSpace();
+            if (pix.getAlpha() || !cs || !(cs.isGray() || cs.isRGB())) { pix.destroy(); skip("cor especial"); st.eligible--; continue; }
+            let out = pix;
+            if (k < 1) {
+              const w2 = Math.max(1, Math.round(W * k)), h2 = Math.max(1, Math.round(H * k));
+              const base = new mupdf.Image(pix);
+              out = new mupdf.Pixmap(cs, [0, 0, w2, h2], false); out.clear(255);
+              const dd = new mupdf.DrawDevice(mupdf.Matrix.identity, out);
+              dd.fillImage(base, [w2, 0, 0, h2, 0, 0], 1); dd.close(); dd.destroy(); base.destroy(); pix.destroy();
+            }
+            const jpg = out.asJPEG(step.q, false), w2 = out.getWidth(), h2 = out.getHeight(), gray = cs.isGray();
+            out.destroy();
+            if (jpg.length > rawLen * 0.9) { skip("não diminui"); continue; }
+            const d = doc.newDictionary();
+            d.put("Type", doc.newName("XObject")); d.put("Subtype", doc.newName("Image"));
+            d.put("Width", w2); d.put("Height", h2); d.put("BitsPerComponent", 8);
+            d.put("ColorSpace", doc.newName(gray ? "DeviceGray" : "DeviceRGB")); d.put("Filter", doc.newName("DCTDecode"));
+            for (const key of ["SMask", "Mask", "OC", "Interpolate", "StructParent"]) { const v = o.get(key); if (v && !v.isNull()) d.put(key, v); }
+            o.writeObject(d); o.writeRawStream(jpg);
+            st.changed++; st.before += rawLen; st.after += jpg.length;
+          } catch (e) { skip("erro: " + (e && e.message)); }
+        }
+        for (const it of list) { try { it.img.destroy(); } catch (e) { /* segue */ } }
+      }
+      try { doc.subsetFonts(); } catch (e) { /* segue */ }
+      const buf = doc.saveToBuffer(SHRINK_SAVE), outBytes = buf.asUint8Array().slice(); buf.destroy();
+      return { bytes: outBytes, st };
+    } finally { doc.destroy(); }
+  }
+  const Shrink = { src: null, best: null, info: null };
+  /** Tem assinatura digital? (reduzir invalida a assinatura) */
+  function shrinkInfo() {
+    need();
+    let signed = false;
+    try {
+      const n = pdf.countObjects();
+      for (let i = 1; i < n && !signed; i++) {
+        try { const o = pdf.newIndirect(i); if (!o.isDictionary()) continue; const ft = o.get("FT"); if (ft && ft.isName() && ft.asName() === "Sig") { const v = o.get("V"); if (v && !v.isNull()) signed = true; } } catch (e) { /* segue */ }
+      }
+    } catch (e) { /* segue */ }
+    return { signed };
+  }
+  /** Prepara o PDF como no Salvar e guarda para as tentativas de redução. */
+  function shrinkStart(a) {
+    const out = exportDoc(a);
+    Shrink.src = out.bytes; Shrink.best = null;
+    Shrink.info = { baked: out.baked, dropped: out.dropped, pages: out.pages };
+    return { size: out.bytes.length, baked: out.baked, dropped: out.dropped };
+  }
+  /** Uma tentativa; fica guardada a menor até agora. */
+  function shrinkStep(a) {
+    if (!Shrink.src) throw new Error("Nada para reduzir.");
+    const r = shrinkOnce(Shrink.src, (a && a.step) || null);
+    if (!Shrink.best || r.bytes.length < Shrink.best.bytes.length) Shrink.best = { bytes: r.bytes, step: (a && a.step) || null, st: r.st };
+    return { size: r.bytes.length, st: r.st };
+  }
+  /** Entrega o menor resultado (ou o PDF como estava, se nada diminuiu) e solta a memória. */
+  function shrinkTake() {
+    if (!Shrink.src) throw new Error("Nada para reduzir.");
+    const b = Shrink.best && Shrink.best.bytes.length < Shrink.src.length ? Shrink.best : { bytes: Shrink.src, step: null, st: null };
+    const out = Object.assign({ bytes: b.bytes, step: b.step, st: b.st }, Shrink.info);
+    Shrink.src = null; Shrink.best = null; Shrink.info = null;
+    return out;
+  }
+  function shrinkCancel() { Shrink.src = null; Shrink.best = null; Shrink.info = null; return true; }
+
   // ------------------------------------------------------------------ desenhos iguais (Contar › Achar iguais)
 
   const geomCache = new Map();   // índice -> { segs: Float64Array [x1,y1,x2,y2,…], subs: [{ b:[x0,y0,x1,y1], s0, s1 }] }
@@ -5529,6 +5657,7 @@ function createEngine(mupdf, options) {
     objects, addObject, updateObject, deleteObjects, duplicateObject, countOurs, countPlaced,
     erase, replaceText, replaceAll, shiftContent,
     pageOp, merge, extract, exportDoc,
+    shrinkInfo, shrinkStart, shrinkStep, shrinkTake, shrinkCancel,
     isOpen: () => !!pdf,
   };
 }
@@ -5634,9 +5763,9 @@ if (typeof module !== "undefined" && module.exports) module.exports = { createEn
 })();
 </script>
 <script type="module">
-const APP_VERSION = "3.36";
+const APP_VERSION = "3.37";
 const BRAND = {"id":"equiper","p":"eqp","w":"eqpi","db":"equiper-editor-pdf","short":"Equiper","company":"Equiper Engenharia","logo":{"src":"brand/logo.jpg","w":150,"h":138},"iconTool":{"bat":"Icone_PDF_Equiper.bat","keep":true},"gift":false,"guest":false,"agua":true};
-const APP_BUILD = "2026-12-21 11:23";
+const APP_BUILD = "2026-12-21 12:17";
 const MUPDF_VERSION = "1.28.1";
 // ===== plan.js =====
 /*
@@ -7451,6 +7580,7 @@ const bus = {
 
 const ICONS = {
   open: '<path d="M3 7.5a2 2 0 0 1 2-2h3.6a2 2 0 0 1 1.5.7l.8 1a2 2 0 0 0 1.5.7H19a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+  shrink: '<path d="M6 3h8l4 4v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v4h4"/><path d="M12 10v7M9 14.5l3 3 3-3"/>',
   zip: '<path d="M6 3h8l4 4v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v4h4"/><path d="M10 9h1.5M11.5 11H13M10 13h1.5M11.5 15H13M10 17h3"/>',
   save: '<path d="M12 4v11"/><path d="m7.5 10.5 4.5 4.5 4.5-4.5"/><path d="M5 20h14"/>',
   offset: '<path d="M4 18 18 4"/><path d="M8 21 21 8" stroke-dasharray="3 2.5"/><path d="M13 13.5l2.5 2.5" opacity=".6"/>',
@@ -10895,7 +11025,11 @@ Tools.library = {
   undoBar: { many: "carimbos, marcas e equipamentos", one: "carimbo, marca ou equipamento",
     match: (o) => o.kind === "stamp" || (o.kind === "image" && (layerOf(o) === "Marcas" || EQUIP_CATS.includes(layerOf(o)))),
     after: () => { if (typeof libCount === "function") libCount(); } },
-  enter() { if (!Lib.loaded) libLoad(); libCount(); },
+  enter() {
+    if (!Lib.loaded) libLoad(); libCount();
+    // os equipamentos em escala usam a calibração feita em qualquer ferramenta (guardada no croqui ou na água quente)
+    if (Doc.open && typeof docScaleAdoptPage === "function") docScaleAdoptPage(View.page).then((got) => { if (got && Tool && Tool.id === "library") renderPanel(); });
+  },
   leave() { ovClear("tool"); },
   panel() {
     const images = Lib.items.filter((x) => x.type === "image"), stamps = Lib.items.filter((x) => x.type === "stamp");
@@ -11663,6 +11797,7 @@ bus.on("view:page", (i) => thumbsMarkCur(i));
 
 const PLAN_DEF = { mode: "wall", t: 0.15, align: "axis", door: "door", doorW: 0.8, winW: 1.2, chain: false, lvl: "+0,00", room: "", furn: "camaCasal", fill: "hatch", white: true, color: [0, 0, 0], snapPdf: true, denom: 0 };
 const PlanCfg = Object.assign({}, PLAN_DEF, prefs.get("plan", {}) || {});
+delete PlanCfg.denom;   // até a 3.36 o croqui tinha a sua escala, guardada aqui; agora a escala é uma só para o PDF
 function planSaveCfg() { prefs.set("plan", PlanCfg); }
 
 const Plan = {
@@ -11673,6 +11808,7 @@ const Plan = {
   typed: "",          // comprimento digitado
   last: null,         // último ponto do mouse { page, p, raw }
   segs: new Map(),    // linhas da planta (PDF) por página: { rect, segs, loading }
+  cal: null,          // calibração em andamento: { page, a }
 };
 
 const PLAN_MODES = [
@@ -11708,15 +11844,18 @@ bus.on("doc:open", () => { Plan.cache.clear(); Plan.segs.clear(); Plan.sel = nul
 bus.on("doc:struct", () => { Plan.cache.clear(); Plan.segs.clear(); Plan.sel = null; });
 bus.on("doc:pages", (pages) => { for (const i of pages) Plan.segs.delete(i); if (Tool && Tool.id === "plan") renderPanel(); });
 
-/** Escala de um croqui novo nesta folha: a do Medir / a escrita na folha / a escolhida no painel / 1:50. */
-function planMppFor(i) {
-  if (PlanCfg.denom) return PT_MM * PlanCfg.denom / 1000;
-  return areaMpp(i) || PT_MM * 50 / 1000;
+/** Escala de um croqui novo nesta folha e de onde ela veio: a do documento (a mesma do Medir: calibrada, escolhida ou escrita na folha) ou 1:50. */
+function planScaleFor(i) {
+  const mpp = areaMpp(i);
+  if (mpp) return { mpp, src: areaScaleLabel(i) || "" };
+  return { mpp: PT_MM * 50 / 1000, src: "padrão", guess: true };
 }
+const planMppFor = (i) => planScaleFor(i).mpp;
 function planModel(i) {
   const o = planObj(i);
   if (o) return JSON.parse(JSON.stringify(o.m));
-  const m = PLAN.empty(planMppFor(i));
+  const sc = planScaleFor(i), m = PLAN.empty(sc.mpp), ds = areasState().scale;
+  m.scale = { src: sc.src, guess: !!sc.guess, cal: ds && ds.kind === "cal" ? ds : null };
   m.st = { fill: PlanCfg.fill, white: PlanCfg.white, color: PlanCfg.color.slice() };
   return m;
 }
@@ -11843,8 +11982,8 @@ Tools.plan = {
   undoBar: { many: "croquis", one: "croqui", match: (o) => o.kind === "plan",
     after: (i) => { Plan.cache.delete(i); Plan.segs.delete(i); Plan.sel = null; Plan.draft = null; ovClear("tool"); } },
   id: "plan", label: "Croqui de planta", short: "Croqui", icon: "plan", key: "W", cursor: "cross", title: "Croqui de planta",
-  enter() { Plan.draft = null; Plan.typed = ""; const i = View.page; if (Doc.open) planLoad(i).then(() => { if (Tool && Tool.id === "plan") renderPanel(); }); },
-  leave() { planFinish(); Plan.sel = null; ovClear("tool"); ovClear("hover"); for (let i = 0; i < Doc.count; i++) planHideReal(i, false); },
+  enter() { Plan.draft = null; Plan.typed = ""; Plan.cal = null; const i = View.page; if (Doc.open) planLoad(i).then((o) => { planAdoptScale(i, o); if (Tool && Tool.id === "plan") renderPanel(); }); },
+  leave() { planFinish(); Plan.sel = null; Plan.cal = null; ovClear("tool"); ovClear("hover"); for (let i = 0; i < Doc.count; i++) planHideReal(i, false); },
   panel() { return planPanel(); },
   hover(e, at) {
     if (!e || !at || !at.inside) { if (!Plan.draft) ovClear("hover"); return; }
@@ -11857,6 +11996,7 @@ Tools.plan = {
   },
   dblclick() { if (Plan.draft) { planFinish(); return true; } return false; },
   escape() {
+    if (Plan.cal) { Plan.cal = null; ovClear("tool"); renderPanel(); return true; }
     if (Plan.draft) { planFinish(); return true; }
     if (Plan.sel) { Plan.sel = null; ovClear("hover"); renderPanel(); return true; }
     return false;
@@ -11871,7 +12011,7 @@ Tools.plan = {
 function planSetMode(v) {
   planFinish();
   PlanCfg.mode = v; planSaveCfg();
-  Plan.sel = null; Plan.typed = "";
+  Plan.sel = null; Plan.typed = ""; Plan.cal = null;
   ovClear("tool"); ovClear("hover");
   renderPanel();
 }
@@ -11879,6 +12019,7 @@ function planSetMode(v) {
 // ---- passar o mouse: prévia do que o clique vai fazer
 
 function planHover(i, raw, e) {
+  if (Plan.cal) { planCalHover(i, raw); return; }
   const mode = PlanCfg.mode, d = Plan.draft;
   if (d && d.page !== i) return;
   if (mode === "wall" || mode === "room" || mode === "dim") {
@@ -12024,6 +12165,7 @@ function planDimOffsetPreview(i, raw) {
 
 function planDown(e, at) {
   const i = at.page, raw = [at.x, at.y], mode = PlanCfg.mode;
+  if (Plan.cal) { planCalClick(i, raw); return { up() {} }; }
   if (mode === "edit") return planEditDown(e, i, raw);
   const m = planModel(i);
   if (!m.mpp) { toast("Escolha a escala do croqui no painel."); return null; }
@@ -12208,25 +12350,87 @@ function planFurnTile(key, on) {
     [el("span", { class: "brush-ico", html: `<svg viewBox="0 0 44 44" style="height:34px">${svg.replace(/vector-effect:none/g, "")}</svg>` }), el("span", { text: def.name.replace(/ \/.*$/, "") })]);
 }
 
+// ------------------------------------------------------------------ escala: a mesma do Medir e das outras ferramentas
+
+/**
+ * Escolher ou calibrar a escala aqui muda a do PDF (a do Medir), e o que está em escala acompanha: o croqui (no mesmo lugar
+ * na folha, com as cotas e as áreas recalculadas), as medidas, os equipamentos dos carimbos e o circuito de água quente.
+ */
+async function planSetDocScale(i, scale, msg) {
+  const before = surveySnapshot();
+  areasState().scale = scale;
+  await areasScaleChanged(before, msg);
+  // croqui que não precisou mudar (já estava nessa escala): guarda nele a calibração, para valer ao reabrir o PDF
+  Plan.cache.clear();
+  const o = await planLoad(i), now = areaMpp(i), mark = docScaleMark(i);
+  if (o && now && (Math.abs(now / o.m.mpp - 1) > 1e-6 || JSON.stringify((o.m.scale && o.m.scale.cal) || null) !== JSON.stringify(mark.cal))) {
+    const m = JSON.parse(JSON.stringify(o.m)); m.mpp = now; m.scale = mark;
+    await planCommit(i, m, "escala do croqui");
+  }
+  if (Tool && Tool.id === "plan") renderPanel();
+}
+function planSetScale(i, mpp) {
+  const denom = Math.round(mpp * 1000 / PT_MM);
+  if (SCALES.includes(denom) && Math.abs(PT_MM * denom / 1000 / mpp - 1) < 1e-9) return planSetDocScale(i, { kind: "scale", denom }, `Escala 1:${denom}.`);
+  const written = areaScaleFromPage(i);
+  return planSetDocScale(i, { kind: "cal", mpp, label: "≈ 1:" + denom, page: i, ratio: written ? mpp / (PT_MM * written / 1000) : null }, `Escala calibrada: ≈ 1:${denom}.`);
+}
+/** Ao abrir um PDF com croqui calibrado, a calibração guardada nele volta a valer para o documento (Medir e as outras ferramentas). */
+function planAdoptScale(i, o) {
+  const st = areasState(), c = o && o.m.scale && o.m.scale.cal;
+  if (!c || st.scale || st.items.length) return;
+  st.scale = { kind: "cal", mpp: c.mpp || o.m.mpp, label: c.label || "≈ 1:" + Math.round(o.m.mpp * 1000 / PT_MM), page: c.page != null ? c.page : i, ratio: c.ratio || null };
+}
+function planCalStart() {
+  if (Plan.cal) { Plan.cal = null; ovClear("tool"); renderPanel(); return; }
+  planFinish();
+  Plan.cal = { page: -1, a: null };
+  Plan.sel = null;
+  toast("Clique no começo e no fim de uma medida conhecida (ex.: uma cota).", { ms: 6000 });
+  renderPanel();
+}
+function planCalHover(i, raw) {
+  const sn = planSnap(i, raw, {}), p = sn.p, c = Plan.cal;
+  if (!c.a || c.page !== i) { ovSet(i, "tool", svgDot(p) + svgLabel(p, "começo da medida" + (sn.kind ? " · " + sn.kind : ""))); return; }
+  const L = Math.hypot(p[0] - c.a[0], p[1] - c.a[1]) * planModel(i).mpp;
+  ovSet(i, "tool", `<line class="m-draw" x1="${c.a[0]}" y1="${c.a[1]}" x2="${p[0]}" y2="${p[1]}"/>` + svgDot(c.a) + svgDot(p) + svgLabel(p, PLAN.fmtM(L) + " m na escala atual" + (sn.kind ? " · " + sn.kind : "")));
+}
+async function planCalClick(i, raw) {
+  const p = planSnap(i, raw, {}).p, c = Plan.cal;
+  if (!c.a || c.page !== i) { Plan.cal = { page: i, a: p }; return; }
+  Plan.cal = null;
+  ovClear("tool");
+  const d = Math.hypot(p[0] - c.a[0], p[1] - c.a[1]);
+  if (d < 2) { renderPanel(); return; }
+  const t = await promptText({ title: "Calibrar a escala", label: "Comprimento real dessa medida (em metros)", value: "", okLabel: "Calibrar", text: "Ex.: 3,50" });
+  const L = parseBR(String(t || "").replace(/\s*m$/i, ""));
+  if (!(L > 0)) { renderPanel(); return; }
+  const mpp = L / d, written = areaScaleFromPage(i), denom = Math.round(mpp * 1000 / PT_MM);
+  await planSetDocScale(i, { kind: "cal", mpp, label: "≈ 1:" + denom, page: i, ratio: written ? mpp / (PT_MM * written / 1000) : null }, `Escala calibrada: ≈ 1:${denom}.`);
+}
+
 function planPanel() {
   const i = View.page, o = Doc.open ? planObj(i) : null, mode = PlanCfg.mode, set = (k, v) => { PlanCfg[k] = v; planSaveCfg(); renderPanel(); };
-  const mpp = o ? o.m.mpp : (Doc.open ? planMppFor(i) : null);
-  const denom = mpp ? Math.round(mpp * 1000 / PT_MM) : 50;
-  const scaleSel = el("select", { class: "field", "aria-label": "Escala do croqui" }, SCALES.map((s) => el("option", { value: s, text: "1:" + s })));
-  if (!SCALES.includes(denom)) scaleSel.prepend(el("option", { value: denom, text: "1:" + denom }));
+  // a escala é uma só para o PDF: a mesma do Medir, dos carimbos de equipamento e das outras ferramentas
+  const sc = o ? { mpp: o.m.mpp, src: (o.m.scale && o.m.scale.src) || "", guess: !!(o.m.scale && o.m.scale.guess) } : (Doc.open ? planScaleFor(i) : { mpp: PT_MM * 50 / 1000, src: "padrão" });
+  const denom = sc.mpp ? Math.round(sc.mpp * 1000 / PT_MM) : 50;
+  const scaleSel = el("select", { class: "field", "aria-label": "Escala da folha" }, SCALES.map((s) => el("option", { value: s, text: "1:" + s })));
+  if (!SCALES.includes(denom)) scaleSel.prepend(el("option", { value: denom, text: "≈ 1:" + denom }));
   scaleSel.value = String(denom);
   scaleSel.addEventListener("change", async () => {
     const v = +scaleSel.value;
-    if (o) {
-      if (!(await confirmDialog("Mudar a escala do croqui?", "O desenho continua do mesmo tamanho na folha; mudam as medidas (cotas, áreas) e a espessura das paredes.", "Mudar a escala"))) { renderPanel(); return; }
-      const m = JSON.parse(JSON.stringify(o.m)); m.mpp = PT_MM * v / 1000;
-      await planCommit(i, m, "escala do croqui");
-    } else { PlanCfg.denom = v; planSaveCfg(); renderPanel(); }
+    if (o && !(await confirmDialog("Mudar a escala?", "O croqui continua do mesmo tamanho na folha; mudam as medidas (cotas, áreas) e a espessura das paredes. A escala é uma só para o PDF: o Medir, os equipamentos em escala e as outras ferramentas acompanham.", "Mudar a escala"))) { renderPanel(); return; }
+    planSetDocScale(i, { kind: "scale", denom: v }, `Escala 1:${v}.`);
   });
-  const scaleSrc = o ? "" : PlanCfg.denom ? "escolhida" : areaMpp(i) ? "a da folha" : "padrão";
+  const scaleRows = [el("div", { class: "row" }, [scaleSel, sc.src ? el("span", { class: "unit", text: sc.src }) : null])];
+  if (sc.guess && !o) scaleRows.push(el("p", { class: "hint", html: "Não achei a escala escrita na folha: usando 1:50. Escolha a escala certa ou <b>calibre</b> numa medida conhecida." }));
+  scaleRows.push(el("div", { class: "row" }, [P_.btn(Plan.cal ? "Clique nos 2 pontos…" : "Calibrar com uma medida", "ruler", planCalStart, "grow" + (Plan.cal ? " on" : ""))]));
+  const md = Doc.open ? areaMpp(i) : null;
+  if (o && md && Math.abs(md / o.m.mpp - 1) > 0.005) scaleRows.push(el("p", { class: "hint warn", html: `O Medir está em ${esc(areaScaleLabel(i) || "outra escala")} e este croqui em ≈ 1:${denom}.` }),
+    el("div", { class: "row" }, [P_.btn("Usar a do Medir", "", () => planSetScale(i, md), "grow"), P_.btn("Usar a do croqui", "", () => planSetScale(i, o.m.mpp), "grow")]));
   const nodes = [];
   nodes.push(P_.sec(null, [P_.hint("Desenhe um croqui em escala por cima da planta ou numa folha em branco. Cada clique entra no <b>Desfazer</b> (<kbd>Ctrl+Z</kbd>). Fica na camada <b>Croqui</b>.")]));
-  nodes.push(P_.sec("Escala", [el("div", { class: "row" }, [scaleSel, scaleSrc ? el("span", { class: "unit", text: scaleSrc }) : null])]));
+  nodes.push(P_.sec("Escala", scaleRows));
   nodes.push(P_.sec("Desenhar", [el("div", { class: "brush-grid" }, PLAN_MODES.map((md) => el("button", { class: "brush plan-mode" + (mode === md.v ? " on" : ""), "aria-pressed": String(mode === md.v), onclick: () => planSetMode(md.v) }, [el("span", { text: md.label })])))]));
 
   if (mode === "wall") {
@@ -13151,6 +13355,30 @@ async function areasCalDone(i, a, b) {
 }
 
 /** Estado da escala antes de mudar (para saber o que estava na folha). */
+/** Marca da escala guardada no croqui e no circuito de água quente: de onde veio e, se foi calibrada, a calibração (para valer ao reabrir o PDF). */
+function docScaleMark(pg) {
+  const sc = areasState().scale;
+  return { src: areaScaleLabel(pg) || "", cal: sc && sc.kind === "cal" ? sc : null };
+}
+/**
+ * A escala é uma só para o PDF, seja qual for a ferramenta em que foi calibrada. Ao reabrir um PDF, a calibração guardada no
+ * croqui ou no circuito de água quente da folha volta a valer para todas (Medir, Offset, carimbos de equipamento, croqui, água quente).
+ * Só quando o documento ainda não tem escala escolhida nem medidas feitas.
+ */
+function docScaleAdopt(i, list) {
+  const st = areasState();
+  if (st.scale || st.items.length || !Array.isArray(list)) return false;
+  for (const o of list) {
+    const m = o && o.props && o.props.m, c = m && m.scale && m.scale.cal;
+    if (!c || (o.kind !== "aq" && o.kind !== "plan") || !(m.mpp > 0)) continue;
+    st.scale = { kind: "cal", mpp: c.mpp || m.mpp, label: c.label || "≈ 1:" + Math.round(m.mpp * 1000 / PT_MM), page: c.page != null ? c.page : i, ratio: c.ratio || null };
+    return true;
+  }
+  return false;
+}
+async function docScaleAdoptPage(i) {
+  try { return docScaleAdopt(i, await Engine.call("objects", i)); } catch (e) { return false; }
+}
 function surveySnapshot() { const m = []; for (let i = 0; i < Doc.count; i++) m.push(areaMpp(i)); return m; }
 
 /**
@@ -13180,11 +13408,21 @@ async function areasScaleChanged(before, msg) {
     const S = surveySummary();
     for (const b of st.boards || []) await fixText(b, surveyBoardText());
     for (const lg of st.legends || []) for (const r of lg.rows) { const g = S.bySys.find((x) => x.sys.v === r.sys); if (g) await fixText(r, legendText(g, S)); }
-    // equipamentos colocados em escala (e o circuito de água quente, com o aquecedor e os boilers em tamanho real)
+    // equipamentos colocados em escala, o croqui (cotas, áreas e paredes) e o circuito de água quente (aquecedor e boilers em tamanho real)
     for (let pg = 0; pg < Doc.count; pg++) {
       const list = await getObjs(pg);
       for (const o of list) {
         const p = o.props || {};
+        if (o.kind === "plan" && p.m) {
+          // o croqui fica no mesmo lugar na folha; mudam as medidas (cotas, áreas) e a espessura das paredes
+          const now = areaMpp(pg);
+          if (!now || (p.m.mpp && Math.abs(now / p.m.mpp - 1) < 1e-6)) continue;
+          const m = JSON.parse(JSON.stringify(p.m));
+          m.mpp = now; m.scale = docScaleMark(pg);
+          await Engine.call("updateObject", pg, o.id, { m });
+          n.plan = (n.plan || 0) + 1; changed.add(pg);
+          continue;
+        }
         if (o.kind === "aq" && p.m) {
           const now = areaMpp(pg);
           if (!now || Math.abs(now / (p.m.mpp || now) - 1) < 1e-6 && p.m.mpp) continue;
@@ -13213,6 +13451,7 @@ async function areasScaleChanged(before, msg) {
   if (n.items) parts.push(`${n.items} ${n.items === 1 ? "medida recalculada" : "medidas recalculadas"}`);
   if (n.texts) parts.push(`${n.texts} ${n.texts === 1 ? "texto da folha atualizado" : "textos da folha atualizados"}`);
   if (n.equip) parts.push(`${n.equip} ${n.equip === 1 ? "equipamento redimensionado" : "equipamentos redimensionados"}`);
+  if (n.plan) parts.push(`croqui refeito na escala nova (${n.plan === 1 ? "1 folha" : n.plan + " folhas"})`);
   if (n.aq) parts.push(`água quente refeita na escala nova (${n.aq === 1 ? "1 folha" : n.aq + " folhas"})`);
   toast(msg + (parts.length ? " " + parts.join(", ") + "." : "") + (n.kept ? ` ${n.kept} ${n.kept === 1 ? "item editado à mão ficou" : "itens editados à mão ficaram"} como estava${n.kept === 1 ? "" : "m"}.` : ""), { ms: 8000 });
   if (changed.size || n.items) logAction(msg + (parts.length ? " " + parts.join(", ") : ""));
@@ -13348,7 +13587,11 @@ Tools.areas = {
     return undoBarEl(areasBack, areasClearPage, "Tira a última medida ou marca deste modo, uma por clique",
       "Apaga desta folha o que foi feito neste modo (no Contar: só as marcas do item escolhido)");
   },
-  enter() { Areas.draft = null; Areas.cal = null; areasPanelOpen(); areasDrawAll(); },
+  enter() {
+    Areas.draft = null; Areas.cal = null; areasPanelOpen(); areasDrawAll();
+    // a calibração feita no croqui ou na água quente (guardada neles) vale aqui também
+    if (Doc.open) docScaleAdoptPage(View.page).then((got) => { if (got && Tool === Tools.areas) areasChanged(); });
+  },
   leave() { Areas.draft = null; Areas.cal = null; Areas.placing = null; Areas.similar = null; OFS.arc = null; ovClear("tool"); for (let i = 0; i < PV.length; i++) if (PV[i] && PV[i].near) ovSet(i, "pick", ""); },
   panel() {
     const st = areasState(), i = View.page, S = surveySummary();
@@ -15226,6 +15469,98 @@ async function save() {
   return true;
 }
 
+// ------------------------------------------------------------------ reduzir o tamanho do PDF
+
+/** Tentativas, da mais leve para a mais forte; para na primeira que cabe. */
+const SHRINK_STEPS = [
+  { dpi: 300, q: 85, label: "300 dpi", note: "qualidade de impressão" },
+  { dpi: 220, q: 80, label: "220 dpi", note: "qualidade muito boa" },
+  { dpi: 150, q: 75, requant: true, label: "150 dpi", note: "boa para ler na tela e imprimir" },
+  { dpi: 120, q: 68, requant: true, label: "120 dpi", note: "boa para ler na tela" },
+  { dpi: 96, q: 60, requant: true, label: "96 dpi", note: "fotos visivelmente mais simples" },
+  { dpi: 72, q: 50, requant: true, label: "72 dpi", note: "fotos bem mais simples" },
+];
+/** Limite em bytes para "até N MB": folga de 3% para servir tanto a quem conta 1 MB = 1.000.000 quanto 1.048.576 bytes. */
+const shrinkLimit = (mb) => Math.floor(mb * 1e6 * 0.97);
+const reducedName = () => baseName().replace(/_reduzido$/i, "") + "_reduzido.pdf";
+
+/**
+ * Salvar › Reduzir o tamanho do PDF: recompacta sem perda e, se não couber no limite, diminui as fotos e imagens aos poucos
+ * (só até caber). Sai um arquivo novo, que continua sendo um PDF normal. Textos e desenhos em linha não mudam.
+ */
+async function saveReduced() {
+  if (!Doc.open) return false;
+  commitEditor();
+  let info = { signed: false };
+  try { info = await Engine.call("shrinkInfo"); } catch (e) { /* segue sem o aviso */ }
+  const mbIn = el("input", { class: "field", type: "number", min: "0.2", max: "500", step: "0.5", value: String(prefs.get("shrinkMb", 10)).replace(",", "."), "aria-label": "Tamanho máximo em MB", style: "width:86px" });
+  const go = await dialog({
+    title: "Reduzir o tamanho do PDF",
+    body: el("div", { class: "help shrink-dlg" }, [
+      el("p", { text: "O arquivo continua sendo um PDF normal e sai num arquivo novo; o que está aberto não muda." }),
+      el("label", { class: "shrink-max" }, [el("span", { text: "Tamanho máximo" }), mbIn, el("span", { text: "MB" })]),
+      el("p", { class: "shrink-hint", text: "10 MB é o limite para assinar no Gov.br." }),
+      el("p", { text: "Primeiro o editor recompacta sem alterar nada. Se não couber, diminui a resolução das fotos e imagens aos poucos, só até caber. Textos e desenhos em linha ficam iguais." }),
+      info.signed ? el("p", { class: "shrink-warn", html: "<b>Este PDF já tem assinatura digital.</b> Reduzir invalida a assinatura: reduza antes e assine depois." }) : null,
+    ]),
+    actions: [{ label: "Cancelar", value: null }, { label: "Reduzir", value: () => parseFloat(String(mbIn.value).replace(",", ".")), kind: "primary" }],
+  });
+  if (go == null) return false;
+  const mb = go > 0 ? clamp(go, 0.2, 500) : 10;
+  prefs.set("shrinkMb", mb);
+  const limit = shrinkLimit(mb);
+  const drop = await layersForSave();
+  if (drop === null) return false;
+  let stop = false, res = null, tried = [];
+  const onStop = () => { stop = true; };
+  try {
+    busy("Preparando o PDF…", null, onStop);
+    const st0 = await Engine.call("shrinkStart", { flatten: !SaveOpt.keepEditable, cleanMeta: SaveOpt.cleanMeta, dropLayers: drop });
+    let size = st0.size, anyImg = false;
+    if (!stop) {
+      busy("Recompactando sem alterar nada…", 0.08, onStop);
+      const r = await Engine.call("shrinkStep", { step: null }); size = Math.min(size, r.size); tried.push({ step: null, size: r.size });
+    }
+    for (let k = 0; k < SHRINK_STEPS.length && !stop && size > limit; k++) {
+      const s = SHRINK_STEPS[k];
+      busy(`Diminuindo fotos e imagens (${s.label})…`, 0.15 + 0.8 * k / SHRINK_STEPS.length, onStop);
+      const r = await Engine.call("shrinkStep", { step: { dpi: s.dpi, q: s.q, requant: !!s.requant } });
+      tried.push({ step: s, size: r.size, st: r.st });
+      if (r.st.changed) anyImg = true;
+      if (r.size < size) size = r.size;
+      // sem imagem nenhuma para diminuir, as outras tentativas dariam o mesmo
+      if (!r.st.eligible && !r.st.changed) break;
+    }
+    if (stop) { await Engine.call("shrinkCancel"); busyDone(); toast("Redução interrompida."); return false; }
+    res = await Engine.call("shrinkTake");
+    res.from = st0.size; res.anyImg = anyImg;
+  } catch (e) {
+    console.error(e); busyDone();
+    try { await Engine.call("shrinkCancel"); } catch (e2) { /* segue */ }
+    toast("Não foi possível reduzir o PDF: " + (e && e.message), { kind: "warn", ms: 8000 });
+    return false;
+  }
+  busyDone();
+  const size = res.bytes.length, fits = size <= limit, s = res.step && SHRINK_STEPS.find((x) => x.dpi === res.step.dpi);
+  const orig = Doc.size || 0, from = Math.max(res.from, orig);
+  const how = !res.step ? "Só recompactado: nada mudou nas folhas." : `Fotos e imagens em até ${s ? s.label : res.step.dpi + " dpi"} (${s ? s.note : ""}): ${res.st.changed} ${res.st.changed === 1 ? "imagem diminuída" : "imagens diminuídas"}. Textos e desenhos em linha ficaram iguais.`;
+  const body = el("div", { class: "help shrink-dlg" }, [
+    el("p", { class: "shrink-res" + (fits ? " ok" : " no"), html: `<b>${fmtBytes(from)}</b> → <b>${fmtBytes(size)}</b>` + (fits ? ` — cabe em ${fmtMb(mb)} MB` : ` — ainda acima de ${fmtMb(mb)} MB`) }),
+    el("p", { text: size < from ? how : "Este PDF já estava compactado: não deu para diminuir." }),
+    fits ? null : el("p", { text: res.anyImg || (res.st && res.st.images) ? "O que ainda pesa são desenhos em linha, textos ou imagens que o editor não altera (digitalização em preto e branco, cores especiais). Para caber, divida o arquivo em partes em Salvar › Extrair folhas." : "O peso deste PDF está nos desenhos em linha e nos textos, que o editor não altera. Para caber, divida o arquivo em partes em Salvar › Extrair folhas." }),
+  ]);
+  const v = await dialog({ title: fits ? "PDF reduzido" : "Não coube no limite", body, actions: size < from ? [{ label: "Cancelar", value: null }, { label: fits ? "Salvar o PDF reduzido" : "Salvar assim mesmo", value: true, kind: "primary" }] : [{ label: "Fechar", value: null, kind: "primary" }] });
+  window.__shrinkLast = { from, size, fits, step: res.step, st: res.st, tried: tried.map((t) => ({ dpi: t.step ? t.step.dpi : 0, size: t.size })) };
+  if (!v) return false;
+  const h = await saveBytesAs(res.bytes, reducedName());
+  if (!h) return false;
+  Doc.savedChangeId = Doc.changeId; updateChrome();
+  logAction(`Salvo ${h.name} reduzido: ${fmtBytes(from)} → ${fmtBytes(size)}` + (res.step ? ` (imagens em até ${res.step.dpi} dpi)` : " (só recompactado)"));
+  toast(`Salvo: ${h.name} (${fmtBytes(size)})`);
+  return true;
+}
+const fmtMb = (n) => String(Math.round(n * 10) / 10).replace(".", ",");
+
 async function saveOverOriginal() {
   if (!Doc.open || !Doc.handle) return false;
   const ok = await confirmDialog("Salvar por cima do original?", `“${Doc.name}” será trocado pela versão editada. O que foi apagado não poderá ser recuperado a partir deste arquivo.`, "Salvar por cima", true);
@@ -15250,6 +15585,7 @@ function saveMenu() {
     { label: "Salvar como…", icon: "save", key: "Ctrl+Shift+S", onClick: saveAs },
     { label: "Salvar por cima do original", icon: "save", disabled: !Doc.handle, onClick: saveOverOriginal },
     { label: Tabs.list.length > 1 ? "Salvar em .zip (esta aba ou todas)…" : "Salvar em .zip…", icon: "zip", onClick: saveZip },
+    { label: "Reduzir o tamanho do PDF…", icon: "shrink", onClick: saveReduced },
     { sep: true },
     { check: { label: "Manter textos e marcações editáveis", sub: "Ficam como anotações do PDF; este editor reabre e altera depois.", checked: SaveOpt.keepEditable, onChange: (v) => { SaveOpt.keepEditable = v; prefs.set("keepEditable", v); } } },
     { check: { label: "Limpar autor, título e outros dados", sub: "Tira as informações do arquivo que não aparecem na folha.", checked: SaveOpt.cleanMeta, onChange: (v) => { SaveOpt.cleanMeta = v; prefs.set("cleanMeta", v); } } },
@@ -15515,7 +15851,8 @@ Tools.agua = {
     if (Aq.sel) { Aq.sel = null; ovClear("hover"); aqFbUpdate(); renderPanel(); return true; }
     return false;
   },
-  rightclick() { if (Aq.draft) { aqUndoPoint(); return true; } return false; },
+  // desenhando um tubo, o botão direito termina (igual ao Enter); Backspace volta um ponto
+  rightclick() { if (Aq.draft) { aqFinish(); return true; } return false; },
   keydown(e) { return aqKey(e); },
 };
 
@@ -15979,7 +16316,7 @@ function aqPanel() {
   } else if (AqCfg.mode === "pipe") {
     const setP = (k, v) => { AqCfg[k] = v; aqSaveCfg(); if (Aq.draft) aqDraftRestyle(); renderPanel(); };
     if (Aq.ban) nodes.push(P_.sec("Banheiro: trajeto do registro até a ducha", [
-      P_.hint("Clique no <b>registro</b> e siga até a <b>ducha</b>, ponto a ponto (termine em cima da ducha). O programa mede a distância na escala da folha. Termine com <kbd>Enter</kbd> ou duplo clique. Depois, <b>Simular o banheiro</b> abre a janela com os registros, o misturador e a ducha. Isto é a segunda simulação: não muda os tubos de ida e de retorno nem a espera pela água quente."),
+      P_.hint("Clique no <b>registro</b> e siga até a <b>ducha</b>, ponto a ponto (termine em cima da ducha). O programa mede a distância na escala da folha. Termine com <kbd>Enter</kbd>, botão direito ou duplo clique. Depois, <b>Simular o banheiro</b> abre a janela com os registros, o misturador e a ducha. Isto é a segunda simulação: não muda os tubos de ida e de retorno nem a espera pela água quente."),
       P_.seg(AQ_MATS, AqCfg.bmat, (v) => { const d = AQUA.equiv(v, AqCfg.bd, AqCfg.bmat); AqCfg.bmat = v; setP("bd", d); }),
       el("div", { class: "sec-title aq-sub" }, ["Bitola do tubo até a ducha"]),
       aqBitolas(AqCfg.bmat, AqCfg.bd, (d) => setP("bd", d)),
@@ -15991,7 +16328,7 @@ function aqPanel() {
       el("div", { class: "sec-title aq-sub" }, ["Bitola do trecho", el("small", { text: Aq.draft ? "troque antes do próximo clique" : "" })]),
       aqBitolas(AqCfg.mat, AqCfg.d, (d) => setP("d", d)),
       P_.check("Tubo com isolamento térmico", !!AqCfg.ins, (v) => setP("ins", v)),
-      P_.hint("Clique do boiler (ou do aquecedor) até a ducha, ponto a ponto. Para mudar a bitola no meio, como 28 → 22 no lavatório, escolha a nova antes do próximo clique. Digite o comprimento (ex.: 3,20) e <kbd>Enter</kbd> para dar a medida. <kbd>Shift</kbd> trava em 0°/45°/90°. Termine com <kbd>Enter</kbd>, duplo clique ou <kbd>Esc</kbd>; botão direito volta um ponto. O retorno sai do último ponto de uso e volta para o boiler."),
+      P_.hint("Clique do boiler (ou do aquecedor) até a ducha, ponto a ponto. Para mudar a bitola no meio, como 28 → 22 no lavatório, escolha a nova antes do próximo clique. Digite o comprimento (ex.: 3,20) e <kbd>Enter</kbd> para dar a medida. <kbd>Shift</kbd> trava em 0°/45°/90°. Termine com <kbd>Enter</kbd>, <b>botão direito do mouse</b>, duplo clique ou <kbd>Esc</kbd>; <kbd>Backspace</kbd> volta um ponto. O retorno sai do último ponto de uso e volta para o boiler."),
     ]));
   } else {
     nodes.push(aqEditPanel(i));
@@ -16705,7 +17042,7 @@ function aqBathOpen(i, id) {
   aqFinish(); ovClear("tool"); ovClear("hover");
   if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
   sim.comfort(38);
-  Object.assign(AqBan, { on: true, i, id, m, sim, dirty: false, raf: 0, last: 0, time: 0, medOpen: false, person: { x: null, out: true, why: "" }, view: null, ui: null });
+  Object.assign(AqBan, { on: true, i, id, m, sim, dirty: false, raf: 0, last: 0, time: 0, clock: 0, speed: 1, medOpen: false, person: { x: null, out: true, why: "" }, view: null, ui: null });
   aqBanUi();
   window.addEventListener("keydown", aqBanKey, true);
   window.addEventListener("resize", aqBanFit);
@@ -16802,6 +17139,7 @@ function aqBanCard() {
     leg, med,
   );
 }
+const AQB_SPEEDS = [{ s: 0.25, l: "¼×", t: "4 vezes mais devagar" }, { s: 0.5, l: "½×", t: "2 vezes mais devagar" }, { s: 1, l: "1×", t: "No tempo real" }, { s: 2, l: "2×", t: "2 vezes mais rápido" }, { s: 5, l: "5×", t: "5 vezes mais rápido" }];
 function aqBanBar() {
   const B = AqBan, sim = B.sim, uni = sim.cfg.reg === "unico", bar = B.ui.bar, hasP = +sim.info.par.pPress > 0;
   const slider = (cls, label, key) => {
@@ -16816,9 +17154,11 @@ function aqBanBar() {
   const segP = P_.seg([{ v: "s", label: "Sem pressurização" }, { v: "c", label: "Com pressurização", title: hasP ? "" : "Informe a pressão com pressurizador em Dados e resultado" }], sim.press ? "c" : "s",
     (v) => { if (v === "c" && !hasP) return; B.sim.set(null, v === "c"); aqBanBar(); });
   if (!hasP) segP.lastChild.disabled = true;
+  // velocidade do tempo, como na apresentação: mais devagar para acompanhar a água no tubo, mais rápido para não esperar
+  const speed = el("div", { class: "aqp-speed aqb-speed", role: "group", "aria-label": "Velocidade do tempo" }, AQB_SPEEDS.map((v) => el("button", { class: B.speed === v.s ? "on" : "", "aria-pressed": String(B.speed === v.s), title: v.t, text: v.l, onclick: () => { B.speed = v.s; aqBanBar(); } })));
   const again = el("button", { class: "aqb-again", title: "Volta os registros para um banho a 38 °C, com o tubo já cheio dessa água", onclick: () => { B.sim.comfort(38); aqBanBar(); } }, [ic("refresh", 17), el("span", { text: "Recomeçar" })]);
   bar.textContent = "";
-  bar.append(...(uni ? [slider("o", "Abertura do registro", "o"), slider("t", "Temperatura", "x")] : [slider("q", "Registro de quente", "h"), slider("f", "Registro de fria", "c")]), segP, again);
+  bar.append(...(uni ? [slider("o", "Abertura do registro", "o"), slider("t", "Temperatura", "x")] : [slider("q", "Registro de quente", "h"), slider("f", "Registro de fria", "c")]), segP, speed, again);
 }
 /** Números do quadro (só troca o texto quando ele muda). */
 function aqBanLive() {
@@ -16856,7 +17196,9 @@ function aqBanFrame(ts) {
   if (!B.on) return;
   const dt = B.last ? Math.min(0.1, (ts - B.last) / 1000) : 0;
   B.last = ts; B.time += dt;
-  B.sim.advance(dt);
+  // o tempo da simulação anda mais devagar ou mais rápido (o cronômetro conta esse tempo); a pessoa se mexe no tempo real
+  B.clock += dt * B.speed;
+  B.sim.advance(dt * B.speed);
   aqBanPerson(dt);
   aqBanDraw();
   aqBanLive();
@@ -16881,7 +17223,7 @@ function aqBanPerson(dt) {
 function aqBanDraw() {
   const B = AqBan, V = B.view, sim = B.sim, g = sim.g, c = g.cfg, ctx = B.ui.cv.getContext("2d");
   if (!V) return;
-  const { S, X, Y } = V, time = B.time, f = sim.flow, on = f.q > 0, fmt = AQUA.fmt;
+  const { S, X, Y } = V, time = B.time, clock = B.clock, f = sim.flow, on = f.q > 0, fmt = AQUA.fmt;
   const css = (T) => AQUA.cssRgb(AQUA.bathColor(T));
   const FONT = "Arial, Helvetica, sans-serif";
   ctx.setTransform(V.dpr, 0, 0, V.dpr, 0, 0);
@@ -16953,7 +17295,7 @@ function aqBanDraw() {
   if (on && total > 30) {
     const vel = f.q / (sim.V / g.Lmix) * S, step = 26, a = pw * 0.36;
     ctx.strokeStyle = "rgba(255,255,255,.92)"; ctx.lineWidth = 1.6;
-    for (let d = (time * vel) % step; d < total; d += step) { const p = along(d); ctx.beginPath(); ctx.moveTo(p.x - p.ux * a - p.uy * a, p.y - p.uy * a + p.ux * a); ctx.lineTo(p.x, p.y); ctx.lineTo(p.x - p.ux * a + p.uy * a, p.y - p.uy * a - p.ux * a); ctx.stroke(); }
+    for (let d = (clock * vel) % step; d < total; d += step) { const p = along(d); ctx.beginPath(); ctx.moveTo(p.x - p.ux * a - p.uy * a, p.y - p.uy * a + p.ux * a); ctx.lineTo(p.x, p.y); ctx.lineTo(p.x - p.ux * a + p.uy * a, p.y - p.uy * a - p.ux * a); ctx.stroke(); }
   }
   // marcas das mudanças a caminho da ducha
   sim.marks.forEach((mk, k) => {
@@ -17013,7 +17355,7 @@ function aqBanDraw() {
     const col = AQUA.bathColor(sim.out);
     ctx.strokeStyle = `rgba(${Math.round(col[0] * 255)},${Math.round(col[1] * 255)},${Math.round(col[2] * 255)},.82)`;
     ctx.lineWidth = clamp(1.2 + f.lpm * 0.035, 1.4, 2.8);
-    ctx.setLineDash([7, 6]); ctx.lineDashOffset = -time * clamp(60 + f.lpm * 6, 80, 260);
+    ctx.setLineDash([7, 6]); ctx.lineDashOffset = -clock * clamp(60 + f.lpm * 6, 80, 260);
     for (let k = 0; k < n; k++) {
       const uu = n > 1 ? k / (n - 1) * 2 - 1 : 0, a = uu * spread, d = [dir[0] * Math.cos(a) - dir[1] * Math.sin(a), dir[0] * Math.sin(a) + dir[1] * Math.cos(a)];
       const st = at(hl, uu * w1 * 0.9), t = d[1] < -0.05 ? st[1] / -d[1] : 0;
@@ -18436,6 +18778,7 @@ HELP_MORE.abrir = [
   "Clique numa aba para trocar de arquivo; cada uma guarda o seu zoom, a página e o desfazer. O <b>×</b> (ou o botão do meio do mouse) fecha a aba; o botão direito dá a opção de fechar as outras.",
   "<b>Salvar como…</b> cria uma cópia com <b>_editado</b> no nome. Depois disso, <kbd>Ctrl</kbd>+<kbd>S</kbd> grava de novo na mesma cópia.",
   "Na seta ao lado de Salvar dá para <b>salvar por cima do original</b> e escolher se textos e marcações ficam editáveis.",
+  "<b>Reduzir o tamanho do PDF</b> (na seta ao lado de Salvar): diga o tamanho máximo — 10 MB é o limite para assinar no Gov.br — e o editor gera um arquivo novo, que continua sendo um PDF normal. Primeiro ele recompacta sem alterar nada; se não couber, diminui a resolução das fotos e imagens aos poucos (300, 220, 150 dpi…), só até caber, e mostra o tamanho antes e depois para você decidir se salva. Textos e desenhos em linha ficam iguais; digitalizações em preto e branco também. Se o peso estiver nos desenhos, ele avisa: aí o caminho é dividir em partes em Extrair folhas. Reduza <b>antes</b> de assinar: mexer num PDF assinado invalida a assinatura.",
   "<b>Arquivos .zip:</b> abrir pelo botão Abrir (ou arrastar para a janela) um .zip abre cada PDF de dentro numa aba. O editor não se cadastra no Windows para abrir .zip: o duplo clique num .zip continua com o Windows. Em <b>Salvar em .zip</b>, na seta ao lado de Salvar, o editor pergunta se vai só o arquivo da aba atual ou todas as abas; o PDF que foi alterado leva <b>_editado</b> no nome dentro do zip.",
   "Os arquivos são abertos e alterados neste computador. Nada é enviado para a internet.",
   ...(BRAND.iconTool ? [BRAND.iconTool.keep ?   "Com o editor instalado e definido como padrão para PDF, os arquivos podem aparecer com uma folha em branco no Windows. Para mostrar o ícone da " + BRAND.short + ", <a href=\"ferramentas/" + BRAND.iconTool.bat + "\" download>baixe este ajuste</a> e abra-o com dois cliques. Não precisa de administrador. O ajuste fica ligado: quando o Edge ou o Chrome atualiza o programa e tira o ícone, ele volta sozinho em até 10 minutos (ou ao entrar no Windows). Para voltar na hora, ligue em <b>Configurações › Outros</b> a opção “Manter o ícone da " + BRAND.short + " nos PDFs ao atualizar”: o clique em Atualizar já chama o ajuste." :   "Com o editor instalado e definido como padrão para PDF, os arquivos podem aparecer com uma folha em branco no Windows. Para mostrar o ícone da " + BRAND.short + ", <a href=\"ferramentas/" + BRAND.iconTool.bat + "\" download>baixe este ajuste</a> e abra-o com dois cliques. Não precisa de administrador."] : []),
@@ -18470,7 +18813,7 @@ HELP_MORE.carimbos = [
 HELP_MORE.medir = [
   "<b>Offset</b> (como no AutoCAD e no Revit): escreva a distância no campo (ex.: 0,60) ou use um dos botões prontos. Passe o mouse perto de uma linha — da planta ou desenhada aqui — e a cópia paralela aparece; clique do lado em que ela deve sair. Dá para repetir e fazer offset do offset. <b>Arco</b>: usa a mesma distância como raio. Clique no centro (encaixa nas pontas das linhas), depois onde começa, gire o mouse no sentido que quiser e clique onde termina. Bom para abertura de porta, alcance de mangueira ou raio de giro. As linhas saem tracejadas, em rosa, na camada “Construção”. <kbd>Esc</kbd> cancela o arco; <b>Voltar</b> e <b>Limpar tudo</b> do painel valem para elas.",
   "<b>Medir</b> (tecla M) tem cinco modos. <b>Ler áreas</b>: clique em cada ambiente e o editor acha a área escrita (ex.: 40,57 m²), o nome e o pé-direito. <b>Área</b>: clique nos cantos; dá a área e o perímetro, e o <b>recorte</b> desconta pilar ou vazio. Com pé-direito, sai o volume. <b>Distância</b>: dois cliques, como uma régua. <b>Trajeto</b>: clique ao longo do tubo, eletroduto ou cabo; soma os trechos por sistema (água fria, quente, esgoto, pluvial, gás, elétrica, piscina), com acréscimo em %. Se quiser, a linha é desenhada na folha, na cor do sistema e com o comprimento escrito, e dá para inserir a legenda. <b>Contar</b>: clique em cada ponto de água, ralo ou tomada (dá para criar outros itens), ou conte quantas vezes um texto como “TUG” aparece nas folhas. <b>Tirar marcas</b>: botão direito em cima de uma marca tira essa; botão direito fora das marcas tira a última do item escolhido; Shift + arrastar um retângulo tira todas as marcas do item dentro dele (o aviso tem “Pôr de volta”). <b>Achar iguais</b>: arraste um retângulo em volta de um símbolo de exemplo e o editor acha os desenhos iguais na folha aberta, também em pé, de cabeça para baixo e espelhados. Em plantas com alas inclinadas, marque <b>Também desenhos girados em outro ângulo</b> e escreva o ângulo (ex.: 45); o editor já sugere o ângulo das paredes da folha. Um desenho encostado no outro (tomada dupla, uma sobre a outra) conta separado. A cor também conta: um símbolo vermelho não é achado numa grelha cinza. O editor diferencia tomada baixa, média e alta (vazia, meio cheia, cheia) e com ou sem círculo em volta. Símbolos de desenho igual que mudam só pelo texto ao lado (ex.: 20A) se separam em <b>Texto junto do símbolo</b>: “Só com” ou “Só sem” o texto. Confira (clique num quadro para tirar) e confirme. Funciona em plantas exportadas do CAD, não em plantas escaneadas. Enquanto procura, o botão <b>Interromper</b> (ou <kbd>Esc</kbd>) para a procura a qualquer momento. Se a procura passar de 1 minuto, ele pergunta se continua ou interrompe (dá para marcar “Não perguntar de novo nesta procura”). Interrompendo, você confere e conta os que já foram achados.",
-  "A escala é lida da folha (“ESC.: 1/50”), escolhida na lista ou calibrada clicando numa cota conhecida. <kbd>Shift</kbd> deixa o trecho reto. Na Área e no Trajeto, o <b>botão direito</b> do mouse termina o traço (o mesmo que duplo clique ou <kbd>Enter</kbd>). Ao calibrar ou trocar a escala, tudo é refeito: as medidas da lista, o comprimento escrito nos trajetos, a legenda, o quadro e os equipamentos colocados em escala (o que você editou ou redimensionou à mão fica como está). Calibrando numa folha que tem a escala escrita, as outras folhas recebem a mesma correção, proporcional à escala de cada uma.",
+  "A escala é uma só para o PDF, seja qual for a ferramenta em que você escolheu ou calibrou (Medir, Croqui…): lida da folha (“ESC.: 1/50”), escolhida na lista ou calibrada clicando numa cota conhecida. <kbd>Shift</kbd> deixa o trecho reto. Na Área e no Trajeto, o <b>botão direito</b> do mouse termina o traço (o mesmo que duplo clique ou <kbd>Enter</kbd>). Ao calibrar ou trocar a escala, tudo é refeito: as medidas da lista, o comprimento escrito nos trajetos, a legenda, o quadro, o croqui e os equipamentos colocados em escala (o que você editou ou redimensionou à mão fica como está). Calibrando numa folha que tem a escala escrita, as outras folhas recebem a mesma correção, proporcional à escala de cada uma.",
   "O resultado sai em <b>Copiar</b> (cola no Excel), <b>Excel</b> (.xlsx), <b>Relatório PDF</b> no padrão " + BRAND.short + ", com as folhas marcadas (na janela de impressão, escolha “Salvar como PDF”), ou <b>Inserir na folha</b>.",
   "<b>Lupa</b> (tecla <kbd>Z</kbd> ou o botão ao lado do zoom): mostra a folha 4× maior em volta do mouse, para conferir uma cota sem mudar o zoom.",
 ];
@@ -18496,7 +18839,7 @@ HELP_MORE.folhas = [
 if (BRAND.agua === false) { const k = HELP_TOPICS.findIndex((t) => t.id === "aguaquente"); if (k >= 0) HELP_TOPICS.splice(k, 1); }
 HELP_MORE.aguaquente = [
   "<b>Equipamentos:</b> aquecedor a gás no formato Rinnai, em tamanho real (normal 35 × 17 cm ou grande 40/43 L, 47 × 27,6 cm), boiler vertical e horizontal com as medidas da linha Solis (200, 300, 400, 500, 600, 800 e 1000 L) e bomba de circulação; pontos de uso: ducha, lavatório, pia e banheira, que entram numerados por tipo (Ducha 1, Ducha 2…; em Editar dá para trocar o número). Escolha o modelo ou o volume no painel antes de clicar. Logo depois de colocar, aparecem os botões <b>↺ ↻</b> em cima do equipamento para girar 90° (o número no meio deixa digitar o ângulo); <kbd>R</kbd> e <kbd>Shift</kbd>+<kbd>R</kbd> também giram, e o próximo vem no mesmo giro. Um ponto de uso liga no tubo quando fica em cima da ponta (ou do meio) do tubo de ida; a bomba fica em cima do tubo de retorno.",
-  "<b>Tubos:</b> ida (vermelho) e retorno (laranja tracejado), em CPVC (15, 22, 28, 35, 42 e 54) ou PPR PN 20 / PN 25 (20, 25, 32, 40, 50 e 63). Cada trecho guarda a sua bitola: mude a bitola no painel antes do próximo clique e o trecho seguinte começa ali (ex.: 28 até o lavatório e 22 até a ducha). Os cliques encaixam no boiler, nos pontos de uso, nas pontas e no meio dos tubos (um ramal começa em T). Digite o comprimento e <kbd>Enter</kbd> para dar a medida; <kbd>Shift</kbd> trava em 0°/45°/90°.",
+  "<b>Tubos:</b> ida (vermelho) e retorno (laranja tracejado), em CPVC (15, 22, 28, 35, 42 e 54) ou PPR PN 20 / PN 25 (20, 25, 32, 40, 50 e 63). Cada trecho guarda a sua bitola: mude a bitola no painel antes do próximo clique e o trecho seguinte começa ali (ex.: 28 até o lavatório e 22 até a ducha). Os cliques encaixam no boiler, nos pontos de uso, nas pontas e no meio dos tubos (um ramal começa em T). Digite o comprimento e <kbd>Enter</kbd> para dar a medida; <kbd>Shift</kbd> trava em 0°/45°/90°. Termine o tubo com <kbd>Enter</kbd>, com o <b>botão direito do mouse</b> ou com duplo clique; <kbd>Backspace</kbd> volta um ponto.",
   "<b>Escala:</b> é uma só para o PDF, a mesma do Medir: lida da folha (“ESC.: 1/50”), escolhida ou calibrada; se não achar escala, o painel avisa. Para conferir, use <b>Calibrar com uma medida</b>: clique no começo e no fim de uma cota (ou de uma porta) e digite o comprimento real. Calibrando aqui ou no Medir, tudo acompanha: os comprimentos e os tempos, o aquecedor e os boilers (que ficam em tamanho real) e as medidas do Medir. A calibração fica guardada no circuito e volta ao reabrir o PDF.",
   "<b>Editar:</b> clique num tubo para trocar ida/retorno, material, bitola e isolamento; clique num equipamento para mudar os dados. Arraste um equipamento ou o canto de um tubo: os tubos ligados acompanham. <kbd>Delete</kbd> exclui.",
   "<b>Mudar a bitola de uma parte do tubo:</b> em Editar, divida o tubo no ponto onde a bitola muda: dê <b>dois cliques</b> no tubo ali, ou escolha o tubo, clique em <b>Dividir o tubo num ponto</b> e clique no lugar (o ponto encaixa no lavatório ou num canto que esteja em cima do tubo). Viram dois trechos; o de depois do ponto fica escolhido para você trocar a bitola. Dá para dividir em vários pontos (<kbd>Esc</kbd> sai) e <kbd>Ctrl</kbd>+<kbd>Z</kbd> desfaz cada divisão.",
@@ -18506,10 +18849,11 @@ HELP_MORE.aguaquente = [
   "<b>Apresentar ao cliente</b> abre a planta em tela cheia: os tubos têm a cor da temperatura (azul fria, roxo morna, vermelho quente), <b>Abrir o chuveiro</b> mostra a água andando, com o cronômetro, a temperatura na ducha e a água fria jogada fora, e <b>Esfriar a água no tubo</b> fecha o chuveiro e mostra a água parada esfriando até o tempo de <b>Tubo parado há</b> (para repetir o teste). Com mais de uma ducha, troque em <b>Testar</b>, no quadro da direita: a água quente que ficou nos tubos continua lá (o tronco quente faz a outra ducha esquentar mais rápido); trocar de ducha, de circulação ou de pressurização não esfria nada, só o botão Esfriar. Troque também entre sem e com circulação e com e sem pressurização. <kbd>Espaço</kbd> abre ou pausa; <kbd>Esc</kbd> sai. A apresentação não muda o PDF.",
   "<b>São duas simulações separadas.</b> A <b>Simulação 1</b> é a espera pela água quente, do aquecedor (ou boiler) até a ducha, com Apresentar ao cliente; a <b>Simulação 2</b> é a do banheiro, o tempo entre mexer no registro e a água mudar na ducha. Uma não tira a outra. Se a ida foi desenhada só até o registro, o trajeto do banheiro vale como o trecho final até a ducha na Simulação 1.",
   "<b>Simulação do banheiro:</b> na seção <b>Simulação 2 · Banheiro</b>, clique em <b>Traçar o trajeto de um banheiro</b> e trace dentro do banheiro, do <b>registro</b> até a <b>ducha</b> (termine em cima da ducha): o programa mede a distância na escala da folha e numera (Banheiro 1, 2…). <b>Simular o banheiro</b> abre uma janela em vista (um esquema, não a elevação real) com as chegadas de quente e de fria, os registros, o Y misturador, o tubo e a ducha. As opções: <b>registro único</b> ou <b>duplos</b>; com duplos, <b>Y nos registros</b> (um Y invertido entre os dois, não um tê) ou <b>solução Equiper</b> (quente e fria seguem separadas e o Y fica perto da ducha); ducha <b>de parede</b> (sai do misturador a 0,90 m, anda na horizontal a 1,20 m e sobe até a ducha a 2,10 m) ou <b>de teto</b> (dois joelhos de 45° subindo e um de 90° para baixo, para não pingar). As alturas, a vazão da ducha e a água quente mudam em <b>Medidas e temperaturas</b>.",
-  "<b>Na janela do banheiro:</b> o banho começa a 38 °C. Mexa num registro e solte: a água da nova mistura entra no tubo com outra cor (as cores não são realistas, de propósito: azul fria, verde confortável de 36 a 40 °C, amarelo, laranja e vermelho a partir de 44 °C) e o <b>cronômetro</b> conta até ela chegar na ducha; o tempo é a água misturada dentro do tubo dividida pela vazão. Abaixo de 33 °C ou acima de 44 °C a pessoa sai de baixo da ducha e reclama. O jato cresce com a vazão, com a nota: abaixo de 12 L/min baixa, de 12 a 20 boa, de 20 a 30 muito boa, acima de 30 excelente. <b>Com pressurização</b> usa a pressão informada em Dados e resultado. A abertura do registro é um modelo simples (serve para mostrar o atraso, não para dimensionar). Ao fechar, as opções ficam guardadas no banheiro.",
+  "<b>Na janela do banheiro:</b> o banho começa a 38 °C. Mexa num registro e solte: a água da nova mistura entra no tubo com outra cor (as cores não são realistas, de propósito: azul fria, verde confortável de 36 a 40 °C, amarelo, laranja e vermelho a partir de 44 °C) e o <b>cronômetro</b> conta até ela chegar na ducha; o tempo é a água misturada dentro do tubo dividida pela vazão. Abaixo de 33 °C ou acima de 44 °C a pessoa sai de baixo da ducha e reclama. O jato cresce com a vazão, com a nota: abaixo de 12 L/min baixa, de 12 a 20 boa, de 20 a 30 muito boa, acima de 30 excelente. <b>Com pressurização</b> usa a pressão informada em Dados e resultado. Os botões <b>¼× ½× 1× 2× 5×</b> deixam o tempo mais devagar (para acompanhar a água andando no tubo) ou mais rápido. A abertura do registro é um modelo simples (serve para mostrar o atraso, não para dimensionar). Ao fechar, as opções ficam guardadas no banheiro.",
   "Tudo fica no PDF (camada <b>Água quente</b>), com as etiquetas de bitola e comprimento. Para continuar mexendo ou apresentar de novo depois de salvar, salve com <b>Manter textos e marcações editáveis</b> (em Salvar como…); sem essa opção o desenho fica gravado na folha, mas os dados da simulação não voltam.",
 ];
 HELP_MORE.croqui = [
+  "<b>Escala:</b> é uma só para o PDF, a mesma do Medir e dos equipamentos em escala: lida da folha (“ESC.: 1/50”), escolhida na lista ou calibrada. Em <b>Calibrar com uma medida</b>, clique no começo e no fim de uma cota conhecida e digite o comprimento. Quando a escala muda, aqui ou em outra ferramenta, o croqui fica no mesmo lugar na folha e as cotas, as áreas e a espessura das paredes são refeitas; a calibração fica guardada no croqui e volta a valer ao reabrir o PDF.",
   "<b>Parede:</b> clique ponto a ponto. Para dar a medida, digite o comprimento (ex.: 4,20) e <kbd>Enter</kbd>. <kbd>Shift</kbd> trava em 0°, 45° e 90°. Termine com <kbd>Enter</kbd>, duplo clique ou <kbd>Esc</kbd>; clicar no primeiro ponto fecha o contorno. <kbd>Backspace</kbd> ou botão direito volta um ponto. Espessuras prontas (0,10 a 0,25 m) ou qualquer outra; a parede pode ir pelo eixo ou por uma das faces. As paredes que se encontram se juntam sozinhas (L, T e cruz).",
   "Os cliques puxam para as pontas e cantos do croqui e para as linhas do desenho do PDF (dá para desligar em “Encaixar nas linhas da planta”).",
   "<b>Porta</b> (de abrir, dupla, de correr ou só o vão) e <b>Janela</b>: escolha a largura, passe sobre uma parede e clique. A porta abre para o lado do mouse; <kbd>F</kbd> troca a dobradiça.",

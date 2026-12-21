@@ -6,6 +6,7 @@
 
 const PLAN_DEF = { mode: "wall", t: 0.15, align: "axis", door: "door", doorW: 0.8, winW: 1.2, chain: false, lvl: "+0,00", room: "", furn: "camaCasal", fill: "hatch", white: true, color: [0, 0, 0], snapPdf: true, denom: 0 };
 const PlanCfg = Object.assign({}, PLAN_DEF, prefs.get("plan", {}) || {});
+delete PlanCfg.denom;   // até a 3.36 o croqui tinha a sua escala, guardada aqui; agora a escala é uma só para o PDF
 function planSaveCfg() { prefs.set("plan", PlanCfg); }
 
 const Plan = {
@@ -16,6 +17,7 @@ const Plan = {
   typed: "",          // comprimento digitado
   last: null,         // último ponto do mouse { page, p, raw }
   segs: new Map(),    // linhas da planta (PDF) por página: { rect, segs, loading }
+  cal: null,          // calibração em andamento: { page, a }
 };
 
 const PLAN_MODES = [
@@ -51,15 +53,18 @@ bus.on("doc:open", () => { Plan.cache.clear(); Plan.segs.clear(); Plan.sel = nul
 bus.on("doc:struct", () => { Plan.cache.clear(); Plan.segs.clear(); Plan.sel = null; });
 bus.on("doc:pages", (pages) => { for (const i of pages) Plan.segs.delete(i); if (Tool && Tool.id === "plan") renderPanel(); });
 
-/** Escala de um croqui novo nesta folha: a do Medir / a escrita na folha / a escolhida no painel / 1:50. */
-function planMppFor(i) {
-  if (PlanCfg.denom) return PT_MM * PlanCfg.denom / 1000;
-  return areaMpp(i) || PT_MM * 50 / 1000;
+/** Escala de um croqui novo nesta folha e de onde ela veio: a do documento (a mesma do Medir: calibrada, escolhida ou escrita na folha) ou 1:50. */
+function planScaleFor(i) {
+  const mpp = areaMpp(i);
+  if (mpp) return { mpp, src: areaScaleLabel(i) || "" };
+  return { mpp: PT_MM * 50 / 1000, src: "padrão", guess: true };
 }
+const planMppFor = (i) => planScaleFor(i).mpp;
 function planModel(i) {
   const o = planObj(i);
   if (o) return JSON.parse(JSON.stringify(o.m));
-  const m = PLAN.empty(planMppFor(i));
+  const sc = planScaleFor(i), m = PLAN.empty(sc.mpp), ds = areasState().scale;
+  m.scale = { src: sc.src, guess: !!sc.guess, cal: ds && ds.kind === "cal" ? ds : null };
   m.st = { fill: PlanCfg.fill, white: PlanCfg.white, color: PlanCfg.color.slice() };
   return m;
 }
@@ -186,8 +191,8 @@ Tools.plan = {
   undoBar: { many: "croquis", one: "croqui", match: (o) => o.kind === "plan",
     after: (i) => { Plan.cache.delete(i); Plan.segs.delete(i); Plan.sel = null; Plan.draft = null; ovClear("tool"); } },
   id: "plan", label: "Croqui de planta", short: "Croqui", icon: "plan", key: "W", cursor: "cross", title: "Croqui de planta",
-  enter() { Plan.draft = null; Plan.typed = ""; const i = View.page; if (Doc.open) planLoad(i).then(() => { if (Tool && Tool.id === "plan") renderPanel(); }); },
-  leave() { planFinish(); Plan.sel = null; ovClear("tool"); ovClear("hover"); for (let i = 0; i < Doc.count; i++) planHideReal(i, false); },
+  enter() { Plan.draft = null; Plan.typed = ""; Plan.cal = null; const i = View.page; if (Doc.open) planLoad(i).then((o) => { planAdoptScale(i, o); if (Tool && Tool.id === "plan") renderPanel(); }); },
+  leave() { planFinish(); Plan.sel = null; Plan.cal = null; ovClear("tool"); ovClear("hover"); for (let i = 0; i < Doc.count; i++) planHideReal(i, false); },
   panel() { return planPanel(); },
   hover(e, at) {
     if (!e || !at || !at.inside) { if (!Plan.draft) ovClear("hover"); return; }
@@ -200,6 +205,7 @@ Tools.plan = {
   },
   dblclick() { if (Plan.draft) { planFinish(); return true; } return false; },
   escape() {
+    if (Plan.cal) { Plan.cal = null; ovClear("tool"); renderPanel(); return true; }
     if (Plan.draft) { planFinish(); return true; }
     if (Plan.sel) { Plan.sel = null; ovClear("hover"); renderPanel(); return true; }
     return false;
@@ -214,7 +220,7 @@ Tools.plan = {
 function planSetMode(v) {
   planFinish();
   PlanCfg.mode = v; planSaveCfg();
-  Plan.sel = null; Plan.typed = "";
+  Plan.sel = null; Plan.typed = ""; Plan.cal = null;
   ovClear("tool"); ovClear("hover");
   renderPanel();
 }
@@ -222,6 +228,7 @@ function planSetMode(v) {
 // ---- passar o mouse: prévia do que o clique vai fazer
 
 function planHover(i, raw, e) {
+  if (Plan.cal) { planCalHover(i, raw); return; }
   const mode = PlanCfg.mode, d = Plan.draft;
   if (d && d.page !== i) return;
   if (mode === "wall" || mode === "room" || mode === "dim") {
@@ -367,6 +374,7 @@ function planDimOffsetPreview(i, raw) {
 
 function planDown(e, at) {
   const i = at.page, raw = [at.x, at.y], mode = PlanCfg.mode;
+  if (Plan.cal) { planCalClick(i, raw); return { up() {} }; }
   if (mode === "edit") return planEditDown(e, i, raw);
   const m = planModel(i);
   if (!m.mpp) { toast("Escolha a escala do croqui no painel."); return null; }
@@ -551,25 +559,87 @@ function planFurnTile(key, on) {
     [el("span", { class: "brush-ico", html: `<svg viewBox="0 0 44 44" style="height:34px">${svg.replace(/vector-effect:none/g, "")}</svg>` }), el("span", { text: def.name.replace(/ \/.*$/, "") })]);
 }
 
+// ------------------------------------------------------------------ escala: a mesma do Medir e das outras ferramentas
+
+/**
+ * Escolher ou calibrar a escala aqui muda a do PDF (a do Medir), e o que está em escala acompanha: o croqui (no mesmo lugar
+ * na folha, com as cotas e as áreas recalculadas), as medidas, os equipamentos dos carimbos e o circuito de água quente.
+ */
+async function planSetDocScale(i, scale, msg) {
+  const before = surveySnapshot();
+  areasState().scale = scale;
+  await areasScaleChanged(before, msg);
+  // croqui que não precisou mudar (já estava nessa escala): guarda nele a calibração, para valer ao reabrir o PDF
+  Plan.cache.clear();
+  const o = await planLoad(i), now = areaMpp(i), mark = docScaleMark(i);
+  if (o && now && (Math.abs(now / o.m.mpp - 1) > 1e-6 || JSON.stringify((o.m.scale && o.m.scale.cal) || null) !== JSON.stringify(mark.cal))) {
+    const m = JSON.parse(JSON.stringify(o.m)); m.mpp = now; m.scale = mark;
+    await planCommit(i, m, "escala do croqui");
+  }
+  if (Tool && Tool.id === "plan") renderPanel();
+}
+function planSetScale(i, mpp) {
+  const denom = Math.round(mpp * 1000 / PT_MM);
+  if (SCALES.includes(denom) && Math.abs(PT_MM * denom / 1000 / mpp - 1) < 1e-9) return planSetDocScale(i, { kind: "scale", denom }, `Escala 1:${denom}.`);
+  const written = areaScaleFromPage(i);
+  return planSetDocScale(i, { kind: "cal", mpp, label: "≈ 1:" + denom, page: i, ratio: written ? mpp / (PT_MM * written / 1000) : null }, `Escala calibrada: ≈ 1:${denom}.`);
+}
+/** Ao abrir um PDF com croqui calibrado, a calibração guardada nele volta a valer para o documento (Medir e as outras ferramentas). */
+function planAdoptScale(i, o) {
+  const st = areasState(), c = o && o.m.scale && o.m.scale.cal;
+  if (!c || st.scale || st.items.length) return;
+  st.scale = { kind: "cal", mpp: c.mpp || o.m.mpp, label: c.label || "≈ 1:" + Math.round(o.m.mpp * 1000 / PT_MM), page: c.page != null ? c.page : i, ratio: c.ratio || null };
+}
+function planCalStart() {
+  if (Plan.cal) { Plan.cal = null; ovClear("tool"); renderPanel(); return; }
+  planFinish();
+  Plan.cal = { page: -1, a: null };
+  Plan.sel = null;
+  toast("Clique no começo e no fim de uma medida conhecida (ex.: uma cota).", { ms: 6000 });
+  renderPanel();
+}
+function planCalHover(i, raw) {
+  const sn = planSnap(i, raw, {}), p = sn.p, c = Plan.cal;
+  if (!c.a || c.page !== i) { ovSet(i, "tool", svgDot(p) + svgLabel(p, "começo da medida" + (sn.kind ? " · " + sn.kind : ""))); return; }
+  const L = Math.hypot(p[0] - c.a[0], p[1] - c.a[1]) * planModel(i).mpp;
+  ovSet(i, "tool", `<line class="m-draw" x1="${c.a[0]}" y1="${c.a[1]}" x2="${p[0]}" y2="${p[1]}"/>` + svgDot(c.a) + svgDot(p) + svgLabel(p, PLAN.fmtM(L) + " m na escala atual" + (sn.kind ? " · " + sn.kind : "")));
+}
+async function planCalClick(i, raw) {
+  const p = planSnap(i, raw, {}).p, c = Plan.cal;
+  if (!c.a || c.page !== i) { Plan.cal = { page: i, a: p }; return; }
+  Plan.cal = null;
+  ovClear("tool");
+  const d = Math.hypot(p[0] - c.a[0], p[1] - c.a[1]);
+  if (d < 2) { renderPanel(); return; }
+  const t = await promptText({ title: "Calibrar a escala", label: "Comprimento real dessa medida (em metros)", value: "", okLabel: "Calibrar", text: "Ex.: 3,50" });
+  const L = parseBR(String(t || "").replace(/\s*m$/i, ""));
+  if (!(L > 0)) { renderPanel(); return; }
+  const mpp = L / d, written = areaScaleFromPage(i), denom = Math.round(mpp * 1000 / PT_MM);
+  await planSetDocScale(i, { kind: "cal", mpp, label: "≈ 1:" + denom, page: i, ratio: written ? mpp / (PT_MM * written / 1000) : null }, `Escala calibrada: ≈ 1:${denom}.`);
+}
+
 function planPanel() {
   const i = View.page, o = Doc.open ? planObj(i) : null, mode = PlanCfg.mode, set = (k, v) => { PlanCfg[k] = v; planSaveCfg(); renderPanel(); };
-  const mpp = o ? o.m.mpp : (Doc.open ? planMppFor(i) : null);
-  const denom = mpp ? Math.round(mpp * 1000 / PT_MM) : 50;
-  const scaleSel = el("select", { class: "field", "aria-label": "Escala do croqui" }, SCALES.map((s) => el("option", { value: s, text: "1:" + s })));
-  if (!SCALES.includes(denom)) scaleSel.prepend(el("option", { value: denom, text: "1:" + denom }));
+  // a escala é uma só para o PDF: a mesma do Medir, dos carimbos de equipamento e das outras ferramentas
+  const sc = o ? { mpp: o.m.mpp, src: (o.m.scale && o.m.scale.src) || "", guess: !!(o.m.scale && o.m.scale.guess) } : (Doc.open ? planScaleFor(i) : { mpp: PT_MM * 50 / 1000, src: "padrão" });
+  const denom = sc.mpp ? Math.round(sc.mpp * 1000 / PT_MM) : 50;
+  const scaleSel = el("select", { class: "field", "aria-label": "Escala da folha" }, SCALES.map((s) => el("option", { value: s, text: "1:" + s })));
+  if (!SCALES.includes(denom)) scaleSel.prepend(el("option", { value: denom, text: "≈ 1:" + denom }));
   scaleSel.value = String(denom);
   scaleSel.addEventListener("change", async () => {
     const v = +scaleSel.value;
-    if (o) {
-      if (!(await confirmDialog("Mudar a escala do croqui?", "O desenho continua do mesmo tamanho na folha; mudam as medidas (cotas, áreas) e a espessura das paredes.", "Mudar a escala"))) { renderPanel(); return; }
-      const m = JSON.parse(JSON.stringify(o.m)); m.mpp = PT_MM * v / 1000;
-      await planCommit(i, m, "escala do croqui");
-    } else { PlanCfg.denom = v; planSaveCfg(); renderPanel(); }
+    if (o && !(await confirmDialog("Mudar a escala?", "O croqui continua do mesmo tamanho na folha; mudam as medidas (cotas, áreas) e a espessura das paredes. A escala é uma só para o PDF: o Medir, os equipamentos em escala e as outras ferramentas acompanham.", "Mudar a escala"))) { renderPanel(); return; }
+    planSetDocScale(i, { kind: "scale", denom: v }, `Escala 1:${v}.`);
   });
-  const scaleSrc = o ? "" : PlanCfg.denom ? "escolhida" : areaMpp(i) ? "a da folha" : "padrão";
+  const scaleRows = [el("div", { class: "row" }, [scaleSel, sc.src ? el("span", { class: "unit", text: sc.src }) : null])];
+  if (sc.guess && !o) scaleRows.push(el("p", { class: "hint", html: "Não achei a escala escrita na folha: usando 1:50. Escolha a escala certa ou <b>calibre</b> numa medida conhecida." }));
+  scaleRows.push(el("div", { class: "row" }, [P_.btn(Plan.cal ? "Clique nos 2 pontos…" : "Calibrar com uma medida", "ruler", planCalStart, "grow" + (Plan.cal ? " on" : ""))]));
+  const md = Doc.open ? areaMpp(i) : null;
+  if (o && md && Math.abs(md / o.m.mpp - 1) > 0.005) scaleRows.push(el("p", { class: "hint warn", html: `O Medir está em ${esc(areaScaleLabel(i) || "outra escala")} e este croqui em ≈ 1:${denom}.` }),
+    el("div", { class: "row" }, [P_.btn("Usar a do Medir", "", () => planSetScale(i, md), "grow"), P_.btn("Usar a do croqui", "", () => planSetScale(i, o.m.mpp), "grow")]));
   const nodes = [];
   nodes.push(P_.sec(null, [P_.hint("Desenhe um croqui em escala por cima da planta ou numa folha em branco. Cada clique entra no <b>Desfazer</b> (<kbd>Ctrl+Z</kbd>). Fica na camada <b>Croqui</b>.")]));
-  nodes.push(P_.sec("Escala", [el("div", { class: "row" }, [scaleSel, scaleSrc ? el("span", { class: "unit", text: scaleSrc }) : null])]));
+  nodes.push(P_.sec("Escala", scaleRows));
   nodes.push(P_.sec("Desenhar", [el("div", { class: "brush-grid" }, PLAN_MODES.map((md) => el("button", { class: "brush plan-mode" + (mode === md.v ? " on" : ""), "aria-pressed": String(mode === md.v), onclick: () => planSetMode(md.v) }, [el("span", { text: md.label })])))]));
 
   if (mode === "wall") {

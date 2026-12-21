@@ -814,6 +814,153 @@ kbd { display: inline-block; min-width: 20px; padding: 1px 6px; border: 1px soli
 .ofs-row .field.bad { border-color: var(--red); }
 .pg-quick .btn.sm.on { border-color: var(--red); color: var(--red); }
 
+/* girar carimbos e imagens (alça redonda acima da caixa) */
+.grip.rot { border-radius: 50%; width: 12px; height: 12px; margin: -6px 0 0 -6px; background: var(--grip); border-color: #fff; box-shadow: 0 0 0 1px var(--grip); }
+.grip.rot::after { content: ""; position: absolute; left: 50%; top: 100%; width: 1.5px; height: 11px; margin-left: -0.75px; background: var(--grip); }
+.fb-btn.fb-angle span { font: 600 12px var(--tech, inherit); min-width: 34px; text-align: center; }
+.rot-row { align-items: center; gap: 6px; }
+.rot-row .unit { flex: 1; }
+.rot-row .btn { min-width: 0; padding-left: 8px; padding-right: 8px; }
+.rot-val { font: 600 12.5px var(--tech, inherit); min-width: 52px; }
+.rot-val.on, .rot-val.on:hover { border-color: var(--red); color: var(--red); background: color-mix(in srgb, var(--red) 9%, var(--panel)); }
+
+/* Água quente: circuito, painel e apresentação */
+.aq-hl { fill: #1f6fe5; fill-opacity: .06; stroke: #1f6fe5; stroke-width: 1.4; stroke-dasharray: 4 3; }
+svg.ov .aq-hl-line { fill: none; stroke: #1f6fe5; stroke-opacity: .35; stroke-linecap: round; stroke-linejoin: round; vector-effect: none; }
+.aq-sub { margin-top: 12px; }
+.aq-modes { grid-template-columns: repeat(3, 1fr); }
+.aq-tile .brush-ico svg { width: 44px; height: 30px; }
+.aq-bit { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; margin-bottom: 4px; }
+.aq-bit button { display: flex; flex-direction: column; align-items: center; padding: 5px 0 4px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--text); cursor: pointer; }
+.aq-bit button b { font: 700 13.5px var(--tech, inherit); }
+.aq-bit button small { font-size: 9.5px; color: var(--text-3); white-space: nowrap; }
+.aq-bit button.on { border-color: var(--red); color: var(--red); box-shadow: inset 0 0 0 1px var(--red); }
+.aq-kv { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 8px; margin: 6px 0; font-size: 13px; }
+.aq-kv > span:first-child small { display: block; color: var(--text-3); font-size: 11px; line-height: 1.2; }
+.aq-kv .field.num { width: 70px; text-align: right; }
+.aq-kv .unit { min-width: 48px; }
+.aq-note { font-size: 12px; color: var(--text-3); margin: -3px 0 4px; }
+.aq-issue { padding: 7px 10px; margin: 4px 0; border-radius: 9px; background: color-mix(in srgb, #f59e0b 13%, var(--panel)); border: 1px solid color-mix(in srgb, #f59e0b 45%, transparent); font-size: 12.5px; line-height: 1.35; }
+.aq-sumrow { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; padding: 3px 2px; }
+.aq-sumrow b { font: 700 14px var(--tech, inherit); }
+.aq-eq { padding: 6px 0 2px; border-top: 1px solid var(--line-soft); }
+.aq-eq:first-of-type { border-top: 0; }
+.aq-eqh, .aq-ptitle { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+.aq-eqi svg { width: 22px; height: 22px; display: block; }
+.aq-card { border: 1px solid var(--line-soft); border-radius: 12px; padding: 10px; margin: 6px 0; }
+.aq-mtx { width: calc(100% + 8px); border-collapse: separate; border-spacing: 4px; margin: 6px -4px 4px; }
+.aq-mtx th { font: 600 11px var(--ui); color: var(--text-3); text-align: center; padding: 0 2px; }
+.aq-mtx th.r { text-align: left; }
+.aq-mtx td { border: 1px solid var(--line-soft); border-radius: 9px; text-align: center; padding: 7px 2px; font: 700 15px var(--tech, inherit); }
+.aq-mtx td.bad { color: #c0392b; }
+.aq-mtx td.good { color: #1e8a4c; background: color-mix(in srgb, #1e8a4c 8%, var(--panel)); }
+.aq-tot { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-size: 12px; padding: 4px 2px 0; color: var(--text-2); }
+.aq-tot b { font: 600 12.5px var(--tech, inherit); text-align: right; color: var(--text); white-space: nowrap; }
+.aq-tot span { min-width: 0; }
+.aq-d { flex: none; font: 700 11px var(--tech, inherit); border: 1px solid var(--line-soft); border-radius: 6px; padding: 1px 6px; color: var(--text-2); }
+body.aq-pres #top, body.aq-pres #rail, body.aq-pres #thumbs, body.aq-pres #side, body.aq-pres #legend, body.aq-pres #sideOpen, body.aq-pres #thumbsOpen, body.aq-pres #floatbar, body.aq-pres #toasts { display: none !important; }
+.aq-pres-cv { position: absolute; pointer-events: none; }
+.aqp-top { position: fixed; left: 0; right: 0; top: 0; height: 54px; display: flex; align-items: center; gap: 14px; padding: 0 20px; background: #111; color: #fff; z-index: 60; font: 600 17px var(--ui); }
+.aqp-brand { color: #e5262d; font-weight: 800; }
+.aqp-sub { font: 500 13px var(--ui); color: #a9b0bb; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.aqp-top .sp { flex: 1; }
+.aqp-exit { display: flex; gap: 8px; align-items: center; border: 1px solid #444; border-radius: 9px; padding: 7px 12px; background: transparent; color: #ddd; font: 600 13px var(--ui); cursor: pointer; white-space: nowrap; }
+.aqp-exit kbd { font: 600 11px var(--ui); border: 1px solid #555; border-radius: 5px; padding: 1px 5px; color: #bbb; }
+.aqp-card { position: fixed; right: 22px; top: 76px; width: 290px; background: var(--panel); color: var(--text); border-radius: 16px; box-shadow: 0 8px 30px rgba(0, 0, 0, .16); padding: 16px 18px; z-index: 60; font: 500 13px var(--ui); }
+.aqp-l { font: 600 12.5px var(--ui); color: var(--text-3); margin-bottom: 2px; }
+.aqp-t { font: 700 52px/1 var(--tech, inherit); }
+.aqp-t small { font-size: 20px; color: var(--text-3); }
+.aqp-bar2 { height: 8px; border-radius: 4px; background: var(--panel-2); margin: 12px 0 5px; overflow: hidden; }
+.aqp-bar2 i { display: block; height: 100%; background: linear-gradient(90deg, #2f7fe0, #9b3fa6, #d71a1f); }
+.aqp-s { font-size: 12.5px; color: var(--text-2); }
+.aqp-s.ok { color: #1e8a4c; font-weight: 700; }
+.aqp-r { display: flex; justify-content: space-between; gap: 10px; margin-top: 10px; font: 600 13px var(--ui); }
+.aqp-r b { font: 700 14.5px var(--tech, inherit); white-space: nowrap; }
+.aqp-cmp { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line-soft); display: grid; grid-template-columns: 1fr auto; gap: 6px 10px; font: 600 13px var(--ui); }
+.aqp-cmp b { font: 700 15px var(--tech, inherit); text-align: right; }
+.aqp-cmp .aqp-cmph { grid-column: 1 / -1; font: 500 11.5px var(--ui); color: var(--text-3); margin-bottom: -2px; }
+.aqp-cmp .g { color: #1e8a4c; }
+.aqp-cmp .r { color: #c0392b; }
+.aqp-bar { position: fixed; left: 50%; transform: translateX(-50%); bottom: 18px; display: flex; align-items: center; gap: 14px; padding: 10px 14px; background: var(--panel); color: var(--text); border-radius: 16px; box-shadow: 0 8px 30px rgba(0, 0, 0, .18); z-index: 60; font: 500 13px var(--ui); max-width: calc(100vw - 40px); flex-wrap: wrap; justify-content: center; }
+.aqp-play { display: flex; align-items: center; gap: 8px; background: var(--red); color: #fff; border: 0; border-radius: 11px; padding: 11px 18px; font: 700 15px var(--ui); cursor: pointer; white-space: nowrap; }
+.aqp-bar .seg button { padding: 7px 12px; font-size: 13px; white-space: nowrap; }
+.aqp-bar .seg button:disabled { opacity: .45; cursor: not-allowed; }
+.aqp-sl { display: flex; flex-direction: column; gap: 4px; min-width: 230px; }
+.aqp-hl { font: 600 12px var(--ui); color: var(--text-2); white-space: nowrap; }
+.aqp-esfriar { display: flex; align-items: center; gap: 7px; background: #e9f2fd; color: #1f5fae; border: 1px solid #b9d4f5; border-radius: 11px; padding: 10px 14px; font: 700 14px var(--ui); cursor: pointer; white-space: nowrap; }
+.aqp-esfriar:hover:not(:disabled) { background: #dcebfc; }
+.aqp-esfriar:disabled, .aqp-play:disabled { opacity: .55; cursor: default; }
+.aqp-pick { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding-bottom: 12px; margin-bottom: 12px; border-bottom: 1px solid var(--line-soft); }
+.aqp-pick span { font: 600 12.5px var(--ui); color: var(--text-3); margin-right: 2px; }
+.aqp-pick button, .aq-pick-b { border: 1px solid var(--line); background: var(--panel); color: var(--text); border-radius: 999px; padding: 5px 11px; font: 600 12.5px var(--ui); cursor: pointer; white-space: nowrap; }
+.aqp-pick button.on, .aq-pick-b.on { background: #2f7fe0; border-color: #2f7fe0; color: #fff; }
+.aq-pick { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 2px 0 6px; }
+.aq-pick-l { font-size: 12px; color: var(--text-3); margin-right: 2px; }
+.aq-pick-b.bad { border-style: dashed; color: var(--text-3); }
+.aqp-sl input[type=range] { width: 100%; accent-color: var(--red); }
+.aqp-speed { display: flex; gap: 3px; }
+.aqp-speed button { border: 1px solid var(--line); background: var(--panel); border-radius: 7px; padding: 5px 9px; font: 700 12px var(--ui); color: var(--text); cursor: pointer; }
+.aqp-speed button.on { border-color: var(--red); color: var(--red); }
+.aqp-leg { margin-top: 12px; display: grid; grid-template-columns: 1fr 1fr; gap: 3px 8px; font: 500 11px var(--ui); color: var(--text-3); }
+.aqp-leg i { grid-column: 1 / -1; height: 6px; border-radius: 3px; background: linear-gradient(90deg, #2e80e0, #9445ad 65%, #d71a1f); }
+.aqp-leg span:last-child { text-align: right; }
+body.aq-pres #viewer { background: #fff; }
+body.aq-pres .pg { box-shadow: none; }
+body.aq-pres .pg-n { display: none; }
+.aq-mtx td.na { font: 500 11.5px var(--ui); color: var(--text-3); text-align: left; padding: 6px 8px; line-height: 1.3; }
+.aqp-bar .seg button.off { opacity: .55; }
+/* simulação do banheiro (janela em vista) */
+.aqb { position: fixed; inset: 0; z-index: 58; background: #fff; }
+.aqb-cv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.aqb-card { width: 316px; max-height: calc(100vh - 218px); overflow: auto; }
+.aqb-opts { display: grid; gap: 6px; padding-bottom: 12px; margin-bottom: 12px; border-bottom: 1px solid var(--line-soft); }
+.aqb-opt { display: grid; grid-template-columns: 58px 1fr; align-items: center; gap: 8px; }
+.aqb-opt > span { font: 600 12px var(--ui); color: var(--text-3); }
+.aqb-opt .seg button { flex: 1; padding: 5px 4px; font-size: 12px; white-space: nowrap; }
+.aqb-opt .seg button:disabled { opacity: .45; cursor: default; }
+.aqb-optn { font: 500 11.5px var(--ui); color: var(--text-3); margin: -2px 0 0 66px; }
+.aqb-card .aqp-t { font-size: 46px; }
+.aqb-chip { display: inline-block; width: 11px; height: 11px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; }
+.aqb-feel { margin-top: 2px; text-align: right; }
+.aqb-feel.boa { color: #1e8a4c; font-weight: 700; }
+.aqb-feel.fria { color: #1f5fae; font-weight: 700; }
+.aqb-feel.quente { color: #c0392b; font-weight: 700; }
+.aqb-leg { margin-top: 12px; display: grid; grid-template-columns: auto 1fr auto; gap: 3px 8px; font: 500 11px var(--ui); color: var(--text-3); }
+.aqb-leg i { grid-column: 1 / -1; height: 8px; border-radius: 4px; }
+.aqb-leg span:nth-child(3) { text-align: center; }
+.aqb-med { margin-top: 12px; border-top: 1px solid var(--line-soft); padding-top: 8px; }
+.aqb-med summary { cursor: pointer; font: 600 12.5px var(--ui); color: var(--text-2); }
+.aqb-med .aq-kv { font-size: 12.5px; margin: 5px 0; }
+.aqb-ro { font: 600 13px var(--tech, inherit); min-width: 70px; text-align: right; padding-right: 54px; }
+.aqb-bar { gap: 16px; }
+.aqb-sl { display: flex; flex-direction: column; gap: 4px; min-width: 200px; }
+.aqb-sl label { display: flex; justify-content: space-between; gap: 10px; font: 600 12.5px var(--ui); color: var(--text-2); white-space: nowrap; }
+.aqb-sl label b { font: 700 13px var(--tech, inherit); color: var(--text); }
+.aqb-sl input[type=range] { width: 100%; accent-color: #555; }
+.aqb-sl.q input[type=range] { accent-color: #c0161c; }
+.aqb-sl.f input[type=range] { accent-color: #2f7fe0; }
+.aqb-sl.t input[type=range] { accent-color: #e07b12; }
+.aqb-speed button { min-width: 34px; }
+.aqb-again { display: flex; align-items: center; gap: 6px; border: 1px solid var(--line); background: var(--panel); color: var(--text); border-radius: 10px; padding: 8px 12px; font: 600 13px var(--ui); cursor: pointer; white-space: nowrap; }
+.aq-ban { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 6px 0; }
+.aq-ban > div { min-width: 0; display: flex; flex-direction: column; font-size: 13px; }
+.aq-ban small { color: var(--text-3); font-size: 11.5px; line-height: 1.25; }
+.aq-roles button { padding-left: 4px; padding-right: 4px; }
+.aq-roles button span { font-size: 12px; white-space: nowrap; }
+.aqp-note { position: fixed; left: 50%; transform: translateX(-50%); bottom: 96px; max-width: min(560px, calc(100vw - 40px)); padding: 10px 14px; border-radius: 12px; background: #1d1d1d; color: #fff; font: 600 13px var(--ui); line-height: 1.35; z-index: 61; box-shadow: 0 8px 24px rgba(0, 0, 0, .25); }
+.aq-fb { position: absolute; transform: translate(-50%, calc(-100% - 10px)); display: flex; align-items: center; gap: 2px; padding: 3px; background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 4px 14px rgba(0, 0, 0, .18); z-index: 6; pointer-events: auto; white-space: nowrap; }
+.aq-fb-b, .aq-fb-a { display: flex; align-items: center; border: 0; background: transparent; color: var(--text); border-radius: 7px; padding: 4px 6px; cursor: pointer; font: 600 12px var(--tech, inherit); }
+.aq-fb-b:hover, .aq-fb-a:hover { background: var(--panel-2); }
+
+/* Reduzir o tamanho do PDF */
+.shrink-dlg p { margin: 0 0 10px; }
+.shrink-max { display: flex; align-items: center; gap: 8px; font-weight: 600; color: var(--text); margin: 2px 0 4px; }
+.shrink-hint { font-size: 12.5px; color: var(--text-2); }
+.shrink-warn { border-left: 3px solid var(--red); padding: 6px 10px; background: color-mix(in srgb, var(--red) 8%, transparent); border-radius: 4px; }
+.shrink-res { font-size: 17px; }
+.shrink-res.ok b:last-of-type { color: #1e8a4c; }
+.shrink-res.no b:last-of-type { color: var(--red); }
+
 /* marca: laer */
 .brand:hover,.tb:hover:not(:disabled),.tab:hover{background:var(--ink-2)}
 .tb:active:not(:disabled),.tab.on,.tab-x:hover{background:var(--ink-3)}
@@ -920,7 +1067,7 @@ kbd { display: inline-block; min-width: 20px; padding: 1px 6px; border: 1px soli
           <div class="tb-cell wide"><small>Programa</small><b>Editor de PDF</b></div>
           <div class="tb-cell wide"><small>Empresa</small><b>Laer Engenharia</b></div>
           <div class="tb-cell"><small>Uso</small><b>Interno</b></div>
-          <div class="tb-cell"><small>Versão</small><b>3.29</b></div>
+          <div class="tb-cell"><small>Versão</small><b>3.37</b></div>
           <div class="tb-cell"><small>Folha</small><b>01/01</b></div>
           <div class="tb-cell wide gift"><img src="brand/equiper.png" alt="" width="28" height="28"><span>Um presente da <b>Equiper Engenharia</b> para a Laer Engenharia</span></div>
         </div>
@@ -1541,6 +1688,1147 @@ var PLAN = (function () {
 })();
 
 if (typeof module !== "undefined" && module.exports) module.exports = PLAN;
+
+/*
+ * Editor de PDF · Equiper — água quente: circuito (tubos, equipamentos, pontos de uso) e simulação
+ *
+ * Usado pelo motor (desenho no PDF), pela tela (prévia, painel, apresentação) e pelos testes.
+ * Não acessa o PDF nem a tela: recebe o modelo e devolve desenho, rede e resultados.
+ *
+ * Modelo (pontos da folha, origem no canto superior esquerdo, y para baixo):
+ *   { v: 1, mpp: metros por ponto (a escala),
+ *     pipes: [{ id, role: "ida"|"ret", mat: "cpvc"|"ppr20"|"ppr25", d: bitola nominal (mm), ins: isolado, pts: [[x, y], ...] }],
+ *     eq:    [{ id, type, p: [x, y], rot: graus (horário na tela), ...dados do equipamento }],
+ *     par:   { pRef, floors, mcaFloor, pPress, tAmb, tHot, hours },
+ *     st:    { labels, size } }
+ *
+ * Equipamentos: aquecedor { t, delay } · boilerV/boilerH { vol, t } · bomba { tOn } · ducha/lavatorio/pia/banheira { q }.
+ */
+var AQUA = (function () {
+  "use strict";
+
+  const MM = 72 / 25.4;
+  const sub = (a, b) => [a[0] - b[0], a[1] - b[1]];
+  const add = (a, b) => [a[0] + b[0], a[1] + b[1]];
+  const mul = (a, k) => [a[0] * k, a[1] * k];
+  const dot = (a, b) => a[0] * b[0] + a[1] * b[1];
+  const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+  function fmt(v, dec) {
+    const d = dec == null ? 2 : dec, k = Math.pow(10, d);
+    return (Math.round(v * k) / k).toFixed(d).replace(".", ",");
+  }
+  function fmtTime(s) {
+    if (s == null || !isFinite(s)) return "mais de 10 min";
+    if (s < 1) return "menos de 1 s";
+    if (s < 60) return Math.round(s) + " s";
+    const m = Math.floor(s / 60), r = Math.round(s - m * 60);
+    return r ? m + " min " + String(r).padStart(2, "0") + " s" : m + " min";
+  }
+  let idSeq = 0;
+  const newId = () => "a" + Date.now().toString(36) + (++idSeq).toString(36);
+
+  // ------------------------------------------------------------------ tubos
+
+  /** Diâmetro externo e parede (mm). CPVC: Tigre Aquatherm. PPR: PN 20 (SDR 7,4) e PN 25 (SDR 6). */
+  const MATS = {
+    cpvc: { name: "CPVC", long: "CPVC (Aquatherm)", k: 0.14, rho: 1550, c: 1000,
+      sizes: [[15, 15.9, 1.8], [22, 22.2, 2.1], [28, 28.6, 2.6], [35, 34.9, 3.2], [42, 41.3, 3.8], [54, 54.0, 4.9]] },
+    ppr20: { name: "PPR PN 20", long: "PPR PN 20", k: 0.24, rho: 900, c: 1900,
+      sizes: [[20, 20, 2.8], [25, 25, 3.5], [32, 32, 4.4], [40, 40, 5.5], [50, 50, 6.9], [63, 63, 8.6]] },
+    ppr25: { name: "PPR PN 25", long: "PPR PN 25", k: 0.24, rho: 900, c: 1900,
+      sizes: [[20, 20, 3.4], [25, 25, 4.2], [32, 32, 5.4], [40, 40, 6.7], [50, 50, 8.3], [63, 63, 10.5]] },
+  };
+  /** Medidas da bitola (mm): { d, de, e, di }. */
+  function dims(mat, d) {
+    const M = MATS[mat] || MATS.cpvc;
+    const s = M.sizes.find((x) => x[0] === +d) || M.sizes[2];
+    return { d: s[0], de: s[1], e: s[2], di: Math.round((s[1] - 2 * s[2]) * 100) / 100 };
+  }
+  /** Bitola do outro material com o diâmetro interno mais parecido (28 CPVC → 32 PPR). */
+  function equiv(toMat, d, fromMat) {
+    const di = dims(fromMat, d).di, M = MATS[toMat] || MATS.cpvc;
+    let best = M.sizes[0], bd = Infinity;
+    for (const s of M.sizes) { const e = Math.abs(s[1] - 2 * s[2] - di); if (e < bd - 1e-9) { bd = e; best = s; } }
+    return best[0];
+  }
+  const pipeW = (p) => 0.55 + dims(p.mat, p.d).de * 0.045;
+
+  // ------------------------------------------------------------------ equipamentos
+
+  const RED = [0.84, 0.1, 0.12], ORANGE = [0.93, 0.52, 0.1], BLUE = [0.12, 0.4, 0.84], BLACK = [0, 0, 0], WHITE = [1, 1, 1], GRAY = [0.55, 0.58, 0.62], GREEN = [0.02, 0.5, 0.4];
+  const drops = (pts) => pts.map(([x, y]) => ["circle", x, y, 5, { fill: "C" }]);
+
+  /** Boilers da linha Solis: volume (L), diâmetro, comprimento tubo a tubo e distância entre os suportes (mm). */
+  const BOILERS = [[200, 530, 1460, 825], [300, 650, 1420, 670], [400, 650, 1710, 970], [500, 750, 1745, 865], [600, 750, 1855, 885], [800, 840, 2040, 1115], [1000, 840, 2410, 1210]];
+  function boilerSize(vol) {
+    let b = BOILERS[0];
+    for (const x of BOILERS) if (Math.abs(x[0] - vol) < Math.abs(b[0] - vol)) b = x;
+    return { vol: b[0], D: b[1], L: b[2], sup: b[3] };
+  }
+  /** Aquecedores a gás no formato Rinnai, vistos de cima: largura × profundidade (mm). */
+  const HEATERS = {
+    normal: { name: "Normal", long: "Normal · 35 × 17 cm", w: 350, d: 170 },
+    grande: { name: "Grande (40 ou 43 L)", long: "Grande 40/43 L · 47 × 27,6 cm", w: 470, d: 276 },
+  };
+  const FLAME = "M0 -32 C12 -16 22 -6 16 12 C12 24 4 30 0 30 C-10 30 -18 22 -18 10 C-18 -2 -8 -6 -6 -18 C-2 -10 2 -8 4 -2 C6 -12 4 -22 0 -32 Z";
+
+  /**
+   * Símbolos. Os de papel têm caixa em unidades (`u` = milímetros de papel para 100 unidades).
+   * Os de tamanho real (`real`) desenham em milímetros na escala da folha; neles a espessura do traço e a letra são em pt.
+   * "C" = cor do equipamento.
+   */
+  const EQ = {
+    aquecedor: { name: "Aquecedor a gás", label: "Aquecedor", cat: "src", color: BLACK, def: { t: 50, delay: 4, model: "normal" },
+      real: (e) => {
+        const H = HEATERS[e.model] || HEATERS.normal, w = H.w, d = H.d, k = d * 0.62 / 62;
+        return { box: [w, d], draw: [["rect", -w / 2, -d / 2, w / 2, d / 2, 22, { fill: WHITE, stroke: "C", sw: 0.9 }],
+          ["rect", -w / 2 + 18, -d / 2 + 18, w / 2 - 18, d / 2 - 18, 12, { stroke: "C", sw: 0.35 }],
+          ["path", FLAME, { fill: RED }, k, 0, 0]] };
+      } },
+    boilerV: { name: "Boiler vertical", label: "Boiler", cat: "src", color: BLACK, def: { vol: 200, t: 60 },
+      real: (e) => {
+        const b = boilerSize(e.vol), r = b.D / 2, n = Math.max(40, b.D * 0.1), a1 = 22 * Math.PI / 180;
+        const stub = (sg) => { const x0 = r * Math.cos(a1) - 4, y0 = sg * r * Math.sin(a1); return ["path", `M${x0} ${y0} L${x0 + n} ${y0}`, { stroke: "C", sw: 1.4 }]; };
+        return { box: [b.D + 2 * n, b.D], draw: [stub(1), stub(-1), ["circle", 0, 0, r, { fill: WHITE, stroke: "C", sw: 0.9 }], ["circle", 0, 0, r * 0.82, { stroke: "C", sw: 0.4 }], ["text", 0, 0, "BL", 0.34, 8]] };
+      } },
+    boilerH: { name: "Boiler horizontal", label: "Boiler", cat: "src", color: BLACK, def: { vol: 200, t: 60 },
+      real: (e) => {
+        const b = boilerSize(e.vol), r = b.D / 2, body = b.L - 2 * Math.max(50, b.L * 0.04), hs = b.sup / 2;
+        return { box: [b.L, b.D + 80], draw: [
+          ["rect", -hs - 30, -r - 40, -hs + 30, r + 40, 0, { stroke: "C", sw: 0.5 }], ["rect", hs - 30, -r - 40, hs + 30, r + 40, 0, { stroke: "C", sw: 0.5 }],
+          ["path", `M${-b.L / 2} 0 L${b.L / 2} 0`, { stroke: "C", sw: 1.4 }],
+          ["rect", -body / 2, -r, body / 2, r, r * 0.45, { fill: WHITE, stroke: "C", sw: 0.9 }],
+          ["text", 0, 0, "BL", 0.34, 8]] };
+      } },
+    bomba: { name: "Bomba de circulação", label: "Bomba", cat: "pump", u: 6.5, box: [100, 100], color: BLACK, def: { tOn: 40 },
+      draw: [["circle", 0, 0, 44, { fill: WHITE, stroke: "C", sw: 6 }], ["path", "M-20 -26 L30 0 L-20 26 Z", { fill: "C" }]] },
+    ducha: { name: "Ducha", label: "Ducha", cat: "use", u: 7, box: [100, 100], color: BLUE, def: { q: 12 },
+      draw: [["circle", 0, -16, 24, { fill: WHITE, stroke: "C", sw: 7 }], ...drops([[-22, 22], [-8, 30], [8, 30], [22, 22], [0, 16], [0, 42], [-15, 40], [15, 40]])] },
+    lavatorio: { name: "Lavatório", label: "Lavatório", cat: "use", u: 7, box: [100, 100], color: BLUE, def: { q: 6 },
+      draw: [["path", "M-38 -18 L38 -18 L38 2 C38 24 21 36 0 36 C-21 36 -38 24 -38 2 Z", { fill: WHITE, stroke: "C", sw: 6 }], ["circle", 0, 8, 7, { fill: "C" }],
+        ["path", "M0 -18 L0 -38 L18 -38", { stroke: "C", sw: 6 }]] },
+    pia: { name: "Pia de cozinha", label: "Pia", cat: "use", u: 7, box: [100, 100], color: BLUE, def: { q: 8 },
+      draw: [["rect", -44, -30, 44, 32, 8, { fill: WHITE, stroke: "C", sw: 6 }], ["rect", -32, -18, 32, 20, 6, { stroke: "C", sw: 3.5 }], ["circle", 0, 1, 6, { fill: "C" }]] },
+    banheira: { name: "Banheira", label: "Banheira", cat: "use", u: 8, box: [150, 80], color: BLUE, def: { q: 20 },
+      draw: [["rect", -71, -36, 71, 36, 14, { fill: WHITE, stroke: "C", sw: 6 }], ["rect", -58, -25, 58, 25, 11, { stroke: "C", sw: 3.5 }], ["circle", 50, 0, 6, { fill: "C" }]] },
+  };
+  const EQ_ORDER = ["aquecedor", "boilerV", "boilerH", "bomba", "ducha", "lavatorio", "pia", "banheira"];
+
+  const DEF_PAR = { pRef: 10, floors: 4, mcaFloor: 3, pPress: 25, tAmb: 22, tHot: 38, hours: 2, tMin: 33, tMax: 44 };
+  const DEF_ST = { labels: true, size: 1 };
+
+  function empty(mpp) { return { v: 1, mpp: mpp || null, pipes: [], eq: [], par: Object.assign({}, DEF_PAR), st: Object.assign({}, DEF_ST) }; }
+  function norm(m) {
+    const out = Object.assign(empty(m && m.mpp), m || {});
+    out.par = Object.assign({}, DEF_PAR, (m && m.par) || {});
+    out.st = Object.assign({}, DEF_ST, (m && m.st) || {});
+    out.pipes = Array.isArray(out.pipes) ? out.pipes.filter((p) => p && Array.isArray(p.pts) && p.pts.length >= 2) : [];
+    out.eq = Array.isArray(out.eq) ? out.eq.filter((e) => e && EQ[e.type] && Array.isArray(e.p)) : [];
+    for (const e of out.eq) {
+      for (const [k, v] of Object.entries(EQ[e.type].def)) if (e[k] == null) e[k] = v;
+      if (e.type === "boilerV" || e.type === "boilerH") e.vol = boilerSize(+e.vol).vol;
+      if (e.type === "aquecedor" && !HEATERS[e.model]) e.model = "normal";
+    }
+    for (const p of out.pipes) { if (!MATS[p.mat]) p.mat = "cpvc"; p.d = dims(p.mat, p.d).d; if (p.role !== "ret" && p.role !== "ban") p.role = "ida"; }
+    // trajetos de banheiro (do registro até a ducha): numerados e com as opções da simulação
+    const bu = new Set(), btodo = [];
+    for (const p of out.pipes) {
+      if (p.role !== "ban") continue;
+      p.bath = bathCfg(p.bath); p.ins = false;
+      const n = Math.round(+p.n);
+      if (n > 0 && !bu.has(n)) { p.n = n; bu.add(n); } else btodo.push(p);
+    }
+    for (const p of btodo) { let n = 1; while (bu.has(n)) n++; p.n = n; bu.add(n); }
+    // pontos de uso numerados por tipo (Ducha 1, Ducha 2…): quem não tem número (ou repete) ganha o menor livre
+    const used = {}, todo = [];
+    for (const e of out.eq) {
+      if (EQ[e.type].cat !== "use") continue;
+      const u = used[e.type] || (used[e.type] = new Set()), n = Math.round(+e.n);
+      if (n > 0 && !u.has(n)) { e.n = n; u.add(n); } else todo.push(e);
+    }
+    for (const e of todo) { const u = used[e.type] || (used[e.type] = new Set()); let n = 1; while (u.has(n)) n++; e.n = n; u.add(n); }
+    return out;
+  }
+  /** Nome com o número, para os pontos de uso: "Ducha 2". */
+  const eqName = (e, long) => (long ? EQ[e.type].name : EQ[e.type].label) + (EQ[e.type].cat === "use" && e.n ? " " + e.n : "");
+  /** Próximo número livre para um ponto de uso deste tipo. */
+  function nextNum(m, type) {
+    const u = new Set(((m && m.eq) || []).filter((e) => e.type === type).map((e) => Math.round(+e.n)));
+    let n = 1; while (u.has(n)) n++;
+    return n;
+  }
+  /** Próximo número livre para um trajeto de banheiro. */
+  function nextBath(m) {
+    const u = new Set(((m && m.pipes) || []).filter((p) => p.role === "ban").map((p) => Math.round(+p.n)));
+    let n = 1; while (u.has(n)) n++;
+    return n;
+  }
+  const isEmpty = (m) => !(m && ((m.pipes && m.pipes.length) || (m.eq && m.eq.length)));
+  function newEq(type, p, rot, extra) { return Object.assign({ id: newId(), type, p: [p[0], p[1]], rot: rot || 0 }, EQ[type].def, extra || {}); }
+
+  const MPP50 = 25.4 / 72 * 50 / 1000;
+  /** Desenho do símbolo, caixa e escala (pt da folha por unidade). */
+  function shape(m, e) {
+    const d = EQ[e.type];
+    if (d.real) { const r = d.real(e); return { draw: r.draw, box: r.box, s: 1 / (1000 * (m.mpp || MPP50)), abs: true }; }
+    return { draw: d.draw, box: d.box, s: d.u * MM / 100 * ((m.st && m.st.size) || 1), abs: false };
+  }
+  /** Raio do símbolo na folha (pt) — também a distância para "ligar" um tubo nele. */
+  function eqRadius(m, e) { const sh = shape(m, e); return Math.max(6, Math.hypot(sh.box[0], sh.box[1]) / 2 * sh.s); }
+  function eqHalf(m, e) {
+    const sh = shape(m, e), a = ((e.rot || 0) % 180 + 180) % 180;
+    const w = sh.box[0] / 2 * sh.s, h = sh.box[1] / 2 * sh.s, c = Math.abs(Math.cos(a * Math.PI / 180)), sn = Math.abs(Math.sin(a * Math.PI / 180));
+    return [w * c + h * sn, w * sn + h * c];
+  }
+
+  // ---- desenho dos símbolos (pontos na folha)
+
+  function circlePts(cx, cy, r, n) { const out = []; n = n || 36; for (let k = 0; k < n; k++) { const t = k / n * Math.PI * 2; out.push([cx + r * Math.cos(t), cy + r * Math.sin(t)]); } return out; }
+  function rrectPts(x0, y0, x1, y1, r) {
+    r = Math.min(r || 0, (x1 - x0) / 2, (y1 - y0) / 2);
+    if (r <= 0) return [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
+    const out = [], arc = (cx, cy, a0) => { for (let k = 0; k <= 6; k++) { const t = (a0 + k * 15) * Math.PI / 180; out.push([cx + r * Math.cos(t), cy + r * Math.sin(t)]); } };
+    arc(x1 - r, y0 + r, -90); arc(x1 - r, y1 - r, 0); arc(x0 + r, y1 - r, 90); arc(x0 + r, y0 + r, 180);
+    return out;
+  }
+  function pathPts(d) {
+    const tok = d.match(/[MLCZ]|-?\d*\.?\d+/g) || [], subs = [];
+    let cur = null, k = 0, cmd = "", pos = [0, 0];
+    const num = () => +tok[k++];
+    while (k < tok.length) {
+      if (/[MLCZ]/.test(tok[k])) cmd = tok[k++];
+      if (cmd === "M") { pos = [num(), num()]; cur = { pts: [pos], closed: false }; subs.push(cur); cmd = "L"; }
+      else if (cmd === "L") { pos = [num(), num()]; cur.pts.push(pos); }
+      else if (cmd === "C") {
+        const c1 = [num(), num()], c2 = [num(), num()], e = [num(), num()], p0 = pos;
+        for (let s = 1; s <= 10; s++) {
+          const t = s / 10, u = 1 - t;
+          cur.pts.push([u * u * u * p0[0] + 3 * u * u * t * c1[0] + 3 * u * t * t * c2[0] + t * t * t * e[0], u * u * u * p0[1] + 3 * u * u * t * c1[1] + 3 * u * t * t * c2[1] + t * t * t * e[1]]);
+        }
+        pos = e;
+      } else if (cmd === "Z") { if (cur) cur.closed = true; }
+      else k++;
+    }
+    return subs;
+  }
+  /** Itens (linhas/polígonos) e textos do símbolo, já na folha. color: substitui a cor (realce). */
+  function eqGeom(m, e, out, color) {
+    const d = EQ[e.type], sh = shape(m, e), s = sh.s, C = color || d.color, a = (e.rot || 0) * Math.PI / 180, ca = Math.cos(a), sa = Math.sin(a);
+    const T = (x, y) => [e.p[0] + (x * ca - y * sa) * s, e.p[1] + (x * sa + y * ca) * s];
+    const col = (v) => v === "C" ? C : v;
+    for (const pr of sh.draw) {
+      const t = pr[0];
+      if (t === "text") {
+        // papel: tamanho em unidades; real: fração do menor lado, até um máximo em pt (centralizado na altura)
+        const size = sh.abs ? Math.min(pr[5] || 8, Math.min(sh.box[0], sh.box[1]) * s * pr[4]) : pr[4] * s;
+        const p = T(pr[1], pr[2]);
+        out.texts.push({ s: pr[3], p: sh.abs ? [p[0], p[1] + size * 0.36] : p, r: [1, 0], size, bold: true, color: C, align: "c" });
+        continue;
+      }
+      const st = t === "circle" ? pr[4] : t === "rect" ? pr[6] : pr[2];
+      let subs;
+      if (t === "circle") subs = [{ pts: circlePts(pr[1], pr[2], pr[3]), closed: true }];
+      else if (t === "rect") subs = [{ pts: rrectPts(pr[1], pr[2], pr[3], pr[4], pr[5]), closed: true }];
+      else { subs = pathPts(pr[1]); if (pr[3]) subs = subs.map((sp) => ({ pts: sp.pts.map((q) => [q[0] * pr[3] + (pr[4] || 0), q[1] * pr[3] + (pr[5] || 0)]), closed: sp.closed })); }
+      const w = sh.abs ? (st.sw || 0) : (st.sw || 0) * s;
+      for (const sp of subs) out.items.push({ pts: sp.pts.map((q) => T(q[0], q[1])), closed: sp.closed, fill: st.fill ? col(st.fill) : null, stroke: st.stroke ? col(st.stroke) : null, w });
+    }
+  }
+
+  // ------------------------------------------------------------------ medidas
+
+  const polyLenPt = (pts) => { let L = 0; for (let k = 1; k < pts.length; k++) L += dist(pts[k], pts[k - 1]); return L; };
+  const pipeLen = (m, p) => polyLenPt(p.pts) * (m.mpp || 0);
+
+  function dashed(pts, on, off) {
+    const out = [];
+    let cur = [pts[0]], left = on, draw = true;
+    for (let k = 1; k < pts.length; k++) {
+      let a = pts[k - 1];
+      const b = pts[k];
+      let L = dist(a, b);
+      while (L > 1e-9) {
+        if (L >= left) {
+          const p = add(a, mul(sub(b, a), left / L));
+          if (draw) { cur.push(p); out.push(cur); }
+          draw = !draw; cur = [p]; a = p; L -= left; left = draw ? on : off;
+        } else { if (draw) cur.push(b); left -= L; L = 0; }
+      }
+    }
+    if (draw && cur.length > 1) out.push(cur);
+    return out;
+  }
+
+  // ------------------------------------------------------------------ desenho completo
+
+  /**
+   * Linhas, polígonos e textos do circuito.
+   * items: { pts, closed, fill: [r,g,b]|null, stroke: [r,g,b]|null, w } (na ordem de desenho)
+   * texts: { s, p, r: direção de leitura, size, bold, color, align: "c"|"l" }
+   */
+  function geom(model, opt) {
+    opt = opt || {};
+    const m = norm(model), out = { items: [], texts: [] }, sz = m.st.size || 1;
+    const lineOf = (pts, w, color) => out.items.push({ pts, closed: false, fill: null, stroke: color, w });
+    const mixed = new Set(m.pipes.filter((p) => p.role !== "ban").map((p) => p.mat)).size > 1;
+    for (const role of opt.noPipes || opt.noPipeLines ? [] : ["ret", "ida"]) {
+      for (const p of m.pipes) {
+        if (p.role !== role) continue;
+        const w = pipeW(p) * sz, col = opt.color || (role === "ida" ? RED : ORANGE);
+        if (role === "ret") for (const seg of dashed(p.pts, 4.2 * sz, 2.6 * sz)) lineOf(seg, w, col);
+        else lineOf(p.pts, w, col);
+      }
+    }
+    // trajeto do banheiro: pontilhado verde, do registro (bolinha com o R) até a ducha
+    const showBan = !(opt.noPipes || opt.noPipeLines);
+    if (showBan) for (const p of m.pipes) {
+      if (p.role !== "ban") continue;
+      const col = opt.color || GREEN, w = 0.9 * sz, a = banStart(m, p), r = 2.6 * sz;
+      for (const seg of dashed(p.pts, 1.6 * sz, 1.5 * sz)) lineOf(seg, w, col);
+      out.items.push({ pts: circlePts(a[0], a[1], r, 24), closed: true, fill: WHITE, stroke: col, w: 0.7 * sz });
+      out.texts.push({ s: "R", p: [a[0], a[1] + r * 0.42], r: [1, 0], size: r * 1.15, bold: true, color: col, align: "c" });
+      const b = a === p.pts[0] ? p.pts[p.pts.length - 1] : p.pts[0];
+      out.items.push({ pts: circlePts(b[0], b[1], 0.9 * sz, 12), closed: true, fill: col, stroke: null, w: 0 });
+    }
+    for (const e of m.eq) eqGeom(m, e, out, opt.color);
+    if (m.st.labels !== false && !opt.noLabels) {
+      const fs = 5.6 * sz;
+      for (const p of opt.noPipes ? [] : m.pipes) {
+        if (p.role === "ban" && !showBan) continue;
+        let best = -1, bl = 0;
+        for (let k = 1; k < p.pts.length; k++) { const l = dist(p.pts[k], p.pts[k - 1]); if (l > bl) { bl = l; best = k; } }
+        if (best < 0 || bl < 4) continue;
+        const a = p.pts[best - 1], b = p.pts[best];
+        let r = mul(sub(b, a), 1 / bl);
+        if (r[0] < -1e-6 || (Math.abs(r[0]) <= 1e-6 && r[1] > 0)) r = mul(r, -1);
+        const up = [r[1], -r[0]], mid = mul(add(a, b), 0.5), off = pipeW(p) * sz / 2 + 1.6 * sz;
+        const txt = p.role === "ban" ? "Banheiro " + p.n + (m.mpp ? " · " + fmt(pipeLen(m, p)) + " m" : "")
+          : (p.role === "ida" ? "AQ " : "RET ") + p.d + (mixed ? " " + MATS[p.mat].name : "") + (p.ins ? " isol." : "") + (m.mpp ? " · " + fmt(pipeLen(m, p)) + " m" : "");
+        // a etiqueta do banheiro fica do outro lado da linha: o trajeto costuma passar por cima do tubo de ida
+        out.texts.push({ s: txt, p: p.role === "ban" ? add(mid, mul(up, -(off + fs * 0.78))) : add(mid, mul(up, off)), r, size: fs, bold: true, color: opt.color || (p.role === "ban" ? GREEN : p.role === "ida" ? RED : ORANGE), align: "c" });
+      }
+      // nome do equipamento: embaixo, em cima, à direita ou à esquerda — onde não cruzar tubo nem outro símbolo
+      const segs = [];
+      for (const p of m.pipes) for (let k = 1; k < p.pts.length; k++) segs.push([p.pts[k - 1], p.pts[k], pipeW(p) * sz / 2 + 0.6]);
+      const boxes = m.eq.map((e) => { const h = eqHalf(m, e); return { id: e.id, r: [e.p[0] - h[0], e.p[1] - h[1], e.p[0] + h[0], e.p[1] + h[1]] }; });
+      const taken = [];
+      const free = (r, id) => !segs.some((sg) => segHitsRect(sg[0], sg[1], r, sg[2])) && !boxes.some((b) => b.id !== id && rectsHit(b.r, r, 0.5)) && !taken.some((t) => rectsHit(t, r, 0.5));
+      for (const e of m.eq) {
+        const d = EQ[e.type], h = eqHalf(m, e);
+        let s = eqName(e);
+        if (d.cat === "src" && e.type !== "aquecedor") s += " " + boilerSize(e.vol).vol + " L";
+        if (e.type === "aquecedor" && e.model === "grande") s += " 40/43 L";
+        const w = s.length * fs * 0.56, gap = 1.6 * sz, asc = fs * 0.75, dsc = fs * 0.25;
+        const cands = [
+          { p: [e.p[0], e.p[1] + h[1] + gap + asc], align: "c", r: [e.p[0] - w / 2, e.p[1] + h[1] + gap, e.p[0] + w / 2, e.p[1] + h[1] + gap + asc + dsc] },
+          { p: [e.p[0] + h[0] + gap, e.p[1] + asc / 2], align: "l", r: [e.p[0] + h[0] + gap, e.p[1] - asc / 2, e.p[0] + h[0] + gap + w, e.p[1] + asc / 2 + dsc] },
+          { p: [e.p[0], e.p[1] - h[1] - gap - dsc], align: "c", r: [e.p[0] - w / 2, e.p[1] - h[1] - gap - asc - dsc, e.p[0] + w / 2, e.p[1] - h[1] - gap] },
+          { p: [e.p[0] - h[0] - gap - w, e.p[1] + asc / 2], align: "l", r: [e.p[0] - h[0] - gap - w, e.p[1] - asc / 2, e.p[0] - h[0] - gap, e.p[1] + asc / 2 + dsc] },
+        ];
+        const c = cands.find((k) => free(k.r, e.id)) || cands[0];
+        taken.push(c.r);
+        out.texts.push({ s, p: c.p, r: [1, 0], size: fs, bold: true, color: opt.color || (d.cat === "use" ? BLUE : BLACK), align: c.align });
+      }
+    }
+    return finish(out);
+  }
+  function rectsHit(a, b, pad) { return a[0] - pad < b[2] && a[2] + pad > b[0] && a[1] - pad < b[3] && a[3] + pad > b[1]; }
+  /** O segmento (engrossado em `pad`) toca o retângulo? */
+  function segHitsRect(a, b, r, pad) {
+    const R = [r[0] - pad, r[1] - pad, r[2] + pad, r[3] + pad];
+    const inside = (p) => p[0] >= R[0] && p[0] <= R[2] && p[1] >= R[1] && p[1] <= R[3];
+    if (inside(a) || inside(b)) return true;
+    const cr = (p, q, u, v) => { const d = (q[0] - p[0]) * (v[1] - u[1]) - (q[1] - p[1]) * (v[0] - u[0]); if (Math.abs(d) < 1e-12) return false; const t = ((u[0] - p[0]) * (v[1] - u[1]) - (u[1] - p[1]) * (v[0] - u[0])) / d, s2 = ((u[0] - p[0]) * (q[1] - p[1]) - (u[1] - p[1]) * (q[0] - p[0])) / d; return t >= 0 && t <= 1 && s2 >= 0 && s2 <= 1; };
+    const c = [[R[0], R[1]], [R[2], R[1]], [R[2], R[3]], [R[0], R[3]]];
+    for (let k = 0; k < 4; k++) if (cr(a, b, c[k], c[(k + 1) % 4])) return true;
+    return false;
+  }
+  function finish(out) {
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    const g = (p, r) => { if (p[0] - r < x0) x0 = p[0] - r; if (p[1] - r < y0) y0 = p[1] - r; if (p[0] + r > x1) x1 = p[0] + r; if (p[1] + r > y1) y1 = p[1] + r; };
+    for (const it of out.items) for (const p of it.pts) g(p, (it.w || 0) / 2 + 1);
+    for (const t of out.texts) {
+      const w = t.s.length * t.size * 0.6 + 2, up = [t.r[1], -t.r[0]];
+      const o = t.align === "l" ? t.p : add(t.p, mul(t.r, -w / 2));
+      for (const c of [o, add(o, mul(t.r, w)), add(o, mul(up, t.size * 1.1)), add(add(o, mul(t.r, w)), mul(up, t.size * 1.1)), add(o, mul(up, -t.size * 0.35))]) g(c, 1);
+    }
+    out.rect = isFinite(x0) ? [x0, y0, x1, y1] : null;
+    return out;
+  }
+
+  const cssRgb = (c) => `rgb(${Math.round(c[0] * 255)},${Math.round(c[1] * 255)},${Math.round(c[2] * 255)})`;
+  const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
+  /** SVG (pontos da folha) para a prévia na tela. */
+  function svg(g, extraCls) {
+    const f = (v) => Math.round(v * 100) / 100, parts = [];
+    for (const it of g.items) {
+      const pts = it.pts.map((p) => f(p[0]) + "," + f(p[1])).join(" ");
+      parts.push(`<${it.closed ? "polygon" : "polyline"} points="${pts}" fill="${it.fill ? cssRgb(it.fill) : "none"}" stroke="${it.stroke ? cssRgb(it.stroke) : "none"}" stroke-width="${f(it.w || 0)}" stroke-linejoin="round" stroke-linecap="round" style="vector-effect:none"/>`);
+    }
+    for (const t of g.texts) {
+      const ang = Math.atan2(t.r[1], t.r[0]) * 180 / Math.PI;
+      parts.push(`<text x="0" y="0" transform="translate(${f(t.p[0])} ${f(t.p[1])}) rotate(${f(ang)})" font-size="${f(t.size)}" font-family="Arial, Helvetica, sans-serif"${t.bold ? ' font-weight="700"' : ""} text-anchor="${t.align === "l" ? "start" : "middle"}" fill="${cssRgb(t.color || BLACK)}">${esc(t.s)}</text>`);
+    }
+    return `<g${extraCls ? ` class="${extraCls}"` : ""}>${parts.join("")}</g>`;
+  }
+
+  // ------------------------------------------------------------------ edição
+
+  function moveAll(model, dx, dy) {
+    const m = norm(JSON.parse(JSON.stringify(model)));
+    for (const p of m.pipes) p.pts = p.pts.map((q) => [q[0] + dx, q[1] + dy]);
+    for (const e of m.eq) e.p = [e.p[0] + dx, e.p[1] + dy];
+    return m;
+  }
+  function distToSeg(p, a, b) {
+    const ab = sub(b, a), L2 = dot(ab, ab);
+    if (L2 < 1e-12) return dist(p, a);
+    const t = clamp(dot(sub(p, a), ab) / L2, 0, 1);
+    return dist(p, add(a, mul(ab, t)));
+  }
+  function projOnSeg(p, a, b) {
+    const ab = sub(b, a), L2 = dot(ab, ab);
+    const t = L2 < 1e-12 ? 0 : clamp(dot(sub(p, a), ab) / L2, 0, 1);
+    return { t, p: add(a, mul(ab, t)) };
+  }
+  /** O que está sob o ponto: { kind: "eq", id } | { kind: "pipe", id, vertex?, seg } (equipamentos por cima). */
+  function hit(model, p, tol) {
+    const m = norm(model);
+    for (let k = m.eq.length - 1; k >= 0; k--) { const e = m.eq[k], h = eqHalf(m, e); if (Math.abs(p[0] - e.p[0]) <= h[0] + tol * 0.5 && Math.abs(p[1] - e.p[1]) <= h[1] + tol * 0.5) return { kind: "eq", id: e.id }; }
+    let best = null, bd = tol;
+    for (const pp of m.pipes) {
+      pp.pts.forEach((q, k) => { const d = dist(p, q); if (d < bd) { bd = d; best = { kind: "pipe", id: pp.id, vertex: k }; } });
+    }
+    if (best) return best;
+    bd = tol;
+    for (const pp of m.pipes) for (let k = 1; k < pp.pts.length; k++) { const d = distToSeg(p, pp.pts[k - 1], pp.pts[k]); if (d < bd) { bd = d; best = { kind: "pipe", id: pp.id, seg: k }; } }
+    return best;
+  }
+  /** Pontos de encaixe: centros dos equipamentos e pontas/cantos dos tubos. */
+  function snapPoints(model) {
+    const m = norm(model), out = [];
+    for (const e of m.eq) out.push({ p: e.p, kind: EQ[e.type].label.toLowerCase() });
+    for (const pp of m.pipes) for (const q of pp.pts) out.push({ p: q, kind: "tubo" });
+    return out;
+  }
+  /** Ponto mais perto sobre um tubo (para começar um ramal no meio do tubo). */
+  function nearPipe(model, p, tol) {
+    const m = norm(model);
+    let best = null, bd = tol;
+    for (const pp of m.pipes) for (let k = 1; k < pp.pts.length; k++) {
+      const pr = projOnSeg(p, pp.pts[k - 1], pp.pts[k]), d = dist(p, pr.p);
+      if (d < bd) { bd = d; best = { p: pr.p, pipe: pp, seg: k }; }
+    }
+    return best;
+  }
+  /**
+   * Divide um tubo no ponto p (trazido para cima do tubo): viram dois trechos iguais, um até o ponto e outro dali em diante,
+   * para poder trocar a bitola de uma parte. Num canto, divide no canto. Devolve [id de antes, id de depois]; null se o ponto
+   * cai na ponta do tubo (não há o que dividir) ou se é o trajeto de um banheiro.
+   */
+  function splitPipe(model, id, p, tol) {
+    const k = model.pipes.findIndex((x) => x.id === id), pp = model.pipes[k];
+    if (!pp || pp.role === "ban" || !Array.isArray(pp.pts) || pp.pts.length < 2) return null;
+    tol = tol || 1.5;
+    let best = null, bd = Infinity;
+    for (let s = 1; s < pp.pts.length; s++) { const pr = projOnSeg(p, pp.pts[s - 1], pp.pts[s]), d = dist(p, pr.p); if (d < bd) { bd = d; best = { s, p: pr.p }; } }
+    const x = best.p, n = pp.pts.length;
+    if (dist(x, pp.pts[0]) < tol || dist(x, pp.pts[n - 1]) < tol) return null;
+    const vi = pp.pts.findIndex((q, i) => i > 0 && i < n - 1 && dist(q, x) < tol);
+    const a = vi > 0 ? pp.pts.slice(0, vi + 1) : pp.pts.slice(0, best.s).concat([x]), b = vi > 0 ? pp.pts.slice(vi) : [x].concat(pp.pts.slice(best.s));
+    const first = Object.assign({}, pp, { pts: a.map((q) => [q[0], q[1]]) }), second = Object.assign({}, pp, { id: newId(), pts: b.map((q) => [q[0], q[1]]) });
+    model.pipes.splice(k, 1, first, second);
+    return [first.id, second.id];
+  }
+  function removeItem(model, kind, id) {
+    if (kind === "eq") model.eq = model.eq.filter((e) => e.id !== id);
+    else model.pipes = model.pipes.filter((p) => p.id !== id);
+  }
+
+  // ------------------------------------------------------------------ rede: do boiler até cada ponto de uso
+
+  /**
+   * Liga tubos e equipamentos e acha, para cada ponto de uso, o caminho desde o boiler/aquecedor.
+   * Devolve { issues, source, pump, ring, points: [{ eq, ok, issue, pieces: [{ a, b, L, mat, d, ins, ring }], L, V, Vdead }] }.
+   */
+  function analyze(model) {
+    const m0 = norm(model), issues = [], TOL = 1.2;
+    // O trajeto de um banheiro (registro → ducha) é da segunda simulação e fica fora da rede de água quente. A exceção: quando a
+    // ida foi desenhada só até o registro e a ducha está ligada apenas pelo trajeto, ele vale como o trecho final da ida, para a
+    // primeira simulação (a chegada da água quente do aquecedor até a ducha) continuar existindo com esse desenho.
+    const idaReal = m0.pipes.filter((p) => p.role === "ida");
+    const onIda = (e) => { const R = eqRadius(m0, e) + 2; return idaReal.some((pp) => pp.pts.some((q, k) => dist(q, e.p) < R || (k > 0 && distToSeg(e.p, pp.pts[k - 1], q) < R))); };
+    const netPipes = [];
+    for (const p of m0.pipes) {
+      if (p.role !== "ban") { netPipes.push(p); continue; }
+      const a = banStart(m0, p), du = banDucha(m0, a === p.pts[0] ? p.pts[p.pts.length - 1] : p.pts[0]);
+      if (du && !onIda(du)) netPipes.push(Object.assign({}, p, { role: "ida", ban: true }));
+    }
+    const m = Object.assign({}, m0, { pipes: netPipes });
+    const res = { issues, source: null, pump: null, ring: false, ringNote: "", points: [], m };
+    const srcs = m.eq.filter((e) => EQ[e.type].cat === "src"), uses = m.eq.filter((e) => EQ[e.type].cat === "use"), pumps = m.eq.filter((e) => e.type === "bomba");
+    const ida = m.pipes.filter((p) => p.role === "ida" && !p.ban), ret = m.pipes.filter((p) => p.role === "ret");
+    if (!m.mpp) issues.push("Escolha a escala da folha.");
+    if (!srcs.length) issues.push("Ponha o boiler ou o aquecedor (Equipamentos).");
+    if (!uses.length) issues.push("Ponha a ducha ou outro ponto de uso (Equipamentos).");
+    if (!ida.length) issues.push("Desenhe o tubo de água quente (ida), do boiler até a ducha.");
+    // segmentos e pontos de corte (pontas de tubo sobre outro tubo, equipamentos sobre o meio de um tubo)
+    const JOIN = 4;             // a ponta do retorno liga na ida até esta distância (pt)
+    const segs = [];
+    for (const pp of m.pipes) for (let k = 1; k < pp.pts.length; k++) if (dist(pp.pts[k], pp.pts[k - 1]) > 0.05) segs.push({ pipe: pp, role: pp.role, a: pp.pts[k - 1], b: pp.pts[k], cuts: [] });
+    const cutAt = (pt, tol, role) => { for (const s of segs) { if (role && s.role !== role) continue; const pr = projOnSeg(pt, s.a, s.b), L = dist(s.a, s.b); if (dist(pt, pr.p) <= tol && pr.t * L > TOL && (1 - pr.t) * L > TOL) s.cuts.push(pr.t); } };
+    for (const pp of m.pipes) for (const q of [pp.pts[0], pp.pts[pp.pts.length - 1]]) { cutAt(q, TOL); if (pp.role === "ret") cutAt(q, JOIN, "ida"); }
+    // onde cada equipamento liga: fonte e pontos de uso na ida; a bomba no retorno (ou, se não houver, na ida)
+    const ROLES = { src: ["ida"], use: ["ida"], pump: ["ret", "ida"] };
+    const attach = new Map();   // eq.id -> ponto onde liga
+    for (const e of m.eq) {
+      const R = eqRadius(m, e) + 2;
+      let best = null;
+      for (const role of ROLES[EQ[e.type].cat]) {
+        let bd = R;
+        for (const pp of m.pipes) if (pp.role === role) for (const q of pp.pts) { const d = dist(q, e.p); if (d < bd) { bd = d; best = q; } }
+        if (!best) {
+          for (const s of segs) if (s.role === role) { const pr = projOnSeg(e.p, s.a, s.b), d = dist(e.p, pr.p); if (d < bd) { bd = d; best = pr.p; } }
+          if (best) cutAt(best, 0.01, role);
+        }
+        if (best) break;
+      }
+      if (best) attach.set(e.id, best);
+    }
+    // nós e trechos
+    const nodes = [];
+    const nodeAt = (p) => { for (const n of nodes) if (dist(n.p, p) <= TOL) return n.i; nodes.push({ p: [p[0], p[1]], i: nodes.length, adj: [] }); return nodes.length - 1; };
+    const edges = [];
+    for (const s of segs) {
+      const ts = [0].concat(s.cuts.sort((x, y) => x - y), [1]);
+      for (let k = 1; k < ts.length; k++) {
+        if (ts[k] - ts[k - 1] < 1e-6) continue;
+        const a = add(s.a, mul(sub(s.b, s.a), ts[k - 1])), b = add(s.a, mul(sub(s.b, s.a), ts[k]));
+        const u = nodeAt(a), v = nodeAt(b);
+        if (u === v) continue;
+        const ed = { i: edges.length, u, v, a, b, L: dist(a, b) * (m.mpp || 0), pipe: s.pipe, role: s.pipe.role };
+        edges.push(ed); nodes[u].adj.push(ed); nodes[v].adj.push(ed);
+      }
+    }
+    const nodeOf = (e) => { const p = attach.get(e.id); if (!p) return -1; for (const n of nodes) if (dist(n.p, p) <= TOL) return n.i; return -1; };
+    const dijkstra = (from, role) => {
+      const D = new Float64Array(nodes.length).fill(Infinity), prev = new Array(nodes.length).fill(null), done = new Uint8Array(nodes.length);
+      if (from < 0) return { D, prev };
+      D[from] = 0;
+      for (;;) {
+        let u = -1, best = Infinity;
+        for (let k = 0; k < nodes.length; k++) if (!done[k] && D[k] < best) { best = D[k]; u = k; }
+        if (u < 0) break;
+        done[u] = 1;
+        for (const ed of nodes[u].adj) {
+          if (role && ed.role !== role) continue;
+          const v = ed.u === u ? ed.v : ed.u, nd = D[u] + (ed.L || dist(ed.a, ed.b));
+          if (nd < D[v] - 1e-12) { D[v] = nd; prev[v] = ed; }
+        }
+      }
+      return { D, prev };
+    };
+    const pathTo = (dj, from, to) => {
+      if (to < 0 || !isFinite(dj.D[to])) return null;
+      const list = [];
+      let cur = to;
+      while (cur !== from) { const ed = dj.prev[cur]; if (!ed) return null; const prv = ed.u === cur ? ed.v : ed.u; list.push({ ed, from: prv, to: cur }); cur = prv; }
+      return list.reverse();
+    };
+    // fonte: boiler (de preferência) ligado à rede de ida
+    const srcOrder = srcs.slice().sort((x, y) => (x.type === "aquecedor") - (y.type === "aquecedor"));
+    let src = null, srcNode = -1, dj = null, bestReach = -1;
+    for (const s of srcOrder) {
+      const n = nodeOf(s);
+      if (n < 0 || !nodes[n].adj.some((ed) => ed.role === "ida")) continue;
+      const d = dijkstra(n, "ida");
+      const reach = uses.filter((u) => { const un = nodeOf(u); return un >= 0 && isFinite(d.D[un]); }).length;
+      if (reach > bestReach) { src = s; srcNode = n; dj = d; bestReach = reach; }
+    }
+    if (srcs.length && ida.length && !src) issues.push("Ligue o tubo de ida ao " + EQ[srcOrder[0].type].label.toLowerCase() + " (comece o tubo em cima dele).");
+    res.source = src;
+    res.boiler = srcs.find((s) => s.type !== "aquecedor") || null;
+    // retorno: sai da ida (num nó R) e volta para o boiler/aquecedor; a bomba faz a água andar
+    const ringEdges = new Set();
+    const hasIda = (n) => n.adj.some((ed) => ed.role === "ida");
+    if (src && ret.length) {
+      const nearSrc = (p) => srcs.some((s) => dist(p, s.p) <= eqRadius(m, s) + 4) || dist(p, nodes[srcNode].p) <= JOIN;
+      const joinIda = (n) => {
+        if (hasIda(n)) return n.i;
+        let best = -1, bd = JOIN;
+        for (const q of nodes) if (hasIda(q)) { const d = dist(q.p, n.p); if (d <= bd) { bd = d; best = q.i; } }
+        if (best >= 0) return best;
+        for (const u of uses) { const un = nodeOf(u); if (un >= 0 && dist(n.p, u.p) <= eqRadius(m, u) + 2) return un; }
+        return -1;
+      };
+      const comp = new Set(), stack = [];
+      for (const n of nodes) if (n.adj.some((ed) => ed.role === "ret") && nearSrc(n.p)) { comp.add(n.i); stack.push(n.i); }
+      while (stack.length) {
+        const u = stack.pop();
+        for (const ed of nodes[u].adj) if (ed.role === "ret") { const v = ed.u === u ? ed.v : ed.u; if (!comp.has(v)) { comp.add(v); stack.push(v); } }
+      }
+      if (!comp.size) { issues.push("O retorno precisa voltar até o " + EQ[src.type].label.toLowerCase() + ": termine o tubo de retorno em cima dele."); res.ringNote = "retorno solto"; }
+      else {
+        const Rs = new Set();
+        for (const k of comp) { const n = nodes[k]; if (nearSrc(n.p)) continue; const j = joinIda(n); if (j >= 0 && j !== srcNode) Rs.add(j); }
+        if (!Rs.size) { issues.push("O retorno precisa sair do tubo de ida: comece o retorno em cima da ducha (ou do último ponto de uso)."); res.ringNote = "retorno solto"; }
+        for (const R of Rs) { const pth = pathTo(dj, srcNode, R); if (pth) for (const st of pth) ringEdges.add(st.ed.i); }
+      }
+      const onLoop = (pu) => { const n = nodeOf(pu); return n >= 0 && (comp.has(n) || nodes[n].adj.some((ed) => ringEdges.has(ed.i))); };
+      res.pump = pumps.find(onLoop) || pumps[0] || null;
+      if (ringEdges.size && !pumps.length) { issues.push("Falta a bomba de circulação: ponha a bomba em cima do tubo de retorno."); res.ringNote = "sem bomba"; }
+      res.ring = ringEdges.size > 0 && pumps.length > 0;
+    } else if (pumps.length && src && !ret.length) {
+      issues.push("Tem bomba de circulação, mas falta o tubo de retorno: desenhe o retorno (Tubos › Retorno) da ducha até o " + EQ[src.type].label.toLowerCase() + ".");
+      res.pump = pumps[0];
+    }
+    // tubos de ida fechando um anel: provavelmente o retorno foi desenhado como ida
+    if (!res.ring) {
+      // o que encosta no boiler/aquecedor conta como um nó só
+      const rep = (k) => { const n = nodes[k]; for (const sq of srcs) if (dist(n.p, sq.p) <= eqRadius(m, sq) + 4) return "s" + sq.id; return k; };
+      const idaEdges = edges.filter((ed) => ed.role === "ida" && !ed.pipe.ban), seen = new Set(), adj = new Map();
+      for (const ed of idaEdges) { const u = rep(ed.u), v = rep(ed.v); if (u === v) continue; if (!adj.has(u)) adj.set(u, []); if (!adj.has(v)) adj.set(v, []); adj.get(u).push([v, ed.i]); adj.get(v).push([u, ed.i]); }
+      for (const k0 of adj.keys()) {
+        if (seen.has(k0)) continue;
+        let nN = 0;
+        const st = [k0], es = new Set();
+        seen.add(k0);
+        while (st.length) { const u = st.pop(); nN++; for (const [v, ei] of adj.get(u)) { es.add(ei); if (!seen.has(v)) { seen.add(v); st.push(v); } } }
+        if (es.size >= nN) { issues.push("Os tubos de ida fecham um anel. Se um deles é o retorno, escolha-o em Editar e troque para Retorno."); break; }
+      }
+    }
+    // cada ponto de uso
+    for (const u of uses) {
+      const pt = { eq: u, ok: false, issue: "", pieces: [], L: 0, V: 0, Vdead: 0 };
+      const un = nodeOf(u);
+      if (!src) pt.issue = "sem boiler/aquecedor ligado";
+      else if (un < 0) pt.issue = eqName(u) + " longe dos tubos (ponha em cima da ponta do tubo)";
+      else {
+        const pth = pathTo(dj, srcNode, un);
+        if (!pth) pt.issue = eqName(u) + " não está ligada ao " + EQ[src.type].label.toLowerCase() + " pelo tubo de ida";
+        else {
+          pt.ok = true;
+          for (const st of pth) {
+            const a = nodes[st.from].p, b = nodes[st.to].p, pp = st.ed.pipe, L = dist(a, b) * m.mpp;
+            const pc = { a, b, L, mat: pp.mat, d: pp.d, ins: !!pp.ins, ring: res.ring && ringEdges.has(st.ed.i), pipe: pp.id, ed: st.ed.i };
+            pt.pieces.push(pc);
+            const di = dims(pp.mat, pp.d).di / 1000, vol = Math.PI * di * di / 4 * L * 1000;
+            pt.L += L; pt.V += vol; if (!pc.ring) pt.Vdead += vol;
+          }
+          // trecho morto: depois do último pedaço do anel
+          let lastRing = -1;
+          pt.pieces.forEach((pc, k) => { if (pc.ring) lastRing = k; });
+          pt.pieces.forEach((pc, k) => { if (k < lastRing) pc.ring = true; });
+          pt.Vdead = pt.pieces.reduce((acc, pc) => acc + (pc.ring ? 0 : Math.PI * Math.pow(dims(pc.mat, pc.d).di / 1000, 2) / 4 * pc.L * 1000), 0);
+        }
+      }
+      res.points.push(pt);
+    }
+    res.ringPipes = new Set(edges.filter((ed) => ringEdges.has(ed.i)).map((ed) => ed.pipe.id));
+    res.edges = edges;
+    res.ringEdgeSet = ringEdges;
+    return res;
+  }
+
+  // ------------------------------------------------------------------ física
+
+  const RHOC_W = 4.15e6;               // J/(m³·K), água a ~45 °C
+  const K_W = 0.64, NU_W = 0.6e-6, PR_W = 3.5;
+  const H_STILL = 60, H_OUT = 10;      // W/(m²·K): água parada dentro · ar parado fora (convecção + radiação)
+  const INS = { e: 0.010, k: 0.036 };  // isolamento: espuma elastomérica de 10 mm
+  const T_MIX = 40;                    // temperatura do banho (rendimento do boiler)
+
+  /** Propriedades por metro de tubo. */
+  function pieceTherm(pc) {
+    const dm = dims(pc.mat, pc.d), M = MATS[pc.mat] || MATS.cpvc, di = dm.di / 1000, de = dm.de / 1000;
+    const Aw = Math.PI * di * di / 4, Am = Math.PI * (de * de - di * di) / 4, dmid = Math.sqrt(di * de);
+    const Rw1 = Math.log(dmid / di) / (2 * Math.PI * M.k);
+    let Rout = Math.log(de / dmid) / (2 * Math.PI * M.k), dext = de;
+    if (pc.ins) { const d2 = de + 2 * INS.e; Rout += Math.log(d2 / de) / (2 * Math.PI * INS.k); dext = d2; }
+    Rout += 1 / (H_OUT * Math.PI * dext);
+    return { di, de, Aw, Cw: RHOC_W * Aw, Cm: M.rho * M.c * Am, Rw1, Rout };
+  }
+  function hIn(v, di) {
+    if (!(v > 0)) return H_STILL;
+    const Re = v * di / NU_W, Nu = Re > 2300 ? 0.023 * Math.pow(Re, 0.8) * Math.pow(PR_W, 0.3) : 4.36;
+    return Math.max(H_STILL, Nu * K_W / di);
+  }
+  /** Constante de tempo do esfriamento do tubo parado (s). */
+  function coolTau(pc) { const t = pieceTherm(pc); return (t.Cw + t.Cm) * (1 / (H_STILL * Math.PI * t.di) + t.Rw1 + t.Rout); }
+
+  /** Perda de carga (mca), Fair-Whipple-Hsiao para plástico, +30% das conexões. q em L/s. */
+  function headLoss(pieces, q) {
+    let h = 0;
+    for (const pc of pieces) h += 8.695e5 * Math.pow(q, 1.75) / Math.pow(dims(pc.mat, pc.d).di, 4.75) * pc.L;
+    return h * 1.3;
+  }
+  /** Vazão (L/s) com a pressão P (mca): a ducha dá q0 (L/min) a pRef; a vazão cresce com a raiz da pressão que sobra. */
+  function solveFlow(pieces, q0, pRef, P) {
+    if (!(P > 0) || !(q0 > 0) || !(pRef > 0)) return { q: 0, hf: 0, pd: 0 };
+    const K = q0 / 60 / Math.sqrt(pRef);
+    let lo = 0, hi = K * Math.sqrt(P);
+    for (let k = 0; k < 60; k++) { const mid = (lo + hi) / 2, f = K * Math.sqrt(Math.max(0, P - headLoss(pieces, mid))) - mid; if (f > 0) lo = mid; else hi = mid; }
+    const q = (lo + hi) / 2, hf = headLoss(pieces, q);
+    return { q, hf, pd: P - hf };
+  }
+
+  /**
+   * Água do caminho dividida em fatias de volume igual. Cada passo de escoamento empurra a água uma fatia;
+   * em cada fatia, a água troca calor com a parede e a parede com o ar.
+   */
+  function makeSlots(pieces) {
+    const th = pieces.map(pieceTherm);
+    let V = 0;
+    th.forEach((t, k) => { V += t.Aw * pieces[k].L; });
+    const N = V > 0 ? clamp(Math.round(V * 1000 / 0.008), 40, 480) : 0, dV = N ? V / N : 0;
+    const S = { N, V, dV, Cm: new Float64Array(N), Gout: new Float64Array(N), parts: [], ring: new Uint8Array(N), geo: [] };
+    let k = 0, acc = 0, ringLen = new Float64Array(N), lenTot = new Float64Array(N);
+    for (let s = 0; s < N; s++) { S.parts.push([]); S.geo.push([]); }
+    for (let j = 0; j < pieces.length && N; j++) {
+      const pc = pieces[j], t = th[j], Vp = t.Aw * pc.L;
+      let used = 0;
+      while (used < Vp - 1e-15 && k < N) {
+        const room = dV - acc, take = Math.min(room, Vp - used), len = take / t.Aw;
+        S.Cm[k] += t.Cm * len; S.Gout[k] += len / t.Rout;
+        S.parts[k].push({ len, di: t.di, Aw: t.Aw, Rw1: t.Rw1 });
+        const f0 = used / Vp, f1 = (used + take) / Vp;
+        S.geo[k].push([add(pc.a, mul(sub(pc.b, pc.a), f0)), add(pc.a, mul(sub(pc.b, pc.a), f1)), pc.d, pc.mat]);
+        if (pc.ring) ringLen[k] += len;
+        lenTot[k] += len;
+        used += take; acc += take;
+        if (acc >= dV - 1e-15) { acc = 0; k++; }
+      }
+    }
+    for (let s = 0; s < N; s++) S.ring[s] = ringLen[s] > lenTot[s] * 0.5 ? 1 : 0;
+    return S;
+  }
+  /** Condutância água → parede (W/K) de cada fatia, para a vazão q (L/s; 0 = parada). */
+  function ginFor(S, q) {
+    const G = new Float64Array(S.N);
+    for (let s = 0; s < S.N; s++) for (const p of S.parts[s]) { const v = q > 0 ? q / 1000 / p.Aw : 0; G[s] += p.len / (1 / (hIn(v, p.di) * Math.PI * p.di) + p.Rw1); }
+    return G;
+  }
+
+  /**
+   * Simulação de um ponto de uso num cenário.
+   * scen: { circ: com circulação, press: com pressurização }
+   */
+  function makeSim(model, an, pointIdx, scen) {
+    const m = norm(model), par = m.par, pt = an.points[pointIdx];
+    if (!pt || !pt.ok) return null;
+    const src = an.source, Tsrc = +src.t || 50, Ta = +par.tAmb;
+    const circ = !!(scen.circ && an.ring), P = scen.press ? +par.pPress : (+par.floors) * (+par.mcaFloor);
+    const flow = solveFlow(pt.pieces, +pt.eq.q, +par.pRef, P);
+    const S = makeSlots(pt.pieces), N = S.N;
+    const tOn = an.pump ? +an.pump.tOn : 40, Tring = (Tsrc + Math.min(tOn, Tsrc)) / 2;
+    const Cw = RHOC_W * S.dV, gStill = ginFor(S, 0), gFlow = ginFor(S, flow.q);
+    const sim = {
+      N, S, flow, P, circ, Tsrc, Ta, Tring, tHotLimit: +par.tHot, heaterDelay: src.type === "aquecedor" && !circ ? +src.delay || 0 : 0,
+      Tw: new Float64Array(N), Tm: new Float64Array(N), t: 0, out: Ta, wasted: 0, dt: flow.q > 0 ? S.dV * 1000 / flow.q : Infinity, acc: 0, hours: 0,
+      /** Tubo cheio de água quente (logo depois de um banho) e parado por `hours` horas. */
+      reset(hours) {
+        this.Tw.fill(Tsrc); this.Tm.fill(Tsrc); this.t = 0; this.wasted = 0; this.acc = 0; this.out = Ta; this.hours = hours;
+        this.cool((hours || 0) * 3600);
+        this.out = N ? this.Tw[N - 1] : Ta;
+        return this;
+      },
+      cool(sec) {
+        const dt = 30;
+        let left = sec;
+        if (circ) for (let s = 0; s < N; s++) if (S.ring[s]) { this.Tw[s] = Tring; this.Tm[s] = Tring; }
+        while (left > 1e-9) {
+          const h = Math.min(dt, left);
+          for (let s = 0; s < N; s++) {
+            if (circ && S.ring[s]) continue;
+            exchange(this.Tw, this.Tm, s, Cw, S.Cm[s], gStill[s], S.Gout[s], Ta, h);
+          }
+          left -= h;
+        }
+      },
+      /** Um passo do chuveiro aberto: a água anda uma fatia. */
+      step() {
+        if (!(this.dt < Infinity)) return false;
+        const Tin = this.t < this.heaterDelay ? Ta : Tsrc;
+        this.out = this.Tw[N - 1];
+        for (let s = N - 1; s > 0; s--) this.Tw[s] = this.Tw[s - 1];
+        this.Tw[0] = Tin;
+        for (let s = 0; s < N; s++) exchange(this.Tw, this.Tm, s, Cw, S.Cm[s], gFlow[s], S.Gout[s], Ta, this.dt);
+        this.t += this.dt; this.wasted += S.dV * 1000;
+        return true;
+      },
+      advance(sec) {
+        if (!(this.dt < Infinity)) { this.t += sec; return; }
+        this.acc += sec;
+        while (this.acc >= this.dt) { this.acc -= this.dt; this.step(); }
+      },
+      /** Tempo até sair água quente (s) e água jogada fora (L), a partir do estado atual. */
+      timeToHot(maxSec) {
+        if (!(this.dt < Infinity)) return { t: null, wasted: 0 };
+        const c = { Tw: Float64Array.from(this.Tw), Tm: Float64Array.from(this.Tm), t: this.t, wasted: this.wasted, out: this.out };
+        const lim = this.tHotLimit, max = maxSec || 600;
+        let tHot = null;
+        if (this.out >= lim && this.t === 0 && N && this.Tw[N - 1] >= lim) tHot = 0;
+        while (tHot == null && this.t < max) {
+          const prevOut = this.out, prevT = this.t;
+          this.step();
+          if (this.out >= lim) { const f = this.out > prevOut ? (lim - prevOut) / (this.out - prevOut) : 1; tHot = prevT + clamp(f, 0, 1) * this.dt; }
+        }
+        const r = { t: tHot, wasted: tHot == null ? null : tHot * flow.q };
+        Object.assign(this, { Tw: c.Tw, Tm: c.Tm, t: c.t, wasted: c.wasted, out: c.out });
+        return r;
+      },
+    };
+    return sim;
+  }
+  /**
+   * Memória da temperatura da rede inteira, para a apresentação: cada trecho de ida guarda a água e a parede
+   * em amostras de ~2 cm. A simulação de um ponto de uso começa do que está nos tubos (load) e devolve o
+   * resultado (store): trocar de ducha não tira a água quente que ficou no tronco ou no ramal de outra ducha;
+   * só esfriar (cool) ou recomeçar com o tubo parado (reset) muda a água dos tubos fora do caminho.
+   */
+  function makeField(model, an) {
+    const m = norm(model), Ta = +m.par.tAmb, Tsrc = an.source ? +an.source.t || 50 : 50;
+    const E = [], byEdge = new Map(), ringSet = an.ringEdgeSet || new Set();
+    for (const ed of an.edges || []) {
+      if (ed.role !== "ida") continue;
+      const pp = ed.pipe, t = pieceTherm({ mat: pp.mat, d: pp.d, ins: !!pp.ins }), K = clamp(Math.round((ed.L || 0) / 0.02), 2, 600);
+      const e = { i: ed.i, a: ed.a, b: ed.b, d: pp.d, mat: pp.mat, K, Tw: new Float64Array(K).fill(Ta), Tm: new Float64Array(K).fill(Ta),
+        Cw: t.Cw, Cm: t.Cm, Gi: 1 / (1 / (H_STILL * Math.PI * t.di) + t.Rw1), Go: 1 / t.Rout, ring: ringSet.has(ed.i) };
+      E.push(e); byEdge.set(ed.i, e);
+    }
+    const coolPair = (e, Tw, Tm, sec) => {
+      const w = [Tw], mm = [Tm];
+      for (let left = sec; left > 1e-9; left -= 30) exchange(w, mm, 0, e.Cw, e.Cm, e.Gi, e.Go, Ta, Math.min(30, left));
+      return [w[0], mm[0]];
+    };
+    const F = {
+      edges: E, byEdge, Ta, Tsrc,
+      /** Rede toda parada há `hours` horas depois de um banho. */
+      reset(hours) {
+        const memo = new Map();
+        for (const e of E) {
+          const key = e.mat + e.d + ":" + e.Cw + ":" + e.Go;
+          if (!memo.has(key)) memo.set(key, coolPair(e, Tsrc, Tsrc, (hours || 0) * 3600));
+          const [w, mm] = memo.get(key);
+          e.Tw.fill(w); e.Tm.fill(mm);
+        }
+        return F;
+      },
+      /** Com circulação: o anel fica na temperatura da bomba. */
+      hold(Tring) { for (const e of E) if (e.ring) { e.Tw.fill(Tring); e.Tm.fill(Tring); } },
+      /** Água parada esfriando por `sec` segundos (o anel não esfria com a circulação ligada). */
+      cool(sec, circ) {
+        for (const e of E) {
+          if (circ && e.ring) continue;
+          for (let k = 0; k < e.K; k++) { const r = coolPair(e, e.Tw[k], e.Tm[k], sec); e.Tw[k] = r[0]; e.Tm[k] = r[1]; }
+        }
+      },
+      /** Liga a simulação de um ponto de uso às amostras dos trechos do caminho dele. */
+      link(sim, pt) {
+        const pcs = pt.pieces, N = sim.N, dV = sim.S.dV, Vc = [0];
+        const info = pcs.map((pc) => { const e = byEdge.get(pc.ed); return { e, dir: !e || dist(pc.a, e.a) <= dist(pc.a, e.b), Vp: pieceTherm(pc).Aw * pc.L }; });
+        info.forEach((x, j) => Vc.push(Vc[j] + x.Vp));
+        const slotK = new Array(N), back = [];
+        let j = 0;
+        for (let s = 0; s < N; s++) {
+          const v = (s + 0.5) * dV;
+          while (j < info.length - 1 && Vc[j + 1] <= v) j++;
+          const x = info[j];
+          if (!x || !x.e || !(x.Vp > 0)) { slotK[s] = null; continue; }
+          const f = clamp((v - Vc[j]) / x.Vp, 0, 1), t = x.dir ? f : 1 - f;
+          slotK[s] = [x.e, clamp(Math.floor(t * x.e.K), 0, x.e.K - 1)];
+        }
+        info.forEach((x, jj) => {
+          if (!x.e || !(dV > 0)) return;
+          for (let k = 0; k < x.e.K; k++) {
+            const t = (k + 0.5) / x.e.K, f = x.dir ? t : 1 - t;
+            back.push([x.e, k, clamp(Math.floor((Vc[jj] + f * x.Vp) / dV), 0, N - 1)]);
+          }
+        });
+        sim.fieldLink = { slotK, back };
+        return sim;
+      },
+      /** A água dos tubos entra na simulação (chuveiro fechado, cronômetro zerado). */
+      load(sim) {
+        const L = sim.fieldLink;
+        for (let s = 0; s < sim.N; s++) { const q = L.slotK[s]; if (q) { sim.Tw[s] = q[0].Tw[q[1]]; sim.Tm[s] = q[0].Tm[q[1]]; } }
+        Object.assign(sim, { t: 0, wasted: 0, acc: 0 });
+        if (sim.circ) sim.cool(0);
+        sim.out = sim.N ? sim.Tw[sim.N - 1] : Ta;
+        return sim;
+      },
+      /** O que a simulação fez volta para os tubos do caminho. */
+      store(sim) {
+        for (const [e, k, s] of sim.fieldLink.back) { e.Tw[k] = sim.Tw[s]; e.Tm[k] = sim.Tm[s]; }
+      },
+    };
+    return F;
+  }
+
+  /** Troca de calor numa fatia durante dt (implícito: estável com qualquer passo). */
+  function exchange(Tw, Tm, s, Cw, Cm, Gi, Go, Ta, dt) {
+    const a11 = Cw + Gi * dt, a12 = -Gi * dt, a21 = -Gi * dt, a22 = Cm + Gi * dt + Go * dt;
+    const b1 = Cw * Tw[s], b2 = Cm * Tm[s] + Go * dt * Ta, det = a11 * a22 - a12 * a21;
+    Tw[s] = (b1 * a22 - a12 * b2) / det;
+    Tm[s] = (a11 * b2 - a21 * b1) / det;
+  }
+
+  /** Temperatura de um tubo parado há `hours` (fora do caminho simulado). */
+  function standingTemp(pipe, Tsrc, Ta, hours) {
+    const tau = coolTau({ mat: pipe.mat, d: pipe.d, ins: pipe.ins });
+    return Ta + (Tsrc - Ta) * Math.exp(-(hours || 0) * 3600 / tau);
+  }
+
+  // ------------------------------------------------------------------ banheiro: dos registros até a ducha
+
+  /**
+   * Opções do banheiro (ficam no trajeto, tubo de role "ban", traçado na planta do registro até a ducha):
+   * reg: "duplo" (registro de quente e de fria) | "unico" (um registro só, que mistura);
+   * mix: "reg" (Y misturador perto dos registros) | "eqp" (solução Equiper: quente e fria seguem separadas e o Y fica perto da ducha);
+   * duc: "parede" (alimentada por baixo: sai do misturador, anda na horizontal e sobe perto da ducha) |
+   *      "teto" (dois joelhos de 45° subindo um pouco perto da ducha e um de 90° para baixo: não fica pingando);
+   * alturas em metros: hMix misturador, hRun trecho horizontal, hDuc ducha de parede, hTeto forro.
+   * q: vazão da ducha em L/min (0 = a da ducha ligada ao fim do trajeto, ou 12); tq: água quente nos registros (0 = a do boiler/aquecedor).
+   */
+  const DEF_BATH = { reg: "duplo", mix: "reg", duc: "parede", hMix: 0.9, hRun: 1.2, hDuc: 2.1, hTeto: 2.6, q: 0, tq: 0 };
+  const VALVE_K = 3;        // registro todo aberto: 3× a passagem da ducha (quase não segura a água)
+  function bathCfg(b) {
+    const c = Object.assign({}, DEF_BATH, b || {});
+    if (c.reg !== "unico") c.reg = "duplo";
+    if (c.mix !== "eqp") c.mix = "reg";
+    if (c.duc !== "teto") c.duc = "parede";
+    const num = (v, d, a, z) => clamp(isFinite(+v) && +v > 0 ? +v : d, a, z);
+    c.hMix = num(c.hMix, 0.9, 0.3, 1.6); c.hDuc = num(c.hDuc, 2.1, 1.7, 2.6); c.hRun = num(c.hRun, 1.2, 0.2, c.hDuc - 0.1); c.hTeto = num(c.hTeto, 2.6, 2.2, 4);
+    c.q = +c.q > 0 ? clamp(+c.q, 1, 80) : 0; c.tq = +c.tq > 0 ? clamp(+c.tq, 30, 85) : 0;
+    return c;
+  }
+  /** Ducha em cima deste ponto (a que o trajeto alimenta). */
+  function banDucha(m, pt) {
+    let best = null, bd = Infinity;
+    for (const e of m.eq) if (e.type === "ducha") { const d = dist(e.p, pt); if (d <= eqRadius(m, e) + 4 && d < bd) { bd = d; best = e; } }
+    return best;
+  }
+  /** Ponta do registro: a que não está em cima de uma ducha (o trajeto pode ter sido traçado ao contrário). */
+  function banStart(m, p) { const a = p.pts[0], b = p.pts[p.pts.length - 1]; return banDucha(m, a) && !banDucha(m, b) ? b : a; }
+  /** Dados de um banheiro: distância na planta, a ducha ligada, vazão, temperaturas. */
+  function bathInfo(model, id) {
+    const m = norm(model), p = m.pipes.find((x) => x.id === id && x.role === "ban");
+    if (!p) return null;
+    const a = banStart(m, p), duc = banDucha(m, a === p.pts[0] ? p.pts[p.pts.length - 1] : p.pts[0]);
+    const srcs = m.eq.filter((e) => EQ[e.type].cat === "src").sort((x, y) => (x.type === "aquecedor") - (y.type === "aquecedor"));
+    const cfg = p.bath;
+    return { m, pipe: p, cfg, n: p.n, name: "Banheiro " + p.n, duc, D: pipeLen(m, p), par: m.par,
+      q0: cfg.q || (duc ? +duc.q || 12 : 12), Th: cfg.tq || (srcs[0] ? +srcs[0].t || 50 : 50), Tc: +m.par.tAmb };
+  }
+  /**
+   * Desenho do banheiro em vista (metros; x ao longo do trajeto, z = altura): chegadas de quente e de fria,
+   * registros, os tubos separados até o Y (solução Equiper), o Y e o tubo com a água misturada até a ducha.
+   */
+  function bathGeom(cfg, D) {
+    const c = bathCfg(cfg), teto = c.duc === "teto", uni = c.reg === "unico", eqp = !uni && c.mix === "eqp";
+    D = Math.max(teto ? 1 : 0.4, +D || 0);
+    const s = 0.18, o = 0.045, zc = c.hTeto + 0.1, zr = teto ? zc : c.hRun;
+    const g = { cfg: c, D, teto, uni, eqp, valves: [], supply: [], branch: [], mixed: [], ceil: c.hTeto };
+    if (uni) {
+      g.valves.push({ k: "mono", p: [0, c.hMix] });
+      g.supply.push({ k: "q", pts: [[-0.14, 0], [-0.14, c.hMix - 0.14], [0, c.hMix]] }, { k: "f", pts: [[0.14, 0], [0.14, c.hMix - 0.14], [0, c.hMix]] });
+    } else {
+      g.valves.push({ k: "q", p: [-s, c.hMix] }, { k: "f", p: [s, c.hMix] });
+      g.supply.push({ k: "q", pts: [[-s, 0], [-s, c.hMix]] }, { k: "f", pts: [[s, 0], [s, c.hMix]] });
+    }
+    // chegada na ducha: de parede, sobe e sai o braço; de teto, 45° + 45° subindo e 90° para baixo
+    const tail = teto ? [[D - 0.4, zc], [D - 0.3, zc + 0.1], [D, zc + 0.1], [D, c.hTeto - 0.08]] : [[D, c.hDuc], [D + 0.3, c.hDuc]];
+    if (!eqp) {
+      // entre os registros é um Y invertido, não um tê: as duas pernas sobem a 45° dos registros até o Y e dele sai o tubo com a mistura
+      const rise = uni ? 0 : zr > c.hMix ? clamp(zr - c.hMix - 0.04, 0.06, s) : s * 0.7;
+      g.y = [0, c.hMix + rise];
+      if (!uni) g.branch.push({ k: "q", pts: [[-s, c.hMix], g.y] }, { k: "f", pts: [[s, c.hMix], g.y] });
+      g.mixed = teto ? [g.y, [0, zc], ...tail] : [g.y, [0, zr], [D, zr], ...tail];
+    } else if (teto) {
+      const y = [D - 0.52, zc];
+      g.branch.push({ k: "q", pts: [[-s, c.hMix], [-s, zc + o], [D - 0.6, zc + o], y] }, { k: "f", pts: [[s, c.hMix], [s, zc - o], [D - 0.6, zc - o], y] });
+      g.y = y; g.mixed = [y, ...tail];
+    } else {
+      const hy = c.hDuc - 0.22, y = [D, hy];
+      g.branch.push({ k: "q", pts: [[-s, c.hMix], [-s, zr + o], [D - o, zr + o], [D - o, hy - 0.07], y] }, { k: "f", pts: [[s, c.hMix], [s, zr - o], [D + o, zr - o], [D + o, hy - 0.07], y] });
+      g.y = y; g.mixed = [y, ...tail];
+    }
+    g.head = teto ? { p: [D, c.hTeto - 0.08], dir: [0, -1], x: D } : { p: [D + 0.3, c.hDuc], dir: [0.22, -1], x: D + 0.5 };
+    g.Lmix = polyLenPt(g.mixed);
+    g.Lbranch = eqp ? polyLenPt(g.branch[0].pts) : 0;
+    return g;
+  }
+  /**
+   * Cor da água no banheiro. Não é realista: cada faixa de temperatura tem uma cor bem diferente, para a mudança aparecer no tubo.
+   * Azul (fria) → turquesa → verde (confortável, 36 a 40 °C) → amarelo → laranja → vermelho (44 °C) → vinho (muito quente).
+   */
+  const BATH_STOPS = [[22, [0.12, 0.4, 0.84]], [30, [0.05, 0.68, 0.86]], [34, [0, 0.64, 0.56]], [37, [0.16, 0.68, 0.24]], [39, [0.55, 0.77, 0.12]],
+    [41, [0.98, 0.8, 0.05]], [43, [0.96, 0.45, 0.04]], [45, [0.88, 0.14, 0.12]], [56, [0.52, 0.05, 0.12]]];
+  function bathColor(T) {
+    const st = BATH_STOPS;
+    if (!(T > st[0][0])) return st[0][1];
+    for (let k = 1; k < st.length; k++) if (T <= st[k][0]) { const f = (T - st[k - 1][0]) / (st[k][0] - st[k - 1][0]), a = st[k - 1][1], b = st[k][1]; return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f]; }
+    return st[st.length - 1][1];
+  }
+  /** Nota da vazão da ducha (L/min): abaixo de 12 baixa · de 12 a 20 boa · de 20 a 30 muito boa · acima de 30 excelente. */
+  function flowRating(lpm) {
+    if (!(lpm > 0)) return { k: 0, label: "fechada" };
+    if (lpm < 12) return { k: 1, label: "baixa" };
+    if (lpm < 20) return { k: 2, label: "boa" };
+    if (lpm <= 30) return { k: 3, label: "muito boa" };
+    return { k: 4, label: "excelente" };
+  }
+  /** Como a pessoa sente a água: abaixo de tMin ou acima de tMax ela sai de baixo da ducha; de 36 a 40 °C está confortável. */
+  function bathFeel(T, par) {
+    const lo = +(par && par.tMin) || 33, hi = +(par && par.tMax) || 44;
+    if (T < lo) return { k: "fria", out: true, label: "fria demais" };
+    if (T > hi) return { k: "quente", out: true, label: "quente demais" };
+    if (T < 36) return { k: "fresca", out: false, label: "um pouco fria" };
+    if (T > 40) return { k: "morna", out: false, label: "um pouco quente" };
+    return { k: "boa", out: false, label: "confortável" };
+  }
+  /**
+   * Simulação do banheiro: os registros dosam quente e fria, a mistura entra no tubo no Y e anda até a ducha.
+   * O que interessa é o atraso: quanto tempo a água de uma mexida no registro leva para chegar na ducha
+   * (o volume de água misturada no tubo ÷ a vazão). A pressão é a mesma do apartamento (com ou sem pressurização).
+   */
+  function makeBath(model, id) {
+    const info = bathInfo(model, id);
+    if (!info) return null;
+    const par = info.par, pipe = info.pipe;
+    const B = {
+      info, cfg: bathCfg(info.cfg), press: false, ctl: { h: 0, c: 0, o: 0, x: 0.5 }, Th: info.Th, Tc: info.Tc, q0: info.q0,
+      t: 0, marks: [], accV: 0, out: info.Tc, lastT: null, flow: null,
+      /** Refaz o desenho e as fatias (ao trocar uma opção ou uma altura); o tubo fica cheio da mistura atual. */
+      build() {
+        const g = bathGeom(this.cfg, info.D), pcs = [];
+        for (let k = 1; k < g.mixed.length; k++) pcs.push({ a: g.mixed[k - 1], b: g.mixed[k], L: dist(g.mixed[k - 1], g.mixed[k]), mat: pipe.mat, d: pipe.d, ins: false });
+        this.g = g; this.pieces = pcs; this.S = makeSlots(pcs); this.N = this.S.N;
+        this.branch = g.eqp ? [{ L: g.Lbranch, mat: pipe.mat, d: pipe.d }] : null;
+        this.Tw = new Float64Array(this.N); this.Tm = new Float64Array(this.N);
+        this.V = this.S.V * 1000;                         // litros de água misturada dentro do tubo
+        this.gStill = ginFor(this.S, 0);
+        this.solve();
+        return this.fill();
+      },
+      pressure() { return this.press && +par.pPress > 0 ? +par.pPress : (+par.floors) * (+par.mcaFloor); },
+      /** Vazão e temperatura da mistura para as aberturas atuais dos registros. */
+      solve() {
+        const c = this.ctl, uni = this.cfg.reg === "unico";
+        const Ks = this.q0 / 60 / Math.sqrt(+par.pRef || 10), Kv = (op) => VALVE_K * Ks * Math.pow(clamp(+op || 0, 0, 1), 1.5);
+        const xs = clamp(+c.x || 0, 0, 1), Kh = uni ? Kv(c.o) * xs : Kv(c.h), Kc = uni ? Kv(c.o) * (1 - xs) : Kv(c.c), Kp = Kh + Kc;
+        const x = Kp > 0 ? Kh / Kp : 0, P = this.pressure();
+        let q = 0, hf = 0;
+        if (Kp > 1e-9 && P > 0) {
+          const loss = (v) => v * v / (Kp * Kp) + v * v / (Ks * Ks) + headLoss(this.pieces, v) + (this.branch ? x * headLoss(this.branch, v * x) + (1 - x) * headLoss(this.branch, v * (1 - x)) : 0);
+          let lo = 0, hi = Ks * Math.sqrt(P);
+          for (let k = 0; k < 50; k++) { const mid = (lo + hi) / 2; if (loss(mid) < P) lo = mid; else hi = mid; }
+          q = (lo + hi) / 2; hf = headLoss(this.pieces, q);
+        }
+        if (q < 1e-5) q = 0;
+        this.flow = { q, lpm: q * 60, x, P, hf, T: q > 0 ? this.Tc + x * (this.Th - this.Tc) : null, delay: q > 0 ? this.V / q : null };
+        this.gFlow = ginFor(this.S, q);
+        return this.flow;
+      },
+      /** Tubo cheio da mistura atual (regime), sem marcas de mudança. */
+      fill() {
+        const on = this.flow.q > 0, T = on ? this.flow.T : this.Tc;
+        this.Tw.fill(T); this.Tm.fill(T); this.out = T; this.lastT = on ? T : null; this.marks = []; this.accV = 0; this.t = 0;
+        return this;
+      },
+      /** Mexe nos registros (h, c: abertura de quente e de fria; o, x: abertura e temperatura do registro único) ou na pressurização. */
+      set(ctl, press) { Object.assign(this.ctl, ctl || {}); if (press != null) this.press = !!press; return this.solve(); },
+      /** Aberturas que dão a temperatura T na ducha, com o tubo já cheio dela (o banho começa confortável). */
+      comfort(T) {
+        const x = clamp(((T || 38) - this.Tc) / Math.max(1, this.Th - this.Tc), 0.03, 0.97), r = Math.pow(x / (1 - x), 1 / 1.5);
+        this.ctl = { o: 0.7, x, h: x >= 0.5 ? 0.7 : 0.7 * r, c: x >= 0.5 ? 0.7 / r : 0.7 };
+        this.solve();
+        return this.fill();
+      },
+      /** Marca a mudança de temperatura que acabou de entrar no tubo: o cronômetro conta até ela chegar na ducha. */
+      mark() {
+        const f = this.flow;
+        if (!(f.q > 0)) { this.lastT = null; return null; }
+        if (this.lastT != null && Math.abs(f.T - this.lastT) < 0.3) return null;
+        const mk = { T: f.T, from: this.lastT, v: 0, t: 0, done: false, arr: null };
+        this.lastT = f.T; this.marks.push(mk);
+        if (this.marks.length > 6) this.marks.shift();
+        return mk;
+      },
+      advance(sec) {
+        const q = this.flow.q, S = this.S, N = this.N, Cw = RHOC_W * S.dV;
+        this.t += sec;
+        if (!N) return;
+        if (!(q > 0)) { for (let s = 0; s < N; s++) exchange(this.Tw, this.Tm, s, Cw, S.Cm[s], this.gStill[s], S.Gout[s], this.Tc, sec); return; }
+        for (const mk of this.marks) if (!mk.done) { mk.t += sec; mk.v += q * sec; if (mk.v >= this.V) { mk.done = true; mk.arr = mk.t - (mk.v - this.V) / q; mk.v = this.V; } }
+        this.accV += q * sec / 1000;
+        const dt = S.dV * 1000 / q;
+        for (let guard = 0; this.accV >= S.dV && guard < 5000; guard++) {
+          this.accV -= S.dV;
+          for (let s = N - 1; s > 0; s--) this.Tw[s] = this.Tw[s - 1];
+          this.Tw[0] = this.flow.T;
+          for (let s = 0; s < N; s++) exchange(this.Tw, this.Tm, s, Cw, S.Cm[s], this.gFlow[s], S.Gout[s], this.Tc, dt);
+        }
+        this.out = this.Tw[N - 1];
+      },
+    };
+    return B.build();
+  }
+
+  /**
+   * Resultados de todos os pontos de uso: vazões, velocidades e o tempo até a água quente nos quatro cenários.
+   */
+  function results(model) {
+    const m = norm(model), an = analyze(m), par = m.par, out = { an, issues: an.issues, points: [] };
+    const hasPress = +par.pPress > 0;
+    an.points.forEach((pt, idx) => {
+      const r = { name: eqName(pt.eq), eq: pt.eq, ok: pt.ok, issue: pt.issue, L: pt.L, V: pt.V, Vdead: pt.Vdead, scen: {} };
+      if (pt.ok) {
+        for (const circ of an.ring ? [false, true] : [false]) for (const press of hasPress ? [false, true] : [false]) {
+          const sim = makeSim(m, an, idx, { circ, press }).reset(+par.hours);
+          const th = sim.timeToHot(600);
+          r.scen[(circ ? "c" : "s") + (press ? "P" : "p")] = { q: sim.flow.q, P: sim.P, hf: sim.flow.hf, t: th.t, wasted: th.wasted, out0: sim.out };
+        }
+        const base = r.scen.sp;
+        const seen = new Set();
+        r.vel = [];
+        for (const pc of pt.pieces) {
+          const key = pc.mat + pc.d;
+          if (seen.has(key)) continue;
+          seen.add(key);
+          const di = dims(pc.mat, pc.d).di / 1000;
+          r.vel.push({ d: pc.d, mat: pc.mat, v: base.q / 1000 / (Math.PI * di * di / 4), vP: r.scen.sP ? r.scen.sP.q / 1000 / (Math.PI * di * di / 4) : null });
+        }
+        if (an.boiler && an.source === an.boiler && base.q > 0) {
+          const qMin = base.q * 60, Tb = +an.boiler.t, Tc = +par.tAmb;
+          r.boilerMin = Tb > T_MIX && T_MIX > Tc ? boilerSize(+an.boiler.vol).vol * (Tb - Tc) / (T_MIX - Tc) / qMin : null;
+        }
+      }
+      out.points.push(r);
+    });
+    return out;
+  }
+
+  /** Cor da temperatura: azul (fria) → roxo (morna) → vermelho a partir da temperatura de "quente" (Th). */
+  function tempColor(T, Tc, Th) {
+    const f = clamp((T - Tc) / Math.max(1, Th - Tc), 0, 1);
+    const A = [0.18, 0.5, 0.88], B = [0.58, 0.27, 0.68], C = [0.84, 0.1, 0.12];
+    const mix = (x, y, t) => [x[0] + (y[0] - x[0]) * t, x[1] + (y[1] - x[1]) * t, x[2] + (y[2] - x[2]) * t];
+    return f < 0.65 ? mix(A, B, f / 0.65) : mix(B, C, (f - 0.65) / 0.35);
+  }
+
+  return {
+    MM, MATS, EQ, EQ_ORDER, DEF_PAR, BOILERS, HEATERS, boilerSize, RED, ORANGE, BLUE, BLACK, GRAY,
+    fmt, fmtTime, newId, dims, equiv, pipeW, empty, norm, isEmpty, newEq, eqName, nextNum, eqRadius, eqHalf, eqGeom,
+    pipeLen, polyLenPt, dashed, geom, svg, cssRgb, moveAll, hit, snapPoints, nearPipe, removeItem, splitPipe, distToSeg, projOnSeg,
+    analyze, pieceTherm, coolTau, headLoss, solveFlow, makeSlots, makeSim, makeField, standingTemp, results, tempColor, T_MIX,
+    GREEN, DEF_BATH, bathCfg, nextBath, bathInfo, bathGeom, bathColor, flowRating, bathFeel, makeBath,
+  };
+})();
+
+if (typeof module !== "undefined" && module.exports) module.exports = AQUA;
 
 /*
  * Editor de PDF · Equiper — motor
@@ -2243,6 +3531,53 @@ function createEngine(mupdf, options) {
     return p;
   }
 
+  // ---- água quente (kind "aq"): tubos, equipamentos e pontos de uso, com cores (aqua.js)
+
+  const AQX = typeof AQUA !== "undefined" ? AQUA : (typeof require === "function" ? require("./aqua.js") : null);
+
+  function buildAq(model) {
+    const g = AQX.geom(model);
+    if (!g.rect) fail("O circuito de água quente está vazio.");
+    const r = g.rect, T = [1, 0, 0, 1, -r[0], -r[1]];
+    const list = new mupdf.DisplayList([0, 0, r[2] - r[0], r[3] - r[1]]);
+    const dev = new mupdf.DisplayListDevice(list);
+    try {
+      for (const it of g.items) {
+        if (it.pts.length < 2) continue;
+        const path = new mupdf.Path();
+        path.moveTo(it.pts[0][0], it.pts[0][1]);
+        for (let k = 1; k < it.pts.length; k++) path.lineTo(it.pts[k][0], it.pts[k][1]);
+        if (it.closed) path.closePath();
+        if (it.fill) dev.fillPath(path, false, T, RGB, it.fill, 1);
+        if (it.stroke && it.w > 0) {
+          const st = new mupdf.StrokeState({ lineCap: "Round", lineJoin: "Round", lineWidth: it.w, miterLimit: 10 });
+          dev.strokePath(path, st, T, RGB, it.stroke, 1);
+          st.destroy();
+        }
+        path.destroy();
+      }
+      for (const t of g.texts) {
+        const rec = fontFor("sans", !!t.bold, false), tw = measure(rec, t.s, t.size, 1);
+        const ox = t.align === "l" ? t.p[0] : t.p[0] - t.r[0] * tw / 2, oy = t.align === "l" ? t.p[1] : t.p[1] - t.r[1] * tw / 2;
+        showLine(dev, [t.r[0], t.r[1], -t.r[1], t.r[0], ox - r[0], oy - r[1]], rec, t.s, t.size, 1, 0, 0, t.color || [0, 0, 0]);
+      }
+      dev.close();
+    } finally { dev.destroy(); }
+    return { list, rect: r };
+  }
+  function placeAq(pg, an, props) {
+    const b = buildAq(props.m);
+    setCustom(pg, an, b.rect, b.list);
+    writeMark(an, props);
+    applyCustom(pg, an, b.list);
+  }
+  function cleanAqProps(s) {
+    const p = { k: "aq", m: AQX.norm(s.m || s.model) };
+    if (AQX.isEmpty(p.m)) fail("O circuito de água quente está vazio.");
+    p.layer = s.layer || "Água quente";
+    return p;
+  }
+
   // ---- traço à mão livre com aparência própria (kind "pen"): pincéis, tracejados, seta e nome no traço
 
   const PEN_BRUSHES = { pen: 1, marker: 1, brush: 1, sketch: 1, dash: 1, dot: 1, axis: 1 };
@@ -2479,6 +3814,65 @@ function createEngine(mupdf, options) {
     applyCustom(pg, an, b.list);
   }
 
+  /**
+   * Gira um carimbo ou imagem (kinds "stamp" e "image") em torno do centro.
+   * deg = ângulo final em graus, no sentido horário como se vê na tela (0 = sem giro).
+   * A aparência original não é tocada: ela vai dentro de um quadro (Form XObject) girado,
+   * marcado com /EQPRot. Assim girar várias vezes não perde qualidade nem duplica a imagem,
+   * e duplicados que dividem a mesma aparência não se afetam.
+   * Na marca ficam rot (graus) e rw, rh (largura e altura sem giro, em pt da folha).
+   */
+  function rotateAppearance(pg, an, deg) {
+    const data = readMark(an) || {};
+    deg = ((+deg || 0) % 360 + 540) % 360 - 180;          // (-180, 180]
+    if (Math.abs(deg) < 0.05 || Math.abs(Math.abs(deg) - 360) < 0.05) deg = 0;
+    if (deg === -180) deg = 180;
+    const r = an.getRect();
+    const cur = +data.rot || 0;
+    const w = cur && data.rw ? +data.rw : r[2] - r[0], h = cur && data.rh ? +data.rh : r[3] - r[1];
+    const cx = (r[0] + r[2]) / 2, cy = (r[1] + r[3]) / 2;
+    const th = deg * Math.PI / 180, c = Math.abs(Math.cos(th)), sn = Math.abs(Math.sin(th));
+    const W = w * c + h * sn, H = w * sn + h * c;
+    const ap = an.getObject().get("AP");
+    if (!ap || !ap.isDictionary()) fail("Este objeto não tem desenho para girar.");
+    let base = ap.get("N");
+    const isWrap = (o) => o && o.isStream() && o.get("EQPRot").isNumber();
+    if (isWrap(base)) {
+      const res = base.get("Resources"), xo = res.isDictionary() ? res.get("XObject") : null;
+      const x0 = xo && xo.isDictionary() ? xo.get("X0") : null;
+      if (x0 && x0.isStream()) base = x0;
+    }
+    if (!base || !base.isStream()) fail("Este objeto não tem desenho para girar.");
+    // ficha de aparência nova: a antiga pode ser dividida com um duplicado
+    const nap = pdf.newDictionary();
+    an.getObject().put("AP", nap);
+    if (deg === 0) {
+      nap.put("N", base);
+      delete data.rot; delete data.rw; delete data.rh;
+    } else {
+      // caixa do desenho original já transformada pela matriz dele
+      const num = (arr, k, d) => (arr && arr.isArray() && arr.length > k ? arr.get(k).asNumber() : d);
+      const bx = base.get("BBox"), mx = base.get("Matrix");
+      const b = [num(bx, 0, 0), num(bx, 1, 0), num(bx, 2, w), num(bx, 3, h)];
+      const m = [num(mx, 0, 1), num(mx, 1, 0), num(mx, 2, 0), num(mx, 3, 1), num(mx, 4, 0), num(mx, 5, 0)];
+      const pts = [[b[0], b[1]], [b[2], b[1]], [b[0], b[3]], [b[2], b[3]]].map(([x, y]) => [m[0] * x + m[2] * y + m[4], m[1] * x + m[3] * y + m[5]]);
+      const bb = [Math.min(...pts.map((q) => q[0])), Math.min(...pts.map((q) => q[1])), Math.max(...pts.map((q) => q[0])), Math.max(...pts.map((q) => q[1]))];
+      // o PDF tem y para cima: horário na tela = ângulo negativo no PDF
+      const ca = Math.cos(-th), sa = Math.sin(-th), ox = (bb[0] + bb[2]) / 2, oy = (bb[1] + bb[3]) / 2;
+      const M = [ca, sa, -sa, ca, ox - (ca * ox - sa * oy), oy - (sa * ox + ca * oy)];
+      const res = pdf.newDictionary(), xo = pdf.newDictionary();
+      xo.put("X0", base); res.put("XObject", xo);
+      const box = pdf.newArray(); for (const v of bb) box.push(pdf.newReal(v));
+      const mat = pdf.newArray(); for (const v of M) mat.push(pdf.newReal(v));
+      const form = pdf.addStream("q /X0 Do Q", { Type: "XObject", Subtype: "Form", BBox: box, Matrix: mat, Resources: res, EQPRot: pdf.newInteger(1) });
+      nap.put("N", form);
+      data.rot = Math.round(deg * 100) / 100; data.rw = w; data.rh = h;
+    }
+    const nw = deg === 0 ? w : W, nh = deg === 0 ? h : H;
+    putRectDirect(pg, an, [cx - nw / 2, cy - nh / 2, cx + nw / 2, cy + nh / 2]);
+    writeMark(an, data);
+  }
+
   function buildImage(image, w, h) {
     const list = new mupdf.DisplayList([0, 0, w, h]);
     const dev = new mupdf.DisplayListDevice(list);
@@ -2630,7 +4024,7 @@ function createEngine(mupdf, options) {
 
   function addObject(i, s) {
     need();
-    const names = { plan: "Croqui", pen: "Desenho", ink: "Desenho", rect: "Retângulo", cloud: "Nuvem de revisão", arrow: "Seta", highlight: "Marca-texto", text: "Texto", note: "Nota", image: "Imagem", stamp: "Carimbo" };
+    const names = { plan: "Croqui", aq: "Água quente", pen: "Desenho", ink: "Desenho", rect: "Retângulo", cloud: "Nuvem de revisão", arrow: "Seta", highlight: "Marca-texto", text: "Texto", note: "Nota", image: "Imagem", stamp: "Carimbo" };
     return op("Inserir " + (names[s.kind] || "objeto").toLowerCase(), [i], () => {
       const pg = P(i);
       let an;
@@ -2647,6 +4041,7 @@ function createEngine(mupdf, options) {
         writeMark(an, Object.assign({ k: "image", name: s.name || "" }, s.layer ? { layer: s.layer } : {}, s.meta || {}));
         applyCustom(pg, an, list);
         img.destroy();
+        if (s.rot) rotateAppearance(pg, an, s.rot);
       } else if (s.kind === "stamp") {
         an = pg.createAnnotation("Stamp");
         const props = { k: "stamp", text: String(s.text || ""), sub: s.sub ? String(s.sub) : "", color: s.color || [0.84, 0.1, 0.12] };
@@ -2656,12 +4051,16 @@ function createEngine(mupdf, options) {
         setCustom(pg, an, [s.x, s.y, s.x + b.w * scale, s.y + b.h * scale], b.list);
         writeMark(an, props);
         applyCustom(pg, an, b.list);
+        if (s.rot) rotateAppearance(pg, an, s.rot);
       } else if (s.kind === "pen") {
         an = pg.createAnnotation("Stamp");
         placePen(pg, an, cleanPenProps(s));
       } else if (s.kind === "plan") {
         an = pg.createAnnotation("Stamp");
         placePlan(pg, an, cleanPlanProps(s));
+      } else if (s.kind === "aq") {
+        an = pg.createAnnotation("Stamp");
+        placeAq(pg, an, cleanAqProps(s));
       } else {
         an = createShape(pg, s);
       }
@@ -2714,20 +4113,36 @@ function createEngine(mupdf, options) {
           placeText(pg, an, props);
         }
       } else if (k === "image" || k === "stamp") {
-        let r = an.getRect();
+        const r0 = an.getRect();
+        let r = r0;
+        const rot = +data.rot || 0;
         if (mv) r = [r[0] + mv[0], r[1] + mv[1], r[2] + mv[0], r[3] + mv[1]];
         if (patch.rect) r = normRect(patch.rect);
         if (k === "stamp" && (patch.text !== undefined || patch.sub !== undefined || patch.color !== undefined)) {
           const props = Object.assign({}, data);
           for (const key of ["text", "sub", "color"]) if (patch[key] !== undefined) props[key] = patch[key];
+          delete props.rot; delete props.rw; delete props.rh;
+          // aparência nova em folha: a antiga pode ser dividida com um duplicado (ou ser o quadro girado)
+          an.getObject().delete("AP");
           const b = buildStamp(props);
-          const hgt = r[3] - r[1], wid = b.w * (hgt / b.h);
-          setCustom(pg, an, [r[0], r[1], r[0] + wid, r[1] + hgt], b.list);
+          // girado: refaz sem giro no mesmo centro e gira de novo
+          const hgt = rot && data.rh ? +data.rh : r[3] - r[1], wid = b.w * (hgt / b.h);
+          const cx = (r[0] + r[2]) / 2, cy = (r[1] + r[3]) / 2;
+          const nr = rot ? [cx - wid / 2, cy - hgt / 2, cx + wid / 2, cy + hgt / 2] : [r[0], r[1], r[0] + wid, r[1] + hgt];
+          setCustom(pg, an, nr, b.list);
           writeMark(an, props);
           applyCustom(pg, an, b.list);
+          if (rot) rotateAppearance(pg, an, rot);
         } else {
           putRectDirect(pg, an, r);
+          // girado e com tamanho novo: a medida sem giro acompanha
+          if (rot && patch.rect && r0[2] > r0[0]) {
+            const f = (r[2] - r[0]) / (r0[2] - r0[0]);
+            data.rw = +data.rw * f; data.rh = +data.rh * f;
+            writeMark(an, data);
+          }
         }
+        if (patch.rot !== undefined) rotateAppearance(pg, an, patch.rot);
       } else if (k === "plan") {
         let model = patch.m ? PL.norm(patch.m) : PL.norm(data.m);
         if (mv) model = PL.moveAll(model, mv[0], mv[1]);
@@ -2736,6 +4151,12 @@ function createEngine(mupdf, options) {
         const hasAny = model.walls.length + model.dims.length + model.lvls.length + model.rooms.length + model.furn.length;
         if (!hasAny) { pg.deleteAnnotation(an); return { id, deleted: true }; }
         placePlan(pg, an, Object.assign({}, data, { m: model }));
+      } else if (k === "aq") {
+        let model = AQX.norm(patch.m || data.m);
+        if (mv) model = AQX.moveAll(model, mv[0], mv[1]);
+        if (patch.rect) { const o = an.getRect(), r = normRect(patch.rect); model = AQX.moveAll(model, r[0] - o[0], r[1] - o[1]); }
+        if (AQX.isEmpty(model)) { pg.deleteAnnotation(an); return { id, deleted: true }; }
+        placeAq(pg, an, Object.assign({}, data, { m: model }));
       } else if (k === "pen") {
         const props = Object.assign({}, data);
         for (const key of ["brush", "width", "color", "opacity", "smooth", "arrow", "label", "lsize", "lrep"]) if (patch[key] !== undefined) props[key] = patch[key];
@@ -2836,6 +4257,9 @@ function createEngine(mupdf, options) {
       } else if (data.k === "plan") {
         an = pg.createAnnotation("Stamp");
         placePlan(pg, an, Object.assign({}, data, { m: PL.moveAll(data.m, dx, dy) }));
+      } else if (data.k === "aq") {
+        an = pg.createAnnotation("Stamp");
+        placeAq(pg, an, Object.assign({}, data, { m: AQX.moveAll(data.m, dx, dy) }));
       } else if (data.k === "pen") {
         an = pg.createAnnotation("Stamp");
         placePen(pg, an, cleanPenProps(Object.assign({}, data, { pts: (data.pts || []).map((q) => [q[0] + dx, q[1] + dy]) })));
@@ -2844,7 +4268,10 @@ function createEngine(mupdf, options) {
         an = pg.createAnnotation("Stamp");
         an.setRect([r[0] + dx, r[1] + dy, r[2] + dx, r[3] + dy]);
         an.update();
-        an.getObject().put("AP", src.getObject().get("AP"));   // a mesma aparência (imagem) serve às duas
+        // o mesmo desenho (imagem) serve aos dois, mas cada um com a sua ficha /AP (girar um não gira o outro)
+        const nap = pdf.newDictionary();
+        nap.put("N", src.getObject().get("AP").get("N"));
+        an.getObject().put("AP", nap);
         writeMark(an, data);
       } else if (data.k === "arrow") {
         const l = src.getLine();
@@ -3321,6 +4748,124 @@ function createEngine(mupdf, options) {
       return { bytes, baked, dropped, pages: copy.countPages() };
     } finally { copy.destroy(); }
   }
+
+  // ------------------------------------------------------------------ reduzir o tamanho do PDF (Salvar › Reduzir o tamanho)
+
+  /**
+   * Reduz o PDF sem deixar de ser PDF. `step` nulo: só recompacta (nada muda na folha). Com `step = { dpi, q, requant }`:
+   * as fotos e imagens que estão na folha com mais de `dpi` pontos por polegada são diminuídas até esse valor e gravadas em
+   * JPEG de qualidade `q`; `requant` regrava também as que já são JPEG e não precisam diminuir. Textos e desenhos em linha
+   * não são tocados. Ficam como estão: imagens de 1 bit (digitalização em preto e branco), máscaras, cores especiais (CMYK
+   * etc.), imagens pequenas e as que não diminuiriam. A transparência (SMask) é mantida.
+   * O tamanho na folha vem de desenhar cada página num aparelho que só anota as imagens.
+   */
+  const SHRINK_SAVE = "garbage=deduplicate,compress,compress-fonts,compress-images,objstms";
+  function shrinkOnce(bytes, step) {
+    const doc = new mupdf.PDFDocument(bytes.slice());
+    const st = { images: 0, eligible: 0, changed: 0, before: 0, after: 0, skipped: {} };
+    const skip = (why) => { st.skipped[why] = (st.skipped[why] || 0) + 1; };
+    try {
+      if (step) {
+        const list = [], byPtr = new Map(), bySig = new Map();
+        const n = doc.countObjects();
+        for (let i = 1; i < n; i++) {
+          let o;
+          try { o = doc.newIndirect(i); if (!o.isStream()) continue; const s = o.get("Subtype"); if (!s || !s.isName() || s.asName() !== "Image") continue; } catch (e) { continue; }
+          let img; try { img = doc.loadImage(o); } catch (e) { continue; }
+          const it = { o, img, W: img.getWidth(), H: img.getHeight(), w: 0, h: 0 };
+          list.push(it); byPtr.set(img.pointer, it);
+          const sig = it.W + "x" + it.H; (bySig.get(sig) || bySig.set(sig, []).get(sig)).push(it);
+        }
+        st.images = list.length;
+        const seen = (image, ctm) => {
+          const w = Math.hypot(ctm[0], ctm[1]), h = Math.hypot(ctm[2], ctm[3]);
+          const hit = byPtr.get(image.pointer), all = hit ? [hit] : bySig.get(image.getWidth() + "x" + image.getHeight()) || [];
+          for (const it of all) { if (w > it.w) it.w = w; if (h > it.h) it.h = h; }
+        };
+        const dev = new mupdf.Device({ fillImage: (image, ctm) => seen(image, ctm) });
+        const np = doc.countPages();
+        for (let p = 0; p < np; p++) { try { const pg = doc.loadPage(p); pg.run(dev, mupdf.Matrix.identity); pg.destroy(); } catch (e) { /* segue */ } }
+        try { dev.close(); } catch (e) { /* segue */ }
+        for (const it of list) {
+          try {
+            const { o, img, W, H } = it;
+            if (!(it.w > 0 && it.h > 0)) { skip("sem uso nas folhas"); continue; }
+            if (img.getImageMask() || img.getBitsPerComponent() === 1) { skip("1 bit"); continue; }
+            const mk = o.get("Mask"); if (mk && mk.isArray()) { skip("cor transparente"); continue; }
+            const raw = o.readRawStream(), rawLen = raw.getLength(); raw.destroy();
+            if (W * H < 200 * 200 || rawLen < 12000) { skip("pequena"); continue; }
+            const f = o.get("Filter"), fname = f && f.isName() ? f.asName() : f && f.isArray() && f.length === 1 ? f.get(0).asName() : f && f.isArray() ? "varios" : "";
+            const isJpeg = fname === "DCTDecode" || fname === "JPXDecode";
+            const dpi = Math.max(W / (it.w / 72), H / (it.h / 72));
+            let k = Math.min(1, step.dpi / dpi); if (k > 0.9) k = 1;
+            if (k === 1 && isJpeg && !step.requant) { skip("já está boa"); continue; }
+            st.eligible++;
+            let pix = img.toPixmap();
+            let cs = pix.getColorSpace();
+            if (pix.getAlpha() || !cs || !(cs.isGray() || cs.isRGB())) { pix.destroy(); skip("cor especial"); st.eligible--; continue; }
+            let out = pix;
+            if (k < 1) {
+              const w2 = Math.max(1, Math.round(W * k)), h2 = Math.max(1, Math.round(H * k));
+              const base = new mupdf.Image(pix);
+              out = new mupdf.Pixmap(cs, [0, 0, w2, h2], false); out.clear(255);
+              const dd = new mupdf.DrawDevice(mupdf.Matrix.identity, out);
+              dd.fillImage(base, [w2, 0, 0, h2, 0, 0], 1); dd.close(); dd.destroy(); base.destroy(); pix.destroy();
+            }
+            const jpg = out.asJPEG(step.q, false), w2 = out.getWidth(), h2 = out.getHeight(), gray = cs.isGray();
+            out.destroy();
+            if (jpg.length > rawLen * 0.9) { skip("não diminui"); continue; }
+            const d = doc.newDictionary();
+            d.put("Type", doc.newName("XObject")); d.put("Subtype", doc.newName("Image"));
+            d.put("Width", w2); d.put("Height", h2); d.put("BitsPerComponent", 8);
+            d.put("ColorSpace", doc.newName(gray ? "DeviceGray" : "DeviceRGB")); d.put("Filter", doc.newName("DCTDecode"));
+            for (const key of ["SMask", "Mask", "OC", "Interpolate", "StructParent"]) { const v = o.get(key); if (v && !v.isNull()) d.put(key, v); }
+            o.writeObject(d); o.writeRawStream(jpg);
+            st.changed++; st.before += rawLen; st.after += jpg.length;
+          } catch (e) { skip("erro: " + (e && e.message)); }
+        }
+        for (const it of list) { try { it.img.destroy(); } catch (e) { /* segue */ } }
+      }
+      try { doc.subsetFonts(); } catch (e) { /* segue */ }
+      const buf = doc.saveToBuffer(SHRINK_SAVE), outBytes = buf.asUint8Array().slice(); buf.destroy();
+      return { bytes: outBytes, st };
+    } finally { doc.destroy(); }
+  }
+  const Shrink = { src: null, best: null, info: null };
+  /** Tem assinatura digital? (reduzir invalida a assinatura) */
+  function shrinkInfo() {
+    need();
+    let signed = false;
+    try {
+      const n = pdf.countObjects();
+      for (let i = 1; i < n && !signed; i++) {
+        try { const o = pdf.newIndirect(i); if (!o.isDictionary()) continue; const ft = o.get("FT"); if (ft && ft.isName() && ft.asName() === "Sig") { const v = o.get("V"); if (v && !v.isNull()) signed = true; } } catch (e) { /* segue */ }
+      }
+    } catch (e) { /* segue */ }
+    return { signed };
+  }
+  /** Prepara o PDF como no Salvar e guarda para as tentativas de redução. */
+  function shrinkStart(a) {
+    const out = exportDoc(a);
+    Shrink.src = out.bytes; Shrink.best = null;
+    Shrink.info = { baked: out.baked, dropped: out.dropped, pages: out.pages };
+    return { size: out.bytes.length, baked: out.baked, dropped: out.dropped };
+  }
+  /** Uma tentativa; fica guardada a menor até agora. */
+  function shrinkStep(a) {
+    if (!Shrink.src) throw new Error("Nada para reduzir.");
+    const r = shrinkOnce(Shrink.src, (a && a.step) || null);
+    if (!Shrink.best || r.bytes.length < Shrink.best.bytes.length) Shrink.best = { bytes: r.bytes, step: (a && a.step) || null, st: r.st };
+    return { size: r.bytes.length, st: r.st };
+  }
+  /** Entrega o menor resultado (ou o PDF como estava, se nada diminuiu) e solta a memória. */
+  function shrinkTake() {
+    if (!Shrink.src) throw new Error("Nada para reduzir.");
+    const b = Shrink.best && Shrink.best.bytes.length < Shrink.src.length ? Shrink.best : { bytes: Shrink.src, step: null, st: null };
+    const out = Object.assign({ bytes: b.bytes, step: b.step, st: b.st }, Shrink.info);
+    Shrink.src = null; Shrink.best = null; Shrink.info = null;
+    return out;
+  }
+  function shrinkCancel() { Shrink.src = null; Shrink.best = null; Shrink.info = null; return true; }
 
   // ------------------------------------------------------------------ desenhos iguais (Contar › Achar iguais)
 
@@ -4126,6 +5671,7 @@ function createEngine(mupdf, options) {
     objects, addObject, updateObject, deleteObjects, duplicateObject, countOurs, countPlaced,
     erase, replaceText, replaceAll, shiftContent,
     pageOp, merge, extract, exportDoc,
+    shrinkInfo, shrinkStart, shrinkStep, shrinkTake, shrinkCancel,
     isOpen: () => !!pdf,
   };
 }
@@ -4231,9 +5777,9 @@ if (typeof module !== "undefined" && module.exports) module.exports = { createEn
 })();
 </script>
 <script type="module">
-const APP_VERSION = "3.29";
-const BRAND = {"id":"laer","p":"laer","db":"laer-editor-pdf","short":"Laer","company":"Laer Engenharia","logo":{"src":"brand/logo.png","w":464,"h":102},"iconTool":null,"gift":true};
-const APP_BUILD = "2026-12-18 21:59";
+const APP_VERSION = "3.37";
+const BRAND = {"id":"laer","p":"laer","w":"laer","db":"laer-editor-pdf","short":"Laer","company":"Laer Engenharia","logo":{"src":"brand/logo.png","w":464,"h":102},"iconTool":null,"gift":true,"guest":false,"agua":false};
+const APP_BUILD = "2026-12-21 12:17";
 const MUPDF_VERSION = "1.28.1";
 // ===== plan.js =====
 /*
@@ -4905,6 +6451,7 @@ const bus = {
 
 const ICONS = {
   open: '<path d="M3 7.5a2 2 0 0 1 2-2h3.6a2 2 0 0 1 1.5.7l.8 1a2 2 0 0 0 1.5.7H19a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+  shrink: '<path d="M6 3h8l4 4v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v4h4"/><path d="M12 10v7M9 14.5l3 3 3-3"/>',
   zip: '<path d="M6 3h8l4 4v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v4h4"/><path d="M10 9h1.5M11.5 11H13M10 13h1.5M11.5 15H13M10 17h3"/>',
   save: '<path d="M12 4v11"/><path d="m7.5 10.5 4.5 4.5 4.5-4.5"/><path d="M5 20h14"/>',
   offset: '<path d="M4 18 18 4"/><path d="M8 21 21 8" stroke-dasharray="3 2.5"/><path d="M13 13.5l2.5 2.5" opacity=".6"/>',
@@ -4932,6 +6479,10 @@ const ICONS = {
   down: '<path d="M12 5v14"/><path d="m6 13 6 6 6-6"/>',
   panelLeft: '<rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M9 4v16"/>',
   panelRight: '<rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M15 4v16"/>',
+  water: '<path d="M12 3.2c3.2 3.9 5.8 7.1 5.8 10.2a5.8 5.8 0 0 1-11.6 0c0-3.1 2.6-6.3 5.8-10.2z"/><path d="M9.3 14.2a2.9 2.9 0 0 0 2.7 2.7"/>',
+  play: '<path d="M8 5.5v13l10.5-6.5z"/>',
+  snow: '<path d="M12 2.5v19M3.8 7.2l16.4 9.6M3.8 16.8l16.4-9.6"/><path d="M9.5 3.8 12 6.3l2.5-2.5M9.5 20.2 12 17.7l2.5 2.5M3.4 10.4l3.4-.9-.9-3.4M20.6 13.6l-3.4.9.9 3.4M5.9 18 6.8 14.6l-3.4-.9M18.1 6l-.9 3.4 3.4.9"/>',
+  pause: '<path d="M8.5 5.5v13M15.5 5.5v13"/>',
   plan: '<path d="M3.5 4h17v16h-17z"/><path d="M3.5 12h6.5M14 4v5M14 13v7M14 13h6.5"/><path d="M10 12a3.5 3.5 0 0 0 3.5-3.5"/>',
   cursor: '<path d="M5 3.5 11 20l2.2-6.8L20 11z"/>',
   target: '<circle cx="12" cy="12" r="7"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/>',
@@ -6129,8 +7680,13 @@ function gripsFor(o) {
   const g = [{ h: "nw", x: x0, y: y0 }, { h: "ne", x: x1, y: y0 }, { h: "se", x: x1, y: y1 }, { h: "sw", x: x0, y: y1 }];
   if (k === "rect" || k === "cloud") g.push({ h: "n", x: mx, y: y0 }, { h: "e", x: x1, y: my }, { h: "s", x: mx, y: y1 }, { h: "w", x: x0, y: my });
   if (k === "note") g.push({ h: "e", x: x1, y: my }, { h: "w", x: x0, y: my });
+  // carimbos, marcas, equipamentos e imagens: bolinha de girar acima da caixa
+  if (k === "image" || k === "stamp") g.push({ h: "rot", x: mx, y: y0 - 22 / View.S() });
   return g;
 }
+const canRotate = (o) => !!(o && o.ours && (o.kind === "image" || o.kind === "stamp"));
+/** Ângulo (graus, horário, entre -180 e 180) em texto: 0°, 90°, −45°… */
+function fmtRot(d) { const v = Math.round(((((+d || 0) % 360) + 540) % 360 - 180) * 10) / 10; return (v === -180 ? 180 : v).toLocaleString("pt-BR") + "°"; }
 
 function selClearDom() { for (const st of PV) if (st.near) for (const n of $$(".selbox,.grip,.ghost-box", st.sel)) n.remove(); }
 
@@ -6144,7 +7700,10 @@ function selDraw() {
     setAt(box, f[0], f[1], f[2] - f[0], f[3] - f[1]);
     st.sel.append(box);
   }
-  for (const g of gripsFor(o)) { const n = el("div", { class: "grip", "data-h": g.h }); setAt(n, g.x, g.y); st.sel.append(n); }
+  for (const g of gripsFor(o)) {
+    const n = el("div", { class: "grip" + (g.h === "rot" ? " rot" : ""), "data-h": g.h, title: g.h === "rot" ? "Arraste para girar (Shift: de 15 em 15°)" : "" });
+    setAt(n, g.x, g.y); st.sel.append(n);
+  }
   fbForSelection(o);
 }
 
@@ -6321,7 +7880,7 @@ bus.on("page:hide", (i) => { if (Editor && Editor.opt.page === i) Editor.cancel(
  */
 
 const Tools = {};
-const TOOL_ORDER = ["select", "textsel", "|", "erase", "replace", "search", "areas", "compare", "|", "text", "note", "library", "|", "draw", "cloud", "arrow", "rect", "highlight", "plan", "|", "space", "pages"];
+const TOOL_ORDER = ["select", "textsel", "|", "erase", "replace", "search", "areas", "compare", "|", "text", "note", "library", "|", "draw", "cloud", "arrow", "rect", "highlight", "plan", "agua", "|", "space", "pages"].filter((id) => id !== "agua" || BRAND.agua !== false);
 let Tool = null;
 
 function railBuild() {
@@ -6573,6 +8132,7 @@ async function objDuplicate(i, id) {
 /** Insere um objeto novo; devolve o id. */
 async function objAdd(i, spec, label) {
   if (!spec.layer && Layers.cur && Layers.cur !== "Geral") spec = Object.assign({}, spec, { layer: Layers.cur });
+  if (PlaceRot && spec.rot == null && (spec.kind === "image" || spec.kind === "stamp")) spec = Object.assign({}, spec, { rot: PlaceRot });
   const r = await run(() => Engine.call("addObject", i, spec));
   if (!r) return 0;
   await pagesChanged([i]);
@@ -6640,6 +8200,27 @@ function fbForEditor(ed, style, isNote) {
   build();
 }
 
+/** Botões de girar (carimbo, marca, equipamento, imagem): 90° para cada lado e o ângulo exato. */
+function rotNodes(i, o) {
+  const cur = +(o.props && o.props.rot) || 0;
+  return [
+    fbBtn({ icon: "rotL", title: "Girar 90° para a esquerda (Shift+R)", onClick: () => objRotate(i, o, cur - 90) }),
+    fbBtn({ label: fmtRot(cur), cls: "fb-angle", title: "Digitar o ângulo", onClick: async () => {
+      const v = await promptText({ title: "Girar", label: "Ângulo em graus, no sentido do relógio (negativo gira para o outro lado)", value: String(Math.round(cur * 10) / 10).replace(".", ","), placeholder: "Ex.: 45" });
+      if (v == null) return;
+      const n = parseFloat(String(v).replace(",", ".").replace(/[^0-9.+-]/g, ""));
+      if (!isFinite(n)) { toast("Digite um número, por exemplo 45 ou -30."); return; }
+      objRotate(i, o, n);
+    } }),
+    fbBtn({ icon: "rotR", title: "Girar 90° para a direita (R)", onClick: () => objRotate(i, o, cur + 90) }),
+  ];
+}
+async function objRotate(i, o, deg) {
+  const r = await objUpdate(i, o.id, { rot: deg });
+  if (r) logAction(`Girado para ${fmtRot(deg)} na folha ${i + 1}`);
+  return r;
+}
+
 /** Barra flutuante do objeto selecionado. */
 function fbForSelection(o) {
   const i = Sel.page, nodes = [], p = o.props || {};
@@ -6681,20 +8262,63 @@ function fbForSelection(o) {
   } else if (o.kind === "highlight") {
     nodes.push(...fbSwatches(HL_PALETTE, p.color, (c) => { Style.hl.color = c; saveStyle(); upd({ color: c }); }), fbSep(), tail[2]);
   } else if (o.kind === "stamp") {
-    nodes.push(...fbSwatches(PALETTE, p.color, (c) => upd({ color: c })), ...tail);
+    nodes.push(...fbSwatches(PALETTE, p.color, (c) => upd({ color: c })), fbSep(), ...rotNodes(i, o), ...tail);
+  } else if (o.kind === "image") {
+    nodes.push(...rotNodes(i, o), ...tail);
   } else {
     nodes.push(...tail.slice(1));
   }
   fbShow("sel", nodes, () => {
     const so = selObj();
     if (!so || !PV[Sel.page] || !PV[Sel.page].near) return null;
-    return clientRect(Sel.page, so.bounds);
+    const r = clientRect(Sel.page, so.bounds);
+    // a bolinha de girar fica acima da caixa: a barra sobe para não cobri-la
+    return canRotate(so) ? { left: r.left, right: r.right, top: r.top - 34, bottom: r.bottom, width: r.width, height: r.height + 34 } : r;
   });
 }
 
 // ------------------------------------------------------------------ Selecionar
 
-const GRIP_CURSOR = { nw: "nwse", se: "nwse", ne: "nesw", sw: "nesw", n: "ns", s: "ns", e: "ew", w: "ew", a: "cross", b: "cross" };
+const GRIP_CURSOR = { nw: "nwse", se: "nwse", ne: "nesw", sw: "nesw", n: "ns", s: "ns", e: "ew", w: "ew", a: "cross", b: "cross", rot: "grab" };
+
+/** Arrastar a bolinha de cima: gira em volta do centro. Shift: de 15 em 15°; perto de 0/90/180/270 encaixa. */
+function rotateDrag(i, o) {
+  const st = PV[i], cvo = st.objs.get(o.id), cv = cvo ? cvo.canvas : null;
+  const b = o.bounds, cx = (b[0] + b[2]) / 2, cy = (b[1] + b[3]) / 2;
+  const start = +(o.props && o.props.rot) || 0;
+  const nodes = [cv, ...$$(".selbox,.grip", st.sel)].filter(Boolean);
+  const S0 = View.S();
+  for (const n of nodes) {
+    // gira cada nó em volta do centro do objeto
+    const r = n.getBoundingClientRect(), pr = st.el.getBoundingClientRect();
+    n.style.transformOrigin = `${cx * S0 - (r.left - pr.left)}px ${cy * S0 - (r.top - pr.top)}px`;
+  }
+  // o ângulo de partida é o da bolinha (acima do centro), e não o do primeiro movimento
+  let a0 = Math.atan2((b[1] - 22 / S0) - cy, 0) * 180 / Math.PI, now = start;
+  const reset = () => { for (const n of nodes) { n.style.transform = ""; n.style.transformOrigin = ""; } ovSet(i, "tool", ""); selDraw(); };
+  setCursor("grabbing");
+  return {
+    move(e) {
+      if (FB.mode === "sel") fbHide();
+      const p = pagePoint(i, e.clientX, e.clientY), a = Math.atan2(p[1] - cy, p[0] - cx) * 180 / Math.PI;
+      let d = start + (a - a0);
+      if (d - start > 180) d -= 360; else if (d - start < -180) d += 360;
+      if (e.shiftKey) d = Math.round(d / 15) * 15;
+      else { const q = Math.round(d / 90) * 90; if (Math.abs(d - q) < 4) d = q; }
+      now = d;
+      for (const n of nodes) n.style.transform = `rotate(${d - start}deg)`;
+      const S = 1 / View.S();
+      ovSet(i, "tool", `<text class="m-area-t" x="${cx}" y="${b[1] - 34 * S}" font-size="${12 * S}" text-anchor="middle">${fmtRot(d)}</text>`);
+    },
+    async up(e, moved) {
+      if (!moved || Math.abs(now - start) < 0.05) { reset(); return; }
+      ovSet(i, "tool", "");
+      const r = await objRotate(i, o, now);
+      if (!r) reset(); else for (const n of nodes) { n.style.transform = ""; n.style.transformOrigin = ""; }
+    },
+    cancel: reset,
+  };
+}
 
 /** Nós que acompanham o objeto durante o arrasto (desenho + caixa de seleção). */
 function selNodes(i, id) {
@@ -6730,6 +8354,7 @@ function moveDrag(i, o, at) {
 }
 
 function resizeDrag(i, o, h) {
+  if (h === "rot") return rotateDrag(i, o);
   const st = PV[i], cvo = st.objs.get(o.id), cv = cvo ? cvo.canvas : null;
   const grips = $$(".grip", st.sel), box = st.sel.querySelector(".selbox");
   if (h === "a" || h === "b") {
@@ -6822,6 +8447,7 @@ Tools.select = {
       P_.sec("Copiar texto do PDF", [P_.hint("Arraste sobre o texto da folha para selecionar e aperte <kbd>Ctrl</kbd>+<kbd>C</kbd>. Duplo clique pega uma palavra. Para pegar uma área inteira (planta, tabela), use a ferramenta <b>Copiar</b> (<kbd>X</kbd>).")]),
       P_.sec("Navegar", [P_.hint("Arraste a folha para andar por ela. <b>Ctrl + rodinha</b> aproxima no ponto do mouse; <b>espaço + arrastar</b> anda com qualquer ferramenta.")]),
       P_.sec("Teclado", [P_.hint("<kbd>Delete</kbd> exclui · <kbd>Ctrl</kbd>+<kbd>D</kbd> duplica · setas empurram (com <kbd>Shift</kbd>, 10 vezes mais) · <kbd>Esc</kbd> solta a seleção.")]),
+      P_.sec("Girar carimbos e imagens", [P_.hint("Arraste a <b>bolinha acima</b> do carimbo, marca, equipamento ou imagem selecionado (com <kbd>Shift</kbd>, de 15 em 15°), ou use os botões ↺ ↻ da barra. <kbd>R</kbd> gira 90° para a direita; <kbd>Shift</kbd>+<kbd>R</kbd>, para a esquerda. Clicar no ângulo deixa digitar, por exemplo 45.")]),
     ];
   },
   hover(e, at) {
@@ -6856,6 +8482,7 @@ Tools.select = {
     if (e.key === "Delete" || e.key === "Backspace") { objDelete(Sel.page, [o.id]); return true; }
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "d") { if (o.ours) objDuplicate(Sel.page, o.id); return true; }
     if (e.key === "Enter" && o.ours && (o.kind === "text" || o.kind === "note")) { editTextObject(Sel.page, o); return true; }
+    if (!e.ctrlKey && !e.metaKey && !e.altKey && e.key.toLowerCase() === "r" && canRotate(o)) { objRotate(Sel.page, o, (+o.props.rot || 0) + (e.shiftKey ? -90 : 90)); return true; }
     const step = e.shiftKey ? 10 : 1;
     const arrows = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] };
     if (arrows[e.key]) { nudge(...arrows[e.key]); return true; }
@@ -8058,7 +9685,41 @@ const Lib = {
   clearWhite: prefs.get("clearWhite", true), mm: prefs.get("stampSize", 10),   // altura do carimbo de texto (sem nome e data), em mm
   draft: { text: "", color: [0.84, 0.1, 0.12] },
   counts: null,          // Map key → { key, kind, label, n, pages } do que já foi colocado neste PDF
+  rot: 0,                // giro (graus, horário) das próximas peças colocadas
 };
+let PlaceRot = 0;        // giro aplicado por objAdd enquanto libPlace coloca uma peça
+
+/** Medida da caixa em volta de uma peça w×h girada `deg` graus. */
+function rotBox(w, h, deg) {
+  const t = deg * Math.PI / 180, c = Math.abs(Math.cos(t)), s = Math.abs(Math.sin(t));
+  return [w * c + h * s, w * s + h * c];
+}
+/** Contorno (polígono) de uma peça w×h centrada em (cx, cy), girada `deg` graus. */
+function rotPoly(cx, cy, w, h, deg) {
+  const t = deg * Math.PI / 180, c = Math.cos(t), s = Math.sin(t);
+  return [[-w / 2, -h / 2], [w / 2, -h / 2], [w / 2, h / 2], [-w / 2, h / 2]].map(([x, y]) => [cx + x * c - y * s, cy + x * s + y * c]);
+}
+const polySvg = (pts, cls) => `<polygon class="${cls}" points="${pts.map((p) => p.join(",")).join(" ")}"/>`;
+function libRotSet(v) {
+  Lib.rot = Math.round(((((v % 360) + 540) % 360) - 180) * 10) / 10;
+  if (Lib.rot === -180) Lib.rot = 180;
+  renderPanel();
+  if (Tool === Tools.library && Lib.last) Tools.library.hover(Lib.last.e, Lib.last.at);
+}
+function libRotSection() {
+  return el("div", { class: "row rot-row" }, [
+    el("span", { class: "unit", text: "Girar ao colocar" }),
+    P_.btn("", "rotL", () => libRotSet(Lib.rot - 90), "", { title: "90° para a esquerda (Shift+R)" }),
+    el("button", { class: "btn rot-val" + (Lib.rot ? " on" : ""), title: Lib.rot ? "Voltar a 0°" : "Digitar o ângulo", text: fmtRot(Lib.rot), onclick: async () => {
+      if (Lib.rot) { libRotSet(0); return; }
+      const v = await promptText({ title: "Girar ao colocar", label: "Ângulo em graus, no sentido do relógio", value: "0", placeholder: "Ex.: 45" });
+      if (v == null) return;
+      const n = parseFloat(String(v).replace(",", "."));
+      if (isFinite(n)) libRotSet(n);
+    } }),
+    P_.btn("", "rotR", () => libRotSet(Lib.rot + 90), "", { title: "90° para a direita (R)" }),
+  ]);
+}
 
 /** Conta os carimbos, marcas e equipamentos já colocados no PDF aberto (para os números nos quadradinhos). */
 async function libCount() {
@@ -8192,6 +9853,8 @@ async function libPlace(i, rect) {
   const item = Lib.pick;
   if (!item) return;
   let id;
+  PlaceRot = Lib.rot || 0;
+  try {
   if (item.type === "equip") {
     id = await equipPlace(i, rect, item);
   } else if (item.type === "mark") {
@@ -8201,6 +9864,7 @@ async function libPlace(i, rect) {
   } else {
     id = await objAdd(i, { kind: "stamp", text: item.text, sub: stampSub(), color: item.color, x: rect[0], y: rect[1], h: rect[3] - rect[1] }, "carimbo " + item.text);
   }
+  } finally { PlaceRot = 0; }
   if (id && item.type !== "image") { renderPanel(); return; }   // continua escolhido: dá para carimbar vários seguidos (e desfazer não para o carimbo)
   if (id) { setTool("select"); select(i, id); }
 }
@@ -8232,7 +9896,11 @@ Tools.library = {
   undoBar: { many: "carimbos, marcas e equipamentos", one: "carimbo, marca ou equipamento",
     match: (o) => o.kind === "stamp" || (o.kind === "image" && (layerOf(o) === "Marcas" || EQUIP_CATS.includes(layerOf(o)))),
     after: () => { if (typeof libCount === "function") libCount(); } },
-  enter() { if (!Lib.loaded) libLoad(); libCount(); },
+  enter() {
+    if (!Lib.loaded) libLoad(); libCount();
+    // os equipamentos em escala usam a calibração feita em qualquer ferramenta (guardada no croqui ou na água quente)
+    if (Doc.open && typeof docScaleAdoptPage === "function") docScaleAdoptPage(View.page).then((got) => { if (got && Tool && Tool.id === "library") renderPanel(); });
+  },
   leave() { ovClear("tool"); },
   panel() {
     const images = Lib.items.filter((x) => x.type === "image"), stamps = Lib.items.filter((x) => x.type === "stamp");
@@ -8249,6 +9917,7 @@ Tools.library = {
         ? (Lib.pick.type === "image" ? "Agora clique na folha para colocar. Arraste para escolher o tamanho."
           : "Clique na folha quantas vezes quiser: continua escolhido. Arraste para escolher o tamanho. Esc para parar; para mover um já colocado, use Selecionar.")
         : "Escolha um item e clique na folha. Depois dá para mover e mudar o tamanho.")]),
+      P_.sec(null, [libRotSection(), Lib.rot ? P_.hint("O giro vale para as próximas peças colocadas. <kbd>R</kbd> e <kbd>Shift</kbd>+<kbd>R</kbd> giram 90° enquanto escolhe o lugar.") : null]),
       markPanelSection(),
       equipPanelSection(),
       P_.sec("Assinaturas e imagens", [
@@ -8271,16 +9940,28 @@ Tools.library = {
   },
   hover(e, at) {
     ovClear("tool");
+    Lib.last = e && at ? { e, at } : null;
     if (!e || !at || !at.inside || !Lib.pick) { setCursor(Lib.pick ? "copy" : ""); return; }
     const pg = Doc.pages[at.page], [w, h] = libSize(Lib.pick, pg, at.page);
-    const x = clamp(at.x - w / 2, 0, Math.max(0, pg.w - w)), y = clamp(at.y - h / 2, 0, Math.max(0, pg.h - h));
-    ovSet(at.page, "tool", svgRect([x, y, x + w, y + h], "m-draw fill"));
+    if (Lib.rot) {
+      // contorno girado e um risco do centro até o lado de cima da peça (mostra para onde ela aponta)
+      const poly = rotPoly(at.x, at.y, w, h, Lib.rot), tx = (poly[0][0] + poly[1][0]) / 2, ty = (poly[0][1] + poly[1][1]) / 2;
+      ovSet(at.page, "tool", polySvg(poly, "m-draw fill") + `<line class="m-draw" x1="${at.x}" y1="${at.y}" x2="${tx}" y2="${ty}"/>`);
+    } else {
+      const x = clamp(at.x - w / 2, 0, Math.max(0, pg.w - w)), y = clamp(at.y - h / 2, 0, Math.max(0, pg.h - h));
+      ovSet(at.page, "tool", svgRect([x, y, x + w, y + h], "m-draw fill"));
+    }
     setCursor("copy");
+  },
+  keydown(e) {
+    if (Lib.pick && !e.ctrlKey && !e.metaKey && !e.altKey && e.key.toLowerCase() === "r") { libRotSet(Lib.rot + (e.shiftKey ? -90 : 90)); return true; }
+    return false;
   },
   down(e, at) {
     if (!at.inside) return null;
     if (!Lib.pick) { toast("Escolha um carimbo ou uma imagem no painel."); return null; }
-    const i = at.page, pg = Doc.pages[i], item = Lib.pick, [w0, h0] = libSize(item, pg, i), ratio = w0 / h0;
+    const i = at.page, pg = Doc.pages[i], item = Lib.pick, [w0, h0] = libSize(item, pg, i), rot = Lib.rot || 0;
+    const [bw0, bh0] = rotBox(w0, h0, rot), ratio = bw0 / bh0;    // a caixa arrastada é a da peça já girada
     const x0 = at.x, y0 = at.y;
     let r = null;
     return {
@@ -8289,14 +9970,18 @@ Tools.library = {
         let w = Math.abs(p[0] - x0), h = Math.abs(p[1] - y0);
         if (w / ratio > h) h = w / ratio; else w = h * ratio;
         const x = p[0] < x0 ? x0 - w : x0, y = p[1] < y0 ? y0 - h : y0;
-        r = [x, y, x + w, y + h];
-        ovSet(i, "tool", svgRect(r, "m-draw fill"));
+        const k = w / bw0, cx = x + w / 2, cy = y + h / 2;
+        r = [cx - w0 * k / 2, cy - h0 * k / 2, cx + w0 * k / 2, cy + h0 * k / 2];     // sem giro, no mesmo centro
+        ovSet(i, "tool", rot ? polySvg(rotPoly(cx, cy, w0 * k, h0 * k, rot), "m-draw fill") : svgRect(r, "m-draw fill"));
       },
       up(ev, moved) {
         ovSet(i, "tool", "");
         if (!moved || !r || r[2] - r[0] < 6) {
-          const x = clamp(x0 - w0 / 2, 0, Math.max(0, pg.w - w0)), y = clamp(y0 - h0 / 2, 0, Math.max(0, pg.h - h0));
-          r = [x, y, x + w0, y + h0];
+          if (rot) r = [x0 - w0 / 2, y0 - h0 / 2, x0 + w0 / 2, y0 + h0 / 2];
+          else {
+            const x = clamp(x0 - w0 / 2, 0, Math.max(0, pg.w - w0)), y = clamp(y0 - h0 / 2, 0, Math.max(0, pg.h - h0));
+            r = [x, y, x + w0, y + h0];
+          }
         }
         libPlace(i, r);
       },
@@ -8983,6 +10668,7 @@ bus.on("view:page", (i) => thumbsMarkCur(i));
 
 const PLAN_DEF = { mode: "wall", t: 0.15, align: "axis", door: "door", doorW: 0.8, winW: 1.2, chain: false, lvl: "+0,00", room: "", furn: "camaCasal", fill: "hatch", white: true, color: [0, 0, 0], snapPdf: true, denom: 0 };
 const PlanCfg = Object.assign({}, PLAN_DEF, prefs.get("plan", {}) || {});
+delete PlanCfg.denom;   // até a 3.36 o croqui tinha a sua escala, guardada aqui; agora a escala é uma só para o PDF
 function planSaveCfg() { prefs.set("plan", PlanCfg); }
 
 const Plan = {
@@ -8993,6 +10679,7 @@ const Plan = {
   typed: "",          // comprimento digitado
   last: null,         // último ponto do mouse { page, p, raw }
   segs: new Map(),    // linhas da planta (PDF) por página: { rect, segs, loading }
+  cal: null,          // calibração em andamento: { page, a }
 };
 
 const PLAN_MODES = [
@@ -9028,15 +10715,18 @@ bus.on("doc:open", () => { Plan.cache.clear(); Plan.segs.clear(); Plan.sel = nul
 bus.on("doc:struct", () => { Plan.cache.clear(); Plan.segs.clear(); Plan.sel = null; });
 bus.on("doc:pages", (pages) => { for (const i of pages) Plan.segs.delete(i); if (Tool && Tool.id === "plan") renderPanel(); });
 
-/** Escala de um croqui novo nesta folha: a do Medir / a escrita na folha / a escolhida no painel / 1:50. */
-function planMppFor(i) {
-  if (PlanCfg.denom) return PT_MM * PlanCfg.denom / 1000;
-  return areaMpp(i) || PT_MM * 50 / 1000;
+/** Escala de um croqui novo nesta folha e de onde ela veio: a do documento (a mesma do Medir: calibrada, escolhida ou escrita na folha) ou 1:50. */
+function planScaleFor(i) {
+  const mpp = areaMpp(i);
+  if (mpp) return { mpp, src: areaScaleLabel(i) || "" };
+  return { mpp: PT_MM * 50 / 1000, src: "padrão", guess: true };
 }
+const planMppFor = (i) => planScaleFor(i).mpp;
 function planModel(i) {
   const o = planObj(i);
   if (o) return JSON.parse(JSON.stringify(o.m));
-  const m = PLAN.empty(planMppFor(i));
+  const sc = planScaleFor(i), m = PLAN.empty(sc.mpp), ds = areasState().scale;
+  m.scale = { src: sc.src, guess: !!sc.guess, cal: ds && ds.kind === "cal" ? ds : null };
   m.st = { fill: PlanCfg.fill, white: PlanCfg.white, color: PlanCfg.color.slice() };
   return m;
 }
@@ -9163,8 +10853,8 @@ Tools.plan = {
   undoBar: { many: "croquis", one: "croqui", match: (o) => o.kind === "plan",
     after: (i) => { Plan.cache.delete(i); Plan.segs.delete(i); Plan.sel = null; Plan.draft = null; ovClear("tool"); } },
   id: "plan", label: "Croqui de planta", short: "Croqui", icon: "plan", key: "W", cursor: "cross", title: "Croqui de planta",
-  enter() { Plan.draft = null; Plan.typed = ""; const i = View.page; if (Doc.open) planLoad(i).then(() => { if (Tool && Tool.id === "plan") renderPanel(); }); },
-  leave() { planFinish(); Plan.sel = null; ovClear("tool"); ovClear("hover"); for (let i = 0; i < Doc.count; i++) planHideReal(i, false); },
+  enter() { Plan.draft = null; Plan.typed = ""; Plan.cal = null; const i = View.page; if (Doc.open) planLoad(i).then((o) => { planAdoptScale(i, o); if (Tool && Tool.id === "plan") renderPanel(); }); },
+  leave() { planFinish(); Plan.sel = null; Plan.cal = null; ovClear("tool"); ovClear("hover"); for (let i = 0; i < Doc.count; i++) planHideReal(i, false); },
   panel() { return planPanel(); },
   hover(e, at) {
     if (!e || !at || !at.inside) { if (!Plan.draft) ovClear("hover"); return; }
@@ -9177,6 +10867,7 @@ Tools.plan = {
   },
   dblclick() { if (Plan.draft) { planFinish(); return true; } return false; },
   escape() {
+    if (Plan.cal) { Plan.cal = null; ovClear("tool"); renderPanel(); return true; }
     if (Plan.draft) { planFinish(); return true; }
     if (Plan.sel) { Plan.sel = null; ovClear("hover"); renderPanel(); return true; }
     return false;
@@ -9191,7 +10882,7 @@ Tools.plan = {
 function planSetMode(v) {
   planFinish();
   PlanCfg.mode = v; planSaveCfg();
-  Plan.sel = null; Plan.typed = "";
+  Plan.sel = null; Plan.typed = ""; Plan.cal = null;
   ovClear("tool"); ovClear("hover");
   renderPanel();
 }
@@ -9199,6 +10890,7 @@ function planSetMode(v) {
 // ---- passar o mouse: prévia do que o clique vai fazer
 
 function planHover(i, raw, e) {
+  if (Plan.cal) { planCalHover(i, raw); return; }
   const mode = PlanCfg.mode, d = Plan.draft;
   if (d && d.page !== i) return;
   if (mode === "wall" || mode === "room" || mode === "dim") {
@@ -9344,6 +11036,7 @@ function planDimOffsetPreview(i, raw) {
 
 function planDown(e, at) {
   const i = at.page, raw = [at.x, at.y], mode = PlanCfg.mode;
+  if (Plan.cal) { planCalClick(i, raw); return { up() {} }; }
   if (mode === "edit") return planEditDown(e, i, raw);
   const m = planModel(i);
   if (!m.mpp) { toast("Escolha a escala do croqui no painel."); return null; }
@@ -9528,25 +11221,87 @@ function planFurnTile(key, on) {
     [el("span", { class: "brush-ico", html: `<svg viewBox="0 0 44 44" style="height:34px">${svg.replace(/vector-effect:none/g, "")}</svg>` }), el("span", { text: def.name.replace(/ \/.*$/, "") })]);
 }
 
+// ------------------------------------------------------------------ escala: a mesma do Medir e das outras ferramentas
+
+/**
+ * Escolher ou calibrar a escala aqui muda a do PDF (a do Medir), e o que está em escala acompanha: o croqui (no mesmo lugar
+ * na folha, com as cotas e as áreas recalculadas), as medidas, os equipamentos dos carimbos e o circuito de água quente.
+ */
+async function planSetDocScale(i, scale, msg) {
+  const before = surveySnapshot();
+  areasState().scale = scale;
+  await areasScaleChanged(before, msg);
+  // croqui que não precisou mudar (já estava nessa escala): guarda nele a calibração, para valer ao reabrir o PDF
+  Plan.cache.clear();
+  const o = await planLoad(i), now = areaMpp(i), mark = docScaleMark(i);
+  if (o && now && (Math.abs(now / o.m.mpp - 1) > 1e-6 || JSON.stringify((o.m.scale && o.m.scale.cal) || null) !== JSON.stringify(mark.cal))) {
+    const m = JSON.parse(JSON.stringify(o.m)); m.mpp = now; m.scale = mark;
+    await planCommit(i, m, "escala do croqui");
+  }
+  if (Tool && Tool.id === "plan") renderPanel();
+}
+function planSetScale(i, mpp) {
+  const denom = Math.round(mpp * 1000 / PT_MM);
+  if (SCALES.includes(denom) && Math.abs(PT_MM * denom / 1000 / mpp - 1) < 1e-9) return planSetDocScale(i, { kind: "scale", denom }, `Escala 1:${denom}.`);
+  const written = areaScaleFromPage(i);
+  return planSetDocScale(i, { kind: "cal", mpp, label: "≈ 1:" + denom, page: i, ratio: written ? mpp / (PT_MM * written / 1000) : null }, `Escala calibrada: ≈ 1:${denom}.`);
+}
+/** Ao abrir um PDF com croqui calibrado, a calibração guardada nele volta a valer para o documento (Medir e as outras ferramentas). */
+function planAdoptScale(i, o) {
+  const st = areasState(), c = o && o.m.scale && o.m.scale.cal;
+  if (!c || st.scale || st.items.length) return;
+  st.scale = { kind: "cal", mpp: c.mpp || o.m.mpp, label: c.label || "≈ 1:" + Math.round(o.m.mpp * 1000 / PT_MM), page: c.page != null ? c.page : i, ratio: c.ratio || null };
+}
+function planCalStart() {
+  if (Plan.cal) { Plan.cal = null; ovClear("tool"); renderPanel(); return; }
+  planFinish();
+  Plan.cal = { page: -1, a: null };
+  Plan.sel = null;
+  toast("Clique no começo e no fim de uma medida conhecida (ex.: uma cota).", { ms: 6000 });
+  renderPanel();
+}
+function planCalHover(i, raw) {
+  const sn = planSnap(i, raw, {}), p = sn.p, c = Plan.cal;
+  if (!c.a || c.page !== i) { ovSet(i, "tool", svgDot(p) + svgLabel(p, "começo da medida" + (sn.kind ? " · " + sn.kind : ""))); return; }
+  const L = Math.hypot(p[0] - c.a[0], p[1] - c.a[1]) * planModel(i).mpp;
+  ovSet(i, "tool", `<line class="m-draw" x1="${c.a[0]}" y1="${c.a[1]}" x2="${p[0]}" y2="${p[1]}"/>` + svgDot(c.a) + svgDot(p) + svgLabel(p, PLAN.fmtM(L) + " m na escala atual" + (sn.kind ? " · " + sn.kind : "")));
+}
+async function planCalClick(i, raw) {
+  const p = planSnap(i, raw, {}).p, c = Plan.cal;
+  if (!c.a || c.page !== i) { Plan.cal = { page: i, a: p }; return; }
+  Plan.cal = null;
+  ovClear("tool");
+  const d = Math.hypot(p[0] - c.a[0], p[1] - c.a[1]);
+  if (d < 2) { renderPanel(); return; }
+  const t = await promptText({ title: "Calibrar a escala", label: "Comprimento real dessa medida (em metros)", value: "", okLabel: "Calibrar", text: "Ex.: 3,50" });
+  const L = parseBR(String(t || "").replace(/\s*m$/i, ""));
+  if (!(L > 0)) { renderPanel(); return; }
+  const mpp = L / d, written = areaScaleFromPage(i), denom = Math.round(mpp * 1000 / PT_MM);
+  await planSetDocScale(i, { kind: "cal", mpp, label: "≈ 1:" + denom, page: i, ratio: written ? mpp / (PT_MM * written / 1000) : null }, `Escala calibrada: ≈ 1:${denom}.`);
+}
+
 function planPanel() {
   const i = View.page, o = Doc.open ? planObj(i) : null, mode = PlanCfg.mode, set = (k, v) => { PlanCfg[k] = v; planSaveCfg(); renderPanel(); };
-  const mpp = o ? o.m.mpp : (Doc.open ? planMppFor(i) : null);
-  const denom = mpp ? Math.round(mpp * 1000 / PT_MM) : 50;
-  const scaleSel = el("select", { class: "field", "aria-label": "Escala do croqui" }, SCALES.map((s) => el("option", { value: s, text: "1:" + s })));
-  if (!SCALES.includes(denom)) scaleSel.prepend(el("option", { value: denom, text: "1:" + denom }));
+  // a escala é uma só para o PDF: a mesma do Medir, dos carimbos de equipamento e das outras ferramentas
+  const sc = o ? { mpp: o.m.mpp, src: (o.m.scale && o.m.scale.src) || "", guess: !!(o.m.scale && o.m.scale.guess) } : (Doc.open ? planScaleFor(i) : { mpp: PT_MM * 50 / 1000, src: "padrão" });
+  const denom = sc.mpp ? Math.round(sc.mpp * 1000 / PT_MM) : 50;
+  const scaleSel = el("select", { class: "field", "aria-label": "Escala da folha" }, SCALES.map((s) => el("option", { value: s, text: "1:" + s })));
+  if (!SCALES.includes(denom)) scaleSel.prepend(el("option", { value: denom, text: "≈ 1:" + denom }));
   scaleSel.value = String(denom);
   scaleSel.addEventListener("change", async () => {
     const v = +scaleSel.value;
-    if (o) {
-      if (!(await confirmDialog("Mudar a escala do croqui?", "O desenho continua do mesmo tamanho na folha; mudam as medidas (cotas, áreas) e a espessura das paredes.", "Mudar a escala"))) { renderPanel(); return; }
-      const m = JSON.parse(JSON.stringify(o.m)); m.mpp = PT_MM * v / 1000;
-      await planCommit(i, m, "escala do croqui");
-    } else { PlanCfg.denom = v; planSaveCfg(); renderPanel(); }
+    if (o && !(await confirmDialog("Mudar a escala?", "O croqui continua do mesmo tamanho na folha; mudam as medidas (cotas, áreas) e a espessura das paredes. A escala é uma só para o PDF: o Medir, os equipamentos em escala e as outras ferramentas acompanham.", "Mudar a escala"))) { renderPanel(); return; }
+    planSetDocScale(i, { kind: "scale", denom: v }, `Escala 1:${v}.`);
   });
-  const scaleSrc = o ? "" : PlanCfg.denom ? "escolhida" : areaMpp(i) ? "a da folha" : "padrão";
+  const scaleRows = [el("div", { class: "row" }, [scaleSel, sc.src ? el("span", { class: "unit", text: sc.src }) : null])];
+  if (sc.guess && !o) scaleRows.push(el("p", { class: "hint", html: "Não achei a escala escrita na folha: usando 1:50. Escolha a escala certa ou <b>calibre</b> numa medida conhecida." }));
+  scaleRows.push(el("div", { class: "row" }, [P_.btn(Plan.cal ? "Clique nos 2 pontos…" : "Calibrar com uma medida", "ruler", planCalStart, "grow" + (Plan.cal ? " on" : ""))]));
+  const md = Doc.open ? areaMpp(i) : null;
+  if (o && md && Math.abs(md / o.m.mpp - 1) > 0.005) scaleRows.push(el("p", { class: "hint warn", html: `O Medir está em ${esc(areaScaleLabel(i) || "outra escala")} e este croqui em ≈ 1:${denom}.` }),
+    el("div", { class: "row" }, [P_.btn("Usar a do Medir", "", () => planSetScale(i, md), "grow"), P_.btn("Usar a do croqui", "", () => planSetScale(i, o.m.mpp), "grow")]));
   const nodes = [];
   nodes.push(P_.sec(null, [P_.hint("Desenhe um croqui em escala por cima da planta ou numa folha em branco. Cada clique entra no <b>Desfazer</b> (<kbd>Ctrl+Z</kbd>). Fica na camada <b>Croqui</b>.")]));
-  nodes.push(P_.sec("Escala", [el("div", { class: "row" }, [scaleSel, scaleSrc ? el("span", { class: "unit", text: scaleSrc }) : null])]));
+  nodes.push(P_.sec("Escala", scaleRows));
   nodes.push(P_.sec("Desenhar", [el("div", { class: "brush-grid" }, PLAN_MODES.map((md) => el("button", { class: "brush plan-mode" + (mode === md.v ? " on" : ""), "aria-pressed": String(mode === md.v), onclick: () => planSetMode(md.v) }, [el("span", { text: md.label })])))]));
 
   if (mode === "wall") {
@@ -10471,6 +12226,30 @@ async function areasCalDone(i, a, b) {
 }
 
 /** Estado da escala antes de mudar (para saber o que estava na folha). */
+/** Marca da escala guardada no croqui e no circuito de água quente: de onde veio e, se foi calibrada, a calibração (para valer ao reabrir o PDF). */
+function docScaleMark(pg) {
+  const sc = areasState().scale;
+  return { src: areaScaleLabel(pg) || "", cal: sc && sc.kind === "cal" ? sc : null };
+}
+/**
+ * A escala é uma só para o PDF, seja qual for a ferramenta em que foi calibrada. Ao reabrir um PDF, a calibração guardada no
+ * croqui ou no circuito de água quente da folha volta a valer para todas (Medir, Offset, carimbos de equipamento, croqui, água quente).
+ * Só quando o documento ainda não tem escala escolhida nem medidas feitas.
+ */
+function docScaleAdopt(i, list) {
+  const st = areasState();
+  if (st.scale || st.items.length || !Array.isArray(list)) return false;
+  for (const o of list) {
+    const m = o && o.props && o.props.m, c = m && m.scale && m.scale.cal;
+    if (!c || (o.kind !== "aq" && o.kind !== "plan") || !(m.mpp > 0)) continue;
+    st.scale = { kind: "cal", mpp: c.mpp || m.mpp, label: c.label || "≈ 1:" + Math.round(m.mpp * 1000 / PT_MM), page: c.page != null ? c.page : i, ratio: c.ratio || null };
+    return true;
+  }
+  return false;
+}
+async function docScaleAdoptPage(i) {
+  try { return docScaleAdopt(i, await Engine.call("objects", i)); } catch (e) { return false; }
+}
 function surveySnapshot() { const m = []; for (let i = 0; i < Doc.count; i++) m.push(areaMpp(i)); return m; }
 
 /**
@@ -10500,11 +12279,30 @@ async function areasScaleChanged(before, msg) {
     const S = surveySummary();
     for (const b of st.boards || []) await fixText(b, surveyBoardText());
     for (const lg of st.legends || []) for (const r of lg.rows) { const g = S.bySys.find((x) => x.sys.v === r.sys); if (g) await fixText(r, legendText(g, S)); }
-    // equipamentos colocados em escala
+    // equipamentos colocados em escala, o croqui (cotas, áreas e paredes) e o circuito de água quente (aquecedor e boilers em tamanho real)
     for (let pg = 0; pg < Doc.count; pg++) {
       const list = await getObjs(pg);
       for (const o of list) {
         const p = o.props || {};
+        if (o.kind === "plan" && p.m) {
+          // o croqui fica no mesmo lugar na folha; mudam as medidas (cotas, áreas) e a espessura das paredes
+          const now = areaMpp(pg);
+          if (!now || (p.m.mpp && Math.abs(now / p.m.mpp - 1) < 1e-6)) continue;
+          const m = JSON.parse(JSON.stringify(p.m));
+          m.mpp = now; m.scale = docScaleMark(pg);
+          await Engine.call("updateObject", pg, o.id, { m });
+          n.plan = (n.plan || 0) + 1; changed.add(pg);
+          continue;
+        }
+        if (o.kind === "aq" && p.m) {
+          const now = areaMpp(pg);
+          if (!now || Math.abs(now / (p.m.mpp || now) - 1) < 1e-6 && p.m.mpp) continue;
+          const m = JSON.parse(JSON.stringify(p.m));
+          m.mpp = now; m.scale = { src: areaScaleLabel(pg) || "", cal: areasState().scale && areasState().scale.kind === "cal" ? areasState().scale : null };
+          await Engine.call("updateObject", pg, o.id, { m });
+          n.aq = (n.aq || 0) + 1; changed.add(pg);
+          continue;
+        }
         if (o.kind !== "image" || !p.eq || p.mpp < 0) continue;
         const def = equipOf(p.eq), now = areaMpp(pg), was = p.mpp || null;
         if (!def || (now || 0) === (was || 0)) continue;
@@ -10524,6 +12322,8 @@ async function areasScaleChanged(before, msg) {
   if (n.items) parts.push(`${n.items} ${n.items === 1 ? "medida recalculada" : "medidas recalculadas"}`);
   if (n.texts) parts.push(`${n.texts} ${n.texts === 1 ? "texto da folha atualizado" : "textos da folha atualizados"}`);
   if (n.equip) parts.push(`${n.equip} ${n.equip === 1 ? "equipamento redimensionado" : "equipamentos redimensionados"}`);
+  if (n.plan) parts.push(`croqui refeito na escala nova (${n.plan === 1 ? "1 folha" : n.plan + " folhas"})`);
+  if (n.aq) parts.push(`água quente refeita na escala nova (${n.aq === 1 ? "1 folha" : n.aq + " folhas"})`);
   toast(msg + (parts.length ? " " + parts.join(", ") + "." : "") + (n.kept ? ` ${n.kept} ${n.kept === 1 ? "item editado à mão ficou" : "itens editados à mão ficaram"} como estava${n.kept === 1 ? "" : "m"}.` : ""), { ms: 8000 });
   if (changed.size || n.items) logAction(msg + (parts.length ? " " + parts.join(", ") : ""));
   areasChanged();
@@ -10658,7 +12458,11 @@ Tools.areas = {
     return undoBarEl(areasBack, areasClearPage, "Tira a última medida ou marca deste modo, uma por clique",
       "Apaga desta folha o que foi feito neste modo (no Contar: só as marcas do item escolhido)");
   },
-  enter() { Areas.draft = null; Areas.cal = null; areasPanelOpen(); areasDrawAll(); },
+  enter() {
+    Areas.draft = null; Areas.cal = null; areasPanelOpen(); areasDrawAll();
+    // a calibração feita no croqui ou na água quente (guardada neles) vale aqui também
+    if (Doc.open) docScaleAdoptPage(View.page).then((got) => { if (got && Tool === Tools.areas) areasChanged(); });
+  },
   leave() { Areas.draft = null; Areas.cal = null; Areas.placing = null; Areas.similar = null; OFS.arc = null; ovClear("tool"); for (let i = 0; i < PV.length; i++) if (PV[i] && PV[i].near) ovSet(i, "pick", ""); },
   panel() {
     const st = areasState(), i = View.page, S = surveySummary();
@@ -12536,6 +14340,98 @@ async function save() {
   return true;
 }
 
+// ------------------------------------------------------------------ reduzir o tamanho do PDF
+
+/** Tentativas, da mais leve para a mais forte; para na primeira que cabe. */
+const SHRINK_STEPS = [
+  { dpi: 300, q: 85, label: "300 dpi", note: "qualidade de impressão" },
+  { dpi: 220, q: 80, label: "220 dpi", note: "qualidade muito boa" },
+  { dpi: 150, q: 75, requant: true, label: "150 dpi", note: "boa para ler na tela e imprimir" },
+  { dpi: 120, q: 68, requant: true, label: "120 dpi", note: "boa para ler na tela" },
+  { dpi: 96, q: 60, requant: true, label: "96 dpi", note: "fotos visivelmente mais simples" },
+  { dpi: 72, q: 50, requant: true, label: "72 dpi", note: "fotos bem mais simples" },
+];
+/** Limite em bytes para "até N MB": folga de 3% para servir tanto a quem conta 1 MB = 1.000.000 quanto 1.048.576 bytes. */
+const shrinkLimit = (mb) => Math.floor(mb * 1e6 * 0.97);
+const reducedName = () => baseName().replace(/_reduzido$/i, "") + "_reduzido.pdf";
+
+/**
+ * Salvar › Reduzir o tamanho do PDF: recompacta sem perda e, se não couber no limite, diminui as fotos e imagens aos poucos
+ * (só até caber). Sai um arquivo novo, que continua sendo um PDF normal. Textos e desenhos em linha não mudam.
+ */
+async function saveReduced() {
+  if (!Doc.open) return false;
+  commitEditor();
+  let info = { signed: false };
+  try { info = await Engine.call("shrinkInfo"); } catch (e) { /* segue sem o aviso */ }
+  const mbIn = el("input", { class: "field", type: "number", min: "0.2", max: "500", step: "0.5", value: String(prefs.get("shrinkMb", 10)).replace(",", "."), "aria-label": "Tamanho máximo em MB", style: "width:86px" });
+  const go = await dialog({
+    title: "Reduzir o tamanho do PDF",
+    body: el("div", { class: "help shrink-dlg" }, [
+      el("p", { text: "O arquivo continua sendo um PDF normal e sai num arquivo novo; o que está aberto não muda." }),
+      el("label", { class: "shrink-max" }, [el("span", { text: "Tamanho máximo" }), mbIn, el("span", { text: "MB" })]),
+      el("p", { class: "shrink-hint", text: "10 MB é o limite para assinar no Gov.br." }),
+      el("p", { text: "Primeiro o editor recompacta sem alterar nada. Se não couber, diminui a resolução das fotos e imagens aos poucos, só até caber. Textos e desenhos em linha ficam iguais." }),
+      info.signed ? el("p", { class: "shrink-warn", html: "<b>Este PDF já tem assinatura digital.</b> Reduzir invalida a assinatura: reduza antes e assine depois." }) : null,
+    ]),
+    actions: [{ label: "Cancelar", value: null }, { label: "Reduzir", value: () => parseFloat(String(mbIn.value).replace(",", ".")), kind: "primary" }],
+  });
+  if (go == null) return false;
+  const mb = go > 0 ? clamp(go, 0.2, 500) : 10;
+  prefs.set("shrinkMb", mb);
+  const limit = shrinkLimit(mb);
+  const drop = await layersForSave();
+  if (drop === null) return false;
+  let stop = false, res = null, tried = [];
+  const onStop = () => { stop = true; };
+  try {
+    busy("Preparando o PDF…", null, onStop);
+    const st0 = await Engine.call("shrinkStart", { flatten: !SaveOpt.keepEditable, cleanMeta: SaveOpt.cleanMeta, dropLayers: drop });
+    let size = st0.size, anyImg = false;
+    if (!stop) {
+      busy("Recompactando sem alterar nada…", 0.08, onStop);
+      const r = await Engine.call("shrinkStep", { step: null }); size = Math.min(size, r.size); tried.push({ step: null, size: r.size });
+    }
+    for (let k = 0; k < SHRINK_STEPS.length && !stop && size > limit; k++) {
+      const s = SHRINK_STEPS[k];
+      busy(`Diminuindo fotos e imagens (${s.label})…`, 0.15 + 0.8 * k / SHRINK_STEPS.length, onStop);
+      const r = await Engine.call("shrinkStep", { step: { dpi: s.dpi, q: s.q, requant: !!s.requant } });
+      tried.push({ step: s, size: r.size, st: r.st });
+      if (r.st.changed) anyImg = true;
+      if (r.size < size) size = r.size;
+      // sem imagem nenhuma para diminuir, as outras tentativas dariam o mesmo
+      if (!r.st.eligible && !r.st.changed) break;
+    }
+    if (stop) { await Engine.call("shrinkCancel"); busyDone(); toast("Redução interrompida."); return false; }
+    res = await Engine.call("shrinkTake");
+    res.from = st0.size; res.anyImg = anyImg;
+  } catch (e) {
+    console.error(e); busyDone();
+    try { await Engine.call("shrinkCancel"); } catch (e2) { /* segue */ }
+    toast("Não foi possível reduzir o PDF: " + (e && e.message), { kind: "warn", ms: 8000 });
+    return false;
+  }
+  busyDone();
+  const size = res.bytes.length, fits = size <= limit, s = res.step && SHRINK_STEPS.find((x) => x.dpi === res.step.dpi);
+  const orig = Doc.size || 0, from = Math.max(res.from, orig);
+  const how = !res.step ? "Só recompactado: nada mudou nas folhas." : `Fotos e imagens em até ${s ? s.label : res.step.dpi + " dpi"} (${s ? s.note : ""}): ${res.st.changed} ${res.st.changed === 1 ? "imagem diminuída" : "imagens diminuídas"}. Textos e desenhos em linha ficaram iguais.`;
+  const body = el("div", { class: "help shrink-dlg" }, [
+    el("p", { class: "shrink-res" + (fits ? " ok" : " no"), html: `<b>${fmtBytes(from)}</b> → <b>${fmtBytes(size)}</b>` + (fits ? ` — cabe em ${fmtMb(mb)} MB` : ` — ainda acima de ${fmtMb(mb)} MB`) }),
+    el("p", { text: size < from ? how : "Este PDF já estava compactado: não deu para diminuir." }),
+    fits ? null : el("p", { text: res.anyImg || (res.st && res.st.images) ? "O que ainda pesa são desenhos em linha, textos ou imagens que o editor não altera (digitalização em preto e branco, cores especiais). Para caber, divida o arquivo em partes em Salvar › Extrair folhas." : "O peso deste PDF está nos desenhos em linha e nos textos, que o editor não altera. Para caber, divida o arquivo em partes em Salvar › Extrair folhas." }),
+  ]);
+  const v = await dialog({ title: fits ? "PDF reduzido" : "Não coube no limite", body, actions: size < from ? [{ label: "Cancelar", value: null }, { label: fits ? "Salvar o PDF reduzido" : "Salvar assim mesmo", value: true, kind: "primary" }] : [{ label: "Fechar", value: null, kind: "primary" }] });
+  window.__shrinkLast = { from, size, fits, step: res.step, st: res.st, tried: tried.map((t) => ({ dpi: t.step ? t.step.dpi : 0, size: t.size })) };
+  if (!v) return false;
+  const h = await saveBytesAs(res.bytes, reducedName());
+  if (!h) return false;
+  Doc.savedChangeId = Doc.changeId; updateChrome();
+  logAction(`Salvo ${h.name} reduzido: ${fmtBytes(from)} → ${fmtBytes(size)}` + (res.step ? ` (imagens em até ${res.step.dpi} dpi)` : " (só recompactado)"));
+  toast(`Salvo: ${h.name} (${fmtBytes(size)})`);
+  return true;
+}
+const fmtMb = (n) => String(Math.round(n * 10) / 10).replace(".", ",");
+
 async function saveOverOriginal() {
   if (!Doc.open || !Doc.handle) return false;
   const ok = await confirmDialog("Salvar por cima do original?", `“${Doc.name}” será trocado pela versão editada. O que foi apagado não poderá ser recuperado a partir deste arquivo.`, "Salvar por cima", true);
@@ -12560,6 +14456,7 @@ function saveMenu() {
     { label: "Salvar como…", icon: "save", key: "Ctrl+Shift+S", onClick: saveAs },
     { label: "Salvar por cima do original", icon: "save", disabled: !Doc.handle, onClick: saveOverOriginal },
     { label: Tabs.list.length > 1 ? "Salvar em .zip (esta aba ou todas)…" : "Salvar em .zip…", icon: "zip", onClick: saveZip },
+    { label: "Reduzir o tamanho do PDF…", icon: "shrink", onClick: saveReduced },
     { sep: true },
     { check: { label: "Manter textos e marcações editáveis", sub: "Ficam como anotações do PDF; este editor reabre e altera depois.", checked: SaveOpt.keepEditable, onChange: (v) => { SaveOpt.keepEditable = v; prefs.set("keepEditable", v); } } },
     { check: { label: "Limpar autor, título e outros dados", sub: "Tira as informações do arquivo que não aparecem na folha.", checked: SaveOpt.cleanMeta, onChange: (v) => { SaveOpt.cleanMeta = v; prefs.set("cleanMeta", v); } } },
@@ -12691,7 +14588,7 @@ const Inbox = {
   open() {
     if (this.db) return this.db;
     this.db = new Promise((resolve, reject) => {
-      const q = indexedDB.open(BRAND.p + "-pdf-inbox", 1);
+      const q = indexedDB.open(BRAND.w + "-pdf-inbox", 1);
       q.onupgradeneeded = () => { q.result.createObjectStore("items", { keyPath: "id" }); };
       q.onsuccess = () => resolve(q.result);
       q.onerror = () => reject(q.error);
@@ -12722,7 +14619,7 @@ function winTryCollect() {
   if (Win.collector) return Promise.resolve(true);
   if (!navigator.locks) return Promise.resolve(true);
   return new Promise((resolve) => {
-    navigator.locks.request(BRAND.p + "-coletora", { ifAvailable: true }, (lock) => {
+    navigator.locks.request(BRAND.w + "-coletora", { ifAvailable: true }, (lock) => {
       if (!lock) { resolve(false); return undefined; }
       Win.collector = true; Win.last = Date.now();
       resolve(true);
@@ -12824,7 +14721,7 @@ function winArrived(name) {
  */
 async function winRescue() {
   let retried = false, n = 0;
-  try { retried = +sessionStorage.getItem(BRAND.p + ".bootRetry") > 0; } catch (e) { retried = false; }
+  try { retried = +sessionStorage.getItem(BRAND.w + ".bootRetry") > 0; } catch (e) { retried = false; }
   if (window.indexedDB) {
     let items = [];
     try { items = (await Inbox.all()).filter((x) => x.from === "vigia").sort((a, b) => a.when - b.when || a.seq - b.seq); } catch (e) { items = []; }
@@ -12874,7 +14771,7 @@ function winWaitLaunch(ms) {
  * Decide o papel desta janela ao abrir. Devolve "closed" se ela entregou tudo para a coletora e se fechou.
  */
 async function winStart() {
-  try { Win.bc = new BroadcastChannel(BRAND.p + "-caixa"); } catch (e) { Win.bc = null; }
+  try { Win.bc = new BroadcastChannel(BRAND.w + "-caixa"); } catch (e) { Win.bc = null; }
   const seen = () => { if (Win.unseen && document.hasFocus()) { Win.unseen = 0; updateChrome(); } };
   window.addEventListener("focus", seen);
   document.addEventListener("visibilitychange", () => { if (!document.hidden) setTimeout(seen, 0); });
@@ -12918,7 +14815,7 @@ const Split = {
   open() {
     if (this.db) return this.db;
     this.db = new Promise((resolve, reject) => {
-      const q = indexedDB.open(BRAND.p + "-pdf-split", 1);
+      const q = indexedDB.open(BRAND.w + "-pdf-split", 1);
       q.onupgradeneeded = () => { q.result.createObjectStore("items", { keyPath: "id" }); };
       q.onsuccess = () => resolve(q.result);
       q.onerror = () => reject(q.error);
@@ -12943,7 +14840,7 @@ const Split = {
   sweep() { return this.tx("readwrite", (st) => { const q = st.openCursor(); q.onsuccess = () => { const c = q.result; if (!c) return; if (Date.now() - (c.value.at || 0) > 864e5) c.delete(); c.continue(); }; }).catch(() => {}); },
 };
 let splitBC = null;
-try { splitBC = new BroadcastChannel(BRAND.p + "-split"); } catch (e) { splitBC = null; }
+try { splitBC = new BroadcastChannel(BRAND.w + "-split"); } catch (e) { splitBC = null; }
 
 /** Manda a aba `id` para uma janela nova do editor. */
 async function splitTab(id) {
@@ -13914,6 +15811,7 @@ const HP = {
   similar: `<rect x="18" y="16" width="184" height="92" rx="6" fill="#fff" stroke="#cbd5e1" stroke-width="2"/>${[[40, 34], [110, 30], [160, 70], [60, 80]].map(([x, y], k) => `<path d="M${x} ${y + 16}l10-16 10 16z" fill="${k ? "none" : "#ef4444"}" stroke="#ef4444" stroke-width="2"/><rect x="${x - 5}" y="${y - 5}" width="30" height="26" rx="3" fill="none" stroke="${k ? "#059669" : "#2563eb"}" stroke-width="2" ${k ? "" : 'stroke-dasharray="4 3"'}/>`).join("")}<text x="150" y="40" font-size="11" font-weight="700" fill="#059669">3 iguais</text>`,
   compare: `<path d="M30 30h80v60H30z" fill="none" stroke="#94a3b8" stroke-width="3"/><path d="M110 30h40v60h-40" fill="none" stroke="#16a34a" stroke-width="4"/><path d="M70 30v30" stroke="#dc2626" stroke-width="4"/><rect x="160" y="30" width="12" height="12" fill="#16a34a"/><text x="176" y="40" font-size="10" fill="#334155">entrou</text><rect x="160" y="52" width="12" height="12" fill="#dc2626"/><text x="176" y="62" font-size="10" fill="#334155">saiu</text><rect x="160" y="74" width="12" height="12" fill="#94a3b8"/><text x="176" y="84" font-size="10" fill="#334155">igual</text>`,
   plan: `<defs><pattern id="hh" width="6" height="6" patternTransform="rotate(45)" patternUnits="userSpaceOnUse"><path d="M0 0v6" stroke="#334155" stroke-width="1.2"/></pattern></defs><path d="M30 20h160v84H30zM38 28v68h144V28z" fill="url(#hh)" fill-rule="evenodd" stroke="#0f172a" stroke-width="2"/><rect x="86" y="18" width="40" height="12" fill="#fff"/><path d="M86 20h40M86 28h40M86 24h40" stroke="#0f172a" stroke-width="1"/><rect x="60" y="94" width="30" height="12" fill="#fff"/><path d="M60 96v-28" stroke="#0f172a" stroke-width="2"/><path d="M60 68a28 28 0 0 1 28 28" fill="none" stroke="#0f172a" stroke-width="1.2"/><path d="M30 12h160" stroke="#059669" stroke-width="1"/><text x="110" y="10" font-size="9" fill="#059669" text-anchor="middle">5,00</text><text x="130" y="66" font-size="11" font-weight="700" fill="#0f172a" text-anchor="middle">SALA</text>`,
+  agua: `<rect x="14" y="16" width="30" height="30" rx="15" fill="#fff" stroke="#0f172a" stroke-width="2.5"/><text x="29" y="35" font-size="11" font-weight="800" fill="#0f172a" text-anchor="middle">BL</text><path d="M29 46v22h96v34" fill="none" stroke="#d71a1f" stroke-width="4" stroke-linejoin="round"/><path d="M125 102h22" fill="none" stroke="#2f7fe0" stroke-width="4"/><path d="M147 108h16v-46H38V44" fill="none" stroke="#ee8418" stroke-width="2.5" stroke-dasharray="6 4"/><circle cx="96" cy="62" r="7" fill="#fff" stroke="#0f172a" stroke-width="2"/><path d="M93 58l7 4-7 4z" fill="#0f172a"/><circle cx="150" cy="96" r="7" fill="#fff" stroke="#2f7fe0" stroke-width="2.5"/><rect x="164" y="18" width="46" height="30" rx="8" fill="#0f172a"/><text x="187" y="38" font-size="14" font-weight="800" fill="#fff" text-anchor="middle">18 s</text><path d="M187 48v10" stroke="#0f172a" stroke-width="2"/>`,
   pages: `${[0, 1, 2].map((k) => `<rect x="${24 + k * 62}" y="${24 + (k === 1 ? -6 : 0)}" width="50" height="70" rx="4" fill="${k === 1 ? "#e2e8f0" : "#fff"}" stroke="${k === 1 ? "#64748b" : "#cbd5e1"}" stroke-width="2"/><text x="${49 + k * 62}" y="${110}" font-size="12" fill="#64748b" text-anchor="middle">${k + 1}</text>`).join("")}<path d="M100 36a14 14 0 1 1 -2 18" fill="none" stroke="#64748b" stroke-width="2.5"/><path d="M95 50l3 6 6-3" fill="none" stroke="#64748b" stroke-width="2.5"/>`,
   calc: `<rect x="70" y="10" width="80" height="104" rx="10" fill="#1e293b"/><rect x="78" y="18" width="64" height="22" rx="4" fill="#bbf7d0"/><text x="138" y="34" font-size="13" font-weight="700" fill="#14532d" text-anchor="end">1.250</text>${[0, 1, 2].map((r) => [0, 1, 2, 3].map((c) => `<rect x="${78 + c * 16}" y="${48 + r * 20}" width="13" height="15" rx="3" fill="${c === 3 ? "#ea580c" : "#475569"}"/>`).join("")).join("")}`,
 };
@@ -13937,7 +15835,7 @@ const HELP_TOPICS = [
     tip: "Errou? No alto do painel, <b>Voltar</b> desfaz o último traço e <b>Limpar tudo</b> apaga o que aquela ferramenta fez nesta folha (com <b>Pôr de volta</b>). Vale também no Croqui, nos Carimbos e no Medir e contar.", more: () => HELP_MORE.revisar },
   { id: "carimbos", cat: "rev", ic: "stamp", pic: "stamp", title: "Carimbos, marcas e assinaturas", sub: "✓ ✕ ★, APROVADO, assinatura, equipamentos em escala.",
     steps: ["Abra <b>Carimbos</b>.", "Escolha uma marca, um carimbo ou a sua assinatura.", "Clique na folha quantas vezes quiser. <kbd>Esc</kbd> para."],
-    tip: "O número no canto de cada carimbo mostra quantos já estão no PDF.", more: () => HELP_MORE.carimbos },
+    tip: "Para <b>girar</b>: antes de colocar, use ↺ ↻ em “Girar ao colocar” (ou <kbd>R</kbd>); depois de colocado, selecione e arraste a bolinha de cima. O número no canto de cada carimbo mostra quantos já estão no PDF.", more: () => HELP_MORE.carimbos },
   { id: "medir", cat: "pla", ic: "area", pic: "measure", title: "Medir áreas e distâncias", sub: "Área, perímetro, régua, trajeto, offset e arco.",
     steps: ["Escolha <b>Medir</b> (<kbd>M</kbd>) e confira a <b>escala</b> no painel.", "Escolha o modo: Ler áreas, Área, Distância ou Trajeto.", "Clique na planta. Termine com duplo clique, <kbd>Enter</kbd> ou botão direito."],
     tip: "A <b>calibração</b> vale para todos os modos e folhas do PDF aberto, mesmo saindo e voltando ao Medir. O resultado vai para o Excel pelo botão <b>Copiar</b> ou <b>Excel</b>.", more: () => HELP_MORE.medir },
@@ -13950,6 +15848,9 @@ const HELP_TOPICS = [
   { id: "croqui", cat: "pla", ic: "plan", pic: "plan", title: "Croqui de planta", sub: "Paredes, portas, janelas, cotas, móveis — em escala.",
     steps: ["Escolha <b>Croqui</b> (<kbd>W</kbd>) e confira a escala.", "Em <b>Parede</b>, clique ponto a ponto. Para dar a medida, digite (ex.: 4,20) e <kbd>Enter</kbd>.", "Depois, <b>Porta</b> e <b>Janela</b>: passe sobre a parede e clique. Termine com <b>Cota</b>, <b>Ambiente</b> e <b>Móveis</b>."],
     tip: "Em <b>Editar</b>, arraste uma parede e as vizinhas acompanham. O croqui sai em DXF para o AutoCAD.", more: () => HELP_MORE.croqui },
+  { id: "aguaquente", cat: "pla", ic: "water", pic: "agua", title: "Água quente e circulação", sub: "Tubos, boiler e bomba — e quanto a água quente demora para chegar.",
+    steps: ["Escolha <b>Água quente</b> (<kbd>U</kbd>). Em <b>Equipamentos</b>, ponha o boiler (ou o aquecedor), a ducha e os outros pontos de uso.", "Em <b>Tubos</b>, escolha CPVC ou PPR e a bitola, e clique do boiler até a ducha. Para mudar a bitola no meio, escolha a nova antes do próximo clique. O retorno volta da ducha ao boiler, com a bomba em cima.", "Em <b>Dados e resultado</b>, informe os andares acima, o pressurizador e a vazão. Depois, <b>Apresentar ao cliente</b>."],
+    tip: "Na apresentação, <b>Abrir o chuveiro</b> mostra a água fria sendo empurrada até chegar a quente; <b>Esfriar a água no tubo</b> deixa a água esfriar para testar de novo.", more: () => HELP_MORE.aguaquente },
   { id: "comparar", cat: "pla", ic: "compare", pic: "compare", title: "Comparar duas versões", sub: "Ver o que entrou e o que saiu na planta.",
     steps: ["Abra as duas versões (cada uma numa aba).", "Escolha <b>Comparar</b>, a nova e a antiga.", "Clique em <b>Comparar</b>: verde entrou, vermelho saiu, cinza igual."],
     tip: "Escalas diferentes (1:50 e 1:100)? Escolha a escala de cada uma no painel.", more: () => HELP_MORE.comparar },
@@ -14026,6 +15927,7 @@ HELP_MORE.abrir = [
   "Clique numa aba para trocar de arquivo; cada uma guarda o seu zoom, a página e o desfazer. O <b>×</b> (ou o botão do meio do mouse) fecha a aba; o botão direito dá a opção de fechar as outras.",
   "<b>Salvar como…</b> cria uma cópia com <b>_editado</b> no nome. Depois disso, <kbd>Ctrl</kbd>+<kbd>S</kbd> grava de novo na mesma cópia.",
   "Na seta ao lado de Salvar dá para <b>salvar por cima do original</b> e escolher se textos e marcações ficam editáveis.",
+  "<b>Reduzir o tamanho do PDF</b> (na seta ao lado de Salvar): diga o tamanho máximo — 10 MB é o limite para assinar no Gov.br — e o editor gera um arquivo novo, que continua sendo um PDF normal. Primeiro ele recompacta sem alterar nada; se não couber, diminui a resolução das fotos e imagens aos poucos (300, 220, 150 dpi…), só até caber, e mostra o tamanho antes e depois para você decidir se salva. Textos e desenhos em linha ficam iguais; digitalizações em preto e branco também. Se o peso estiver nos desenhos, ele avisa: aí o caminho é dividir em partes em Extrair folhas. Reduza <b>antes</b> de assinar: mexer num PDF assinado invalida a assinatura.",
   "<b>Arquivos .zip:</b> abrir pelo botão Abrir (ou arrastar para a janela) um .zip abre cada PDF de dentro numa aba. O editor não se cadastra no Windows para abrir .zip: o duplo clique num .zip continua com o Windows. Em <b>Salvar em .zip</b>, na seta ao lado de Salvar, o editor pergunta se vai só o arquivo da aba atual ou todas as abas; o PDF que foi alterado leva <b>_editado</b> no nome dentro do zip.",
   "Os arquivos são abertos e alterados neste computador. Nada é enviado para a internet.",
   ...(BRAND.iconTool ? [BRAND.iconTool.keep ?   "Com o editor instalado e definido como padrão para PDF, os arquivos podem aparecer com uma folha em branco no Windows. Para mostrar o ícone da " + BRAND.short + ", <a href=\"ferramentas/" + BRAND.iconTool.bat + "\" download>baixe este ajuste</a> e abra-o com dois cliques. Não precisa de administrador. O ajuste fica ligado: quando o Edge ou o Chrome atualiza o programa e tira o ícone, ele volta sozinho em até 10 minutos (ou ao entrar no Windows). Para voltar na hora, ligue em <b>Configurações › Outros</b> a opção “Manter o ícone da " + BRAND.short + " nos PDFs ao atualizar”: o clique em Atualizar já chama o ajuste." :   "Com o editor instalado e definido como padrão para PDF, os arquivos podem aparecer com uma folha em branco no Windows. Para mostrar o ícone da " + BRAND.short + ", <a href=\"ferramentas/" + BRAND.iconTool.bat + "\" download>baixe este ajuste</a> e abra-o com dois cliques. Não precisa de administrador."] : []),
@@ -14051,6 +15953,7 @@ HELP_MORE.revisar = [
   "<b>Camadas</b> (na barra de baixo): cada marcação fica numa camada (Geral, Hidráulica, Elétrica…). Esconda uma camada para ver só o que interessa. Ao salvar com camadas escondidas, o editor pergunta se elas ficam de fora, o que é bom para mandar ao cliente só uma parte. O botão direito numa marcação troca a camada.",
 ];
 HELP_MORE.carimbos = [
+  "<b>Girar</b> carimbos, marcas, equipamentos e imagens: em <b>Carimbos</b>, “Girar ao colocar” (↺ ↻, 90° de cada vez; clique no ângulo para digitar, por exemplo 45) vale para as próximas peças, e <kbd>R</kbd> / <kbd>Shift</kbd>+<kbd>R</kbd> giram enquanto escolhe o lugar. Depois de colocado: com <b>Selecionar</b>, arraste a <b>bolinha acima</b> da peça (com <kbd>Shift</kbd>, de 15 em 15°; perto de 0°, 90°, 180° e 270° ela encaixa), ou use ↺ ↻ e o ângulo na barra que aparece, ou <kbd>R</kbd>. Girar não perde qualidade, e dá para voltar a 0° quando quiser.",
   "<b>Carimbos</b> guarda assinaturas (PNG ou JPG; o fundo branco pode sair sozinho) e carimbos de texto com nome e data.",
   "Em <b>Carimbos</b>, o carimbo escolhido <b>continua escolhido</b>: clique na folha quantas vezes quiser, mesmo depois de desfazer (Ctrl+Z). Esc para parar; para mover um já colocado, use Selecionar. O número no canto de cada carimbo, marca ou equipamento mostra quantos já estão no PDF, e a lista <b>Já colocados neste PDF</b> mostra a contagem com as folhas (o botão Copiar contagem leva para o Excel).",
   "Em <b>Carimbos</b>, no alto, ficam as <b>marcas</b> (certo, seta, errado, estrela, coração e dúvida): escolha uma e clique na folha quantas vezes quiser; ela continua escolhida. Cada uma vem na sua cor, ou todas na cor que você escolher. O <b>Tamanho</b> (− e +, em mm de altura na folha) vale para as próximas que você colocar; os carimbos de texto têm o seu próprio Tamanho. O que já está na folha muda pelos quadradinhos dos cantos. Os equipamentos têm um filtro por área (Elétrica, Hidráulica, Climatização, Gás, Piscina, Sauna).",
@@ -14059,7 +15962,7 @@ HELP_MORE.carimbos = [
 HELP_MORE.medir = [
   "<b>Offset</b> (como no AutoCAD e no Revit): escreva a distância no campo (ex.: 0,60) ou use um dos botões prontos. Passe o mouse perto de uma linha — da planta ou desenhada aqui — e a cópia paralela aparece; clique do lado em que ela deve sair. Dá para repetir e fazer offset do offset. <b>Arco</b>: usa a mesma distância como raio. Clique no centro (encaixa nas pontas das linhas), depois onde começa, gire o mouse no sentido que quiser e clique onde termina. Bom para abertura de porta, alcance de mangueira ou raio de giro. As linhas saem tracejadas, em rosa, na camada “Construção”. <kbd>Esc</kbd> cancela o arco; <b>Voltar</b> e <b>Limpar tudo</b> do painel valem para elas.",
   "<b>Medir</b> (tecla M) tem cinco modos. <b>Ler áreas</b>: clique em cada ambiente e o editor acha a área escrita (ex.: 40,57 m²), o nome e o pé-direito. <b>Área</b>: clique nos cantos; dá a área e o perímetro, e o <b>recorte</b> desconta pilar ou vazio. Com pé-direito, sai o volume. <b>Distância</b>: dois cliques, como uma régua. <b>Trajeto</b>: clique ao longo do tubo, eletroduto ou cabo; soma os trechos por sistema (água fria, quente, esgoto, pluvial, gás, elétrica, piscina), com acréscimo em %. Se quiser, a linha é desenhada na folha, na cor do sistema e com o comprimento escrito, e dá para inserir a legenda. <b>Contar</b>: clique em cada ponto de água, ralo ou tomada (dá para criar outros itens), ou conte quantas vezes um texto como “TUG” aparece nas folhas. <b>Tirar marcas</b>: botão direito em cima de uma marca tira essa; botão direito fora das marcas tira a última do item escolhido; Shift + arrastar um retângulo tira todas as marcas do item dentro dele (o aviso tem “Pôr de volta”). <b>Achar iguais</b>: arraste um retângulo em volta de um símbolo de exemplo e o editor acha os desenhos iguais na folha aberta, também em pé, de cabeça para baixo e espelhados. Em plantas com alas inclinadas, marque <b>Também desenhos girados em outro ângulo</b> e escreva o ângulo (ex.: 45); o editor já sugere o ângulo das paredes da folha. Um desenho encostado no outro (tomada dupla, uma sobre a outra) conta separado. A cor também conta: um símbolo vermelho não é achado numa grelha cinza. O editor diferencia tomada baixa, média e alta (vazia, meio cheia, cheia) e com ou sem círculo em volta. Símbolos de desenho igual que mudam só pelo texto ao lado (ex.: 20A) se separam em <b>Texto junto do símbolo</b>: “Só com” ou “Só sem” o texto. Confira (clique num quadro para tirar) e confirme. Funciona em plantas exportadas do CAD, não em plantas escaneadas. Enquanto procura, o botão <b>Interromper</b> (ou <kbd>Esc</kbd>) para a procura a qualquer momento. Se a procura passar de 1 minuto, ele pergunta se continua ou interrompe (dá para marcar “Não perguntar de novo nesta procura”). Interrompendo, você confere e conta os que já foram achados.",
-  "A escala é lida da folha (“ESC.: 1/50”), escolhida na lista ou calibrada clicando numa cota conhecida. <kbd>Shift</kbd> deixa o trecho reto. Na Área e no Trajeto, o <b>botão direito</b> do mouse termina o traço (o mesmo que duplo clique ou <kbd>Enter</kbd>). Ao calibrar ou trocar a escala, tudo é refeito: as medidas da lista, o comprimento escrito nos trajetos, a legenda, o quadro e os equipamentos colocados em escala (o que você editou ou redimensionou à mão fica como está). Calibrando numa folha que tem a escala escrita, as outras folhas recebem a mesma correção, proporcional à escala de cada uma.",
+  "A escala é uma só para o PDF, seja qual for a ferramenta em que você escolheu ou calibrou (Medir, Croqui…): lida da folha (“ESC.: 1/50”), escolhida na lista ou calibrada clicando numa cota conhecida. <kbd>Shift</kbd> deixa o trecho reto. Na Área e no Trajeto, o <b>botão direito</b> do mouse termina o traço (o mesmo que duplo clique ou <kbd>Enter</kbd>). Ao calibrar ou trocar a escala, tudo é refeito: as medidas da lista, o comprimento escrito nos trajetos, a legenda, o quadro, o croqui e os equipamentos colocados em escala (o que você editou ou redimensionou à mão fica como está). Calibrando numa folha que tem a escala escrita, as outras folhas recebem a mesma correção, proporcional à escala de cada uma.",
   "O resultado sai em <b>Copiar</b> (cola no Excel), <b>Excel</b> (.xlsx), <b>Relatório PDF</b> no padrão " + BRAND.short + ", com as folhas marcadas (na janela de impressão, escolha “Salvar como PDF”), ou <b>Inserir na folha</b>.",
   "<b>Lupa</b> (tecla <kbd>Z</kbd> ou o botão ao lado do zoom): mostra a folha 4× maior em volta do mouse, para conferir uma cota sem mudar o zoom.",
 ];
@@ -14081,7 +15984,25 @@ HELP_MORE.folhas = [
   "<b>Páginas</b> gira, exclui, duplica, muda a ordem (arraste as miniaturas), junta outro PDF e extrai folhas.",
   "A0 e A1 abrem leves: só a parte visível é desenhada em detalhe. Aproxime com <kbd>Ctrl</kbd> + rodinha até 6400%.",
 ];
+// a versão para amigos e parceiros não tem a Água quente
+if (BRAND.agua === false) { const k = HELP_TOPICS.findIndex((t) => t.id === "aguaquente"); if (k >= 0) HELP_TOPICS.splice(k, 1); }
+HELP_MORE.aguaquente = [
+  "<b>Equipamentos:</b> aquecedor a gás no formato Rinnai, em tamanho real (normal 35 × 17 cm ou grande 40/43 L, 47 × 27,6 cm), boiler vertical e horizontal com as medidas da linha Solis (200, 300, 400, 500, 600, 800 e 1000 L) e bomba de circulação; pontos de uso: ducha, lavatório, pia e banheira, que entram numerados por tipo (Ducha 1, Ducha 2…; em Editar dá para trocar o número). Escolha o modelo ou o volume no painel antes de clicar. Logo depois de colocar, aparecem os botões <b>↺ ↻</b> em cima do equipamento para girar 90° (o número no meio deixa digitar o ângulo); <kbd>R</kbd> e <kbd>Shift</kbd>+<kbd>R</kbd> também giram, e o próximo vem no mesmo giro. Um ponto de uso liga no tubo quando fica em cima da ponta (ou do meio) do tubo de ida; a bomba fica em cima do tubo de retorno.",
+  "<b>Tubos:</b> ida (vermelho) e retorno (laranja tracejado), em CPVC (15, 22, 28, 35, 42 e 54) ou PPR PN 20 / PN 25 (20, 25, 32, 40, 50 e 63). Cada trecho guarda a sua bitola: mude a bitola no painel antes do próximo clique e o trecho seguinte começa ali (ex.: 28 até o lavatório e 22 até a ducha). Os cliques encaixam no boiler, nos pontos de uso, nas pontas e no meio dos tubos (um ramal começa em T). Digite o comprimento e <kbd>Enter</kbd> para dar a medida; <kbd>Shift</kbd> trava em 0°/45°/90°. Termine o tubo com <kbd>Enter</kbd>, com o <b>botão direito do mouse</b> ou com duplo clique; <kbd>Backspace</kbd> volta um ponto.",
+  "<b>Escala:</b> é uma só para o PDF, a mesma do Medir: lida da folha (“ESC.: 1/50”), escolhida ou calibrada; se não achar escala, o painel avisa. Para conferir, use <b>Calibrar com uma medida</b>: clique no começo e no fim de uma cota (ou de uma porta) e digite o comprimento real. Calibrando aqui ou no Medir, tudo acompanha: os comprimentos e os tempos, o aquecedor e os boilers (que ficam em tamanho real) e as medidas do Medir. A calibração fica guardada no circuito e volta ao reabrir o PDF.",
+  "<b>Editar:</b> clique num tubo para trocar ida/retorno, material, bitola e isolamento; clique num equipamento para mudar os dados. Arraste um equipamento ou o canto de um tubo: os tubos ligados acompanham. <kbd>Delete</kbd> exclui.",
+  "<b>Mudar a bitola de uma parte do tubo:</b> em Editar, divida o tubo no ponto onde a bitola muda: dê <b>dois cliques</b> no tubo ali, ou escolha o tubo, clique em <b>Dividir o tubo num ponto</b> e clique no lugar (o ponto encaixa no lavatório ou num canto que esteja em cima do tubo). Viram dois trechos; o de depois do ponto fica escolhido para você trocar a bitola. Dá para dividir em vários pontos (<kbd>Esc</kbd> sai) e <kbd>Ctrl</kbd>+<kbd>Z</kbd> desfaz cada divisão.",
+  "<b>Dados e resultado:</b> andares acima do apartamento (3 mca por andar, sem pressurização), pressão com pressurizador, a pressão em que valem as vazões dos pontos de uso, a temperatura ambiente, a de “quente” e há quanto tempo o tubo está parado. Com mais de um ponto de uso, escolha em <b>Testar</b> qual ducha (ou outro ponto) ver; a apresentação começa nele. O quadro mostra a espera sem e com circulação e sem e com pressurização, a vazão, a velocidade da água em cada bitola, a água fria jogada fora por banho e quantos minutos de banho o boiler cheio dá.",
+  "<b>Como é calculado:</b> a vazão de cada ponto cresce com a raiz da pressão que sobra depois da perda de carga nos tubos (Fair-Whipple-Hsiao, mais 30% das conexões). A água do tubo é dividida em fatias: parada, ela esfria trocando calor com a parede do tubo e com o ar (CPVC 0,14 W/m·K, PPR 0,24 W/m·K, isolamento de 10 mm); com o chuveiro aberto, a água quente empurra a fria e esquenta a parede no caminho. Com circulação, a bomba mantém o anel (do boiler até onde o retorno sai) quente, e só o trecho depois dele espera. Aquecedor de passagem sem boiler soma o tempo de acender.",
+  "<b>Para a circulação funcionar:</b> o tubo de <b>retorno</b> (Tubos › Retorno) sai da ducha (ou do último ponto de uso) e termina em cima do boiler ou do aquecedor, e a <b>bomba de circulação</b> fica em cima dele. Enquanto faltar algo, o quadro de tempos e o botão Com circulação dizem o quê.",
+  "<b>Apresentar ao cliente</b> abre a planta em tela cheia: os tubos têm a cor da temperatura (azul fria, roxo morna, vermelho quente), <b>Abrir o chuveiro</b> mostra a água andando, com o cronômetro, a temperatura na ducha e a água fria jogada fora, e <b>Esfriar a água no tubo</b> fecha o chuveiro e mostra a água parada esfriando até o tempo de <b>Tubo parado há</b> (para repetir o teste). Com mais de uma ducha, troque em <b>Testar</b>, no quadro da direita: a água quente que ficou nos tubos continua lá (o tronco quente faz a outra ducha esquentar mais rápido); trocar de ducha, de circulação ou de pressurização não esfria nada, só o botão Esfriar. Troque também entre sem e com circulação e com e sem pressurização. <kbd>Espaço</kbd> abre ou pausa; <kbd>Esc</kbd> sai. A apresentação não muda o PDF.",
+  "<b>São duas simulações separadas.</b> A <b>Simulação 1</b> é a espera pela água quente, do aquecedor (ou boiler) até a ducha, com Apresentar ao cliente; a <b>Simulação 2</b> é a do banheiro, o tempo entre mexer no registro e a água mudar na ducha. Uma não tira a outra. Se a ida foi desenhada só até o registro, o trajeto do banheiro vale como o trecho final até a ducha na Simulação 1.",
+  "<b>Simulação do banheiro:</b> na seção <b>Simulação 2 · Banheiro</b>, clique em <b>Traçar o trajeto de um banheiro</b> e trace dentro do banheiro, do <b>registro</b> até a <b>ducha</b> (termine em cima da ducha): o programa mede a distância na escala da folha e numera (Banheiro 1, 2…). <b>Simular o banheiro</b> abre uma janela em vista (um esquema, não a elevação real) com as chegadas de quente e de fria, os registros, o Y misturador, o tubo e a ducha. As opções: <b>registro único</b> ou <b>duplos</b>; com duplos, <b>Y nos registros</b> (um Y invertido entre os dois, não um tê) ou <b>solução Equiper</b> (quente e fria seguem separadas e o Y fica perto da ducha); ducha <b>de parede</b> (sai do misturador a 0,90 m, anda na horizontal a 1,20 m e sobe até a ducha a 2,10 m) ou <b>de teto</b> (dois joelhos de 45° subindo e um de 90° para baixo, para não pingar). As alturas, a vazão da ducha e a água quente mudam em <b>Medidas e temperaturas</b>.",
+  "<b>Na janela do banheiro:</b> o banho começa a 38 °C. Mexa num registro e solte: a água da nova mistura entra no tubo com outra cor (as cores não são realistas, de propósito: azul fria, verde confortável de 36 a 40 °C, amarelo, laranja e vermelho a partir de 44 °C) e o <b>cronômetro</b> conta até ela chegar na ducha; o tempo é a água misturada dentro do tubo dividida pela vazão. Abaixo de 33 °C ou acima de 44 °C a pessoa sai de baixo da ducha e reclama. O jato cresce com a vazão, com a nota: abaixo de 12 L/min baixa, de 12 a 20 boa, de 20 a 30 muito boa, acima de 30 excelente. <b>Com pressurização</b> usa a pressão informada em Dados e resultado. Os botões <b>¼× ½× 1× 2× 5×</b> deixam o tempo mais devagar (para acompanhar a água andando no tubo) ou mais rápido. A abertura do registro é um modelo simples (serve para mostrar o atraso, não para dimensionar). Ao fechar, as opções ficam guardadas no banheiro.",
+  "Tudo fica no PDF (camada <b>Água quente</b>), com as etiquetas de bitola e comprimento. Para continuar mexendo ou apresentar de novo depois de salvar, salve com <b>Manter textos e marcações editáveis</b> (em Salvar como…); sem essa opção o desenho fica gravado na folha, mas os dados da simulação não voltam.",
+];
 HELP_MORE.croqui = [
+  "<b>Escala:</b> é uma só para o PDF, a mesma do Medir e dos equipamentos em escala: lida da folha (“ESC.: 1/50”), escolhida na lista ou calibrada. Em <b>Calibrar com uma medida</b>, clique no começo e no fim de uma cota conhecida e digite o comprimento. Quando a escala muda, aqui ou em outra ferramenta, o croqui fica no mesmo lugar na folha e as cotas, as áreas e a espessura das paredes são refeitas; a calibração fica guardada no croqui e volta a valer ao reabrir o PDF.",
   "<b>Parede:</b> clique ponto a ponto. Para dar a medida, digite o comprimento (ex.: 4,20) e <kbd>Enter</kbd>. <kbd>Shift</kbd> trava em 0°, 45° e 90°. Termine com <kbd>Enter</kbd>, duplo clique ou <kbd>Esc</kbd>; clicar no primeiro ponto fecha o contorno. <kbd>Backspace</kbd> ou botão direito volta um ponto. Espessuras prontas (0,10 a 0,25 m) ou qualquer outra; a parede pode ir pelo eixo ou por uma das faces. As paredes que se encontram se juntam sozinhas (L, T e cruz).",
   "Os cliques puxam para as pontas e cantos do croqui e para as linhas do desenho do PDF (dá para desligar em “Encaixar nas linhas da planta”).",
   "<b>Porta</b> (de abrir, dupla, de correr ou só o vão) e <b>Janela</b>: escolha a largura, passe sobre uma parede e clique. A porta abre para o lado do mouse; <kbd>F</kbd> troca a dobradiça.",
@@ -14142,7 +16063,7 @@ function helpDialog(tab) {
   const show = (k) => {
     for (const b of tabs.children) b.classList.toggle("on", b.dataset.k === k);
     body.textContent = "";
-    body.append(...HELP[k]());
+    body.append(...HELP[k]().filter(Boolean));
     hydrateIcons(body);
   };
   for (const [k, label] of [["uso", "Como usar"], ["atalhos", "Atalhos"], ["sobre", "Sobre"]]) {
@@ -14182,11 +16103,13 @@ const HELP = {
       el("div", { class: "tb-cell tb-logo", html: `<img src="${BRAND.logo.src}" alt="${BRAND.short}">` }),
       el("div", { class: "tb-cell wide" }, [el("small", { text: "Programa" }), el("b", { text: "Editor de PDF" })]),
       el("div", { class: "tb-cell wide" }, [el("small", { text: "Empresa" }), el("b", { text: BRAND.company })]),
-      el("div", { class: "tb-cell" }, [el("small", { text: "Uso" }), el("b", { text: "Interno" })]),
+      BRAND.guest ? el("div", { class: "tb-cell" }, [el("small", { text: "Cedido a" }), el("b", { text: "Amigos e parceiros" })])
+        : el("div", { class: "tb-cell" }, [el("small", { text: "Uso" }), el("b", { text: "Interno" })]),
       el("div", { class: "tb-cell" }, [el("small", { text: "Versão" }), el("b", { text: APP_VERSION + " · " + fmtBuild(APP_BUILD) })]),
       el("div", { class: "tb-cell" }, [el("small", { text: "Motor" }), el("b", { text: "MuPDF " + MUPDF_VERSION })]),
     ]),
-    el("p", { html: "<b>Programa para uso interno da " + BRAND.company + ".</b>" }),
+    BRAND.guest ? null : el("p", { html: "<b>Programa para uso interno da " + BRAND.company + ".</b>" }),
+    BRAND.guest ? el("div", { class: "gift-note", html: '<img src="brand/mark.png" alt="" width="34" height="34"><span><b>Um presente da Equiper Engenharia para amigos e parceiros.</b> Feito pela nossa equipe para facilitar o dia a dia de quem trabalha com projetos. As melhorias chegam sozinhas: é só clicar em Atualizar quando o editor avisar.</span>' }) : null,
     BRAND.gift ? el("div", { class: "gift-note", html: '<img src="brand/equiper.png" alt="" width="34" height="34"><span>Um presente da <b>Equiper Engenharia</b> para a <b>' + BRAND.company + "</b>. O editor recebe as mesmas melhorias que a Equiper usa.</span>" }) : null,
     el("p", { text: "Os PDFs são abertos, alterados e salvos neste computador. Nenhum arquivo é enviado para a internet; a conexão só é usada para baixar o próprio programa e as atualizações." }),
     el("p", { html: "Usa o <b>MuPDF</b> (Artifex Software), sob a licença AGPL-3.0. O código-fonte deste editor acompanha o programa, na pasta <b>fonte</b> do endereço onde ele está publicado. Letras Figtree e Barlow, sob a licença SIL Open Font." }),
@@ -14455,7 +16378,7 @@ bus.on("doc:open", () => {
 bus.on("doc:close", () => { setTool("select"); recentsRender(); });
 
 // gancho para os testes automáticos (só com ?teste no endereço)
-if (/[?&]teste\b/.test(location.search)) window.EQP = { openFile, openHandle, Cfg, cfgDialog, Areas, areasState, Layers, layersApply, Rev, EQ, openPdfBytes, surveyXlsxBytes, surveyReportHtml, surveyTables, areasText, saveZip, zipReadPdfs, Win, Launch, Tabs, Doc, View, get PV() { return PV; }, setTool, Engine, Erase, Search, Words, Sel: () => Sel, selObj, saveAs, buildOutput, historyStep, eraseApply, eraseToggleWords, Thumbs, Lib, get Tool() { return Tool; } };
+if (/[?&]teste\b/.test(location.search)) window.EQP = { BRAND, helpDialog, openFile, openHandle, Cfg, cfgDialog, Areas, areasState, Layers, layersApply, Rev, EQ, openPdfBytes, surveyXlsxBytes, surveyReportHtml, surveyTables, areasText, saveZip, zipReadPdfs, Win, Launch, Tabs, Doc, View, get PV() { return PV; }, setTool, Engine, Erase, Search, Words, Sel: () => Sel, selObj, saveAs, buildOutput, historyStep, eraseApply, eraseToggleWords, Thumbs, Lib, get Tool() { return Tool; } };
 
 boot();
 

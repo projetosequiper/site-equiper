@@ -230,7 +230,11 @@ Tools.library = {
   undoBar: { many: "carimbos, marcas e equipamentos", one: "carimbo, marca ou equipamento",
     match: (o) => o.kind === "stamp" || (o.kind === "image" && (layerOf(o) === "Marcas" || EQUIP_CATS.includes(layerOf(o)))),
     after: () => { if (typeof libCount === "function") libCount(); } },
-  enter() { if (!Lib.loaded) libLoad(); libCount(); },
+  enter() {
+    if (!Lib.loaded) libLoad(); libCount();
+    // os equipamentos em escala usam a calibração feita em qualquer ferramenta (guardada no croqui ou na água quente)
+    if (Doc.open && typeof docScaleAdoptPage === "function") docScaleAdoptPage(View.page).then((got) => { if (got && Tool && Tool.id === "library") renderPanel(); });
+  },
   leave() { ovClear("tool"); },
   panel() {
     const images = Lib.items.filter((x) => x.type === "image"), stamps = Lib.items.filter((x) => x.type === "stamp");

@@ -183,7 +183,8 @@ Tools.agua = {
     if (Aq.sel) { Aq.sel = null; ovClear("hover"); aqFbUpdate(); renderPanel(); return true; }
     return false;
   },
-  rightclick() { if (Aq.draft) { aqUndoPoint(); return true; } return false; },
+  // desenhando um tubo, o botão direito termina (igual ao Enter); Backspace volta um ponto
+  rightclick() { if (Aq.draft) { aqFinish(); return true; } return false; },
   keydown(e) { return aqKey(e); },
 };
 
@@ -647,7 +648,7 @@ function aqPanel() {
   } else if (AqCfg.mode === "pipe") {
     const setP = (k, v) => { AqCfg[k] = v; aqSaveCfg(); if (Aq.draft) aqDraftRestyle(); renderPanel(); };
     if (Aq.ban) nodes.push(P_.sec("Banheiro: trajeto do registro até a ducha", [
-      P_.hint("Clique no <b>registro</b> e siga até a <b>ducha</b>, ponto a ponto (termine em cima da ducha). O programa mede a distância na escala da folha. Termine com <kbd>Enter</kbd> ou duplo clique. Depois, <b>Simular o banheiro</b> abre a janela com os registros, o misturador e a ducha. Isto é a segunda simulação: não muda os tubos de ida e de retorno nem a espera pela água quente."),
+      P_.hint("Clique no <b>registro</b> e siga até a <b>ducha</b>, ponto a ponto (termine em cima da ducha). O programa mede a distância na escala da folha. Termine com <kbd>Enter</kbd>, botão direito ou duplo clique. Depois, <b>Simular o banheiro</b> abre a janela com os registros, o misturador e a ducha. Isto é a segunda simulação: não muda os tubos de ida e de retorno nem a espera pela água quente."),
       P_.seg(AQ_MATS, AqCfg.bmat, (v) => { const d = AQUA.equiv(v, AqCfg.bd, AqCfg.bmat); AqCfg.bmat = v; setP("bd", d); }),
       el("div", { class: "sec-title aq-sub" }, ["Bitola do tubo até a ducha"]),
       aqBitolas(AqCfg.bmat, AqCfg.bd, (d) => setP("bd", d)),
@@ -659,7 +660,7 @@ function aqPanel() {
       el("div", { class: "sec-title aq-sub" }, ["Bitola do trecho", el("small", { text: Aq.draft ? "troque antes do próximo clique" : "" })]),
       aqBitolas(AqCfg.mat, AqCfg.d, (d) => setP("d", d)),
       P_.check("Tubo com isolamento térmico", !!AqCfg.ins, (v) => setP("ins", v)),
-      P_.hint("Clique do boiler (ou do aquecedor) até a ducha, ponto a ponto. Para mudar a bitola no meio, como 28 → 22 no lavatório, escolha a nova antes do próximo clique. Digite o comprimento (ex.: 3,20) e <kbd>Enter</kbd> para dar a medida. <kbd>Shift</kbd> trava em 0°/45°/90°. Termine com <kbd>Enter</kbd>, duplo clique ou <kbd>Esc</kbd>; botão direito volta um ponto. O retorno sai do último ponto de uso e volta para o boiler."),
+      P_.hint("Clique do boiler (ou do aquecedor) até a ducha, ponto a ponto. Para mudar a bitola no meio, como 28 → 22 no lavatório, escolha a nova antes do próximo clique. Digite o comprimento (ex.: 3,20) e <kbd>Enter</kbd> para dar a medida. <kbd>Shift</kbd> trava em 0°/45°/90°. Termine com <kbd>Enter</kbd>, <b>botão direito do mouse</b>, duplo clique ou <kbd>Esc</kbd>; <kbd>Backspace</kbd> volta um ponto. O retorno sai do último ponto de uso e volta para o boiler."),
     ]));
   } else {
     nodes.push(aqEditPanel(i));

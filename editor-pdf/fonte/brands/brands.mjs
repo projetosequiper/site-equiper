@@ -31,7 +31,7 @@ export const BRANDS = {
     logo: { src: "brand/logo.png", w: 760, h: 340 },
     shell: ["brand/mark.png", "brand/logo.png", "brand/logo-white.png", "brand/equiper.png"],
     iconTool: null,
-    gift: true,
+    gift: true, agua: false,   // a Água quente (e a simulação do banheiro) é só da versão interna da Equiper
     css: `:root{--ink:#24266b;--ink-2:#2f3280;--ink-3:#3a3d92;--red:#3e4095;--red-press:#2f3178;--brand:#3e4095;--brand-press:#2f3178;--bar-accent:#a9b6ff}
 [data-theme="dark"]{--red:#8a8ff0;--red-press:#7479e2}`,
   },
@@ -42,7 +42,7 @@ export const BRANDS = {
     logo: { src: "brand/logo.png", w: 464, h: 102 },
     shell: ["brand/mark.png", "brand/logo.png", "brand/logo-white.png", "brand/equiper.png"],
     iconTool: null,
-    gift: true,
+    gift: true, agua: false,   // a Água quente (e a simulação do banheiro) é só da versão interna da Equiper
     css: `:root{--ink:#1f2125;--ink-2:#2c2f34;--ink-3:#3a3d43;--red:#be2b31;--red-press:#9f2228;--brand:#be2b31;--brand-press:#9f2228;--bar-accent:#be2b31;--bar-text:#b9bcc2}
 [data-theme="dark"]{--red:#d9474d;--red-press:#be2b31}
 .tb-cell.tb-logo img{height:auto;width:78%;max-width:240px}`,
@@ -54,7 +54,7 @@ export const BRANDS = {
     logo: { src: "brand/logo.png", w: 549, h: 120 },
     shell: ["brand/mark.png", "brand/logo.png", "brand/logo-white.png", "brand/equiper.png"],
     iconTool: null,
-    gift: true,
+    gift: true, agua: false,   // a Água quente (e a simulação do banheiro) é só da versão interna da Equiper
     css: `:root{--ink:#0d3b3e;--ink-2:#144a4e;--ink-3:#1b5a5f;--red:#0f7a7f;--red-press:#0b6166;--brand:#0f7a7f;--brand-press:#0b6166;--bar-accent:#5fd3c8;--bar-text:#b8d6d4}
 [data-theme="dark"]{--red:#2aa3a8;--red-press:#0f7a7f}
 .tb-cell.tb-logo img{height:auto;width:80%;max-width:250px}`,

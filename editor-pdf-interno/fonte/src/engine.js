@@ -1917,6 +1917,124 @@ function createEngine(mupdf, options) {
     } finally { copy.destroy(); }
   }
 
+  // ------------------------------------------------------------------ reduzir o tamanho do PDF (Salvar › Reduzir o tamanho)
+
+  /**
+   * Reduz o PDF sem deixar de ser PDF. `step` nulo: só recompacta (nada muda na folha). Com `step = { dpi, q, requant }`:
+   * as fotos e imagens que estão na folha com mais de `dpi` pontos por polegada são diminuídas até esse valor e gravadas em
+   * JPEG de qualidade `q`; `requant` regrava também as que já são JPEG e não precisam diminuir. Textos e desenhos em linha
+   * não são tocados. Ficam como estão: imagens de 1 bit (digitalização em preto e branco), máscaras, cores especiais (CMYK
+   * etc.), imagens pequenas e as que não diminuiriam. A transparência (SMask) é mantida.
+   * O tamanho na folha vem de desenhar cada página num aparelho que só anota as imagens.
+   */
+  const SHRINK_SAVE = "garbage=deduplicate,compress,compress-fonts,compress-images,objstms";
+  function shrinkOnce(bytes, step) {
+    const doc = new mupdf.PDFDocument(bytes.slice());
+    const st = { images: 0, eligible: 0, changed: 0, before: 0, after: 0, skipped: {} };
+    const skip = (why) => { st.skipped[why] = (st.skipped[why] || 0) + 1; };
+    try {
+      if (step) {
+        const list = [], byPtr = new Map(), bySig = new Map();
+        const n = doc.countObjects();
+        for (let i = 1; i < n; i++) {
+          let o;
+          try { o = doc.newIndirect(i); if (!o.isStream()) continue; const s = o.get("Subtype"); if (!s || !s.isName() || s.asName() !== "Image") continue; } catch (e) { continue; }
+          let img; try { img = doc.loadImage(o); } catch (e) { continue; }
+          const it = { o, img, W: img.getWidth(), H: img.getHeight(), w: 0, h: 0 };
+          list.push(it); byPtr.set(img.pointer, it);
+          const sig = it.W + "x" + it.H; (bySig.get(sig) || bySig.set(sig, []).get(sig)).push(it);
+        }
+        st.images = list.length;
+        const seen = (image, ctm) => {
+          const w = Math.hypot(ctm[0], ctm[1]), h = Math.hypot(ctm[2], ctm[3]);
+          const hit = byPtr.get(image.pointer), all = hit ? [hit] : bySig.get(image.getWidth() + "x" + image.getHeight()) || [];
+          for (const it of all) { if (w > it.w) it.w = w; if (h > it.h) it.h = h; }
+        };
+        const dev = new mupdf.Device({ fillImage: (image, ctm) => seen(image, ctm) });
+        const np = doc.countPages();
+        for (let p = 0; p < np; p++) { try { const pg = doc.loadPage(p); pg.run(dev, mupdf.Matrix.identity); pg.destroy(); } catch (e) { /* segue */ } }
+        try { dev.close(); } catch (e) { /* segue */ }
+        for (const it of list) {
+          try {
+            const { o, img, W, H } = it;
+            if (!(it.w > 0 && it.h > 0)) { skip("sem uso nas folhas"); continue; }
+            if (img.getImageMask() || img.getBitsPerComponent() === 1) { skip("1 bit"); continue; }
+            const mk = o.get("Mask"); if (mk && mk.isArray()) { skip("cor transparente"); continue; }
+            const raw = o.readRawStream(), rawLen = raw.getLength(); raw.destroy();
+            if (W * H < 200 * 200 || rawLen < 12000) { skip("pequena"); continue; }
+            const f = o.get("Filter"), fname = f && f.isName() ? f.asName() : f && f.isArray() && f.length === 1 ? f.get(0).asName() : f && f.isArray() ? "varios" : "";
+            const isJpeg = fname === "DCTDecode" || fname === "JPXDecode";
+            const dpi = Math.max(W / (it.w / 72), H / (it.h / 72));
+            let k = Math.min(1, step.dpi / dpi); if (k > 0.9) k = 1;
+            if (k === 1 && isJpeg && !step.requant) { skip("já está boa"); continue; }
+            st.eligible++;
+            let pix = img.toPixmap();
+            let cs = pix.getColorSpace();
+            if (pix.getAlpha() || !cs || !(cs.isGray() || cs.isRGB())) { pix.destroy(); skip("cor especial"); st.eligible--; continue; }
+            let out = pix;
+            if (k < 1) {
+              const w2 = Math.max(1, Math.round(W * k)), h2 = Math.max(1, Math.round(H * k));
+              const base = new mupdf.Image(pix);
+              out = new mupdf.Pixmap(cs, [0, 0, w2, h2], false); out.clear(255);
+              const dd = new mupdf.DrawDevice(mupdf.Matrix.identity, out);
+              dd.fillImage(base, [w2, 0, 0, h2, 0, 0], 1); dd.close(); dd.destroy(); base.destroy(); pix.destroy();
+            }
+            const jpg = out.asJPEG(step.q, false), w2 = out.getWidth(), h2 = out.getHeight(), gray = cs.isGray();
+            out.destroy();
+            if (jpg.length > rawLen * 0.9) { skip("não diminui"); continue; }
+            const d = doc.newDictionary();
+            d.put("Type", doc.newName("XObject")); d.put("Subtype", doc.newName("Image"));
+            d.put("Width", w2); d.put("Height", h2); d.put("BitsPerComponent", 8);
+            d.put("ColorSpace", doc.newName(gray ? "DeviceGray" : "DeviceRGB")); d.put("Filter", doc.newName("DCTDecode"));
+            for (const key of ["SMask", "Mask", "OC", "Interpolate", "StructParent"]) { const v = o.get(key); if (v && !v.isNull()) d.put(key, v); }
+            o.writeObject(d); o.writeRawStream(jpg);
+            st.changed++; st.before += rawLen; st.after += jpg.length;
+          } catch (e) { skip("erro: " + (e && e.message)); }
+        }
+        for (const it of list) { try { it.img.destroy(); } catch (e) { /* segue */ } }
+      }
+      try { doc.subsetFonts(); } catch (e) { /* segue */ }
+      const buf = doc.saveToBuffer(SHRINK_SAVE), outBytes = buf.asUint8Array().slice(); buf.destroy();
+      return { bytes: outBytes, st };
+    } finally { doc.destroy(); }
+  }
+  const Shrink = { src: null, best: null, info: null };
+  /** Tem assinatura digital? (reduzir invalida a assinatura) */
+  function shrinkInfo() {
+    need();
+    let signed = false;
+    try {
+      const n = pdf.countObjects();
+      for (let i = 1; i < n && !signed; i++) {
+        try { const o = pdf.newIndirect(i); if (!o.isDictionary()) continue; const ft = o.get("FT"); if (ft && ft.isName() && ft.asName() === "Sig") { const v = o.get("V"); if (v && !v.isNull()) signed = true; } } catch (e) { /* segue */ }
+      }
+    } catch (e) { /* segue */ }
+    return { signed };
+  }
+  /** Prepara o PDF como no Salvar e guarda para as tentativas de redução. */
+  function shrinkStart(a) {
+    const out = exportDoc(a);
+    Shrink.src = out.bytes; Shrink.best = null;
+    Shrink.info = { baked: out.baked, dropped: out.dropped, pages: out.pages };
+    return { size: out.bytes.length, baked: out.baked, dropped: out.dropped };
+  }
+  /** Uma tentativa; fica guardada a menor até agora. */
+  function shrinkStep(a) {
+    if (!Shrink.src) throw new Error("Nada para reduzir.");
+    const r = shrinkOnce(Shrink.src, (a && a.step) || null);
+    if (!Shrink.best || r.bytes.length < Shrink.best.bytes.length) Shrink.best = { bytes: r.bytes, step: (a && a.step) || null, st: r.st };
+    return { size: r.bytes.length, st: r.st };
+  }
+  /** Entrega o menor resultado (ou o PDF como estava, se nada diminuiu) e solta a memória. */
+  function shrinkTake() {
+    if (!Shrink.src) throw new Error("Nada para reduzir.");
+    const b = Shrink.best && Shrink.best.bytes.length < Shrink.src.length ? Shrink.best : { bytes: Shrink.src, step: null, st: null };
+    const out = Object.assign({ bytes: b.bytes, step: b.step, st: b.st }, Shrink.info);
+    Shrink.src = null; Shrink.best = null; Shrink.info = null;
+    return out;
+  }
+  function shrinkCancel() { Shrink.src = null; Shrink.best = null; Shrink.info = null; return true; }
+
   // ------------------------------------------------------------------ desenhos iguais (Contar › Achar iguais)
 
   const geomCache = new Map();   // índice -> { segs: Float64Array [x1,y1,x2,y2,…], subs: [{ b:[x0,y0,x1,y1], s0, s1 }] }
@@ -2721,6 +2839,7 @@ function createEngine(mupdf, options) {
     objects, addObject, updateObject, deleteObjects, duplicateObject, countOurs, countPlaced,
     erase, replaceText, replaceAll, shiftContent,
     pageOp, merge, extract, exportDoc,
+    shrinkInfo, shrinkStart, shrinkStep, shrinkTake, shrinkCancel,
     isOpen: () => !!pdf,
   };
 }

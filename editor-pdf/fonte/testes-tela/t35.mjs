@@ -60,6 +60,16 @@ try {
   ok(Math.abs(s.L - (0.12 + 3.52 + 0.9 + 0.3)) < 0.03, "tubo com água misturada: do Y invertido sobe 0,12 + trajeto + 0,90 + braço", s.L);
   const yg = await p.evaluate(() => { const g = window.__aqBan.sim.g; return { y: g.y, legs: g.branch.map((b) => b.pts) }; });
   ok(Math.abs(yg.y[1] - 1.08) < 1e-6 && yg.legs.every((l) => l.length === 2 && l[0][1] === 0.9 && l[1][1] > 1), "entre os registros, um Y invertido (pernas subindo até o Y), não um tê", yg);
+  // velocidade do tempo (3.37): mais devagar e mais rápido, como na apresentação
+  const spd = async (label) => { await p.click(`.aqb-speed button >> text="${label}"`); await p.waitForTimeout(150); const a = await p.evaluate(() => ({ c: window.__aqBan.clock, t: window.__aqBan.time, s: window.__aqBan.sim.t })); await p.waitForTimeout(900); const b = await p.evaluate(() => ({ c: window.__aqBan.clock, t: window.__aqBan.time, s: window.__aqBan.sim.t, speed: window.__aqBan.speed })); return { r: (b.c - a.c) / (b.t - a.t), rs: (b.s - a.s) / (b.t - a.t), speed: b.speed }; };
+  ok((await p.$$eval(".aqb-speed button", (l) => l.map((x) => x.textContent).join(" "))) === "¼× ½× 1× 2× 5×" && (await p.textContent(".aqb-speed button.on")) === "1×", "botões de velocidade do tempo, começando em 1×", await p.$$eval(".aqb-speed button", (l) => l.map((x) => x.textContent).join(" ")));
+  let v = await spd("¼×");
+  ok(v.speed === 0.25 && Math.abs(v.r - 0.25) < 0.02 && Math.abs(v.rs - 0.25) < 0.02 && (await p.textContent(".aqb-speed button.on")) === "¼×", "¼×: a simulação anda 4 vezes mais devagar", v);
+  v = await spd("5×");
+  ok(v.speed === 5 && Math.abs(v.r - 5) < 0.3 && Math.abs(v.rs - 5) < 0.3, "5×: a simulação anda 5 vezes mais rápido", v);
+  await p.screenshot({ path: S + "t35_velocidade.png" });
+  v = await spd("1×");
+  ok(v.speed === 1 && Math.abs(v.r - 1) < 0.05, "volta para o tempo real", v);
   await p.screenshot({ path: S + "t35_janela.png" });
   // mexer no registro de quente: a mudança anda pelo tubo e o cronômetro para quando chega
   const d0 = s.delay;

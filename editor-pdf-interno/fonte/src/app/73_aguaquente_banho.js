@@ -19,7 +19,7 @@ function aqBathOpen(i, id) {
   aqFinish(); ovClear("tool"); ovClear("hover");
   if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
   sim.comfort(38);
-  Object.assign(AqBan, { on: true, i, id, m, sim, dirty: false, raf: 0, last: 0, time: 0, medOpen: false, person: { x: null, out: true, why: "" }, view: null, ui: null });
+  Object.assign(AqBan, { on: true, i, id, m, sim, dirty: false, raf: 0, last: 0, time: 0, clock: 0, speed: 1, medOpen: false, person: { x: null, out: true, why: "" }, view: null, ui: null });
   aqBanUi();
   window.addEventListener("keydown", aqBanKey, true);
   window.addEventListener("resize", aqBanFit);
@@ -116,6 +116,7 @@ function aqBanCard() {
     leg, med,
   );
 }
+const AQB_SPEEDS = [{ s: 0.25, l: "¼×", t: "4 vezes mais devagar" }, { s: 0.5, l: "½×", t: "2 vezes mais devagar" }, { s: 1, l: "1×", t: "No tempo real" }, { s: 2, l: "2×", t: "2 vezes mais rápido" }, { s: 5, l: "5×", t: "5 vezes mais rápido" }];
 function aqBanBar() {
   const B = AqBan, sim = B.sim, uni = sim.cfg.reg === "unico", bar = B.ui.bar, hasP = +sim.info.par.pPress > 0;
   const slider = (cls, label, key) => {
@@ -130,9 +131,11 @@ function aqBanBar() {
   const segP = P_.seg([{ v: "s", label: "Sem pressurização" }, { v: "c", label: "Com pressurização", title: hasP ? "" : "Informe a pressão com pressurizador em Dados e resultado" }], sim.press ? "c" : "s",
     (v) => { if (v === "c" && !hasP) return; B.sim.set(null, v === "c"); aqBanBar(); });
   if (!hasP) segP.lastChild.disabled = true;
+  // velocidade do tempo, como na apresentação: mais devagar para acompanhar a água no tubo, mais rápido para não esperar
+  const speed = el("div", { class: "aqp-speed aqb-speed", role: "group", "aria-label": "Velocidade do tempo" }, AQB_SPEEDS.map((v) => el("button", { class: B.speed === v.s ? "on" : "", "aria-pressed": String(B.speed === v.s), title: v.t, text: v.l, onclick: () => { B.speed = v.s; aqBanBar(); } })));
   const again = el("button", { class: "aqb-again", title: "Volta os registros para um banho a 38 °C, com o tubo já cheio dessa água", onclick: () => { B.sim.comfort(38); aqBanBar(); } }, [ic("refresh", 17), el("span", { text: "Recomeçar" })]);
   bar.textContent = "";
-  bar.append(...(uni ? [slider("o", "Abertura do registro", "o"), slider("t", "Temperatura", "x")] : [slider("q", "Registro de quente", "h"), slider("f", "Registro de fria", "c")]), segP, again);
+  bar.append(...(uni ? [slider("o", "Abertura do registro", "o"), slider("t", "Temperatura", "x")] : [slider("q", "Registro de quente", "h"), slider("f", "Registro de fria", "c")]), segP, speed, again);
 }
 /** Números do quadro (só troca o texto quando ele muda). */
 function aqBanLive() {
@@ -170,7 +173,9 @@ function aqBanFrame(ts) {
   if (!B.on) return;
   const dt = B.last ? Math.min(0.1, (ts - B.last) / 1000) : 0;
   B.last = ts; B.time += dt;
-  B.sim.advance(dt);
+  // o tempo da simulação anda mais devagar ou mais rápido (o cronômetro conta esse tempo); a pessoa se mexe no tempo real
+  B.clock += dt * B.speed;
+  B.sim.advance(dt * B.speed);
   aqBanPerson(dt);
   aqBanDraw();
   aqBanLive();
@@ -195,7 +200,7 @@ function aqBanPerson(dt) {
 function aqBanDraw() {
   const B = AqBan, V = B.view, sim = B.sim, g = sim.g, c = g.cfg, ctx = B.ui.cv.getContext("2d");
   if (!V) return;
-  const { S, X, Y } = V, time = B.time, f = sim.flow, on = f.q > 0, fmt = AQUA.fmt;
+  const { S, X, Y } = V, time = B.time, clock = B.clock, f = sim.flow, on = f.q > 0, fmt = AQUA.fmt;
   const css = (T) => AQUA.cssRgb(AQUA.bathColor(T));
   const FONT = "Arial, Helvetica, sans-serif";
   ctx.setTransform(V.dpr, 0, 0, V.dpr, 0, 0);
@@ -267,7 +272,7 @@ function aqBanDraw() {
   if (on && total > 30) {
     const vel = f.q / (sim.V / g.Lmix) * S, step = 26, a = pw * 0.36;
     ctx.strokeStyle = "rgba(255,255,255,.92)"; ctx.lineWidth = 1.6;
-    for (let d = (time * vel) % step; d < total; d += step) { const p = along(d); ctx.beginPath(); ctx.moveTo(p.x - p.ux * a - p.uy * a, p.y - p.uy * a + p.ux * a); ctx.lineTo(p.x, p.y); ctx.lineTo(p.x - p.ux * a + p.uy * a, p.y - p.uy * a - p.ux * a); ctx.stroke(); }
+    for (let d = (clock * vel) % step; d < total; d += step) { const p = along(d); ctx.beginPath(); ctx.moveTo(p.x - p.ux * a - p.uy * a, p.y - p.uy * a + p.ux * a); ctx.lineTo(p.x, p.y); ctx.lineTo(p.x - p.ux * a + p.uy * a, p.y - p.uy * a - p.ux * a); ctx.stroke(); }
   }
   // marcas das mudanças a caminho da ducha
   sim.marks.forEach((mk, k) => {
@@ -327,7 +332,7 @@ function aqBanDraw() {
     const col = AQUA.bathColor(sim.out);
     ctx.strokeStyle = `rgba(${Math.round(col[0] * 255)},${Math.round(col[1] * 255)},${Math.round(col[2] * 255)},.82)`;
     ctx.lineWidth = clamp(1.2 + f.lpm * 0.035, 1.4, 2.8);
-    ctx.setLineDash([7, 6]); ctx.lineDashOffset = -time * clamp(60 + f.lpm * 6, 80, 260);
+    ctx.setLineDash([7, 6]); ctx.lineDashOffset = -clock * clamp(60 + f.lpm * 6, 80, 260);
     for (let k = 0; k < n; k++) {
       const uu = n > 1 ? k / (n - 1) * 2 - 1 : 0, a = uu * spread, d = [dir[0] * Math.cos(a) - dir[1] * Math.sin(a), dir[0] * Math.sin(a) + dir[1] * Math.cos(a)];
       const st = at(hl, uu * w1 * 0.9), t = d[1] < -0.05 ? st[1] / -d[1] : 0;

@@ -6,8 +6,9 @@ const p = page;
 try {
   const B = await p.evaluate(() => EQP.BRAND);
   const guest = !!B.guest;
-  console.log("versão:", guest ? "amigos e parceiros" : "interna", JSON.stringify({ p: B.p, w: B.w, db: B.db }));
-  ok(B.p === "eqp" && B.db === "equiper-editor-pdf", "mesmos dados da Equiper (assinaturas e preferências continuam)");
+  console.log("versão:", guest ? "amigos e parceiros" : B.id === "equiper" ? "interna" : B.short, JSON.stringify({ p: B.p, w: B.w, db: B.db }));
+  const DADOS = { equiper: ["eqp", "equiper-editor-pdf"], amigos: ["eqp", "equiper-editor-pdf"], braziline: ["brz", "braziline-editor-pdf"], laer: ["laer", "laer-editor-pdf"], zd: ["zd", "zd-editor-pdf"] }[B.id];
+  ok(DADOS && B.p === DADOS[0] && B.db === DADOS[1], "os dados guardados continuam no mesmo lugar (assinaturas e preferências não se perdem)", [B.id, B.p, B.db]);
   const bar = (await p.innerText(".lg-cell.brandcell >> nth=1")).replace(/\s+/g, " ").trim();
   const agua = await p.evaluate(() => !!document.querySelector('#rail .tool[data-tool="agua"]'));
   await p.evaluate(() => EQP.helpDialog("sobre")); await p.waitForTimeout(300);
@@ -26,10 +27,22 @@ try {
     ok(!/Água quente/.test(uso), "Como usar sem o tópico da Água quente");
     ok(!/uso interno/i.test(meta) && /amigos e parceiros/.test(meta), "descrição da página", meta);
     ok(man.name === "Editor de PDF · Equiper" && /amigos e parceiros/.test(man.description), "manifesto", man.name + " | " + man.description);
-    ok(await p.evaluate(() => typeof AQUA === "undefined"), "o código da Água quente não está na página");
+    ok(await p.evaluate(() => ![...document.scripts].some((x) => /aqBathOpen|aqPresent\(/.test(x.textContent))), "o código da Água quente não está na página");
     ok(await open(p, "doc_a4.pdf"), "abre doc_a4"); await idle(p);
     await p.mouse.click(700, 450); await p.keyboard.press("u"); await p.waitForTimeout(300);
     ok(await p.evaluate(() => EQP.Tool && EQP.Tool !== undefined && !document.querySelector("#panel .aq-tabs")), "tecla U não abre a Água quente");
+  } else if (B.id !== "equiper") {
+    // as outras empresas (Braziline, Laer, ZD): presente da Equiper, de uso interno delas, sem a Água quente (que é só da interna da Equiper)
+    ok(bar === "Uso interno", "barra de baixo: Uso interno", bar);
+    ok(!agua, "sem o botão Água quente");
+    ok(sobre.includes("uso interno da " + B.company) && /presente da Equiper Engenharia/.test(sobre), "Sobre: uso interno da empresa e presente da Equiper", sobre.slice(0, 200));
+    ok(!/Água quente/.test(uso), "Como usar sem o tópico da Água quente");
+    ok(man.name === "Editor de PDF · " + B.short, "manifesto com o nome da empresa", man.name);
+    ok(B.w === B.p, "prefixos das janelas e dos dados como sempre foram (a atualização entra por cima)", [B.p, B.w]);
+    ok(await p.evaluate(() => ![...document.scripts].some((x) => /aqBathOpen|aqPresent\(/.test(x.textContent))), "o código da Água quente não está na página");
+    ok(await open(p, "doc_a4.pdf"), "abre doc_a4"); await idle(p);
+    await p.mouse.click(700, 450); await p.keyboard.press("u"); await p.waitForTimeout(300);
+    ok(await p.evaluate(() => !document.querySelector("#panel .aq-tabs") && !/Água quente/.test(document.getElementById("panel").textContent)), "tecla U não abre a Água quente");
   } else {
     ok(bar === "Uso interno", "barra de baixo: Uso interno", bar);
     ok(agua, "tem o botão Água quente");
