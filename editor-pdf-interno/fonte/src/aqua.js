@@ -463,10 +463,22 @@ var AQUA = (function () {
    * Devolve { issues, source, pump, ring, points: [{ eq, ok, issue, pieces: [{ a, b, L, mat, d, ins, ring }], L, V, Vdead }] }.
    */
   function analyze(model) {
-    const m0 = norm(model), m = Object.assign({}, m0, { pipes: m0.pipes.filter((p) => p.role !== "ban") }), issues = [], TOL = 1.2;
+    const m0 = norm(model), issues = [], TOL = 1.2;
+    // O trajeto de um banheiro (registro → ducha) é da segunda simulação e fica fora da rede de água quente. A exceção: quando a
+    // ida foi desenhada só até o registro e a ducha está ligada apenas pelo trajeto, ele vale como o trecho final da ida, para a
+    // primeira simulação (a chegada da água quente do aquecedor até a ducha) continuar existindo com esse desenho.
+    const idaReal = m0.pipes.filter((p) => p.role === "ida");
+    const onIda = (e) => { const R = eqRadius(m0, e) + 2; return idaReal.some((pp) => pp.pts.some((q, k) => dist(q, e.p) < R || (k > 0 && distToSeg(e.p, pp.pts[k - 1], q) < R))); };
+    const netPipes = [];
+    for (const p of m0.pipes) {
+      if (p.role !== "ban") { netPipes.push(p); continue; }
+      const a = banStart(m0, p), du = banDucha(m0, a === p.pts[0] ? p.pts[p.pts.length - 1] : p.pts[0]);
+      if (du && !onIda(du)) netPipes.push(Object.assign({}, p, { role: "ida", ban: true }));
+    }
+    const m = Object.assign({}, m0, { pipes: netPipes });
     const res = { issues, source: null, pump: null, ring: false, ringNote: "", points: [], m };
     const srcs = m.eq.filter((e) => EQ[e.type].cat === "src"), uses = m.eq.filter((e) => EQ[e.type].cat === "use"), pumps = m.eq.filter((e) => e.type === "bomba");
-    const ida = m.pipes.filter((p) => p.role === "ida"), ret = m.pipes.filter((p) => p.role === "ret");
+    const ida = m.pipes.filter((p) => p.role === "ida" && !p.ban), ret = m.pipes.filter((p) => p.role === "ret");
     if (!m.mpp) issues.push("Escolha a escala da folha.");
     if (!srcs.length) issues.push("Ponha o boiler ou o aquecedor (Equipamentos).");
     if (!uses.length) issues.push("Ponha a ducha ou outro ponto de uso (Equipamentos).");
@@ -585,7 +597,7 @@ var AQUA = (function () {
     if (!res.ring) {
       // o que encosta no boiler/aquecedor conta como um nó só
       const rep = (k) => { const n = nodes[k]; for (const sq of srcs) if (dist(n.p, sq.p) <= eqRadius(m, sq) + 4) return "s" + sq.id; return k; };
-      const idaEdges = edges.filter((ed) => ed.role === "ida"), seen = new Set(), adj = new Map();
+      const idaEdges = edges.filter((ed) => ed.role === "ida" && !ed.pipe.ban), seen = new Set(), adj = new Map();
       for (const ed of idaEdges) { const u = rep(ed.u), v = rep(ed.v); if (u === v) continue; if (!adj.has(u)) adj.set(u, []); if (!adj.has(v)) adj.set(v, []); adj.get(u).push([v, ed.i]); adj.get(v).push([u, ed.i]); }
       for (const k0 of adj.keys()) {
         if (seen.has(k0)) continue;

@@ -24,12 +24,17 @@ try {
   await tile("Ducha"); await click(852, 610); await idle(p);
   await p.click("#panel .seg button >> text=Dados e resultado"); await p.waitForTimeout(300);
   const before = await p.textContent("#panel .aq-card .aq-mtx td");
-  ok(/Para simular os registros e a ducha de um banheiro/.test(await p.textContent("#panel")), "Dados: dica de como traçar o banheiro");
-  // trajeto do banheiro: registro → ducha
+  let pan = await p.textContent("#panel");
+  ok(/Simulação 1 · Espera pela água quente/.test(pan) && /Simulação 2 · Banheiro/.test(pan) && /depois de mexer no registro/.test(pan), "Dados: as duas simulações aparecem separadas, cada uma com o seu nome");
+  ok(await p.isVisible("#panel button >> text=Apresentar ao cliente") && await p.isVisible("#panel button >> text=Traçar o trajeto de um banheiro"), "a primeira continua com Apresentar ao cliente; a segunda tem o botão de traçar o banheiro");
+  // em Tubos só existem Ida e Retorno (o banheiro não é um tipo de tubo)
   await p.click("#panel .seg button >> text=Desenhar"); await p.waitForTimeout(200);
   await p.click("#panel button.plan-mode >> text=Tubos"); await p.waitForTimeout(150);
-  await p.click("#panel .seg button >> text=Banheiro"); await p.waitForTimeout(150);
-  ok(/clique no registro e siga até a ducha/.test(await p.textContent("#panel")), "painel explica o trajeto do banheiro");
+  ok((await p.$$eval("#panel .sec .seg[role=radiogroup]", (l) => l.map((x) => [...x.querySelectorAll("button")].map((b) => b.textContent).join("|")))).includes("Ida (água quente)|Retorno"), "Tubos: só Ida e Retorno");
+  // trajeto do banheiro: registro → ducha (começa pelo botão da Simulação 2)
+  await p.click("#panel button >> text=Traçar o trajeto de um banheiro"); await p.waitForTimeout(200);
+  pan = await p.textContent("#panel");
+  ok(/Banheiro: trajeto do registro até a ducha/.test(pan) && /Clique no registro e siga até a ducha/.test(pan) && /não muda os tubos de ida/.test(pan), "painel explica o trajeto do banheiro");
   await click(872, 430); await click(872, 610);
   const c = await pt(p, 0, 852, 610); await p.mouse.move(c.x, c.y); await p.waitForTimeout(200);
   ok(await p.evaluate(() => [...document.querySelectorAll("svg text")].some((n) => /registro → ducha: \d/.test(n.textContent))), "ao traçar, mostra a distância do registro até a ducha");
@@ -123,6 +128,18 @@ try {
   await p.keyboard.press("Control+z"); await idle(p); await p.waitForTimeout(300);
   ban = (await aq()).props.m.pipes.find((x) => x.role === "ban");
   ok(ban && ban.bath.reg === "duplo" && ban.bath.duc === "parede", "Desfazer volta as opções", ban && ban.bath);
+  // depois de traçar o banheiro, Tubos continua desenhando tubo de ida (a escolha não fica presa em banheiro)
+  await p.click("#panel .seg button >> text=Desenhar"); await p.waitForTimeout(200);
+  await p.click("#panel button.plan-mode >> text=Tubos"); await p.waitForTimeout(150);
+  ok(await p.evaluate(() => [...document.querySelectorAll("#panel .seg")].find((x) => /Retorno/.test(x.textContent)).querySelector("button.on").textContent) === "Ida (água quente)", "Tubos volta em Ida (água quente)");
+  await click(600, 200); await click(680, 200); await p.keyboard.press("Enter"); await idle(p); await p.waitForTimeout(200);
+  m = (await aq()).props.m;
+  ok(m.pipes.filter((x) => x.role === "ida").length === 2 && m.pipes.filter((x) => x.role === "ban").length === 1, "o tubo novo é de ida; o banheiro continua um só", m.pipes.map((x) => x.role));
+  await p.keyboard.press("Control+z"); await idle(p); await p.waitForTimeout(300);
+  // Esc cancela o traçado do banheiro sem deixar nada
+  await p.click("#panel button >> text=Traçar o trajeto de um banheiro"); await p.waitForTimeout(200);
+  await p.keyboard.press("Escape"); await p.waitForTimeout(200);
+  ok(!/Banheiro: trajeto do registro até a ducha/.test(await p.textContent("#panel")) && (await aq()).props.m.pipes.filter((x) => x.role === "ban").length === 1, "Esc cancela o traçado");
   // apresentação do circuito continua igual (o trajeto do banheiro não aparece nela)
   await p.click("#panel .seg button >> text=Dados e resultado"); await p.waitForTimeout(300);
   await p.click("#panel button >> text=Apresentar ao cliente"); await p.waitForTimeout(900);

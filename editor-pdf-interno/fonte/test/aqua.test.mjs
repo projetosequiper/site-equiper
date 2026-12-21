@@ -377,5 +377,32 @@ section("dividir um tubo para mudar a bitola de uma parte (3.35)");
   ok(A.splitPipe(m3, "bb", [25, 0]) == null && A.splitPipe(m3, "nao-existe", [0, 0]) == null, "trajeto de banheiro (ou tubo que não existe) não divide");
 }
 
+section("as duas simulações convivem (3.36)");
+{
+  // ida desenhada só até o registro; o trajeto do banheiro leva do registro até a ducha
+  const m = A.empty(0.0176);
+  m.eq.push(Object.assign(A.newEq("aquecedor", [100, 100]), { id: "aq" }), Object.assign(A.newEq("ducha", [400, 300]), { id: "du" }));
+  m.pipes.push({ id: "p1", role: "ida", mat: "cpvc", d: 28, pts: [[100, 100], [100, 300], [250, 300]] });
+  const r0 = A.results(m);
+  ok(!r0.points[0].ok && /longe dos tubos/.test(r0.points[0].issue), "sem trajeto: a ducha está longe do tubo de ida");
+  m.pipes.push({ id: "b1", role: "ban", mat: "cpvc", d: 22, pts: [[250, 300], [400, 300]] });
+  const r1 = A.results(m), p1 = r1.points[0], Lida = (200 + 150) * m.mpp, Lban = 150 * m.mpp;
+  ok(p1.ok && Math.abs(p1.L - (Lida + Lban)) < 1e-9 && p1.scen.sp.t > 0 && r1.issues.length === 0, "ida até o registro + trajeto até a ducha: a espera pela água quente continua existindo, com o trajeto como trecho final", [p1.ok, p1.L, r1.issues]);
+  const pcs1 = r1.an.points[0].pieces;
+  ok(pcs1[pcs1.length - 1].pipe === "b1" && pcs1[pcs1.length - 1].d === 22 && p1.vel.some((v) => v.d === 22), "o trecho final usa a bitola do trajeto");
+  const B = A.makeBath(m, "b1").comfort(38);
+  ok(B && Math.abs(B.info.D - Lban) < 1e-9 && B.flow.q > 0, "e a simulação do banheiro continua com o mesmo trajeto");
+  const F = A.makeField(m, r1.an).reset(2), sim = F.link(A.makeSim(m, r1.an, 0, { circ: false, press: false }), r1.an.points[0]); F.load(sim);
+  ok(sim.Tw.every((T) => T > 20) && sim.timeToHot().t > 0, "na apresentação, o trecho do banheiro entra com a água dos tubos (não fica vazio)", [Math.min(...sim.Tw)]);
+  // com a ida chegando na ducha, o trajeto fica fora da rede (não soma, não fecha anel)
+  const m2 = JSON.parse(JSON.stringify(m)); m2.pipes[0].pts.push([400, 300]);
+  const r2 = A.results(m2), p2 = r2.points[0];
+  ok(p2.ok && Math.abs(p2.L - (Lida + Lban)) < 1e-9 && r2.an.points[0].pieces.every((pc) => pc.pipe === "p1") && r2.issues.length === 0 && r2.an.edges.every((e) => e.pipe.id === "p1"), "ida até a ducha: o trajeto do banheiro não entra na rede", [p2.L, r2.issues]);
+  // só o trajeto, sem tubo de ida: a primeira simulação pede o tubo de ida
+  const m3 = JSON.parse(JSON.stringify(m)); m3.pipes = m3.pipes.filter((p) => p.role === "ban");
+  const r3 = A.results(m3);
+  ok(!r3.points[0].ok && r3.issues.some((t) => /Desenhe o tubo de água quente \(ida\)/.test(t)), "só com o trajeto do banheiro: avisa que falta o tubo de ida", r3.issues);
+}
+
 console.log(`\n${pass} ok, ${failN} falhas`);
 process.exit(failN ? 1 : 0);

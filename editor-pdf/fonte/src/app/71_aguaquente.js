@@ -7,6 +7,7 @@
 
 const AQ_DEF = { tab: "draw", mode: "eq", eq: "boilerV", role: "ida", mat: "cpvc", d: 28, ins: false, par: null, heater: "normal", vol: 200, bmat: "cpvc", bd: 22 };
 const AqCfg = Object.assign({}, AQ_DEF, prefs.get("aq", {}) || {});
+if (AqCfg.role !== "ret") AqCfg.role = "ida";   // na 3.35 "Banheiro" era uma opção de Tubos e ficava marcada; os tubos saíam como trajeto de banheiro
 delete AqCfg.denom;   // a escala não vale para outros arquivos (era guardada até a 3.30)
 function aqSaveCfg() { prefs.set("aq", AqCfg); }
 
@@ -22,12 +23,12 @@ const Aq = {
   cal: null,          // calibração em andamento: { page, a }
   point: null,        // id do ponto de uso escolhido para o teste (Dados e resultado e apresentação)
   split: false,       // Editar: o próximo clique num tubo divide ele naquele ponto
+  ban: false,         // traçando o trajeto de um banheiro (registro → ducha), para a segunda simulação; não mexe em Ida/Retorno
 };
 
 const AQ_MODES = [{ v: "eq", label: "Equipamentos" }, { v: "pipe", label: "Tubos" }, { v: "edit", label: "Editar" }];
 const AQ_ROLES = [{ v: "ida", label: "Ida (água quente)" }, { v: "ret", label: "Retorno" }];
-// ao traçar: também o trajeto do banheiro (do registro até a ducha), que não entra na rede e serve à simulação do banheiro
-const AQ_ROLES_DRAW = AQ_ROLES.concat([{ v: "ban", label: "Banheiro", title: "Trajeto do registro até a ducha, para a simulação do banheiro" }]);
+
 const AQ_MATS = [{ v: "cpvc", label: "CPVC" }, { v: "ppr20", label: "PPR PN 20" }, { v: "ppr25", label: "PPR PN 25" }];
 
 // ------------------------------------------------------------------ o circuito da folha
@@ -52,7 +53,7 @@ async function aqLoad(i) {
   entry.loading = false;
   return entry.obj;
 }
-bus.on("doc:open", () => { Aq.cache.clear(); Aq.sel = null; Aq.draft = null; Aq.res = null; Aq.split = false; });
+bus.on("doc:open", () => { Aq.cache.clear(); Aq.sel = null; Aq.draft = null; Aq.res = null; Aq.split = false; Aq.ban = false; });
 bus.on("doc:struct", () => { Aq.cache.clear(); Aq.sel = null; Aq.res = null; });
 bus.on("doc:pages", () => { if (Tool && Tool.id === "agua") renderPanel(); });
 
@@ -156,8 +157,8 @@ Tools.agua = {
   undoBar: { many: "circuitos de água quente", one: "circuito de água quente", match: (o) => o.kind === "aq",
     after: (i) => { Aq.cache.delete(i); Aq.sel = null; Aq.draft = null; Aq.res = null; Aq.split = false; ovClear("tool"); } },
   id: "agua", label: "Água quente", short: "Água q.", icon: "water", key: "U", cursor: "cross", title: "Água quente · circulação",
-  enter() { Aq.draft = null; Aq.typed = ""; Aq.cal = null; Aq.split = false; const i = View.page; if (Doc.open) aqLoad(i).then((o) => { aqAdoptScale(i, o); if (Tool && Tool.id === "agua") renderPanel(); }); },
-  leave() { aqFinish(); Aq.sel = null; Aq.split = false; aqFbUpdate(); ovClear("tool"); ovClear("hover"); for (let i = 0; i < Doc.count; i++) aqHideReal(i, false); },
+  enter() { Aq.draft = null; Aq.typed = ""; Aq.cal = null; Aq.split = false; Aq.ban = false; const i = View.page; if (Doc.open) aqLoad(i).then((o) => { aqAdoptScale(i, o); if (Tool && Tool.id === "agua") renderPanel(); }); },
+  leave() { aqFinish(); Aq.sel = null; Aq.split = false; Aq.ban = false; aqFbUpdate(); ovClear("tool"); ovClear("hover"); for (let i = 0; i < Doc.count; i++) aqHideReal(i, false); },
   panel() { return aqPanel(); },
   hover(e, at) {
     if (!e || !at || !at.inside) { if (!Aq.draft) { ovClear("hover"); if (AqCfg.tab === "draw" && AqCfg.mode === "eq") ovClear("tool"); } return; }
@@ -178,6 +179,7 @@ Tools.agua = {
     if (Aq.cal) { Aq.cal = null; ovClear("tool"); renderPanel(); return true; }
     if (Aq.split) { Aq.split = false; ovClear("tool"); renderPanel(); return true; }
     if (Aq.draft) { aqFinish(); return true; }
+    if (Aq.ban) { Aq.ban = false; ovClear("tool"); renderPanel(); return true; }
     if (Aq.sel) { Aq.sel = null; ovClear("hover"); aqFbUpdate(); renderPanel(); return true; }
     return false;
   },
@@ -188,13 +190,21 @@ Tools.agua = {
 function aqSetMode(v) {
   aqFinish();
   AqCfg.mode = v; AqCfg.tab = "draw"; aqSaveCfg();
-  Aq.sel = null; Aq.typed = ""; Aq.split = false;
+  Aq.sel = null; Aq.typed = ""; Aq.split = false; Aq.ban = false;
+  ovClear("tool"); ovClear("hover");
+  renderPanel();
+}
+/** Começa a traçar o trajeto de um banheiro (do registro até a ducha), para a segunda simulação. */
+function aqBanStart() {
+  aqFinish();
+  Aq.ban = true; Aq.sel = null; Aq.split = false; Aq.typed = ""; Aq.cal = null;
+  AqCfg.tab = "draw"; AqCfg.mode = "pipe";
   ovClear("tool"); ovClear("hover");
   renderPanel();
 }
 function aqSetTab(v) {
   aqFinish();
-  Aq.split = false;
+  Aq.split = false; Aq.ban = false;
   AqCfg.tab = v; aqSaveCfg();
   ovClear("tool"); ovClear("hover");
   renderPanel();
@@ -269,7 +279,7 @@ function aqWithDraft(m, d, cursor) {
 }
 function aqDraftPreview(i, p, kind) {
   const d = Aq.draft, m = aqModel(i);
-  if (!d) { aqDraw(i, null, svgDot(p) + (kind ? svgLabel(p, kind) : "")); return; }
+  if (!d) { const t = (Aq.ban ? "clique no registro" : "") + (Aq.ban && kind ? " · " : "") + (kind || ""); aqDraw(i, null, svgDot(p) + (t ? svgLabel(p, t) : "")); return; }
   aqHideReal(i, true);
   const a = aqDraftLast(d), L = Math.hypot(p[0] - a[0], p[1] - a[1]) * m.mpp, run = d.runs[d.runs.length - 1];
   const txt = d.role === "ban" ? "registro → ducha: " + AQUA.fmt(AQUA.polyLenPt(aqDraftPts(d).concat([p])) * m.mpp) + " m" : AQUA.fmt(L) + " m · " + run.d;
@@ -300,8 +310,8 @@ function aqDown(e, at) {
     if (d && d.page !== i) { aqFinish(); d = null; }
     const p = Aq.cursor && Aq.last && Aq.last.page === i ? Aq.cursor : aqSnap(i, raw, { from: d ? aqDraftLast(d) : null, shift: e.shiftKey }).p;
     if (!d) {
-      const ban = AqCfg.role === "ban";
-      Aq.draft = d = { page: i, role: AqCfg.role, runs: [{ d: ban ? AqCfg.bd : AqCfg.d, mat: ban ? AqCfg.bmat : AqCfg.mat, ins: ban ? false : !!AqCfg.ins, pts: [p.slice()] }] };
+      const ban = Aq.ban;
+      Aq.draft = d = { page: i, role: ban ? "ban" : AqCfg.role, runs: [{ d: ban ? AqCfg.bd : AqCfg.d, mat: ban ? AqCfg.bmat : AqCfg.mat, ins: ban ? false : !!AqCfg.ins, pts: [p.slice()] }] };
       Aq.typed = ""; aqDraftPreview(i, p, ""); renderPanel();
       return { up() {} };
     }
@@ -337,13 +347,13 @@ function aqFinish() {
   if (d.role === "ban") {
     // trajeto do banheiro: um tubo só, numerado; fica escolhido, com o botão de simular no painel
     const pts = aqDraftPts(d).filter((q, k, all) => !k || Math.hypot(q[0] - all[k - 1][0], q[1] - all[k - 1][1]) > 0.05);
+    Aq.ban = false;
     if (pts.length < 2) { if (Tool && Tool.id === "agua") renderPanel(); return; }
     const id = AQUA.newId(), num = AQUA.nextBath(m);
     m.pipes.push({ id, role: "ban", mat: d.runs[0].mat, d: d.runs[0].d, ins: false, n: num, pts, bath: {} });
+    AqCfg.mode = "edit"; aqSaveCfg();
     aqCommit(i, m, "trajeto do banheiro " + num).then(() => {
-      AqCfg.mode = "edit"; aqSaveCfg(); Aq.sel = { page: i, kind: "pipe", id };
-      const o2 = aqObj(i);
-      if (o2) ovSet(i, "hover", aqHl(o2.m, Aq.sel, true));
+      if (AqCfg.mode === "edit" && AqCfg.tab === "draw") { Aq.sel = { page: i, kind: "pipe", id }; const o2 = aqObj(i); if (o2) ovSet(i, "hover", aqHl(o2.m, Aq.sel, true)); }
       if (Tool && Tool.id === "agua") renderPanel();
     });
     return;
@@ -618,7 +628,7 @@ function aqPanel() {
 
   // escala
   nodes.push(aqScaleSec(i, o));
-  nodes.push(P_.sec(null, [el("div", { class: "brush-grid aq-modes" }, AQ_MODES.map((md) => el("button", { class: "brush plan-mode" + (AqCfg.mode === md.v ? " on" : ""), "aria-pressed": String(AqCfg.mode === md.v), onclick: () => aqSetMode(md.v) }, [el("span", { text: md.label })])))]));
+  nodes.push(P_.sec(null, [el("div", { class: "brush-grid aq-modes" }, AQ_MODES.map((md) => { const on = AqCfg.mode === md.v && !Aq.ban; return el("button", { class: "brush plan-mode" + (on ? " on" : ""), "aria-pressed": String(on), onclick: () => aqSetMode(md.v) }, [el("span", { text: md.label })]); }))]));
 
   if (AqCfg.mode === "eq") {
     const tiles = (types) => el("div", { class: "brush-grid" }, types.map((t) => aqEqTile(t, AqCfg.eq === t)));
@@ -636,17 +646,15 @@ function aqPanel() {
       P_.hint("Clique na planta para colocar. O aquecedor e os boilers ficam no tamanho real, na escala da folha. Logo depois de colocar, use os botões <b>↺ ↻</b> em cima do equipamento (ou <kbd>R</kbd>) para girar. A ducha e o lavatório ligam no tubo quando ficam em cima da ponta (ou do meio) do tubo de ida; a bomba fica em cima do tubo de retorno.")]));
   } else if (AqCfg.mode === "pipe") {
     const setP = (k, v) => { AqCfg[k] = v; aqSaveCfg(); if (Aq.draft) aqDraftRestyle(); renderPanel(); };
-    const roleSeg = P_.seg(AQ_ROLES_DRAW, AqCfg.role, (v) => { aqFinish(); AqCfg.role = v; aqSaveCfg(); renderPanel(); });
-    roleSeg.classList.add("aq-roles");
-    if (AqCfg.role === "ban") nodes.push(P_.sec("Tubos", [
-      roleSeg,
-      P_.hint("<b>Trajeto do banheiro:</b> clique no <b>registro</b> e siga até a <b>ducha</b>, ponto a ponto (termine em cima da ducha). O programa mede a distância na escala da folha. Termine com <kbd>Enter</kbd> ou duplo clique. Depois, <b>Simular o banheiro</b> abre a janela com os registros, o misturador e a ducha."),
+    if (Aq.ban) nodes.push(P_.sec("Banheiro: trajeto do registro até a ducha", [
+      P_.hint("Clique no <b>registro</b> e siga até a <b>ducha</b>, ponto a ponto (termine em cima da ducha). O programa mede a distância na escala da folha. Termine com <kbd>Enter</kbd> ou duplo clique. Depois, <b>Simular o banheiro</b> abre a janela com os registros, o misturador e a ducha. Isto é a segunda simulação: não muda os tubos de ida e de retorno nem a espera pela água quente."),
       P_.seg(AQ_MATS, AqCfg.bmat, (v) => { const d = AQUA.equiv(v, AqCfg.bd, AqCfg.bmat); AqCfg.bmat = v; setP("bd", d); }),
       el("div", { class: "sec-title aq-sub" }, ["Bitola do tubo até a ducha"]),
       aqBitolas(AqCfg.bmat, AqCfg.bd, (d) => setP("bd", d)),
+      el("div", { class: "row" }, [P_.btn("Cancelar", "", () => { Aq.draft = null; Aq.ban = false; ovClear("tool"); aqHideReal(i, false); renderPanel(); }, "grow")]),
     ]));
     else nodes.push(P_.sec("Tubos", [
-      roleSeg,
+      P_.seg(AQ_ROLES, AqCfg.role, (v) => { aqFinish(); AqCfg.role = v; aqSaveCfg(); renderPanel(); }),
       P_.seg(AQ_MATS, AqCfg.mat, (v) => { const d = AQUA.equiv(v, AqCfg.d, AqCfg.mat); AqCfg.mat = v; setP("d", d); }),
       el("div", { class: "sec-title aq-sub" }, ["Bitola do trecho", el("small", { text: Aq.draft ? "troque antes do próximo clique" : "" })]),
       aqBitolas(AqCfg.mat, AqCfg.d, (d) => setP("d", d)),
@@ -660,9 +668,8 @@ function aqPanel() {
   if (o) {
     const r = aqResults(i);
     if (r) nodes.push(aqSummary(i, r));
-    const bs = aqBathSec(i, o);
-    if (bs) nodes.push(bs);
   }
+  if (Doc.open) nodes.push(aqBathSec(i, o));
   if (o) nodes.push(P_.sec("Aparência", [
     P_.check("Etiquetas (bitola, comprimento, equipamentos)", o.m.st.labels !== false, (v) => { const m = JSON.parse(JSON.stringify(o.m)); m.st.labels = v; aqCommit(i, m, "etiquetas da água quente"); }),
     P_.sizeMm(Math.round((o.m.st.size || 1) * 100) / 10, { min: 5, max: 30, label: "Símbolos", onChange: (v) => { const m = JSON.parse(JSON.stringify(o.m)); m.st.size = v / 10; aqCommit(i, m, "tamanho dos símbolos"); } }),
@@ -795,17 +802,22 @@ function aqTrechos(i, o) {
   return P_.sec("Trechos", [m.pipes.length ? list : P_.hint("Nenhum tubo ainda.")], m.pipes.length || null);
 }
 
-/** Banheiros traçados na folha (do registro até a ducha), cada um com o botão da simulação. */
+/**
+ * Segunda simulação (separada da espera pela água quente): os banheiros traçados na folha, do registro até a ducha,
+ * cada um com o botão da simulação, e o botão para traçar outro.
+ */
 function aqBathSec(i, o) {
-  const bs = o.m.pipes.filter((p) => p.role === "ban").sort((a, b) => a.n - b.n);
-  if (!bs.length) return null;
-  return P_.sec("Banheiros", bs.map((p) => {
+  const bs = o ? o.m.pipes.filter((p) => p.role === "ban").sort((a, b) => a.n - b.n) : [];
+  const rows = bs.map((p) => {
     const inf = AQUA.bathInfo(o.m, p.id);
     return el("div", { class: "aq-ban" }, [
       el("div", null, [el("b", { text: "Banheiro " + p.n }), el("small", { text: AQUA.fmt(inf.D) + " m do registro até a ducha" + (inf.duc ? " · " + AQUA.eqName(inf.duc) : "") })]),
       P_.btn("Simular", "play", () => aqBathOpen(i, p.id), "primary"),
     ]);
-  }), "registros e ducha");
+  });
+  if (!bs.length) rows.push(P_.hint("Quanto tempo a água leva para chegar na ducha depois de mexer no registro. Trace o trajeto do registro até a ducha dentro do banheiro; os tubos de ida e de retorno ficam como estão."));
+  rows.push(el("div", { class: "row" }, [P_.btn(Aq.ban ? "Clique no registro e siga até a ducha…" : "Traçar o trajeto de um banheiro", "plus", aqBanStart, "grow" + (Aq.ban ? " on" : ""))]));
+  return P_.sec("Simulação 2 · Banheiro", rows, "ajuste da temperatura");
 }
 /** Muda o número de um banheiro; se outro já tem esse número, os dois trocam. */
 function aqSetBathNum(i, id, n) {
@@ -830,7 +842,7 @@ function aqSummary(i, r) {
     rows.push(el("div", { class: "aq-sumrow" }, [el("span", { text: p.name }), el("b", { text: AQUA.fmtTime(sp.t) + (cp ? " → " + AQUA.fmtTime(cp.t) : "") })]));
   }
   if (r.points.some((p) => p.ok)) rows.push(el("div", { class: "row" }, [P_.btn("Dados e resultado", "", () => aqSetTab("data"), "grow"), P_.btn("Apresentar", "", () => aqPresent(i), "primary grow")]));
-  return P_.sec("Espera pela água quente", rows, r.an.ring ? "sem → com circulação" : null);
+  return P_.sec("Simulação 1 · Espera pela água quente", rows, r.an.ring ? "sem → com circulação" : "do aquecedor até a ducha");
 }
 
 function aqDataPanel(i, o) {
@@ -852,13 +864,13 @@ function aqDataPanel(i, o) {
     aqKv("“Quente” a partir de", aqNum(par.tHot, 25, 60, 1, "°C", "Temperatura de água quente", setPar("tHot", "temperatura de água quente"))),
     aqKv("Tubo parado há", aqNum(par.hours, 0, 48, 0.5, "horas", "Tempo com o tubo parado", setPar("hours", "tempo parado"))),
   ]));
-  if (!o) { nodes.push(P_.sec(null, [P_.hint("Desenhe o circuito na aba <b>Desenhar</b> para ver o resultado.")])); return nodes; }
+  if (!o) { nodes.push(P_.sec(null, [P_.hint("Desenhe o circuito na aba <b>Desenhar</b> para ver o resultado.")]), aqBathSec(i, o)); return nodes; }
   const eqs = m.eq.slice().sort((a, b) => AQUA.EQ_ORDER.indexOf(a.type) - AQUA.EQ_ORDER.indexOf(b.type));
   if (eqs.length) nodes.push(P_.sec("Equipamentos na planta", eqs.map((e) => el("div", { class: "aq-eq" }, [
     el("div", { class: "aq-eqh" }, [el("span", { class: "aq-eqi", html: aqEqIcon(e.type, e) }), el("b", { text: AQUA.eqName(e, true) })]),
     ...aqEqFields(i, e),
   ]))));
-  const bathSec = aqBathSec(i, o) || P_.sec("Banheiros", [P_.hint("Para simular os registros e a ducha de um banheiro, trace o trajeto do registro até a ducha em <b>Desenhar › Tubos › Banheiro</b>.")]);
+  const bathSec = aqBathSec(i, o);
   const r = aqResults(i);
   if (!r) return nodes.concat([bathSec]);
   const res = [];
@@ -870,7 +882,7 @@ function aqDataPanel(i, o) {
       onclick: () => { Aq.point = p.eq.id; renderPanel(); } })),
   ]));
   if (cur) res.push(cur.ok ? aqResultCard(m, r, cur) : el("div", { class: "aq-issue", text: cur.name + ": " + cur.issue }));
-  nodes.push(P_.sec("Espera pela água quente", res));
+  nodes.push(P_.sec("Simulação 1 · Espera pela água quente", res, "do aquecedor até a ducha"));
   if (cur && cur.ok) nodes.push(P_.sec(null, [P_.btn(r.points.length > 1 ? "Apresentar ao cliente · " + cur.name : "Apresentar ao cliente", "", () => { Aq.point = cur.eq.id; aqPresent(i); }, "primary full"),
     P_.hint("A apresentação não muda o PDF. Para apresentar de novo depois de salvar e reabrir, salve com <b>Manter textos e marcações editáveis</b>.")]));
   nodes.push(bathSec);
