@@ -784,7 +784,6 @@ body.aq-pres #top, body.aq-pres #rail, body.aq-pres #thumbs, body.aq-pres #side,
 .aqp-brand { color: #e5262d; font-weight: 800; }
 .aqp-sub { font: 500 13px var(--ui); color: #a9b0bb; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .aqp-top .sp { flex: 1; }
-.aqp-point { background: #1d1d1d; color: #fff; border: 1px solid #444; border-radius: 8px; padding: 6px 8px; font: 600 13px var(--ui); }
 .aqp-exit { display: flex; gap: 8px; align-items: center; border: 1px solid #444; border-radius: 9px; padding: 7px 12px; background: transparent; color: #ddd; font: 600 13px var(--ui); cursor: pointer; white-space: nowrap; }
 .aqp-exit kbd { font: 600 11px var(--ui); border: 1px solid #555; border-radius: 5px; padding: 1px 5px; color: #bbb; }
 .aqp-card { position: fixed; right: 22px; top: 76px; width: 290px; background: var(--panel); color: var(--text); border-radius: 16px; box-shadow: 0 8px 30px rgba(0, 0, 0, .16); padding: 16px 18px; z-index: 60; font: 500 13px var(--ui); }
@@ -806,9 +805,17 @@ body.aq-pres #top, body.aq-pres #rail, body.aq-pres #thumbs, body.aq-pres #side,
 .aqp-bar .seg button { padding: 7px 12px; font-size: 13px; white-space: nowrap; }
 .aqp-bar .seg button:disabled { opacity: .45; cursor: not-allowed; }
 .aqp-sl { display: flex; flex-direction: column; gap: 4px; min-width: 230px; }
-.aqp-sl .row { justify-content: space-between; align-items: center; gap: 8px; }
 .aqp-hl { font: 600 12px var(--ui); color: var(--text-2); white-space: nowrap; }
-.aqp-cool { border: 1px solid var(--line); background: var(--panel); border-radius: 7px; padding: 2px 8px; font: 600 11.5px var(--ui); color: var(--text-2); cursor: pointer; white-space: nowrap; }
+.aqp-esfriar { display: flex; align-items: center; gap: 7px; background: #e9f2fd; color: #1f5fae; border: 1px solid #b9d4f5; border-radius: 11px; padding: 10px 14px; font: 700 14px var(--ui); cursor: pointer; white-space: nowrap; }
+.aqp-esfriar:hover:not(:disabled) { background: #dcebfc; }
+.aqp-esfriar:disabled, .aqp-play:disabled { opacity: .55; cursor: default; }
+.aqp-pick { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding-bottom: 12px; margin-bottom: 12px; border-bottom: 1px solid var(--line-soft); }
+.aqp-pick span { font: 600 12.5px var(--ui); color: var(--text-3); margin-right: 2px; }
+.aqp-pick button, .aq-pick-b { border: 1px solid var(--line); background: var(--panel); color: var(--text); border-radius: 999px; padding: 5px 11px; font: 600 12.5px var(--ui); cursor: pointer; white-space: nowrap; }
+.aqp-pick button.on, .aq-pick-b.on { background: #2f7fe0; border-color: #2f7fe0; color: #fff; }
+.aq-pick { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 2px 0 6px; }
+.aq-pick-l { font-size: 12px; color: var(--text-3); margin-right: 2px; }
+.aq-pick-b.bad { border-style: dashed; color: var(--text-3); }
 .aqp-sl input[type=range] { width: 100%; accent-color: var(--red); }
 .aqp-speed { display: flex; gap: 3px; }
 .aqp-speed button { border: 1px solid var(--line); background: var(--panel); border-radius: 7px; padding: 5px 9px; font: 700 12px var(--ui); color: var(--text); cursor: pointer; }

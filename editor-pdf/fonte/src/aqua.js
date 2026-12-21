@@ -141,7 +141,23 @@ var AQUA = (function () {
       if (e.type === "aquecedor" && !HEATERS[e.model]) e.model = "normal";
     }
     for (const p of out.pipes) { if (!MATS[p.mat]) p.mat = "cpvc"; p.d = dims(p.mat, p.d).d; if (p.role !== "ret") p.role = "ida"; }
+    // pontos de uso numerados por tipo (Ducha 1, Ducha 2…): quem não tem número (ou repete) ganha o menor livre
+    const used = {}, todo = [];
+    for (const e of out.eq) {
+      if (EQ[e.type].cat !== "use") continue;
+      const u = used[e.type] || (used[e.type] = new Set()), n = Math.round(+e.n);
+      if (n > 0 && !u.has(n)) { e.n = n; u.add(n); } else todo.push(e);
+    }
+    for (const e of todo) { const u = used[e.type] || (used[e.type] = new Set()); let n = 1; while (u.has(n)) n++; e.n = n; u.add(n); }
     return out;
+  }
+  /** Nome com o número, para os pontos de uso: "Ducha 2". */
+  const eqName = (e, long) => (long ? EQ[e.type].name : EQ[e.type].label) + (EQ[e.type].cat === "use" && e.n ? " " + e.n : "");
+  /** Próximo número livre para um ponto de uso deste tipo. */
+  function nextNum(m, type) {
+    const u = new Set(((m && m.eq) || []).filter((e) => e.type === type).map((e) => Math.round(+e.n)));
+    let n = 1; while (u.has(n)) n++;
+    return n;
   }
   const isEmpty = (m) => !(m && ((m.pipes && m.pipes.length) || (m.eq && m.eq.length)));
   function newEq(type, p, rot, extra) { return Object.assign({ id: newId(), type, p: [p[0], p[1]], rot: rot || 0 }, EQ[type].def, extra || {}); }
@@ -281,7 +297,7 @@ var AQUA = (function () {
       const free = (r, id) => !segs.some((sg) => segHitsRect(sg[0], sg[1], r, sg[2])) && !boxes.some((b) => b.id !== id && rectsHit(b.r, r, 0.5)) && !taken.some((t) => rectsHit(t, r, 0.5));
       for (const e of m.eq) {
         const d = EQ[e.type], h = eqHalf(m, e);
-        let s = d.label;
+        let s = eqName(e);
         if (d.cat === "src" && e.type !== "aquecedor") s += " " + boilerSize(e.vol).vol + " L";
         if (e.type === "aquecedor" && e.model === "grande") s += " 40/43 L";
         const w = s.length * fs * 0.56, gap = 1.6 * sz, asc = fs * 0.75, dsc = fs * 0.25;
@@ -537,10 +553,10 @@ var AQUA = (function () {
       const pt = { eq: u, ok: false, issue: "", pieces: [], L: 0, V: 0, Vdead: 0 };
       const un = nodeOf(u);
       if (!src) pt.issue = "sem boiler/aquecedor ligado";
-      else if (un < 0) pt.issue = EQ[u.type].label + " longe dos tubos (ponha em cima da ponta do tubo)";
+      else if (un < 0) pt.issue = eqName(u) + " longe dos tubos (ponha em cima da ponta do tubo)";
       else {
         const pth = pathTo(dj, srcNode, un);
-        if (!pth) pt.issue = EQ[u.type].label + " não está ligada ao " + EQ[src.type].label.toLowerCase() + " pelo tubo de ida";
+        if (!pth) pt.issue = eqName(u) + " não está ligada ao " + EQ[src.type].label.toLowerCase() + " pelo tubo de ida";
         else {
           pt.ok = true;
           for (const st of pth) {
@@ -736,7 +752,7 @@ var AQUA = (function () {
     const m = norm(model), an = analyze(m), par = m.par, out = { an, issues: an.issues, points: [] };
     const hasPress = +par.pPress > 0;
     an.points.forEach((pt, idx) => {
-      const r = { name: EQ[pt.eq.type].label, eq: pt.eq, ok: pt.ok, issue: pt.issue, L: pt.L, V: pt.V, Vdead: pt.Vdead, scen: {} };
+      const r = { name: eqName(pt.eq), eq: pt.eq, ok: pt.ok, issue: pt.issue, L: pt.L, V: pt.V, Vdead: pt.Vdead, scen: {} };
       if (pt.ok) {
         for (const circ of an.ring ? [false, true] : [false]) for (const press of hasPress ? [false, true] : [false]) {
           const sim = makeSim(m, an, idx, { circ, press }).reset(+par.hours);
@@ -773,7 +789,7 @@ var AQUA = (function () {
 
   return {
     MM, MATS, EQ, EQ_ORDER, DEF_PAR, BOILERS, HEATERS, boilerSize, RED, ORANGE, BLUE, BLACK, GRAY,
-    fmt, fmtTime, newId, dims, equiv, pipeW, empty, norm, isEmpty, newEq, eqRadius, eqHalf, eqGeom,
+    fmt, fmtTime, newId, dims, equiv, pipeW, empty, norm, isEmpty, newEq, eqName, nextNum, eqRadius, eqHalf, eqGeom,
     pipeLen, polyLenPt, dashed, geom, svg, cssRgb, moveAll, hit, snapPoints, nearPipe, removeItem, distToSeg, projOnSeg,
     analyze, pieceTherm, coolTau, headLoss, solveFlow, makeSlots, makeSim, standingTemp, results, tempColor, T_MIX,
   };

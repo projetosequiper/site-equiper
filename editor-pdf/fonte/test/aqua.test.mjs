@@ -195,7 +195,7 @@ section("desenho");
   const g = A.geom(exemplo());
   ok(g.rect && g.items.length > 10, "itens do desenho", g.items.length);
   ok(g.texts.some((t) => /^AQ 28 · /.test(t.s)) && g.texts.some((t) => /^AQ 22 · 3,70 m$/.test(t.s)) && g.texts.some((t) => /^RET 22 · /.test(t.s)), "etiquetas dos tubos", g.texts.map((t) => t.s));
-  ok(g.texts.some((t) => t.s === "Boiler 200 L") && g.texts.some((t) => t.s === "Ducha"), "etiquetas dos equipamentos");
+  ok(g.texts.some((t) => t.s === "Boiler 200 L") && g.texts.some((t) => t.s === "Ducha 1") && g.texts.some((t) => t.s === "Lavatório 1"), "etiquetas dos equipamentos (pontos de uso numerados)", g.texts.map((t) => t.s));
   const svg = A.svg(g);
   ok(/<polyline/.test(svg) && /Boiler 200 L/.test(svg), "SVG da prévia");
   const mv = A.moveAll(exemplo(), 10, -5);
@@ -205,6 +205,30 @@ section("desenho");
   const h2 = A.hit(exemplo(), [936, 301], 6);
   ok(h2 && h2.kind === "pipe" && h2.id === "p1" && h2.seg === 2, "clicar no tubo", h2);
   ok(A.dashed([[0, 0], [20, 0]], 4, 2).length === 4, "tracejado do retorno");
+}
+
+
+section("pontos de uso numerados (3.33)");
+{
+  // circuito antigo, sem números: cada tipo começa no 1, na ordem em que foram postos
+  const m = exemplo();
+  m.eq.push(Object.assign(A.newEq("ducha", [700, 610]), { id: "du2" }), Object.assign(A.newEq("ducha", [600, 610]), { id: "du3" }));
+  const n = A.norm(JSON.parse(JSON.stringify(m)));
+  const num = (id) => n.eq.find((e) => e.id === id).n;
+  ok(num("du") === 1 && num("du2") === 2 && num("du3") === 3 && num("lv") === 1, "Ducha 1, 2, 3 e Lavatório 1", n.eq.map((e) => e.type + ":" + e.n));
+  ok(n.eq.find((e) => e.id === "bl").n == null, "boiler e bomba não levam número");
+  ok(A.eqName(n.eq.find((e) => e.id === "du2")) === "Ducha 2" && A.eqName(n.eq.find((e) => e.id === "lv"), true) === "Lavatório 1", "nome com o número");
+  ok(A.nextNum(n, "ducha") === 4 && A.nextNum(n, "pia") === 1, "próximo número livre", [A.nextNum(n, "ducha"), A.nextNum(n, "pia")]);
+  // apagou a Ducha 2: a próxima ocupa o 2; números repetidos são corrigidos
+  const m2 = JSON.parse(JSON.stringify(n)); m2.eq = m2.eq.filter((e) => e.id !== "du2");
+  ok(A.nextNum(m2, "ducha") === 2, "a próxima ducha ocupa o número que ficou livre");
+  m2.eq.find((e) => e.id === "du3").n = 1;
+  const n2 = A.norm(m2);
+  ok(n2.eq.find((e) => e.id === "du").n === 1 && n2.eq.find((e) => e.id === "du3").n === 2, "número repetido ganha o menor livre", n2.eq.filter((e) => e.type === "ducha").map((e) => e.n));
+  // resultados com o nome numerado
+  const r = A.results(n);
+  ok(r.points.map((p) => p.name).join(",") === "Lavatório 1,Ducha 1,Ducha 2,Ducha 3", "resultados com o nome de cada ponto", r.points.map((p) => p.name));
+  ok(r.points.find((p) => p.name === "Ducha 2").issue.startsWith("Ducha 2 "), "o aviso diz qual ducha", r.points.find((p) => p.name === "Ducha 2").issue);
 }
 
 console.log(`\n${pass} ok, ${failN} falhas`);

@@ -13,7 +13,8 @@ function aqPresent(i) {
   const oks = r.points.map((p, k) => ({ p, k })).filter((x) => x.p.ok);
   if (!oks.length) { toast("Ligue a ducha ao boiler ou ao aquecedor pelo tubo de ida antes de apresentar."); return; }
   aqFinish(); Aq.sel = null; ovClear("tool"); ovClear("hover");
-  const du = oks.find((x) => x.p.eq.type === "ducha") || oks[0];
+  // começa no ponto escolhido em Dados e resultado (ou na primeira ducha ligada)
+  const du = oks.find((x) => x.p.eq.id === Aq.point) || oks.find((x) => x.p.eq.type === "ducha") || oks[0];
   const v = $("viewer");
   Object.assign(AqPres, {
     on: true, i, m: o.m, r, an: r.an, point: du.k, circ: false, press: false, hours: +o.m.par.hours, speed: 1,
@@ -115,6 +116,20 @@ function aqPresRebuild() {
   P.tHot = P.times[P.circ ? "c" : "s"];
   aqPresUiState();
 }
+/**
+ * Esfriar a água no tubo: fecha o chuveiro e mostra a água parada esfriando até o tempo de "Tubo parado há".
+ * Depois de um banho, esfria a água que ficou no tubo; antes, mostra desde logo depois de um banho.
+ */
+function aqPresCool() {
+  const P = AqPres;
+  if (P.coolAnim || !P.sim) return;
+  if (P.hours <= 0) { P.hours = 2; P.ui.hours.value = "2"; }
+  if (P.phase === "closed") P.sim.reset(0);
+  Object.assign(P.sim, { t: 0, wasted: 0, acc: 0 });
+  P.playing = false; P.phase = "closed"; P.hotAt = null; P.after = 0;
+  P.coolAnim = { t: 0, dur: 5, to: P.hours, done: 0 };
+  aqPresUiState();
+}
 function aqPresSetHours(h, keepPhase) {
   const P = AqPres;
   P.hours = h;
@@ -128,13 +143,14 @@ function aqPresFrame(ts) {
   const dt = P.last ? Math.min(0.1, (ts - P.last) / 1000) : 0;
   P.last = ts;
   if (P.coolAnim) {
-    const ca = P.coolAnim;
+    const ca = P.coolAnim, sim = P.sim;
     ca.t += dt;
-    const f = Math.min(1, ca.t / ca.dur);
-    P.hours = ca.to * f;
-    P.sim.reset(P.hours);
-    P.ui.hours.value = String(P.hours);
-    if (f >= 1) { P.coolAnim = null; aqPresRebuild(); }
+    const f = Math.min(1, ca.t / ca.dur), h = ca.to * f;
+    sim.cool((h - ca.done) * 3600); ca.done = h;
+    sim.out = sim.N ? sim.Tw[sim.N - 1] : sim.Ta;
+    P.hours = h;
+    P.ui.hours.value = String(h);
+    if (f >= 1) { P.coolAnim = null; P.hours = ca.to; aqPresRebuild(); }
     aqPresUiState();
   }
   if (P.playing && P.sim) {
@@ -241,7 +257,7 @@ function aqPresDraw(time) {
   };
   const pe = an.points[P.point].eq, ph = AQUA.eqHalf(m, pe), Tout = N ? sim.Tw[N - 1] : Ta;
   const hot = Tout >= +m.par.tHot;
-  pill(pe.p[0] + ph[0] + 4 / S, pe.p[1], AQUA.EQ[pe.type].label + " · " + Math.round(Tout) + " °C", hot ? "#d71a1f" : "#2f7fe0");
+  pill(pe.p[0] + ph[0] + 4 / S, pe.p[1], AQUA.eqName(pe) + " · " + Math.round(Tout) + " °C", hot ? "#d71a1f" : "#2f7fe0");
   if (P.phase === "open" && P.hotAt == null) {
     let front = -1;
     for (let s = 0; s < N; s++) if (sim.Tw[s] >= +m.par.tHot) front = s; else break;
@@ -254,25 +270,27 @@ function aqPresDraw(time) {
 function aqPresUi() {
   const P = AqPres, brand = (typeof BRAND !== "undefined" && BRAND.short) || "Equiper";
   const pts = P.r.points.map((p, k) => ({ p, k })).filter((x) => x.p.ok);
-  const sel = pts.length > 1 ? el("select", { class: "aqp-point", "aria-label": "Ponto de uso", onchange: (e) => { P.point = +e.target.value; aqPresRebuild(); } }, pts.map((x) => el("option", { value: x.k, text: x.p.name }))) : null;
-  if (sel) sel.value = String(P.point);
+  // escolher em qual ducha (ou outro ponto) fazer o teste
+  const pick = pts.length > 1 ? el("div", { class: "aqp-pick", role: "group", "aria-label": "Ponto de uso do teste" }, [el("span", { text: "Testar" }),
+    ...pts.map((x) => el("button", { "data-k": x.k, text: x.p.name, onclick: () => { if (P.point === x.k) return; P.coolAnim = null; P.point = x.k; Aq.point = x.p.eq.id; aqPresRebuild(); } }))]) : null;
   const top = el("div", { class: "aqp-top" }, [
     el("b", { class: "aqp-brand", text: brand }), el("span", { class: "aqp-title", text: "Circulação de água quente" }),
-    el("span", { class: "aqp-sub", text: (Doc.name || "").replace(/\.pdf$/i, "") }), el("span", { class: "sp" }), sel,
+    el("span", { class: "aqp-sub", text: (Doc.name || "").replace(/\.pdf$/i, "") }), el("span", { class: "sp" }),
     el("button", { class: "aqp-exit", onclick: aqPresExit }, [el("span", { text: "Sair da apresentação" }), el("kbd", { text: "Esc" })]),
   ]);
-  const card = el("div", { class: "aqp-card", "aria-live": "polite" });
+  const body = el("div", { "aria-live": "polite" });
+  const card = el("div", { class: "aqp-card" }, [pick, body]);
   const play = el("button", { class: "aqp-play", onclick: aqPresPlay });
+  const cool = el("button", { class: "aqp-esfriar", onclick: aqPresCool, title: "A água que ficou no tubo esfria até o tempo escolhido em “Tubo parado há”" });
   const segC = el("div", { class: "seg" });
   const segP = el("div", { class: "seg" });
   const hours = el("input", { type: "range", min: 0, max: 12, step: 0.25, value: String(P.hours), "aria-label": "Tubo parado há (horas)" });
   hours.addEventListener("input", () => { P.coolAnim = null; aqPresSetHours(+hours.value); });
   const hoursLbl = el("span", { class: "aqp-hl" });
-  const coolBtn = el("button", { class: "aqp-cool", text: "Ver esfriando", title: "Mostra o tubo esfriando, de logo depois do banho até o tempo escolhido", onclick: () => { if (P.hours <= 0) { P.hours = 2; hours.value = "2"; } P.coolAnim = { t: 0, dur: 5, to: P.hours }; P.phase = "closed"; P.playing = false; P.hotAt = null; aqPresUiState(); } });
   const speed = el("div", { class: "aqp-speed" }, [1, 2, 5].map((s) => el("button", { "data-s": s, text: s + "×", onclick: () => { P.speed = s; aqPresUiState(); } })));
-  const bar = el("div", { class: "aqp-bar" }, [play, segC, segP, el("div", { class: "aqp-sl" }, [el("div", { class: "row" }, [hoursLbl, coolBtn]), hours]), speed]);
+  const bar = el("div", { class: "aqp-bar" }, [play, cool, segC, segP, el("div", { class: "aqp-sl" }, [hoursLbl, hours]), speed]);
   document.body.append(top, card, bar);
-  P.ui = { roots: { top, card, bar }, play, segC, segP, hours, hoursLbl, speed, card };
+  P.ui = { roots: { top, card, bar }, play, cool, pick, segC, segP, hours, hoursLbl, speed, card: body };
 }
 function aqPresPlay() {
   const P = AqPres;
@@ -288,6 +306,11 @@ function aqPresUiState() {
   u.play.textContent = "";
   const lbl = P.phase === "closed" ? ["play", "Abrir o chuveiro"] : P.phase === "done" ? ["refresh", "De novo"] : P.playing ? ["pause", "Pausar"] : ["play", "Continuar"];
   u.play.append(ic(lbl[0], 20), el("span", { text: lbl[1] }));
+  u.play.disabled = !!P.coolAnim;
+  u.cool.textContent = "";
+  u.cool.append(ic("snow", 18), el("span", { text: P.coolAnim ? "Esfriando…" : "Esfriar a água no tubo" }));
+  u.cool.disabled = !!P.coolAnim;
+  if (u.pick) for (const b of u.pick.querySelectorAll("button")) { const on = +b.dataset.k === P.point; b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on)); }
   const segBtn = (on, label, fn, dis, title) => el("button", { class: on ? "on" : "", "aria-pressed": String(on), disabled: dis || false, title: title || "", onclick: fn, text: label });
   u.segC.textContent = "";
   const noRing = !P.an.ring;
@@ -319,17 +342,18 @@ function aqHoursTxt(h) {
 function aqPresCard() {
   const P = AqPres, c = P.ui && P.ui.card, sim = P.sim;
   if (!c || !sim) return;
-  const m = P.m, N = sim.N, Tout = N ? sim.Tw[N - 1] : +m.par.tAmb, name = AQUA.EQ[P.an.points[P.point].eq.type].label;
+  const m = P.m, N = sim.N, Tout = N ? sim.Tw[N - 1] : +m.par.tAmb, name = AQUA.eqName(P.an.points[P.point].eq);
   const tH = P.tHot && P.tHot.t;
   const t = P.phase === "closed" ? 0 : sim.t;
   const s = P.times.s, cc = P.times.c;
   const sec = (v) => v == null ? "—" : v < 1 ? "na hora" : AQUA.fmtTime(v);
   let sub;
-  if (P.phase === "closed") sub = tH == null ? "a água quente não chega (sem pressão?)" : tH < 1 ? "a água já sai quente" : "a água quente vai levar " + AQUA.fmtTime(tH);
+  if (P.coolAnim) sub = "a água parada no tubo está esfriando";
+  else if (P.phase === "closed") sub = tH == null ? "a água quente não chega (sem pressão?)" : tH < 1 ? "a água já sai quente" : "a água quente vai levar " + AQUA.fmtTime(tH);
   else if (P.hotAt != null) sub = "água quente chegou em " + (P.hotAt < 1 ? "menos de 1 s" : AQUA.fmt(P.hotAt, 1) + " s");
   else sub = tH != null ? "a água quente chega em ~" + Math.max(0, Math.ceil(tH - t)) + " s" : "esperando…";
   const prog = tH ? Math.min(1, t / tH) : (P.hotAt != null ? 1 : 0);
-  const key = [P.phase, Math.floor(t * 10), Math.round(Tout), P.hotAt != null, P.circ, P.press, P.point, P.hours].join("|");
+  const key = [P.phase, Math.floor(t * 10), Math.round(Tout), P.hotAt != null, P.circ, P.press, P.point, P.hours, !!P.coolAnim].join("|");
   if (c.dataset.k === key) return;
   c.dataset.k = key;
   const hot = Tout >= +m.par.tHot;

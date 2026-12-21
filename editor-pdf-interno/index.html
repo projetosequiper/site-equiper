@@ -864,7 +864,6 @@ body.aq-pres #top, body.aq-pres #rail, body.aq-pres #thumbs, body.aq-pres #side,
 .aqp-brand { color: #e5262d; font-weight: 800; }
 .aqp-sub { font: 500 13px var(--ui); color: #a9b0bb; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .aqp-top .sp { flex: 1; }
-.aqp-point { background: #1d1d1d; color: #fff; border: 1px solid #444; border-radius: 8px; padding: 6px 8px; font: 600 13px var(--ui); }
 .aqp-exit { display: flex; gap: 8px; align-items: center; border: 1px solid #444; border-radius: 9px; padding: 7px 12px; background: transparent; color: #ddd; font: 600 13px var(--ui); cursor: pointer; white-space: nowrap; }
 .aqp-exit kbd { font: 600 11px var(--ui); border: 1px solid #555; border-radius: 5px; padding: 1px 5px; color: #bbb; }
 .aqp-card { position: fixed; right: 22px; top: 76px; width: 290px; background: var(--panel); color: var(--text); border-radius: 16px; box-shadow: 0 8px 30px rgba(0, 0, 0, .16); padding: 16px 18px; z-index: 60; font: 500 13px var(--ui); }
@@ -886,9 +885,17 @@ body.aq-pres #top, body.aq-pres #rail, body.aq-pres #thumbs, body.aq-pres #side,
 .aqp-bar .seg button { padding: 7px 12px; font-size: 13px; white-space: nowrap; }
 .aqp-bar .seg button:disabled { opacity: .45; cursor: not-allowed; }
 .aqp-sl { display: flex; flex-direction: column; gap: 4px; min-width: 230px; }
-.aqp-sl .row { justify-content: space-between; align-items: center; gap: 8px; }
 .aqp-hl { font: 600 12px var(--ui); color: var(--text-2); white-space: nowrap; }
-.aqp-cool { border: 1px solid var(--line); background: var(--panel); border-radius: 7px; padding: 2px 8px; font: 600 11.5px var(--ui); color: var(--text-2); cursor: pointer; white-space: nowrap; }
+.aqp-esfriar { display: flex; align-items: center; gap: 7px; background: #e9f2fd; color: #1f5fae; border: 1px solid #b9d4f5; border-radius: 11px; padding: 10px 14px; font: 700 14px var(--ui); cursor: pointer; white-space: nowrap; }
+.aqp-esfriar:hover:not(:disabled) { background: #dcebfc; }
+.aqp-esfriar:disabled, .aqp-play:disabled { opacity: .55; cursor: default; }
+.aqp-pick { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding-bottom: 12px; margin-bottom: 12px; border-bottom: 1px solid var(--line-soft); }
+.aqp-pick span { font: 600 12.5px var(--ui); color: var(--text-3); margin-right: 2px; }
+.aqp-pick button, .aq-pick-b { border: 1px solid var(--line); background: var(--panel); color: var(--text); border-radius: 999px; padding: 5px 11px; font: 600 12.5px var(--ui); cursor: pointer; white-space: nowrap; }
+.aqp-pick button.on, .aq-pick-b.on { background: #2f7fe0; border-color: #2f7fe0; color: #fff; }
+.aq-pick { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 2px 0 6px; }
+.aq-pick-l { font-size: 12px; color: var(--text-3); margin-right: 2px; }
+.aq-pick-b.bad { border-style: dashed; color: var(--text-3); }
 .aqp-sl input[type=range] { width: 100%; accent-color: var(--red); }
 .aqp-speed { display: flex; gap: 3px; }
 .aqp-speed button { border: 1px solid var(--line); background: var(--panel); border-radius: 7px; padding: 5px 9px; font: 700 12px var(--ui); color: var(--text); cursor: pointer; }
@@ -999,7 +1006,7 @@ body.aq-pres .pg-n { display: none; }
           <div class="tb-cell wide"><small>Programa</small><b>Editor de PDF</b></div>
           <div class="tb-cell wide"><small>Empresa</small><b>Equiper Engenharia</b></div>
           <div class="tb-cell"><small>Uso</small><b>Interno</b></div>
-          <div class="tb-cell"><small>Versão</small><b>3.32</b></div>
+          <div class="tb-cell"><small>Versão</small><b>3.33</b></div>
           <div class="tb-cell"><small>Folha</small><b>01/01</b></div>
         </div>
       </div>
@@ -1763,7 +1770,23 @@ var AQUA = (function () {
       if (e.type === "aquecedor" && !HEATERS[e.model]) e.model = "normal";
     }
     for (const p of out.pipes) { if (!MATS[p.mat]) p.mat = "cpvc"; p.d = dims(p.mat, p.d).d; if (p.role !== "ret") p.role = "ida"; }
+    // pontos de uso numerados por tipo (Ducha 1, Ducha 2…): quem não tem número (ou repete) ganha o menor livre
+    const used = {}, todo = [];
+    for (const e of out.eq) {
+      if (EQ[e.type].cat !== "use") continue;
+      const u = used[e.type] || (used[e.type] = new Set()), n = Math.round(+e.n);
+      if (n > 0 && !u.has(n)) { e.n = n; u.add(n); } else todo.push(e);
+    }
+    for (const e of todo) { const u = used[e.type] || (used[e.type] = new Set()); let n = 1; while (u.has(n)) n++; e.n = n; u.add(n); }
     return out;
+  }
+  /** Nome com o número, para os pontos de uso: "Ducha 2". */
+  const eqName = (e, long) => (long ? EQ[e.type].name : EQ[e.type].label) + (EQ[e.type].cat === "use" && e.n ? " " + e.n : "");
+  /** Próximo número livre para um ponto de uso deste tipo. */
+  function nextNum(m, type) {
+    const u = new Set(((m && m.eq) || []).filter((e) => e.type === type).map((e) => Math.round(+e.n)));
+    let n = 1; while (u.has(n)) n++;
+    return n;
   }
   const isEmpty = (m) => !(m && ((m.pipes && m.pipes.length) || (m.eq && m.eq.length)));
   function newEq(type, p, rot, extra) { return Object.assign({ id: newId(), type, p: [p[0], p[1]], rot: rot || 0 }, EQ[type].def, extra || {}); }
@@ -1903,7 +1926,7 @@ var AQUA = (function () {
       const free = (r, id) => !segs.some((sg) => segHitsRect(sg[0], sg[1], r, sg[2])) && !boxes.some((b) => b.id !== id && rectsHit(b.r, r, 0.5)) && !taken.some((t) => rectsHit(t, r, 0.5));
       for (const e of m.eq) {
         const d = EQ[e.type], h = eqHalf(m, e);
-        let s = d.label;
+        let s = eqName(e);
         if (d.cat === "src" && e.type !== "aquecedor") s += " " + boilerSize(e.vol).vol + " L";
         if (e.type === "aquecedor" && e.model === "grande") s += " 40/43 L";
         const w = s.length * fs * 0.56, gap = 1.6 * sz, asc = fs * 0.75, dsc = fs * 0.25;
@@ -2159,10 +2182,10 @@ var AQUA = (function () {
       const pt = { eq: u, ok: false, issue: "", pieces: [], L: 0, V: 0, Vdead: 0 };
       const un = nodeOf(u);
       if (!src) pt.issue = "sem boiler/aquecedor ligado";
-      else if (un < 0) pt.issue = EQ[u.type].label + " longe dos tubos (ponha em cima da ponta do tubo)";
+      else if (un < 0) pt.issue = eqName(u) + " longe dos tubos (ponha em cima da ponta do tubo)";
       else {
         const pth = pathTo(dj, srcNode, un);
-        if (!pth) pt.issue = EQ[u.type].label + " não está ligada ao " + EQ[src.type].label.toLowerCase() + " pelo tubo de ida";
+        if (!pth) pt.issue = eqName(u) + " não está ligada ao " + EQ[src.type].label.toLowerCase() + " pelo tubo de ida";
         else {
           pt.ok = true;
           for (const st of pth) {
@@ -2358,7 +2381,7 @@ var AQUA = (function () {
     const m = norm(model), an = analyze(m), par = m.par, out = { an, issues: an.issues, points: [] };
     const hasPress = +par.pPress > 0;
     an.points.forEach((pt, idx) => {
-      const r = { name: EQ[pt.eq.type].label, eq: pt.eq, ok: pt.ok, issue: pt.issue, L: pt.L, V: pt.V, Vdead: pt.Vdead, scen: {} };
+      const r = { name: eqName(pt.eq), eq: pt.eq, ok: pt.ok, issue: pt.issue, L: pt.L, V: pt.V, Vdead: pt.Vdead, scen: {} };
       if (pt.ok) {
         for (const circ of an.ring ? [false, true] : [false]) for (const press of hasPress ? [false, true] : [false]) {
           const sim = makeSim(m, an, idx, { circ, press }).reset(+par.hours);
@@ -2395,7 +2418,7 @@ var AQUA = (function () {
 
   return {
     MM, MATS, EQ, EQ_ORDER, DEF_PAR, BOILERS, HEATERS, boilerSize, RED, ORANGE, BLUE, BLACK, GRAY,
-    fmt, fmtTime, newId, dims, equiv, pipeW, empty, norm, isEmpty, newEq, eqRadius, eqHalf, eqGeom,
+    fmt, fmtTime, newId, dims, equiv, pipeW, empty, norm, isEmpty, newEq, eqName, nextNum, eqRadius, eqHalf, eqGeom,
     pipeLen, polyLenPt, dashed, geom, svg, cssRgb, moveAll, hit, snapPoints, nearPipe, removeItem, distToSeg, projOnSeg,
     analyze, pieceTherm, coolTau, headLoss, solveFlow, makeSlots, makeSim, standingTemp, results, tempColor, T_MIX,
   };
@@ -5231,9 +5254,9 @@ if (typeof module !== "undefined" && module.exports) module.exports = { createEn
 })();
 </script>
 <script type="module">
-const APP_VERSION = "3.32";
+const APP_VERSION = "3.33";
 const BRAND = {"id":"equiper","p":"eqp","w":"eqpi","db":"equiper-editor-pdf","short":"Equiper","company":"Equiper Engenharia","logo":{"src":"brand/logo.jpg","w":150,"h":138},"iconTool":{"bat":"Icone_PDF_Equiper.bat","keep":true},"gift":false,"guest":false,"agua":true};
-const APP_BUILD = "2026-12-20 19:47";
+const APP_BUILD = "2026-12-20 21:41";
 const MUPDF_VERSION = "1.28.1";
 // ===== plan.js =====
 /*
@@ -5975,7 +5998,23 @@ var AQUA = (function () {
       if (e.type === "aquecedor" && !HEATERS[e.model]) e.model = "normal";
     }
     for (const p of out.pipes) { if (!MATS[p.mat]) p.mat = "cpvc"; p.d = dims(p.mat, p.d).d; if (p.role !== "ret") p.role = "ida"; }
+    // pontos de uso numerados por tipo (Ducha 1, Ducha 2…): quem não tem número (ou repete) ganha o menor livre
+    const used = {}, todo = [];
+    for (const e of out.eq) {
+      if (EQ[e.type].cat !== "use") continue;
+      const u = used[e.type] || (used[e.type] = new Set()), n = Math.round(+e.n);
+      if (n > 0 && !u.has(n)) { e.n = n; u.add(n); } else todo.push(e);
+    }
+    for (const e of todo) { const u = used[e.type] || (used[e.type] = new Set()); let n = 1; while (u.has(n)) n++; e.n = n; u.add(n); }
     return out;
+  }
+  /** Nome com o número, para os pontos de uso: "Ducha 2". */
+  const eqName = (e, long) => (long ? EQ[e.type].name : EQ[e.type].label) + (EQ[e.type].cat === "use" && e.n ? " " + e.n : "");
+  /** Próximo número livre para um ponto de uso deste tipo. */
+  function nextNum(m, type) {
+    const u = new Set(((m && m.eq) || []).filter((e) => e.type === type).map((e) => Math.round(+e.n)));
+    let n = 1; while (u.has(n)) n++;
+    return n;
   }
   const isEmpty = (m) => !(m && ((m.pipes && m.pipes.length) || (m.eq && m.eq.length)));
   function newEq(type, p, rot, extra) { return Object.assign({ id: newId(), type, p: [p[0], p[1]], rot: rot || 0 }, EQ[type].def, extra || {}); }
@@ -6115,7 +6154,7 @@ var AQUA = (function () {
       const free = (r, id) => !segs.some((sg) => segHitsRect(sg[0], sg[1], r, sg[2])) && !boxes.some((b) => b.id !== id && rectsHit(b.r, r, 0.5)) && !taken.some((t) => rectsHit(t, r, 0.5));
       for (const e of m.eq) {
         const d = EQ[e.type], h = eqHalf(m, e);
-        let s = d.label;
+        let s = eqName(e);
         if (d.cat === "src" && e.type !== "aquecedor") s += " " + boilerSize(e.vol).vol + " L";
         if (e.type === "aquecedor" && e.model === "grande") s += " 40/43 L";
         const w = s.length * fs * 0.56, gap = 1.6 * sz, asc = fs * 0.75, dsc = fs * 0.25;
@@ -6371,10 +6410,10 @@ var AQUA = (function () {
       const pt = { eq: u, ok: false, issue: "", pieces: [], L: 0, V: 0, Vdead: 0 };
       const un = nodeOf(u);
       if (!src) pt.issue = "sem boiler/aquecedor ligado";
-      else if (un < 0) pt.issue = EQ[u.type].label + " longe dos tubos (ponha em cima da ponta do tubo)";
+      else if (un < 0) pt.issue = eqName(u) + " longe dos tubos (ponha em cima da ponta do tubo)";
       else {
         const pth = pathTo(dj, srcNode, un);
-        if (!pth) pt.issue = EQ[u.type].label + " não está ligada ao " + EQ[src.type].label.toLowerCase() + " pelo tubo de ida";
+        if (!pth) pt.issue = eqName(u) + " não está ligada ao " + EQ[src.type].label.toLowerCase() + " pelo tubo de ida";
         else {
           pt.ok = true;
           for (const st of pth) {
@@ -6570,7 +6609,7 @@ var AQUA = (function () {
     const m = norm(model), an = analyze(m), par = m.par, out = { an, issues: an.issues, points: [] };
     const hasPress = +par.pPress > 0;
     an.points.forEach((pt, idx) => {
-      const r = { name: EQ[pt.eq.type].label, eq: pt.eq, ok: pt.ok, issue: pt.issue, L: pt.L, V: pt.V, Vdead: pt.Vdead, scen: {} };
+      const r = { name: eqName(pt.eq), eq: pt.eq, ok: pt.ok, issue: pt.issue, L: pt.L, V: pt.V, Vdead: pt.Vdead, scen: {} };
       if (pt.ok) {
         for (const circ of an.ring ? [false, true] : [false]) for (const press of hasPress ? [false, true] : [false]) {
           const sim = makeSim(m, an, idx, { circ, press }).reset(+par.hours);
@@ -6607,7 +6646,7 @@ var AQUA = (function () {
 
   return {
     MM, MATS, EQ, EQ_ORDER, DEF_PAR, BOILERS, HEATERS, boilerSize, RED, ORANGE, BLUE, BLACK, GRAY,
-    fmt, fmtTime, newId, dims, equiv, pipeW, empty, norm, isEmpty, newEq, eqRadius, eqHalf, eqGeom,
+    fmt, fmtTime, newId, dims, equiv, pipeW, empty, norm, isEmpty, newEq, eqName, nextNum, eqRadius, eqHalf, eqGeom,
     pipeLen, polyLenPt, dashed, geom, svg, cssRgb, moveAll, hit, snapPoints, nearPipe, removeItem, distToSeg, projOnSeg,
     analyze, pieceTherm, coolTau, headLoss, solveFlow, makeSlots, makeSim, standingTemp, results, tempColor, T_MIX,
   };
@@ -6719,6 +6758,7 @@ const ICONS = {
   panelRight: '<rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M15 4v16"/>',
   water: '<path d="M12 3.2c3.2 3.9 5.8 7.1 5.8 10.2a5.8 5.8 0 0 1-11.6 0c0-3.1 2.6-6.3 5.8-10.2z"/><path d="M9.3 14.2a2.9 2.9 0 0 0 2.7 2.7"/>',
   play: '<path d="M8 5.5v13l10.5-6.5z"/>',
+  snow: '<path d="M12 2.5v19M3.8 7.2l16.4 9.6M3.8 16.8l16.4-9.6"/><path d="M9.5 3.8 12 6.3l2.5-2.5M9.5 20.2 12 17.7l2.5 2.5M3.4 10.4l3.4-.9-.9-3.4M20.6 13.6l-3.4.9.9 3.4M5.9 18 6.8 14.6l-3.4-.9M18.1 6l-.9 3.4 3.4.9"/>',
   pause: '<path d="M8.5 5.5v13M15.5 5.5v13"/>',
   plan: '<path d="M3.5 4h17v16h-17z"/><path d="M3.5 12h6.5M14 4v5M14 13v7M14 13h6.5"/><path d="M10 12a3.5 3.5 0 0 0 3.5-3.5"/>',
   cursor: '<path d="M5 3.5 11 20l2.2-6.8L20 11z"/>',
@@ -14590,6 +14630,7 @@ const Aq = {
   cursor: null,       // ponto com encaixe sob o mouse
   res: null,          // { key, r } resultados da simulação
   cal: null,          // calibração em andamento: { page, a }
+  point: null,        // id do ponto de uso escolhido para o teste (Dados e resultado e apresentação)
 };
 
 const AQ_MODES = [{ v: "eq", label: "Equipamentos" }, { v: "pipe", label: "Tubos" }, { v: "edit", label: "Editar" }];
@@ -14770,9 +14811,10 @@ function aqHover(i, raw, e) {
   if (mode === "eq") {
     const m = aqModel(i), sn = aqSnap(i, raw, { model: m });
     const one = AQUA.empty(m.mpp); one.st = m.st;
-    one.eq.push(AQUA.newEq(AqCfg.eq, sn.p, Aq.rot, aqPlaceExtra(AqCfg.eq)));
+    const ghost = AQUA.newEq(AqCfg.eq, sn.p, Aq.rot, aqPlaceExtra(AqCfg.eq, i));
+    one.eq.push(ghost);
     Aq.cursor = sn.p;
-    aqDraw(i, one, svgLabel(sn.p, AQUA.EQ[AqCfg.eq].name + " · R gira" + (sn.kind && sn.kind !== "ponto" ? " · " + sn.kind : "")));
+    aqDraw(i, one, svgLabel(sn.p, AQUA.eqName(ghost, true) + " · R gira" + (sn.kind && sn.kind !== "ponto" ? " · " + sn.kind : "")));
     return;
   }
   if (mode === "pipe") {
@@ -14798,7 +14840,9 @@ function aqHover(i, raw, e) {
 }
 
 /** Dados do equipamento a colocar (modelo do aquecedor, volume do boiler). */
-function aqPlaceExtra(type) {
+function aqPlaceExtra(type, i) {
+  // pontos de uso entram numerados: Ducha 1, Ducha 2… (o menor número livre na folha)
+  if (i != null && AQUA.EQ[type].cat === "use") return { n: AQUA.nextNum(aqModel(i), type) };
   if (type === "aquecedor") return { model: AqCfg.heater || "normal" };
   if (type === "boilerV" || type === "boilerH") return { vol: AQUA.boilerSize(+AqCfg.vol || 200).vol };
   return null;
@@ -14836,10 +14880,10 @@ function aqDown(e, at) {
   if (!m.mpp) { toast("Escolha a escala da folha no painel."); return null; }
   if (mode === "eq") {
     const p = Aq.cursor && Aq.last && Aq.last.page === i ? Aq.cursor : aqSnap(i, raw, { model: m }).p;
-    const ne = AQUA.newEq(AqCfg.eq, p, Aq.rot, aqPlaceExtra(AqCfg.eq));
+    const ne = AQUA.newEq(AqCfg.eq, p, Aq.rot, aqPlaceExtra(AqCfg.eq, i));
     m.eq.push(ne);
     // o que acabou de colocar fica escolhido, com os botões de girar em cima
-    aqCommit(i, m, AQUA.EQ[AqCfg.eq].name.toLowerCase()).then(() => { aqHideReal(i, false); ovClear("tool"); Aq.sel = { page: i, kind: "eq", id: ne.id }; aqFbUpdate(); });
+    aqCommit(i, m, AQUA.eqName(ne, true).toLowerCase()).then(() => { aqHideReal(i, false); ovClear("tool"); Aq.sel = { page: i, kind: "eq", id: ne.id }; aqFbUpdate(); });
     return { up() {} };
   }
   if (mode === "pipe") {
@@ -15038,9 +15082,30 @@ function aqEqFields(i, e) {
   } else if (e.type === "bomba") {
     rows.push(aqKv("Religa abaixo de", aqNum(e.tOn, 25, 70, 1, "°C", "Temperatura em que a bomba religa", set("tOn", "temperatura da bomba")), "temperatura do retorno"));
   } else {
+    rows.push(aqKv("Número", aqNum(e.n || 1, 1, 99, 1, "", "Número de " + def.label, (v) => aqSetNum(i, e.id, v)), "se já existir, os dois trocam"));
     rows.push(aqKv("Vazão", aqNum(e.q, 1, 80, 0.5, "L/min", "Vazão de " + def.label, set("q", "vazão de " + def.label.toLowerCase()))));
   }
   return rows;
+}
+/** Muda o número de um ponto de uso; se outro do mesmo tipo já tem esse número, os dois trocam. */
+function aqSetNum(i, id, n) {
+  n = Math.max(1, Math.round(+n || 1));
+  const o = aqObj(i);
+  if (!o) return;
+  const m = JSON.parse(JSON.stringify(o.m)), e = m.eq.find((x) => x.id === id);
+  if (!e || e.n === n) return;
+  const other = m.eq.find((x) => x.id !== id && x.type === e.type && x.n === n);
+  if (other) other.n = e.n;
+  e.n = n;
+  aqCommit(i, m, "número de " + AQUA.EQ[e.type].label.toLowerCase());
+}
+/** Ponto de uso do teste: o escolhido; senão a primeira ducha ligada; senão o primeiro ligado. */
+function aqTestIdx(r) {
+  const pts = r.points;
+  let k = pts.findIndex((p) => p.eq.id === Aq.point);
+  if (k < 0) k = pts.findIndex((p) => p.ok && p.eq.type === "ducha");
+  if (k < 0) k = pts.findIndex((p) => p.ok);
+  return k < 0 ? 0 : k;
 }
 
 const aqHeaterOpts = () => Object.entries(AQUA.HEATERS).map(([v, h]) => ({ v, label: h.long }));
@@ -15219,7 +15284,7 @@ function aqEditPanel(i) {
   const del = P_.btn("Excluir", "trash", () => aqDeleteSel(), "danger");
   if (s.kind === "eq") {
     const def = AQUA.EQ[it.type];
-    return P_.sec(def.name, [...aqEqFields(i, it), P_.btn("Girar 90° (R)", "rotR", () => aqRotateSel(90)), del]);
+    return P_.sec(AQUA.eqName(it, true), [...aqEqFields(i, it), P_.btn("Girar 90° (R)", "rotR", () => aqRotateSel(90)), del]);
   }
   const L = AQUA.pipeLen(m, it), dm = AQUA.dims(it.mat, it.d), vol = Math.PI * Math.pow(dm.di / 1000, 2) / 4 * L * 1000;
   return P_.sec(it.role === "ret" ? "Tubo de retorno" : "Tubo de água quente (ida)", [
@@ -15282,19 +15347,22 @@ function aqDataPanel(i, o) {
   if (!o) { nodes.push(P_.sec(null, [P_.hint("Desenhe o circuito na aba <b>Desenhar</b> para ver o resultado.")])); return nodes; }
   const eqs = m.eq.slice().sort((a, b) => AQUA.EQ_ORDER.indexOf(a.type) - AQUA.EQ_ORDER.indexOf(b.type));
   if (eqs.length) nodes.push(P_.sec("Equipamentos na planta", eqs.map((e) => el("div", { class: "aq-eq" }, [
-    el("div", { class: "aq-eqh" }, [el("span", { class: "aq-eqi", html: aqEqIcon(e.type, e) }), el("b", { text: AQUA.EQ[e.type].name })]),
+    el("div", { class: "aq-eqh" }, [el("span", { class: "aq-eqi", html: aqEqIcon(e.type, e) }), el("b", { text: AQUA.eqName(e, true) })]),
     ...aqEqFields(i, e),
   ]))));
   const r = aqResults(i);
   if (!r) return nodes;
   const res = [];
   for (const s of r.issues) res.push(el("div", { class: "aq-issue", text: s }));
-  for (const p of r.points) {
-    if (!p.ok) { res.push(el("div", { class: "aq-issue", text: p.name + ": " + p.issue })); continue; }
-    res.push(aqResultCard(m, r, p));
-  }
+  const k = aqTestIdx(r), cur = r.points[k];
+  if (r.points.length > 1) res.push(el("div", { class: "aq-pick", role: "group", "aria-label": "Ponto de uso do teste" }, [
+    el("span", { class: "aq-pick-l", text: "Testar" }),
+    ...r.points.map((p, j) => el("button", { class: "aq-pick-b" + (j === k ? " on" : "") + (p.ok ? "" : " bad"), "aria-pressed": String(j === k), title: p.ok ? "Ver o teste de " + p.name : p.name + ": " + p.issue, text: p.name,
+      onclick: () => { Aq.point = p.eq.id; renderPanel(); } })),
+  ]));
+  if (cur) res.push(cur.ok ? aqResultCard(m, r, cur) : el("div", { class: "aq-issue", text: cur.name + ": " + cur.issue }));
   nodes.push(P_.sec("Espera pela água quente", res));
-  if (r.points.some((p) => p.ok)) nodes.push(P_.sec(null, [P_.btn("Apresentar ao cliente", "", () => aqPresent(i), "primary full"),
+  if (cur && cur.ok) nodes.push(P_.sec(null, [P_.btn(r.points.length > 1 ? "Apresentar ao cliente · " + cur.name : "Apresentar ao cliente", "", () => { Aq.point = cur.eq.id; aqPresent(i); }, "primary full"),
     P_.hint("A apresentação não muda o PDF. Para apresentar de novo depois de salvar e reabrir, salve com <b>Manter textos e marcações editáveis</b>.")]));
   return nodes;
 }
@@ -15345,7 +15413,8 @@ function aqPresent(i) {
   const oks = r.points.map((p, k) => ({ p, k })).filter((x) => x.p.ok);
   if (!oks.length) { toast("Ligue a ducha ao boiler ou ao aquecedor pelo tubo de ida antes de apresentar."); return; }
   aqFinish(); Aq.sel = null; ovClear("tool"); ovClear("hover");
-  const du = oks.find((x) => x.p.eq.type === "ducha") || oks[0];
+  // começa no ponto escolhido em Dados e resultado (ou na primeira ducha ligada)
+  const du = oks.find((x) => x.p.eq.id === Aq.point) || oks.find((x) => x.p.eq.type === "ducha") || oks[0];
   const v = $("viewer");
   Object.assign(AqPres, {
     on: true, i, m: o.m, r, an: r.an, point: du.k, circ: false, press: false, hours: +o.m.par.hours, speed: 1,
@@ -15447,6 +15516,20 @@ function aqPresRebuild() {
   P.tHot = P.times[P.circ ? "c" : "s"];
   aqPresUiState();
 }
+/**
+ * Esfriar a água no tubo: fecha o chuveiro e mostra a água parada esfriando até o tempo de "Tubo parado há".
+ * Depois de um banho, esfria a água que ficou no tubo; antes, mostra desde logo depois de um banho.
+ */
+function aqPresCool() {
+  const P = AqPres;
+  if (P.coolAnim || !P.sim) return;
+  if (P.hours <= 0) { P.hours = 2; P.ui.hours.value = "2"; }
+  if (P.phase === "closed") P.sim.reset(0);
+  Object.assign(P.sim, { t: 0, wasted: 0, acc: 0 });
+  P.playing = false; P.phase = "closed"; P.hotAt = null; P.after = 0;
+  P.coolAnim = { t: 0, dur: 5, to: P.hours, done: 0 };
+  aqPresUiState();
+}
 function aqPresSetHours(h, keepPhase) {
   const P = AqPres;
   P.hours = h;
@@ -15460,13 +15543,14 @@ function aqPresFrame(ts) {
   const dt = P.last ? Math.min(0.1, (ts - P.last) / 1000) : 0;
   P.last = ts;
   if (P.coolAnim) {
-    const ca = P.coolAnim;
+    const ca = P.coolAnim, sim = P.sim;
     ca.t += dt;
-    const f = Math.min(1, ca.t / ca.dur);
-    P.hours = ca.to * f;
-    P.sim.reset(P.hours);
-    P.ui.hours.value = String(P.hours);
-    if (f >= 1) { P.coolAnim = null; aqPresRebuild(); }
+    const f = Math.min(1, ca.t / ca.dur), h = ca.to * f;
+    sim.cool((h - ca.done) * 3600); ca.done = h;
+    sim.out = sim.N ? sim.Tw[sim.N - 1] : sim.Ta;
+    P.hours = h;
+    P.ui.hours.value = String(h);
+    if (f >= 1) { P.coolAnim = null; P.hours = ca.to; aqPresRebuild(); }
     aqPresUiState();
   }
   if (P.playing && P.sim) {
@@ -15573,7 +15657,7 @@ function aqPresDraw(time) {
   };
   const pe = an.points[P.point].eq, ph = AQUA.eqHalf(m, pe), Tout = N ? sim.Tw[N - 1] : Ta;
   const hot = Tout >= +m.par.tHot;
-  pill(pe.p[0] + ph[0] + 4 / S, pe.p[1], AQUA.EQ[pe.type].label + " · " + Math.round(Tout) + " °C", hot ? "#d71a1f" : "#2f7fe0");
+  pill(pe.p[0] + ph[0] + 4 / S, pe.p[1], AQUA.eqName(pe) + " · " + Math.round(Tout) + " °C", hot ? "#d71a1f" : "#2f7fe0");
   if (P.phase === "open" && P.hotAt == null) {
     let front = -1;
     for (let s = 0; s < N; s++) if (sim.Tw[s] >= +m.par.tHot) front = s; else break;
@@ -15586,25 +15670,27 @@ function aqPresDraw(time) {
 function aqPresUi() {
   const P = AqPres, brand = (typeof BRAND !== "undefined" && BRAND.short) || "Equiper";
   const pts = P.r.points.map((p, k) => ({ p, k })).filter((x) => x.p.ok);
-  const sel = pts.length > 1 ? el("select", { class: "aqp-point", "aria-label": "Ponto de uso", onchange: (e) => { P.point = +e.target.value; aqPresRebuild(); } }, pts.map((x) => el("option", { value: x.k, text: x.p.name }))) : null;
-  if (sel) sel.value = String(P.point);
+  // escolher em qual ducha (ou outro ponto) fazer o teste
+  const pick = pts.length > 1 ? el("div", { class: "aqp-pick", role: "group", "aria-label": "Ponto de uso do teste" }, [el("span", { text: "Testar" }),
+    ...pts.map((x) => el("button", { "data-k": x.k, text: x.p.name, onclick: () => { if (P.point === x.k) return; P.coolAnim = null; P.point = x.k; Aq.point = x.p.eq.id; aqPresRebuild(); } }))]) : null;
   const top = el("div", { class: "aqp-top" }, [
     el("b", { class: "aqp-brand", text: brand }), el("span", { class: "aqp-title", text: "Circulação de água quente" }),
-    el("span", { class: "aqp-sub", text: (Doc.name || "").replace(/\.pdf$/i, "") }), el("span", { class: "sp" }), sel,
+    el("span", { class: "aqp-sub", text: (Doc.name || "").replace(/\.pdf$/i, "") }), el("span", { class: "sp" }),
     el("button", { class: "aqp-exit", onclick: aqPresExit }, [el("span", { text: "Sair da apresentação" }), el("kbd", { text: "Esc" })]),
   ]);
-  const card = el("div", { class: "aqp-card", "aria-live": "polite" });
+  const body = el("div", { "aria-live": "polite" });
+  const card = el("div", { class: "aqp-card" }, [pick, body]);
   const play = el("button", { class: "aqp-play", onclick: aqPresPlay });
+  const cool = el("button", { class: "aqp-esfriar", onclick: aqPresCool, title: "A água que ficou no tubo esfria até o tempo escolhido em “Tubo parado há”" });
   const segC = el("div", { class: "seg" });
   const segP = el("div", { class: "seg" });
   const hours = el("input", { type: "range", min: 0, max: 12, step: 0.25, value: String(P.hours), "aria-label": "Tubo parado há (horas)" });
   hours.addEventListener("input", () => { P.coolAnim = null; aqPresSetHours(+hours.value); });
   const hoursLbl = el("span", { class: "aqp-hl" });
-  const coolBtn = el("button", { class: "aqp-cool", text: "Ver esfriando", title: "Mostra o tubo esfriando, de logo depois do banho até o tempo escolhido", onclick: () => { if (P.hours <= 0) { P.hours = 2; hours.value = "2"; } P.coolAnim = { t: 0, dur: 5, to: P.hours }; P.phase = "closed"; P.playing = false; P.hotAt = null; aqPresUiState(); } });
   const speed = el("div", { class: "aqp-speed" }, [1, 2, 5].map((s) => el("button", { "data-s": s, text: s + "×", onclick: () => { P.speed = s; aqPresUiState(); } })));
-  const bar = el("div", { class: "aqp-bar" }, [play, segC, segP, el("div", { class: "aqp-sl" }, [el("div", { class: "row" }, [hoursLbl, coolBtn]), hours]), speed]);
+  const bar = el("div", { class: "aqp-bar" }, [play, cool, segC, segP, el("div", { class: "aqp-sl" }, [hoursLbl, hours]), speed]);
   document.body.append(top, card, bar);
-  P.ui = { roots: { top, card, bar }, play, segC, segP, hours, hoursLbl, speed, card };
+  P.ui = { roots: { top, card, bar }, play, cool, pick, segC, segP, hours, hoursLbl, speed, card: body };
 }
 function aqPresPlay() {
   const P = AqPres;
@@ -15620,6 +15706,11 @@ function aqPresUiState() {
   u.play.textContent = "";
   const lbl = P.phase === "closed" ? ["play", "Abrir o chuveiro"] : P.phase === "done" ? ["refresh", "De novo"] : P.playing ? ["pause", "Pausar"] : ["play", "Continuar"];
   u.play.append(ic(lbl[0], 20), el("span", { text: lbl[1] }));
+  u.play.disabled = !!P.coolAnim;
+  u.cool.textContent = "";
+  u.cool.append(ic("snow", 18), el("span", { text: P.coolAnim ? "Esfriando…" : "Esfriar a água no tubo" }));
+  u.cool.disabled = !!P.coolAnim;
+  if (u.pick) for (const b of u.pick.querySelectorAll("button")) { const on = +b.dataset.k === P.point; b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on)); }
   const segBtn = (on, label, fn, dis, title) => el("button", { class: on ? "on" : "", "aria-pressed": String(on), disabled: dis || false, title: title || "", onclick: fn, text: label });
   u.segC.textContent = "";
   const noRing = !P.an.ring;
@@ -15651,17 +15742,18 @@ function aqHoursTxt(h) {
 function aqPresCard() {
   const P = AqPres, c = P.ui && P.ui.card, sim = P.sim;
   if (!c || !sim) return;
-  const m = P.m, N = sim.N, Tout = N ? sim.Tw[N - 1] : +m.par.tAmb, name = AQUA.EQ[P.an.points[P.point].eq.type].label;
+  const m = P.m, N = sim.N, Tout = N ? sim.Tw[N - 1] : +m.par.tAmb, name = AQUA.eqName(P.an.points[P.point].eq);
   const tH = P.tHot && P.tHot.t;
   const t = P.phase === "closed" ? 0 : sim.t;
   const s = P.times.s, cc = P.times.c;
   const sec = (v) => v == null ? "—" : v < 1 ? "na hora" : AQUA.fmtTime(v);
   let sub;
-  if (P.phase === "closed") sub = tH == null ? "a água quente não chega (sem pressão?)" : tH < 1 ? "a água já sai quente" : "a água quente vai levar " + AQUA.fmtTime(tH);
+  if (P.coolAnim) sub = "a água parada no tubo está esfriando";
+  else if (P.phase === "closed") sub = tH == null ? "a água quente não chega (sem pressão?)" : tH < 1 ? "a água já sai quente" : "a água quente vai levar " + AQUA.fmtTime(tH);
   else if (P.hotAt != null) sub = "água quente chegou em " + (P.hotAt < 1 ? "menos de 1 s" : AQUA.fmt(P.hotAt, 1) + " s");
   else sub = tH != null ? "a água quente chega em ~" + Math.max(0, Math.ceil(tH - t)) + " s" : "esperando…";
   const prog = tH ? Math.min(1, t / tH) : (P.hotAt != null ? 1 : 0);
-  const key = [P.phase, Math.floor(t * 10), Math.round(Tout), P.hotAt != null, P.circ, P.press, P.point, P.hours].join("|");
+  const key = [P.phase, Math.floor(t * 10), Math.round(Tout), P.hotAt != null, P.circ, P.press, P.point, P.hours, !!P.coolAnim].join("|");
   if (c.dataset.k === key) return;
   c.dataset.k = key;
   const hot = Tout >= +m.par.tHot;
@@ -17008,7 +17100,7 @@ const HELP_TOPICS = [
     tip: "Em <b>Editar</b>, arraste uma parede e as vizinhas acompanham. O croqui sai em DXF para o AutoCAD.", more: () => HELP_MORE.croqui },
   { id: "aguaquente", cat: "pla", ic: "water", pic: "agua", title: "Água quente e circulação", sub: "Tubos, boiler e bomba — e quanto a água quente demora para chegar.",
     steps: ["Escolha <b>Água quente</b> (<kbd>U</kbd>). Em <b>Equipamentos</b>, ponha o boiler (ou o aquecedor), a ducha e os outros pontos de uso.", "Em <b>Tubos</b>, escolha CPVC ou PPR e a bitola, e clique do boiler até a ducha. Para mudar a bitola no meio, escolha a nova antes do próximo clique. O retorno volta da ducha ao boiler, com a bomba em cima.", "Em <b>Dados e resultado</b>, informe os andares acima, o pressurizador e a vazão. Depois, <b>Apresentar ao cliente</b>."],
-    tip: "Na apresentação, a barra <b>Tubo parado há</b> mostra o tubo esfriando; <b>Abrir o chuveiro</b> mostra a água fria sendo empurrada até chegar a quente.", more: () => HELP_MORE.aguaquente },
+    tip: "Na apresentação, <b>Abrir o chuveiro</b> mostra a água fria sendo empurrada até chegar a quente; <b>Esfriar a água no tubo</b> deixa a água esfriar para testar de novo.", more: () => HELP_MORE.aguaquente },
   { id: "comparar", cat: "pla", ic: "compare", pic: "compare", title: "Comparar duas versões", sub: "Ver o que entrou e o que saiu na planta.",
     steps: ["Abra as duas versões (cada uma numa aba).", "Escolha <b>Comparar</b>, a nova e a antiga.", "Clique em <b>Comparar</b>: verde entrou, vermelho saiu, cinza igual."],
     tip: "Escalas diferentes (1:50 e 1:100)? Escolha a escala de cada uma no painel.", more: () => HELP_MORE.comparar },
@@ -17144,14 +17236,14 @@ HELP_MORE.folhas = [
 // a versão para amigos e parceiros não tem a Água quente
 if (BRAND.agua === false) { const k = HELP_TOPICS.findIndex((t) => t.id === "aguaquente"); if (k >= 0) HELP_TOPICS.splice(k, 1); }
 HELP_MORE.aguaquente = [
-  "<b>Equipamentos:</b> aquecedor a gás no formato Rinnai, em tamanho real (normal 35 × 17 cm ou grande 40/43 L, 47 × 27,6 cm), boiler vertical e horizontal com as medidas da linha Solis (200, 300, 400, 500, 600, 800 e 1000 L) e bomba de circulação; pontos de uso: ducha, lavatório, pia e banheira. Escolha o modelo ou o volume no painel antes de clicar. Logo depois de colocar, aparecem os botões <b>↺ ↻</b> em cima do equipamento para girar 90° (o número no meio deixa digitar o ângulo); <kbd>R</kbd> e <kbd>Shift</kbd>+<kbd>R</kbd> também giram, e o próximo vem no mesmo giro. Um ponto de uso liga no tubo quando fica em cima da ponta (ou do meio) do tubo de ida; a bomba fica em cima do tubo de retorno.",
+  "<b>Equipamentos:</b> aquecedor a gás no formato Rinnai, em tamanho real (normal 35 × 17 cm ou grande 40/43 L, 47 × 27,6 cm), boiler vertical e horizontal com as medidas da linha Solis (200, 300, 400, 500, 600, 800 e 1000 L) e bomba de circulação; pontos de uso: ducha, lavatório, pia e banheira, que entram numerados por tipo (Ducha 1, Ducha 2…; em Editar dá para trocar o número). Escolha o modelo ou o volume no painel antes de clicar. Logo depois de colocar, aparecem os botões <b>↺ ↻</b> em cima do equipamento para girar 90° (o número no meio deixa digitar o ângulo); <kbd>R</kbd> e <kbd>Shift</kbd>+<kbd>R</kbd> também giram, e o próximo vem no mesmo giro. Um ponto de uso liga no tubo quando fica em cima da ponta (ou do meio) do tubo de ida; a bomba fica em cima do tubo de retorno.",
   "<b>Tubos:</b> ida (vermelho) e retorno (laranja tracejado), em CPVC (15, 22, 28, 35, 42 e 54) ou PPR PN 20 / PN 25 (20, 25, 32, 40, 50 e 63). Cada trecho guarda a sua bitola: mude a bitola no painel antes do próximo clique e o trecho seguinte começa ali (ex.: 28 até o lavatório e 22 até a ducha). Os cliques encaixam no boiler, nos pontos de uso, nas pontas e no meio dos tubos (um ramal começa em T). Digite o comprimento e <kbd>Enter</kbd> para dar a medida; <kbd>Shift</kbd> trava em 0°/45°/90°.",
   "<b>Escala:</b> é uma só para o PDF, a mesma do Medir: lida da folha (“ESC.: 1/50”), escolhida ou calibrada; se não achar escala, o painel avisa. Para conferir, use <b>Calibrar com uma medida</b>: clique no começo e no fim de uma cota (ou de uma porta) e digite o comprimento real. Calibrando aqui ou no Medir, tudo acompanha: os comprimentos e os tempos, o aquecedor e os boilers (que ficam em tamanho real) e as medidas do Medir. A calibração fica guardada no circuito e volta ao reabrir o PDF.",
   "<b>Editar:</b> clique num tubo para trocar ida/retorno, material, bitola e isolamento; clique num equipamento para mudar os dados. Arraste um equipamento ou o canto de um tubo: os tubos ligados acompanham. <kbd>Delete</kbd> exclui.",
-  "<b>Dados e resultado:</b> andares acima do apartamento (3 mca por andar, sem pressurização), pressão com pressurizador, a pressão em que valem as vazões dos pontos de uso, a temperatura ambiente, a de “quente” e há quanto tempo o tubo está parado. O quadro mostra a espera em cada ponto de uso sem e com circulação e sem e com pressurização, a vazão, a velocidade da água em cada bitola, a água fria jogada fora por banho e quantos minutos de banho o boiler cheio dá.",
+  "<b>Dados e resultado:</b> andares acima do apartamento (3 mca por andar, sem pressurização), pressão com pressurizador, a pressão em que valem as vazões dos pontos de uso, a temperatura ambiente, a de “quente” e há quanto tempo o tubo está parado. Com mais de um ponto de uso, escolha em <b>Testar</b> qual ducha (ou outro ponto) ver; a apresentação começa nele. O quadro mostra a espera sem e com circulação e sem e com pressurização, a vazão, a velocidade da água em cada bitola, a água fria jogada fora por banho e quantos minutos de banho o boiler cheio dá.",
   "<b>Como é calculado:</b> a vazão de cada ponto cresce com a raiz da pressão que sobra depois da perda de carga nos tubos (Fair-Whipple-Hsiao, mais 30% das conexões). A água do tubo é dividida em fatias: parada, ela esfria trocando calor com a parede do tubo e com o ar (CPVC 0,14 W/m·K, PPR 0,24 W/m·K, isolamento de 10 mm); com o chuveiro aberto, a água quente empurra a fria e esquenta a parede no caminho. Com circulação, a bomba mantém o anel (do boiler até onde o retorno sai) quente, e só o trecho depois dele espera. Aquecedor de passagem sem boiler soma o tempo de acender.",
   "<b>Para a circulação funcionar:</b> o tubo de <b>retorno</b> (Tubos › Retorno) sai da ducha (ou do último ponto de uso) e termina em cima do boiler ou do aquecedor, e a <b>bomba de circulação</b> fica em cima dele. Enquanto faltar algo, o quadro de tempos e o botão Com circulação dizem o quê.",
-  "<b>Apresentar ao cliente</b> abre a planta em tela cheia: os tubos têm a cor da temperatura (azul fria, roxo morna, vermelho quente), a barra <b>Tubo parado há</b> e o botão <b>Ver esfriando</b> mostram o tubo esfriando, e <b>Abrir o chuveiro</b> mostra a água andando, com o cronômetro, a temperatura na ducha e a água fria jogada fora. Troque entre sem e com circulação e com e sem pressurização. <kbd>Espaço</kbd> abre ou pausa; <kbd>Esc</kbd> sai. A apresentação não muda o PDF.",
+  "<b>Apresentar ao cliente</b> abre a planta em tela cheia: os tubos têm a cor da temperatura (azul fria, roxo morna, vermelho quente), <b>Abrir o chuveiro</b> mostra a água andando, com o cronômetro, a temperatura na ducha e a água fria jogada fora, e <b>Esfriar a água no tubo</b> fecha o chuveiro e mostra a água parada esfriando até o tempo de <b>Tubo parado há</b> (para repetir o teste). Com mais de uma ducha, troque em <b>Testar</b>, no quadro da direita. Troque também entre sem e com circulação e com e sem pressurização. <kbd>Espaço</kbd> abre ou pausa; <kbd>Esc</kbd> sai. A apresentação não muda o PDF.",
   "Tudo fica no PDF (camada <b>Água quente</b>), com as etiquetas de bitola e comprimento. Para continuar mexendo ou apresentar de novo depois de salvar, salve com <b>Manter textos e marcações editáveis</b> (em Salvar como…); sem essa opção o desenho fica gravado na folha, mas os dados da simulação não voltam.",
 ];
 HELP_MORE.croqui = [
