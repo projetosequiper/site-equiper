@@ -747,8 +747,7 @@ async function aqCalClick(i, raw) {
   ovClear("tool");
   const d = Math.hypot(p[0] - c.a[0], p[1] - c.a[1]);
   if (d < 2) { renderPanel(); return; }
-  const t = await promptText({ title: "Calibrar a escala", label: "Comprimento real dessa medida (em metros)", value: "", okLabel: "Calibrar", text: "Ex.: 3,50" });
-  const L = parseBR(String(t || "").replace(/\s*m$/i, ""));
+  const L = await calAsk(i, d);
   if (!(L > 0)) { renderPanel(); return; }
   const mpp = L / d, written = areaScaleFromPage(i), denom = Math.round(mpp * 1000 / PT_MM);
   await aqSetDocScale(i, { kind: "cal", mpp, label: "≈ 1:" + denom, page: i, ratio: written ? mpp / (PT_MM * written / 1000) : null }, `Escala calibrada: ≈ 1:${denom}.`);

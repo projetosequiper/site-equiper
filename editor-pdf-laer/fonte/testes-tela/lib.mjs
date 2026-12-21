@@ -7,7 +7,7 @@ export async function start(opts = {}) {
   const errs = [];
   page.on("console", (m) => { if (m.type() === "error" || m.type() === "warning") errs.push(m.type() + ": " + m.text()); });
   page.on("pageerror", (e) => errs.push("pageerror: " + e.message + "\n" + (e.stack || "").split("\n").slice(0, 4).join("\n")));
-  await page.goto("http://localhost:8765/?teste");
+  await page.goto((process.env.EQP_URL || "http://localhost:8765/") + "?teste");
   await page.waitForSelector("#boot", { state: "detached", timeout: 30000 });
   return { browser, ctx, page, errs };
 }

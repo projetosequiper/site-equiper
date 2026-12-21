@@ -112,8 +112,13 @@ function gripsFor(o) {
   const g = [{ h: "nw", x: x0, y: y0 }, { h: "ne", x: x1, y: y0 }, { h: "se", x: x1, y: y1 }, { h: "sw", x: x0, y: y1 }];
   if (k === "rect" || k === "cloud") g.push({ h: "n", x: mx, y: y0 }, { h: "e", x: x1, y: my }, { h: "s", x: mx, y: y1 }, { h: "w", x: x0, y: my });
   if (k === "note") g.push({ h: "e", x: x1, y: my }, { h: "w", x: x0, y: my });
+  // carimbos, marcas, equipamentos e imagens: bolinha de girar acima da caixa
+  if (k === "image" || k === "stamp") g.push({ h: "rot", x: mx, y: y0 - 22 / View.S() });
   return g;
 }
+const canRotate = (o) => !!(o && o.ours && (o.kind === "image" || o.kind === "stamp"));
+/** Ângulo (graus, horário, entre -180 e 180) em texto: 0°, 90°, −45°… */
+function fmtRot(d) { const v = Math.round(((((+d || 0) % 360) + 540) % 360 - 180) * 10) / 10; return (v === -180 ? 180 : v).toLocaleString("pt-BR") + "°"; }
 
 function selClearDom() { for (const st of PV) if (st.near) for (const n of $$(".selbox,.grip,.ghost-box", st.sel)) n.remove(); }
 
@@ -127,7 +132,10 @@ function selDraw() {
     setAt(box, f[0], f[1], f[2] - f[0], f[3] - f[1]);
     st.sel.append(box);
   }
-  for (const g of gripsFor(o)) { const n = el("div", { class: "grip", "data-h": g.h }); setAt(n, g.x, g.y); st.sel.append(n); }
+  for (const g of gripsFor(o)) {
+    const n = el("div", { class: "grip" + (g.h === "rot" ? " rot" : ""), "data-h": g.h, title: g.h === "rot" ? "Arraste para girar (Shift: de 15 em 15°)" : "" });
+    setAt(n, g.x, g.y); st.sel.append(n);
+  }
   fbForSelection(o);
 }
 

@@ -246,7 +246,7 @@ function installHelp() {
       el("ul", null, [
         el("li", { text: "Ele abre em janela própria, pelo menu Iniciar, e pode ser fixado na barra de tarefas." }),
         el("li", { text: "Funciona sem internet: o motor de PDF fica guardado neste computador." }),
-        el("li", { text: "Para abrir PDFs direto nele, clique com o botão direito num PDF → Abrir com → Editor de PDF · " + BRAND.short + "." }),
+        el("li", { text: "Para abrir PDFs direto nele, clique com o botão direito num PDF → Abrir com → " + BRAND.product + "." }),
         el("li", { text: "Quando houver versão nova, ele avisa ao abrir e pergunta se é para atualizar." }),
       ]),
     ]),

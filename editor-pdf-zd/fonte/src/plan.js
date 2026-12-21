@@ -21,6 +21,13 @@ var PLAN = (function () {
   const MM = 72 / 25.4;                       // pontos por milímetro do papel
   const LW = { wall: 0.9, hatch: 0.22, door: 0.45, arc: 0.28, win: 0.35, dim: 0.3, tick: 0.75, furn: 0.4, lvl: 0.4 };
   const TXT = { dim: 6.5, room: 8, area: 6.5, lvl: 6.5, furn: 5 };
+  /**
+   * Os textos (cotas, nomes, áreas, níveis) são proporcionais à escala: os tamanhos acima valem em 1:50 e nas escalas menores
+   * (1:75, 1:100…, para continuarem legíveis no papel); num croqui mais ampliado (1:25, 1:20, 1:10…) crescem na proporção do
+   * desenho. Mesmo fator do Medir e da Água quente (scaleK).
+   */
+  const MPP50 = 25.4 / 72 * 50 / 1000;
+  const textK = (m) => (m && m.mpp > 0 ? Math.min(12, Math.max(1, MPP50 / m.mpp)) : 1);
 
   const sub = (a, b) => [a[0] - b[0], a[1] - b[1]];
   const add = (a, b) => [a[0] + b[0], a[1] + b[1]];
@@ -282,9 +289,9 @@ var PLAN = (function () {
       if (Math.abs(A) < 1e-6) continue;
       cx /= 3 * A; cy /= 3 * A;
       const area = Math.abs(A / 2) * m.mpp * m.mpp;
-      const r = [1, 0];
-      if (rm.name) out.texts.push({ s: String(rm.name).toUpperCase(), p: [cx, cy - 1], r, size: TXT.room, bold: true, align: "c", L: "AMBIENTES" });
-      out.texts.push({ s: "A = " + fmtM(area) + " m²", p: [cx, cy + TXT.area + (rm.name ? 1.5 : -2)], r, size: TXT.area, bold: false, align: "c", L: "AMBIENTES" });
+      const r = [1, 0], K = textK(m);
+      if (rm.name) out.texts.push({ s: String(rm.name).toUpperCase(), p: [cx, cy - 1 * K], r, size: TXT.room * K, bold: true, align: "c", L: "AMBIENTES" });
+      out.texts.push({ s: "A = " + fmtM(area) + " m²", p: [cx, cy + (TXT.area + (rm.name ? 1.5 : -2)) * K], r, size: TXT.area * K, bold: false, align: "c", L: "AMBIENTES" });
     }
 
     // cotas
@@ -292,7 +299,7 @@ var PLAN = (function () {
 
     // níveis
     for (const lv of m.lvls) {
-      const p = lv.p, R = 4.2;
+      const K = textK(m), p = lv.p, R = 4.2 * K;
       const circ = [];
       for (let k = 0; k < 32; k++) { const t = k / 32 * Math.PI * 2; circ.push([p[0] + R * Math.cos(t), p[1] + R * Math.sin(t)]); }
       out.polys.push({ pts: circ, w: LW.lvl, closed: true, L: "NIVEIS" });
@@ -303,7 +310,7 @@ var PLAN = (function () {
       }
       line([p[0] - R, p[1]], [p[0] + R, p[1]], LW.lvl, "NIVEIS");
       line([p[0], p[1] - R], [p[0], p[1] + R], LW.lvl, "NIVEIS");
-      out.texts.push({ s: String(lv.t || ""), p: [p[0] + R + 2, p[1] + TXT.lvl * 0.35], r: [1, 0], size: TXT.lvl, bold: false, align: "l", L: "NIVEIS" });
+      out.texts.push({ s: String(lv.t || ""), p: [p[0] + R + 2 * K, p[1] + TXT.lvl * K * 0.35], r: [1, 0], size: TXT.lvl * K, bold: false, align: "l", L: "NIVEIS" });
     }
 
     // móveis e louças
@@ -333,7 +340,7 @@ var PLAN = (function () {
       } else if (k === "line") poly([[pr[1], pr[2]], [pr[3], pr[4]]], false);
       else if (k === "text") {
         let r = [ca, sa]; if (r[0] < -1e-6 || (Math.abs(r[0]) <= 1e-6 && r[1] > 0)) r = [-r[0], -r[1]];
-        out.texts.push({ s: pr[3], p: T(pr[1], pr[2]), r, size: TXT.furn, bold: false, align: "c", L: "MOBILIARIO" });
+        out.texts.push({ s: pr[3], p: T(pr[1], pr[2]), r, size: TXT.furn * textK(m), bold: false, align: "c", L: "MOBILIARIO" });
       }
     }
   }
@@ -351,7 +358,7 @@ var PLAN = (function () {
     const proj = P.map((p) => ({ p, s: dot(sub(p, P[0]), u) }));
     proj.sort((x, y) => x.s - y.s);
     const Q = proj.map((x) => add(base, mul(u, x.s)));
-    const gap = 1.2, over = 1.6, tk = 1.5;
+    const K = textK(m), gap = 1.2 * K, over = 1.6 * K, tk = 1.5 * K;
     for (let k = 0; k < proj.length; k++) {
       const p = proj[k].p, q = Q[k], dv = sub(q, p), dl = len(dv);
       if (dl > gap + 0.2) { const dir = mul(dv, 1 / dl); out.lines.push({ a: add(p, mul(dir, gap)), b: add(q, mul(dir, over)), w: LW.dim, L: "COTAS" }); }
@@ -366,7 +373,7 @@ var PLAN = (function () {
       const meters = (proj[k].s - proj[k - 1].s) * m.mpp;
       if (meters < 0.005) continue;
       const mid = mul(add(Q[k - 1], Q[k]), 0.5);
-      out.texts.push({ s: fmtM(meters), p: add(mid, mul(up, 1.3)), r, size: TXT.dim, bold: false, align: "c", L: "COTAS" });
+      out.texts.push({ s: fmtM(meters), p: add(mid, mul(up, 1.3 * K)), r, size: TXT.dim * K, bold: false, align: "c", L: "COTAS" });
     }
   }
 

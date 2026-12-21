@@ -71,7 +71,7 @@ try {
     ok(started, "depois de parada no meio, a página se recupera sozinha e o editor abre");
     ok(docs === 2, "recarregou uma vez só", docs);
     await p.waitForTimeout(2500);
-    ok(await p.evaluate(() => sessionStorage.getItem("eqp.bootRetry")) === null, "contador de tentativas zerado depois que o editor abriu");
+    ok(await p.evaluate(() => sessionStorage.getItem(EQP.BRAND.w + ".bootRetry")) === null, "contador de tentativas zerado depois que o editor abriu");
     ok(!(await p.isVisible("text=mandou abrir PDFs enquanto")), "sem o aviso de arquivos do Windows (não é o programa instalado no modo frente)");
     await ctx.close();
   }
@@ -89,7 +89,7 @@ try {
       for (const name of ["B_segundo.pdf", "A_primeiro.pdf", "velho.pdf"]) { const h = await dir.getFileHandle(name, { create: true }); const w = await h.createWritable(); await w.write(bytes); await w.close(); hs.push(h); }
       const now = Date.now();
       await new Promise((res, rej) => {
-        const q = indexedDB.open("eqp-pdf-inbox", 1);
+        const q = indexedDB.open(EQP.BRAND.w + "-pdf-inbox", 1);
         q.onupgradeneeded = () => q.result.createObjectStore("items", { keyPath: "id" });
         q.onerror = () => rej(q.error);
         q.onsuccess = () => {
@@ -109,7 +109,7 @@ try {
     const tabs = await p.evaluate(() => [...document.querySelectorAll(".tab-n")].map((x) => x.textContent));
     ok(JSON.stringify(tabs) === JSON.stringify(["A_primeiro", "B_segundo"]), "os dois arquivos guardados abrem em abas, em ordem de nome; a sobra antiga não", tabs);
     ok(await p.isVisible("text=mandou abrir PDFs enquanto"), "avisa para conferir se faltou algum");
-    const left = await p.evaluate(() => new Promise((res) => { const q = indexedDB.open("eqp-pdf-inbox", 1); q.onsuccess = () => { const r = q.result.transaction("items").objectStore("items").getAll(); r.onsuccess = () => res(r.result.length); }; }));
+    const left = await p.evaluate(() => new Promise((res) => { const q = indexedDB.open(EQP.BRAND.w + "-pdf-inbox", 1); q.onsuccess = () => { const r = q.result.transaction("items").objectStore("items").getAll(); r.onsuccess = () => res(r.result.length); }; }));
     ok(left === 0, "a caixa de entrada fica vazia", left);
     await p.screenshot({ path: S + "j2_recuperados.png" });
     await ctx.close();

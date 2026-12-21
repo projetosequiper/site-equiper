@@ -31,6 +31,22 @@ const Areas = {
   similar: null,                // Contar › Achar iguais: { step: "box" } | { step: "review", page, hits, on: [bool] }
 };
 const PT_MM = 25.4 / 72;
+/**
+ * Texto proporcional à escala. Em 1:50 (e nas escalas menores: 1:75, 1:100…) o texto tem o tamanho normal de um desenho no
+ * papel; numa folha mais ampliada (1:25, 1:20, 1:10…) cresce na mesma proporção do desenho, para continuar legível ao lado
+ * dos textos da planta. `scaleK` é esse fator (1 em 1:50; 2 em 1:25; no máximo 12).
+ */
+const MPP50 = PT_MM * 50 / 1000;
+function scaleK(mpp) { return mpp > 0 ? clamp(MPP50 / mpp, 1, 12) : 1; }
+function pageTextK(i) { let mpp = null; try { mpp = areaMpp(i); } catch (e) { /* sem escala */ } return scaleK(mpp); }
+/**
+ * Tamanho (em pontos da folha) dos textos de tela das medidas: presos à folha — aproximando a vista eles crescem junto com a
+ * planta, como os textos do desenho — com `pt` pontos em 1:50 e nunca menores que `px` pixels na tela (vista afastada).
+ */
+function sheetFs(i, pt, px, maxPx) {
+  const S = View.S(), fs = Math.max((px || 11) / S, (pt || 7) * pageTextK(i));
+  return maxPx ? Math.min(fs, maxPx / S) : fs;
+}
 const SCALES = [20, 25, 50, 75, 100, 125, 200, 250, 500, 1000];
 
 /** Sistemas de rede: cor da linha e camada onde ela entra. */
@@ -299,7 +315,7 @@ async function areasDrawPathOnSheet(it) {
     const a = it.pts[best - 1], b = it.pts[best];
     let ang = Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI;
     if (ang > 90) ang -= 180; else if (ang < -90) ang += 180;
-    const size = Math.round(clamp(Math.min(pg.w, pg.h) / 90, 5, 12) * 2) / 2;
+    const size = Math.round(Math.max(clamp(Math.min(pg.w, pg.h) / 90, 5, 12), 7 * pageTextK(it.page)) * 2) / 2;
     const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2;
     const off = size * 0.4, nx = Math.sin(ang * Math.PI / 180) * off, ny = -Math.cos(ang * Math.PI / 180) * off;
     const txt = pathLabelText(it);
@@ -680,7 +696,8 @@ function areasTotal() { return surveySummary().areaTotal; }
 function areasDraw(i) {
   if (!PV[i] || !PV[i].near) return;
   if (Tool !== Tools.areas) { ovSet(i, "pick", ""); return; }
-  const S = 1 / View.S(), fs = 11 * S;
+  // S: unidade das alças (fixa na tela); U: unidade dos textos e das bolinhas de contagem (acompanha a folha e a escala)
+  const S = 1 / View.S(), fs = sheetFs(i), U = fs / 11;
   let html = "";
   const label = (x, y, t, cls, color) => `<text class="m-area-t${cls ? " " + cls : ""}" x="${x}" y="${y}" font-size="${fs}" text-anchor="middle"${color ? ` style="fill:${color}"` : ""}>${escapeHtml(t)}</text>`;
   const catN = {};
@@ -697,15 +714,15 @@ function areasDraw(i) {
     } else if (it.kind === "dist") {
       const [a, b] = it.pts;
       html += `<line class="m-dist" x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}"/>` + [a, b].map((p) => `<circle class="m-vtx" cx="${p[0]}" cy="${p[1]}" r="${3 * S}"/>`).join("");
-      html += label((a[0] + b[0]) / 2, (a[1] + b[1]) / 2 - 4 * S, fmtLen(it.value) + " m", "seg");
+      html += label((a[0] + b[0]) / 2, (a[1] + b[1]) / 2 - 4 * U, fmtLen(it.value) + " m", "seg");
     } else if (it.kind === "path") {
       const col = rgbHex(sysOf(it.sys).c), last = it.pts[it.pts.length - 1];
       html += `<polyline class="m-path" style="stroke:${col}" points="${it.pts.map((p) => p.join(",")).join(" ")}"/>`;
-      html += label(last[0] + 6 * S, last[1] - 6 * S, fmtLen(it.value) + " m", "", col);
+      html += label(last[0] + 6 * U, last[1] - 6 * U, fmtLen(it.value) + " m", "", col);
     } else if (it.kind === "pt") {
       catN[it.cat] = (catN[it.cat] || 0) + 1;
       const col = rgbHex(catOf(it.cat).c);
-      html += `<circle class="m-pt" style="fill:${col}" cx="${it.p[0]}" cy="${it.p[1]}" r="${7 * S}"/><text class="m-pt-t" x="${it.p[0]}" y="${it.p[1] + 3.4 * S}" font-size="${9.5 * S}" text-anchor="middle">${catN[it.cat]}</text>`;
+      html += `<circle class="m-pt" style="fill:${col}" cx="${it.p[0]}" cy="${it.p[1]}" r="${7 * U}"/><text class="m-pt-t" x="${it.p[0]}" y="${it.p[1] + 3.4 * U}" font-size="${9.5 * U}" text-anchor="middle">${catN[it.cat]}</text>`;
     }
   }
   html += similarDraw(i);
@@ -745,7 +762,7 @@ function surveyBoardText() {
 }
 async function areasPlace(i, x, y) {
   Areas.placing = null;
-  const pg = Doc.pages[i], size = Math.round(clamp(Math.min(pg.w, pg.h) / 70, 7, 14) * 2) / 2;
+  const pg = Doc.pages[i], size = Math.round(Math.max(clamp(Math.min(pg.w, pg.h) / 70, 7, 14), 8 * pageTextK(i)) * 2) / 2;
   const text = surveyBoardText(), st = areasState();
   const id = await objAdd(i, { kind: "text", text, px: x, py: y, font: "sans", size, bold: false, italic: false, color: [0, 0, 0] }, "quadro do levantamento");
   if (id) (st.boards = st.boards || []).push({ page: i, id, text });
@@ -759,7 +776,7 @@ async function areasPlaceLegend(i, x, y) {
   Areas.placing = null;
   const S = surveySummary();
   if (!S.bySys.length) return;
-  const pg = Doc.pages[i], size = Math.round(clamp(Math.min(pg.w, pg.h) / 75, 6, 12) * 2) / 2, gap = size * 1.7, L = size * 3.2;
+  const pg = Doc.pages[i], size = Math.round(Math.max(clamp(Math.min(pg.w, pg.h) / 75, 6, 12), 7.5 * pageTextK(i)) * 2) / 2, gap = size * 1.7, L = size * 3.2;
   const w = clamp(Math.min(pg.w, pg.h) / 450, 1, 3);
   busy("Inserindo a legenda…", null);
   const lg = { page: i, rows: [] };
@@ -790,13 +807,30 @@ async function areasCalibrate() {
   toast("Clique no começo e no fim de uma medida conhecida (ex.: uma cota).", { ms: 6000 });
   renderPanel();
 }
+/**
+ * Pergunta o comprimento real da medida clicada (`d`, em pontos da folha). O campo já vem com o que essa medida dá na escala
+ * atual: se estiver certo, basta Enter (a escala fica como está); se não, corrige-se o número e a escala é calibrada.
+ * Devolve o comprimento em metros, ou null quando não há o que mudar.
+ */
+async function calAsk(i, d) {
+  const mpp = areaMpp(i), lab = areaScaleLabel(i), cur = mpp && lab ? d * mpp : 0;
+  const shown = cur ? cur.toFixed(cur < 1 ? 3 : 2).replace(".", ",") : "";
+  const t = await promptText({
+    title: "Calibrar a escala", label: "Comprimento real dessa medida (em metros)", value: shown, okLabel: cur ? "Confirmar" : "Calibrar",
+    text: cur ? `Pela escala atual, ${lab}, essa medida dá ${shown} m. Se estiver certo, é só dar Enter. Se não, digite a medida real.` : "Ex.: 3,50",
+  });
+  if (t == null) return null;
+  const txt = String(t).trim().replace(/\s*m$/i, ""), L = parseBR(txt);
+  if (!(L > 0)) return null;
+  if (cur && txt === shown) { toast(`Escala conferida: ${lab} está certa.`); return null; }
+  return L;
+}
 async function areasCalDone(i, a, b) {
   Areas.cal = null;
   ovSet(i, "tool", "");
   const d = Math.hypot(b[0] - a[0], b[1] - a[1]);
   if (d < 2) { renderPanel(); return; }
-  const t = await promptText({ title: "Calibrar a escala", label: "Comprimento real dessa medida (em metros)", value: "", okLabel: "Calibrar", text: "Ex.: 3,50" });
-  const L = parseBR(String(t || "").replace(/\s*m$/i, ""));
+  const L = await calAsk(i, d);
   if (!(L > 0)) { renderPanel(); return; }
   const mpp = L / d, denom = Math.round(mpp * 1000 / PT_MM), written = areaScaleFromPage(i);
   const before = surveySnapshot();
@@ -1237,11 +1271,11 @@ function areasDrawDraft() {
   for (const p of d.pts) html += `<circle class="m-vtx" cx="${p[0]}" cy="${p[1]}" r="${4 * S}"/>`;
   const mpp = areaMpp(d.page);
   if (mpp && pts.length >= 2) {
-    const fs = 11 * S, last = d.pts[d.pts.length - 1];
+    const fs = sheetFs(d.page), U = fs / 11, last = d.pts[d.pts.length - 1];
     const seg = last && d.cur ? Math.hypot(d.cur[0] - last[0], d.cur[1] - last[1]) * mpp : 0;
     let t = fmtLen(seg) + " m";
     if (Areas.mode === "path" && pts.length > 2) t = fmtLen(seg) + " m · total " + fmtLen(polyLen(pts) * mpp) + " m";
-    if (d.cur) html += `<text class="m-area-t seg" x="${d.cur[0] + 8 * S}" y="${d.cur[1] - 8 * S}" font-size="${fs}">${t}</text>`;
+    if (d.cur) html += `<text class="m-area-t seg" x="${d.cur[0] + 8 * U}" y="${d.cur[1] - 8 * U}" font-size="${fs}">${t}</text>`;
     if (isArea && pts.length >= 3) {
       const c = polyCentroid(pts);
       html += `<text class="m-area-t" x="${c[0]}" y="${c[1]}" font-size="${fs}" text-anchor="middle">${fmtArea(polyArea(pts) * mpp * mpp)} m²</text>`;

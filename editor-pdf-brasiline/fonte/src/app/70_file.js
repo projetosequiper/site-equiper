@@ -336,6 +336,98 @@ async function save() {
   return true;
 }
 
+// ------------------------------------------------------------------ reduzir o tamanho do PDF
+
+/** Tentativas, da mais leve para a mais forte; para na primeira que cabe. */
+const SHRINK_STEPS = [
+  { dpi: 300, q: 85, label: "300 dpi", note: "qualidade de impressão" },
+  { dpi: 220, q: 80, label: "220 dpi", note: "qualidade muito boa" },
+  { dpi: 150, q: 75, requant: true, label: "150 dpi", note: "boa para ler na tela e imprimir" },
+  { dpi: 120, q: 68, requant: true, label: "120 dpi", note: "boa para ler na tela" },
+  { dpi: 96, q: 60, requant: true, label: "96 dpi", note: "fotos visivelmente mais simples" },
+  { dpi: 72, q: 50, requant: true, label: "72 dpi", note: "fotos bem mais simples" },
+];
+/** Limite em bytes para "até N MB": folga de 3% para servir tanto a quem conta 1 MB = 1.000.000 quanto 1.048.576 bytes. */
+const shrinkLimit = (mb) => Math.floor(mb * 1e6 * 0.97);
+const reducedName = () => baseName().replace(/_reduzido$/i, "") + "_reduzido.pdf";
+
+/**
+ * Salvar › Reduzir o tamanho do PDF: recompacta sem perda e, se não couber no limite, diminui as fotos e imagens aos poucos
+ * (só até caber). Sai um arquivo novo, que continua sendo um PDF normal. Textos e desenhos em linha não mudam.
+ */
+async function saveReduced() {
+  if (!Doc.open) return false;
+  commitEditor();
+  let info = { signed: false };
+  try { info = await Engine.call("shrinkInfo"); } catch (e) { /* segue sem o aviso */ }
+  const mbIn = el("input", { class: "field", type: "number", min: "0.2", max: "500", step: "0.5", value: String(prefs.get("shrinkMb", 10)).replace(",", "."), "aria-label": "Tamanho máximo em MB", style: "width:86px" });
+  const go = await dialog({
+    title: "Reduzir o tamanho do PDF",
+    body: el("div", { class: "help shrink-dlg" }, [
+      el("p", { text: "O arquivo continua sendo um PDF normal e sai num arquivo novo; o que está aberto não muda." }),
+      el("label", { class: "shrink-max" }, [el("span", { text: "Tamanho máximo" }), mbIn, el("span", { text: "MB" })]),
+      el("p", { class: "shrink-hint", text: "10 MB é o limite para assinar no Gov.br." }),
+      el("p", { text: "Primeiro o editor recompacta sem alterar nada. Se não couber, diminui a resolução das fotos e imagens aos poucos, só até caber. Textos e desenhos em linha ficam iguais." }),
+      info.signed ? el("p", { class: "shrink-warn", html: "<b>Este PDF já tem assinatura digital.</b> Reduzir invalida a assinatura: reduza antes e assine depois." }) : null,
+    ]),
+    actions: [{ label: "Cancelar", value: null }, { label: "Reduzir", value: () => parseFloat(String(mbIn.value).replace(",", ".")), kind: "primary" }],
+  });
+  if (go == null) return false;
+  const mb = go > 0 ? clamp(go, 0.2, 500) : 10;
+  prefs.set("shrinkMb", mb);
+  const limit = shrinkLimit(mb);
+  const drop = await layersForSave();
+  if (drop === null) return false;
+  let stop = false, res = null, tried = [];
+  const onStop = () => { stop = true; };
+  try {
+    busy("Preparando o PDF…", null, onStop);
+    const st0 = await Engine.call("shrinkStart", { flatten: !SaveOpt.keepEditable, cleanMeta: SaveOpt.cleanMeta, dropLayers: drop });
+    let size = st0.size, anyImg = false;
+    if (!stop) {
+      busy("Recompactando sem alterar nada…", 0.08, onStop);
+      const r = await Engine.call("shrinkStep", { step: null }); size = Math.min(size, r.size); tried.push({ step: null, size: r.size });
+    }
+    for (let k = 0; k < SHRINK_STEPS.length && !stop && size > limit; k++) {
+      const s = SHRINK_STEPS[k];
+      busy(`Diminuindo fotos e imagens (${s.label})…`, 0.15 + 0.8 * k / SHRINK_STEPS.length, onStop);
+      const r = await Engine.call("shrinkStep", { step: { dpi: s.dpi, q: s.q, requant: !!s.requant } });
+      tried.push({ step: s, size: r.size, st: r.st });
+      if (r.st.changed) anyImg = true;
+      if (r.size < size) size = r.size;
+      // sem imagem nenhuma para diminuir, as outras tentativas dariam o mesmo
+      if (!r.st.eligible && !r.st.changed) break;
+    }
+    if (stop) { await Engine.call("shrinkCancel"); busyDone(); toast("Redução interrompida."); return false; }
+    res = await Engine.call("shrinkTake");
+    res.from = st0.size; res.anyImg = anyImg;
+  } catch (e) {
+    console.error(e); busyDone();
+    try { await Engine.call("shrinkCancel"); } catch (e2) { /* segue */ }
+    toast("Não foi possível reduzir o PDF: " + (e && e.message), { kind: "warn", ms: 8000 });
+    return false;
+  }
+  busyDone();
+  const size = res.bytes.length, fits = size <= limit, s = res.step && SHRINK_STEPS.find((x) => x.dpi === res.step.dpi);
+  const orig = Doc.size || 0, from = Math.max(res.from, orig);
+  const how = !res.step ? "Só recompactado: nada mudou nas folhas." : `Fotos e imagens em até ${s ? s.label : res.step.dpi + " dpi"} (${s ? s.note : ""}): ${res.st.changed} ${res.st.changed === 1 ? "imagem diminuída" : "imagens diminuídas"}. Textos e desenhos em linha ficaram iguais.`;
+  const body = el("div", { class: "help shrink-dlg" }, [
+    el("p", { class: "shrink-res" + (fits ? " ok" : " no"), html: `<b>${fmtBytes(from)}</b> → <b>${fmtBytes(size)}</b>` + (fits ? ` — cabe em ${fmtMb(mb)} MB` : ` — ainda acima de ${fmtMb(mb)} MB`) }),
+    el("p", { text: size < from ? how : "Este PDF já estava compactado: não deu para diminuir." }),
+    fits ? null : el("p", { text: res.anyImg || (res.st && res.st.images) ? "O que ainda pesa são desenhos em linha, textos ou imagens que o editor não altera (digitalização em preto e branco, cores especiais). Para caber, divida o arquivo em partes em Salvar › Extrair folhas." : "O peso deste PDF está nos desenhos em linha e nos textos, que o editor não altera. Para caber, divida o arquivo em partes em Salvar › Extrair folhas." }),
+  ]);
+  const v = await dialog({ title: fits ? "PDF reduzido" : "Não coube no limite", body, actions: size < from ? [{ label: "Cancelar", value: null }, { label: fits ? "Salvar o PDF reduzido" : "Salvar assim mesmo", value: true, kind: "primary" }] : [{ label: "Fechar", value: null, kind: "primary" }] });
+  window.__shrinkLast = { from, size, fits, step: res.step, st: res.st, tried: tried.map((t) => ({ dpi: t.step ? t.step.dpi : 0, size: t.size })) };
+  if (!v) return false;
+  const h = await saveBytesAs(res.bytes, reducedName());
+  if (!h) return false;
+  Doc.savedChangeId = Doc.changeId; updateChrome();
+  logAction(`Salvo ${h.name} reduzido: ${fmtBytes(from)} → ${fmtBytes(size)}` + (res.step ? ` (imagens em até ${res.step.dpi} dpi)` : " (só recompactado)"));
+  toast(`Salvo: ${h.name} (${fmtBytes(size)})`);
+  return true;
+}
+const fmtMb = (n) => String(Math.round(n * 10) / 10).replace(".", ",");
+
 async function saveOverOriginal() {
   if (!Doc.open || !Doc.handle) return false;
   const ok = await confirmDialog("Salvar por cima do original?", `“${Doc.name}” será trocado pela versão editada. O que foi apagado não poderá ser recuperado a partir deste arquivo.`, "Salvar por cima", true);
@@ -360,6 +452,7 @@ function saveMenu() {
     { label: "Salvar como…", icon: "save", key: "Ctrl+Shift+S", onClick: saveAs },
     { label: "Salvar por cima do original", icon: "save", disabled: !Doc.handle, onClick: saveOverOriginal },
     { label: Tabs.list.length > 1 ? "Salvar em .zip (esta aba ou todas)…" : "Salvar em .zip…", icon: "zip", onClick: saveZip },
+    { label: "Reduzir o tamanho do PDF…", icon: "shrink", onClick: saveReduced },
     { sep: true },
     { check: { label: "Manter textos e marcações editáveis", sub: "Ficam como anotações do PDF; este editor reabre e altera depois.", checked: SaveOpt.keepEditable, onChange: (v) => { SaveOpt.keepEditable = v; prefs.set("keepEditable", v); } } },
     { check: { label: "Limpar autor, título e outros dados", sub: "Tira as informações do arquivo que não aparecem na folha.", checked: SaveOpt.cleanMeta, onChange: (v) => { SaveOpt.cleanMeta = v; prefs.set("cleanMeta", v); } } },

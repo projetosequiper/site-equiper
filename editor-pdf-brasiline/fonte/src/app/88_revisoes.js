@@ -1,0 +1,99 @@
+// ------------------------------------------------------------------ revisões (o que entrou em cada versão)
+//
+// A tela inicial é uma prancha: acima do carimbo fica o quadro de revisões, com as últimas versões e o que cada uma trouxe.
+// A lista completa abre em Ajuda › Revisões. A CADA VERSÃO NOVA, acrescente uma entrada no começo de REVS:
+//   v: versão; d: data da publicação (dd/mm/aaaa) — na versão que está sendo montada pode ficar null: usa a data da montagem;
+//   items: { t: título curto (até uns 32 caracteres, aparece na tela inicial), s: frase de explicação (só na lista completa),
+//            only: "agua" (só onde existe a Água quente) | "interna" (só na versão interna da Equiper) | "equiper" (as duas da Equiper) }
+// Escreva para quem usa o programa: o que dá para fazer agora, sem nomes de arquivo ou de função.
+const REVS = [
+  { v: "3.38", d: "21/12/2026", items: [
+    { t: "Medidas com texto legível", s: "O texto das medidas fica preso à folha e é proporcional à escala: aproximando a vista, cresce junto com a planta. Vale também para as cotas do Croqui e para o comprimento escrito nos trajetos." },
+    { t: "Calibrar já vem preenchido", s: "O campo traz o que a medida clicada dá na escala atual. Se estiver certo, é só dar Enter; se não, digite a medida real." },
+    { t: "Revisões na tela inicial", s: "As últimas versões e o que cada uma trouxe, acima do carimbo, como numa prancha." },
+    { t: "Novo nome: " + BRAND.product, s: "O programa passa a se chamar " + BRAND.product + ".", only: "equiper" },
+    { t: "Ícone novo do programa", s: "O ícone novo aparece no programa instalado, no atalho, na aba e no carimbo da tela inicial.", only: "equiper" },
+  ] },
+  { v: "3.37", d: "21/12/2026", items: [
+    { t: "Reduzir o tamanho do PDF", s: "Na seta ao lado de Salvar. Sugere 10 MB, o limite para assinar no Gov.br: recompacta sem alterar nada e, se não couber, diminui fotos e imagens só até caber." },
+    { t: "Escala única para o PDF", s: "A escala escolhida ou calibrada numa ferramenta vale para todas. O Croqui ganhou Calibrar com uma medida." },
+    { t: "Botão direito termina o tubo", s: "Na Água quente, desenhando um tubo, o botão direito do mouse vale como Enter.", only: "agua" },
+    { t: "Banheiro: velocidade do tempo", s: "Na simulação do banheiro, botões para deixar o tempo mais devagar ou mais rápido (¼× a 5×).", only: "agua" },
+  ] },
+  { v: "3.36", d: "21/12/2026", items: [
+    { t: "Água quente: duas simulações", s: "Simulação 1, a espera pela água quente até a ducha; Simulação 2, o banheiro, com o tempo depois de mexer no registro. As duas ficam sempre presentes.", only: "agua" },
+  ] },
+  { v: "3.35", d: "21/12/2026", items: [
+    { t: "Simulação do banheiro", s: "Do registro até a ducha: registro único ou duplos, Y misturador perto dos registros ou solução Equiper, ducha de parede ou de teto.", only: "agua" },
+    { t: "Dividir o tubo num ponto", s: "Em Editar, para mudar a bitola só de uma parte do tubo.", only: "agua" },
+  ] },
+  { v: "3.34", d: "21/12/2026", items: [
+    { t: "Trocar de ducha mantém a água", s: "Na apresentação, a água quente continua no tubo ao trocar de ducha; só o botão Esfriar esfria.", only: "agua" },
+  ] },
+  { v: "3.33", d: "20/12/2026", items: [
+    { t: "Duchas numeradas", s: "Cada ponto de uso entra numerado (Ducha 1, 2, 3…) e dá para escolher qual testar.", only: "agua" },
+    { t: "Esfriar a água no tubo", s: "Botão na apresentação para recomeçar com o tubo frio.", only: "agua" },
+  ] },
+  { v: "3.32", d: "20/12/2026", items: [
+    { t: "Duas versões da Equiper", s: "A interna, com tudo, e a cedida a amigos e parceiros.", only: "interna" },
+  ] },
+  { v: "3.31", d: "20/12/2026", items: [
+    { t: "Aquecedores e boilers reais", s: "Aquecedor a gás normal e grande e boilers no tamanho real, na escala da planta.", only: "agua" },
+    { t: "Circulação mais fácil de ligar", s: "O quadro de tempos diz o que falta para a circulação funcionar; a escala pode ser calibrada numa medida conhecida.", only: "agua" },
+  ] },
+  { v: "3.30", d: "20/12/2026", items: [
+    { t: "Girar carimbos e imagens", s: "Carimbos, marcas, equipamentos e imagens podem ser girados." },
+    { t: "Água quente e circulação", s: "Tubos de ida e retorno na planta, tempo até a água quente chegar e apresentação para o cliente.", only: "agua" },
+  ] },
+  { v: "3.29", d: "18/12/2026", items: [
+    { t: "Medir: Offset e Arco", s: "Linhas de construção paralelas e arcos, na escala da folha." },
+  ] },
+  { v: "3.28", d: "17/12/2026", items: [
+    { t: "Botão + para a tela inicial", s: "Mostra os arquivos recentes sem fechar o que está aberto." },
+    { t: "Barra de título própria", s: "No programa instalado, a barra preta do editor pode virar a barra de título." },
+  ] },
+  { v: "3.27", d: "17/12/2026", items: [
+    { t: "O editor vem para a frente", s: "Abrir um PDF pelo Windows traz o editor para a frente, com a planta nova na aba ativa. Passou a ser o padrão." },
+  ] },
+  { v: "3.25", d: "16/12/2026", items: [
+    { t: "Voltar e Limpar tudo", s: "Botões no alto do painel das ferramentas de desenho, dos Carimbos, do Croqui e do Medir." },
+    { t: "Fechar as outras abas", s: "Um botão fecha todas as abas menos a atual." },
+  ] },
+  { v: "3.24", d: "14/12/2026", items: [
+    { t: "Extrair várias folhas", s: "Para outro PDF, por intervalo: 18-35, 18-fim, 3, 5-7." },
+  ] },
+];
+
+/** As revisões que valem para esta versão do programa (cada marca vê só o que ela tem). */
+function revsList() {
+  const has = (o) => !o || (o === "agua" ? BRAND.agua : o === "interna" ? BRAND.id === "equiper" : o === "equiper" ? BRAND.id === "equiper" || BRAND.id === "amigos" : true);
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(APP_BUILD || ""), built = m ? `${m[3]}/${m[2]}/${m[1]}` : "";
+  return REVS.map((r) => ({ v: r.v, d: r.d || built, cur: r.v === APP_VERSION, items: r.items.filter((it) => has(it.only)) })).filter((r) => r.items.length);
+}
+
+/** Quadro de revisões da tela inicial: as três últimas, com até dois itens cada; um clique abre a lista completa. */
+function revsHome() {
+  const box = $("revs");
+  if (!box) return;
+  const list = revsList().slice(0, 3);
+  box.hidden = !list.length;
+  if (!list.length) return;
+  box.textContent = "";
+  box.append(
+    el("div", { class: "revs-head" }, [el("span", { text: "Revisões" }), el("button", { class: "link", type: "button", text: "ver todas", onclick: () => helpDialog("revisoes") })]),
+    el("div", { class: "revs-cols", "aria-hidden": "true" }, [el("small", { text: "Rev." }), el("small", { text: "Data" }), el("small", { text: "O que entrou" })]),
+    ...list.map((r) => el("button", { class: "rev-row" + (r.cur ? " cur" : ""), type: "button", title: "Ver tudo o que entrou na " + r.v, onclick: () => helpDialog("revisoes") }, [
+      el("b", { class: "rev-v", text: r.v }),
+      el("span", { class: "rev-d", text: r.d.slice(0, 5) }),
+      el("span", { class: "rev-t" }, r.items.slice(0, 2).map((it) => el("span", { text: it.t })).concat(r.items.length > 2 ? [el("small", { text: `e mais ${r.items.length - 2}` })] : [])),
+    ])),
+  );
+}
+
+/** Ajuda › Revisões: tudo o que entrou em cada versão. */
+function revsHelp() {
+  return revsList().map((r) => el("section", { class: "rev-sec" + (r.cur ? " cur" : "") }, [
+    el("h3", null, [el("b", { text: r.v }), el("span", { text: r.d }), r.cur ? el("em", { text: "esta versão" }) : null]),
+    el("ul", null, r.items.map((it) => el("li", null, [el("b", { text: it.t }), it.s ? el("span", { text: " " + it.s }) : null]))),
+  ]));
+}

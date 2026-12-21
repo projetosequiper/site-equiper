@@ -46,14 +46,14 @@ function helpDialog(tab) {
   const show = (k) => {
     for (const b of tabs.children) b.classList.toggle("on", b.dataset.k === k);
     body.textContent = "";
-    body.append(...HELP[k]());
+    body.append(...HELP[k]().filter(Boolean));
     hydrateIcons(body);
   };
-  for (const [k, label] of [["uso", "Como usar"], ["atalhos", "Atalhos"], ["sobre", "Sobre"]]) {
+  for (const [k, label] of [["uso", "Como usar"], ["atalhos", "Atalhos"], ["revisoes", "Revisões"], ["sobre", "Sobre"]]) {
     tabs.append(el("button", { "data-k": k, role: "tab", text: label, onclick: () => show(k) }));
   }
   show(tab || "uso");
-  dialog({ title: "Editor de PDF · " + BRAND.short, tabs, body, wide: true });
+  dialog({ title: BRAND.product, tabs, body, wide: true });
 }
 
 const li = (html) => el("li", { html });
@@ -81,16 +81,19 @@ const HELP = {
     const table = (list) => el("table", null, list.map(([a, b]) => el("tr", null, [el("td", { text: a }), el("td", { html: b })])));
     return [el("h3", { text: "Gerais" }), table(rows), el("h3", { text: "Ferramentas" }), table(tools)];
   },
+  revisoes: () => revsHelp(),
   sobre: () => [
     el("div", { class: "about-block" }, [
-      el("div", { class: "tb-cell tb-logo", html: `<img src="${BRAND.logo.src}" alt="${BRAND.short}">` }),
-      el("div", { class: "tb-cell wide" }, [el("small", { text: "Programa" }), el("b", { text: "Editor de PDF" })]),
-      el("div", { class: "tb-cell wide" }, [el("small", { text: "Empresa" }), el("b", { text: BRAND.company })]),
-      el("div", { class: "tb-cell" }, [el("small", { text: "Uso" }), el("b", { text: "Interno" })]),
+      el("div", { class: "tb-cell tb-name" }, [el("small", { text: "Programa" }), el("b", { text: BRAND.program })]),
+      el("div", { class: "tb-cell tb-icon", html: `<img src="${BRAND.appIcon}" alt="${BRAND.short}" width="84" height="84">` }),
+      el("div", { class: "tb-cell tb-name" }, [el("small", { text: "Empresa" }), el("b", { text: BRAND.company })]),
+      BRAND.guest ? el("div", { class: "tb-cell tb-first" }, [el("small", { text: "Cedido a" }), el("b", { text: "Amigos e parceiros" })])
+        : el("div", { class: "tb-cell tb-first" }, [el("small", { text: "Uso" }), el("b", { text: "Interno" })]),
       el("div", { class: "tb-cell" }, [el("small", { text: "Versão" }), el("b", { text: APP_VERSION + " · " + fmtBuild(APP_BUILD) })]),
       el("div", { class: "tb-cell" }, [el("small", { text: "Motor" }), el("b", { text: "MuPDF " + MUPDF_VERSION })]),
     ]),
-    el("p", { html: "<b>Programa para uso interno da " + BRAND.company + ".</b>" }),
+    BRAND.guest ? null : el("p", { html: "<b>Programa para uso interno da " + BRAND.company + ".</b>" }),
+    BRAND.guest ? el("div", { class: "gift-note", html: '<img src="brand/mark.png" alt="" width="34" height="34"><span><b>Um presente da Equiper Engenharia para amigos e parceiros.</b> Feito pela nossa equipe para facilitar o dia a dia de quem trabalha com projetos. As melhorias chegam sozinhas: é só clicar em Atualizar quando o editor avisar.</span>' }) : null,
     BRAND.gift ? el("div", { class: "gift-note", html: '<img src="brand/equiper.png" alt="" width="34" height="34"><span>Um presente da <b>Equiper Engenharia</b> para a <b>' + BRAND.company + "</b>. O editor recebe as mesmas melhorias que a Equiper usa.</span>" }) : null,
     el("p", { text: "Os PDFs são abertos, alterados e salvos neste computador. Nenhum arquivo é enviado para a internet; a conexão só é usada para baixar o próprio programa e as atualizações." }),
     el("p", { html: "Usa o <b>MuPDF</b> (Artifex Software), sob a licença AGPL-3.0. O código-fonte deste editor acompanha o programa, na pasta <b>fonte</b> do endereço onde ele está publicado. Letras Figtree e Barlow, sob a licença SIL Open Font." }),
@@ -329,6 +332,7 @@ async function boot() {
   launchPump();
 
   recentsLoad();
+  revsHome();
   libLoad();
 
   const bar = $("bootBar"), msg = $("bootMsg");
@@ -359,6 +363,6 @@ bus.on("doc:open", () => {
 bus.on("doc:close", () => { setTool("select"); recentsRender(); });
 
 // gancho para os testes automáticos (só com ?teste no endereço)
-if (/[?&]teste\b/.test(location.search)) window.EQP = { openFile, openHandle, Cfg, cfgDialog, Areas, areasState, Layers, layersApply, Rev, EQ, openPdfBytes, surveyXlsxBytes, surveyReportHtml, surveyTables, areasText, saveZip, zipReadPdfs, Win, Launch, Tabs, Doc, View, get PV() { return PV; }, setTool, Engine, Erase, Search, Words, Sel: () => Sel, selObj, saveAs, buildOutput, historyStep, eraseApply, eraseToggleWords, Thumbs, Lib, get Tool() { return Tool; } };
+if (/[?&]teste\b/.test(location.search)) window.EQP = { BRAND, helpDialog, openFile, openHandle, Cfg, cfgDialog, Areas, areasState, Layers, layersApply, Rev, EQ, openPdfBytes, surveyXlsxBytes, surveyReportHtml, surveyTables, areasText, saveZip, zipReadPdfs, Win, Launch, Tabs, Doc, View, get PV() { return PV; }, setTool, Engine, Erase, Search, Words, Sel: () => Sel, selObj, saveAs, buildOutput, historyStep, eraseApply, eraseToggleWords, Thumbs, Lib, get Tool() { return Tool; } };
 
 boot();

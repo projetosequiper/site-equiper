@@ -71,6 +71,7 @@ const bus = {
 
 const ICONS = {
   open: '<path d="M3 7.5a2 2 0 0 1 2-2h3.6a2 2 0 0 1 1.5.7l.8 1a2 2 0 0 0 1.5.7H19a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+  shrink: '<path d="M6 3h8l4 4v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v4h4"/><path d="M12 10v7M9 14.5l3 3 3-3"/>',
   zip: '<path d="M6 3h8l4 4v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v4h4"/><path d="M10 9h1.5M11.5 11H13M10 13h1.5M11.5 15H13M10 17h3"/>',
   save: '<path d="M12 4v11"/><path d="m7.5 10.5 4.5 4.5 4.5-4.5"/><path d="M5 20h14"/>',
   offset: '<path d="M4 18 18 4"/><path d="M8 21 21 8" stroke-dasharray="3 2.5"/><path d="M13 13.5l2.5 2.5" opacity=".6"/>',
@@ -98,6 +99,10 @@ const ICONS = {
   down: '<path d="M12 5v14"/><path d="m6 13 6 6 6-6"/>',
   panelLeft: '<rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M9 4v16"/>',
   panelRight: '<rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M15 4v16"/>',
+  water: '<path d="M12 3.2c3.2 3.9 5.8 7.1 5.8 10.2a5.8 5.8 0 0 1-11.6 0c0-3.1 2.6-6.3 5.8-10.2z"/><path d="M9.3 14.2a2.9 2.9 0 0 0 2.7 2.7"/>',
+  play: '<path d="M8 5.5v13l10.5-6.5z"/>',
+  snow: '<path d="M12 2.5v19M3.8 7.2l16.4 9.6M3.8 16.8l16.4-9.6"/><path d="M9.5 3.8 12 6.3l2.5-2.5M9.5 20.2 12 17.7l2.5 2.5M3.4 10.4l3.4-.9-.9-3.4M20.6 13.6l-3.4.9.9 3.4M5.9 18 6.8 14.6l-3.4-.9M18.1 6l-.9 3.4 3.4.9"/>',
+  pause: '<path d="M8.5 5.5v13M15.5 5.5v13"/>',
   plan: '<path d="M3.5 4h17v16h-17z"/><path d="M3.5 12h6.5M14 4v5M14 13v7M14 13h6.5"/><path d="M10 12a3.5 3.5 0 0 0 3.5-3.5"/>',
   cursor: '<path d="M5 3.5 11 20l2.2-6.8L20 11z"/>',
   target: '<circle cx="12" cy="12" r="7"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/>',

@@ -404,5 +404,23 @@ section("as duas simulações convivem (3.36)");
   ok(!r3.points[0].ok && r3.issues.some((t) => /Desenhe o tubo de água quente \(ida\)/.test(t)), "só com o trajeto do banheiro: avisa que falta o tubo de ida", r3.issues);
 }
 
+section("textos proporcionais à escala (3.38)");
+{
+  const P = require("../src/plan.js");
+  const lbl = (g) => g.texts.find((t) => /^AQ /.test(t.s)).size;
+  const at = (den) => { const m = exemplo(); m.mpp = 25.4 / 72 * den / 1000; return A.geom(m); };
+  const s50 = lbl(at(50)), s25 = lbl(at(25)), s100 = lbl(at(100)), s10 = lbl(at(10)), s1 = lbl(at(1));
+  ok(Math.abs(s50 - 5.6) < 1e-9 && Math.abs(s100 - s50) < 1e-9, "água quente: etiqueta igual em 1:50 e 1:100 (não diminui no papel)", [s50, s100]);
+  ok(Math.abs(s25 - 2 * s50) < 1e-9 && Math.abs(s10 - 5 * s50) < 1e-9, "água quente: em 1:25 dobra, em 1:10 fica 5 vezes maior", [s25, s10]);
+  ok(Math.abs(s1 - 12 * s50) < 1e-9, "o aumento para em 12 vezes", s1);
+  const w = (g) => g.items.find((it) => !it.closed && it.w > 0).w;
+  ok(Math.abs(w(at(25)) - 2 * w(at(50))) < 1e-9, "a espessura dos tubos acompanha", [w(at(25)), w(at(50))]);
+  const pm = (den) => { const m = P.empty(25.4 / 72 * den / 1000); m.dims.push({ id: "d", pts: [[100, 100], [300, 100]], off: -20 }); m.rooms.push({ id: "r", name: "Sala", pts: [[100, 100], [300, 100], [300, 250], [100, 250]] }); m.lvls.push({ id: "l", p: [150, 150], t: "+0,15" }); return P.geom(m); };
+  const sz = (g, L) => g.texts.filter((t) => t.L === L).map((t) => t.size);
+  const g50 = pm(50), g25 = pm(25), g100 = pm(100);
+  ok(sz(g50, "COTAS")[0] === 6.5 && sz(g100, "COTAS")[0] === 6.5 && sz(g25, "COTAS")[0] === 13, "croqui: cota 6,5 pt em 1:50 e 1:100; 13 pt em 1:25", [sz(g50, "COTAS"), sz(g100, "COTAS"), sz(g25, "COTAS")]);
+  ok(sz(g25, "AMBIENTES").join() === "16,13" && sz(g50, "AMBIENTES").join() === "8,6.5" && sz(g25, "NIVEIS")[0] === 13, "croqui: nome, área e nível acompanham", [sz(g25, "AMBIENTES"), sz(g25, "NIVEIS")]);
+}
+
 console.log(`\n${pass} ok, ${failN} falhas`);
 process.exit(failN ? 1 : 0);

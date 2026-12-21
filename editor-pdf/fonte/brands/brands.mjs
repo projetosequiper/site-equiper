@@ -6,10 +6,10 @@ export const BRANDS = {
   // num computador que tenha as duas instaladas. Os dados (p, db) são os mesmos: assinaturas e preferências continuam.
   equiper: {
     id: "equiper", out: "dist", p: "eqp", w: "eqpi", db: "equiper-editor-pdf",
-    short: "Equiper", company: "Equiper Engenharia", theme: "#000000", name: "Editor de PDF · Equiper (interno)",
-    header: '<img class="mark" src="brand/mark.png" width="30" height="30" alt=""><span class="wordmark">equiper</span>',
-    logo: { src: "brand/logo.jpg", w: 150, h: 138 },
-    shell: ["brand/mark.png", "brand/logo.jpg"],
+    short: "Equiper", company: "Equiper Engenharia", theme: "#000000", name: "Equiper Studio Pro", product: "Equiper Studio Pro",
+    header: '<img class="mark" src="brand/mark.png" width="30" height="30" alt=""><span class="wordmark">equiper <span class="wm-sub">studio pro</span></span>',
+    logo: { src: "brand/logo.jpg", w: 150, h: 138 }, appIcon: "brand/app.png",
+    shell: ["brand/mark.png", "brand/logo.jpg", "brand/app.png"],
     iconTool: { bat: "Icone_PDF_Equiper.bat", keep: true },
     gift: false, css: "", equiperAssets: true,
   },
@@ -17,10 +17,10 @@ export const BRANDS = {
   // Sem a Água quente e sem "uso interno". Mesmos dados (p, db) do endereço antigo: quem já usava não perde nada.
   amigos: {
     id: "amigos", out: "dist-amigos", p: "eqp", w: "eqp", db: "equiper-editor-pdf",
-    short: "Equiper", company: "Equiper Engenharia", theme: "#000000",
-    header: '<img class="mark" src="brand/mark.png" width="30" height="30" alt=""><span class="wordmark">equiper</span>',
-    logo: { src: "brand/logo.jpg", w: 150, h: 138 },
-    shell: ["brand/mark.png", "brand/logo.jpg"],
+    short: "Equiper", company: "Equiper Engenharia", theme: "#000000", name: "Equiper Studio", product: "Equiper Studio",
+    header: '<img class="mark" src="brand/mark.png" width="30" height="30" alt=""><span class="wordmark">equiper <span class="wm-sub">studio</span></span>',
+    logo: { src: "brand/logo.jpg", w: 150, h: 138 }, appIcon: "brand/app.png",
+    shell: ["brand/mark.png", "brand/logo.jpg", "brand/app.png"],
     iconTool: { bat: "Icone_PDF_Equiper.bat", keep: true },
     gift: false, guest: true, agua: false, css: "", equiperAssets: true,
   },

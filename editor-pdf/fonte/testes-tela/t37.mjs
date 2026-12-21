@@ -27,7 +27,14 @@ try {
   await p.keyboard.press("Escape"); await p.waitForTimeout(150);
   ok(await p.isVisible("#panel button >> text=Calibrar com uma medida"), "Esc cancela a calibração");
   await p.click("#panel button >> text=Calibrar com uma medida"); await p.waitForTimeout(200);
-  await click(300, 640); await click(400, 640);
+  // 3.38: o campo já vem com o que a medida dá na escala atual; Enter sem mudar só confere
+  await click(300, 640); await click(400, 640); await p.waitForSelector("#dialogs input");
+  const pre = await p.inputValue("#dialogs input"), preTxt = await p.textContent("#dialogs");
+  ok(/^\d+,\d\d$/.test(pre) && preTxt.includes("essa medida dá " + pre + " m") && /lida da folha/.test(preTxt), "calibrar: o campo já vem com a medida na escala atual", [pre, preTxt.slice(0, 160)]);
+  await p.keyboard.press("Enter"); await p.waitForTimeout(500);
+  ok((await docScale()) == null && /Escala conferida/.test(await p.textContent("#toasts, .toasts, body")), "Enter sem mudar: a escala fica como está (conferida)", await docScale());
+  await p.click("#panel button >> text=Calibrar com uma medida"); await p.waitForTimeout(200);
+  await click(300, 640); await click(400, 640); await p.waitForSelector("#dialogs input");
   await p.fill("#dialogs input", "3,50"); await p.keyboard.press("Enter"); await idle(p); await p.waitForTimeout(400);
   pl = await plan();
   let sc = await docScale();

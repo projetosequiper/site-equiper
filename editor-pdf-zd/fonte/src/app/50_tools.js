@@ -4,7 +4,7 @@
  */
 
 const Tools = {};
-const TOOL_ORDER = ["select", "textsel", "|", "erase", "replace", "search", "areas", "compare", "|", "text", "note", "library", "|", "draw", "cloud", "arrow", "rect", "highlight", "plan", "|", "space", "pages"];
+const TOOL_ORDER = ["select", "textsel", "|", "erase", "replace", "search", "areas", "compare", "|", "text", "note", "library", "|", "draw", "cloud", "arrow", "rect", "highlight", "plan", "agua", "|", "space", "pages"].filter((id) => id !== "agua" || BRAND.agua !== false);
 let Tool = null;
 
 function railBuild() {
@@ -256,6 +256,7 @@ async function objDuplicate(i, id) {
 /** Insere um objeto novo; devolve o id. */
 async function objAdd(i, spec, label) {
   if (!spec.layer && Layers.cur && Layers.cur !== "Geral") spec = Object.assign({}, spec, { layer: Layers.cur });
+  if (PlaceRot && spec.rot == null && (spec.kind === "image" || spec.kind === "stamp")) spec = Object.assign({}, spec, { rot: PlaceRot });
   const r = await run(() => Engine.call("addObject", i, spec));
   if (!r) return 0;
   await pagesChanged([i]);
@@ -323,6 +324,27 @@ function fbForEditor(ed, style, isNote) {
   build();
 }
 
+/** Botões de girar (carimbo, marca, equipamento, imagem): 90° para cada lado e o ângulo exato. */
+function rotNodes(i, o) {
+  const cur = +(o.props && o.props.rot) || 0;
+  return [
+    fbBtn({ icon: "rotL", title: "Girar 90° para a esquerda (Shift+R)", onClick: () => objRotate(i, o, cur - 90) }),
+    fbBtn({ label: fmtRot(cur), cls: "fb-angle", title: "Digitar o ângulo", onClick: async () => {
+      const v = await promptText({ title: "Girar", label: "Ângulo em graus, no sentido do relógio (negativo gira para o outro lado)", value: String(Math.round(cur * 10) / 10).replace(".", ","), placeholder: "Ex.: 45" });
+      if (v == null) return;
+      const n = parseFloat(String(v).replace(",", ".").replace(/[^0-9.+-]/g, ""));
+      if (!isFinite(n)) { toast("Digite um número, por exemplo 45 ou -30."); return; }
+      objRotate(i, o, n);
+    } }),
+    fbBtn({ icon: "rotR", title: "Girar 90° para a direita (R)", onClick: () => objRotate(i, o, cur + 90) }),
+  ];
+}
+async function objRotate(i, o, deg) {
+  const r = await objUpdate(i, o.id, { rot: deg });
+  if (r) logAction(`Girado para ${fmtRot(deg)} na folha ${i + 1}`);
+  return r;
+}
+
 /** Barra flutuante do objeto selecionado. */
 function fbForSelection(o) {
   const i = Sel.page, nodes = [], p = o.props || {};
@@ -364,20 +386,63 @@ function fbForSelection(o) {
   } else if (o.kind === "highlight") {
     nodes.push(...fbSwatches(HL_PALETTE, p.color, (c) => { Style.hl.color = c; saveStyle(); upd({ color: c }); }), fbSep(), tail[2]);
   } else if (o.kind === "stamp") {
-    nodes.push(...fbSwatches(PALETTE, p.color, (c) => upd({ color: c })), ...tail);
+    nodes.push(...fbSwatches(PALETTE, p.color, (c) => upd({ color: c })), fbSep(), ...rotNodes(i, o), ...tail);
+  } else if (o.kind === "image") {
+    nodes.push(...rotNodes(i, o), ...tail);
   } else {
     nodes.push(...tail.slice(1));
   }
   fbShow("sel", nodes, () => {
     const so = selObj();
     if (!so || !PV[Sel.page] || !PV[Sel.page].near) return null;
-    return clientRect(Sel.page, so.bounds);
+    const r = clientRect(Sel.page, so.bounds);
+    // a bolinha de girar fica acima da caixa: a barra sobe para não cobri-la
+    return canRotate(so) ? { left: r.left, right: r.right, top: r.top - 34, bottom: r.bottom, width: r.width, height: r.height + 34 } : r;
   });
 }
 
 // ------------------------------------------------------------------ Selecionar
 
-const GRIP_CURSOR = { nw: "nwse", se: "nwse", ne: "nesw", sw: "nesw", n: "ns", s: "ns", e: "ew", w: "ew", a: "cross", b: "cross" };
+const GRIP_CURSOR = { nw: "nwse", se: "nwse", ne: "nesw", sw: "nesw", n: "ns", s: "ns", e: "ew", w: "ew", a: "cross", b: "cross", rot: "grab" };
+
+/** Arrastar a bolinha de cima: gira em volta do centro. Shift: de 15 em 15°; perto de 0/90/180/270 encaixa. */
+function rotateDrag(i, o) {
+  const st = PV[i], cvo = st.objs.get(o.id), cv = cvo ? cvo.canvas : null;
+  const b = o.bounds, cx = (b[0] + b[2]) / 2, cy = (b[1] + b[3]) / 2;
+  const start = +(o.props && o.props.rot) || 0;
+  const nodes = [cv, ...$$(".selbox,.grip", st.sel)].filter(Boolean);
+  const S0 = View.S();
+  for (const n of nodes) {
+    // gira cada nó em volta do centro do objeto
+    const r = n.getBoundingClientRect(), pr = st.el.getBoundingClientRect();
+    n.style.transformOrigin = `${cx * S0 - (r.left - pr.left)}px ${cy * S0 - (r.top - pr.top)}px`;
+  }
+  // o ângulo de partida é o da bolinha (acima do centro), e não o do primeiro movimento
+  let a0 = Math.atan2((b[1] - 22 / S0) - cy, 0) * 180 / Math.PI, now = start;
+  const reset = () => { for (const n of nodes) { n.style.transform = ""; n.style.transformOrigin = ""; } ovSet(i, "tool", ""); selDraw(); };
+  setCursor("grabbing");
+  return {
+    move(e) {
+      if (FB.mode === "sel") fbHide();
+      const p = pagePoint(i, e.clientX, e.clientY), a = Math.atan2(p[1] - cy, p[0] - cx) * 180 / Math.PI;
+      let d = start + (a - a0);
+      if (d - start > 180) d -= 360; else if (d - start < -180) d += 360;
+      if (e.shiftKey) d = Math.round(d / 15) * 15;
+      else { const q = Math.round(d / 90) * 90; if (Math.abs(d - q) < 4) d = q; }
+      now = d;
+      for (const n of nodes) n.style.transform = `rotate(${d - start}deg)`;
+      const S = 1 / View.S();
+      ovSet(i, "tool", `<text class="m-area-t" x="${cx}" y="${b[1] - 34 * S}" font-size="${12 * S}" text-anchor="middle">${fmtRot(d)}</text>`);
+    },
+    async up(e, moved) {
+      if (!moved || Math.abs(now - start) < 0.05) { reset(); return; }
+      ovSet(i, "tool", "");
+      const r = await objRotate(i, o, now);
+      if (!r) reset(); else for (const n of nodes) { n.style.transform = ""; n.style.transformOrigin = ""; }
+    },
+    cancel: reset,
+  };
+}
 
 /** Nós que acompanham o objeto durante o arrasto (desenho + caixa de seleção). */
 function selNodes(i, id) {
@@ -413,6 +478,7 @@ function moveDrag(i, o, at) {
 }
 
 function resizeDrag(i, o, h) {
+  if (h === "rot") return rotateDrag(i, o);
   const st = PV[i], cvo = st.objs.get(o.id), cv = cvo ? cvo.canvas : null;
   const grips = $$(".grip", st.sel), box = st.sel.querySelector(".selbox");
   if (h === "a" || h === "b") {
@@ -505,6 +571,7 @@ Tools.select = {
       P_.sec("Copiar texto do PDF", [P_.hint("Arraste sobre o texto da folha para selecionar e aperte <kbd>Ctrl</kbd>+<kbd>C</kbd>. Duplo clique pega uma palavra. Para pegar uma área inteira (planta, tabela), use a ferramenta <b>Copiar</b> (<kbd>X</kbd>).")]),
       P_.sec("Navegar", [P_.hint("Arraste a folha para andar por ela. <b>Ctrl + rodinha</b> aproxima no ponto do mouse; <b>espaço + arrastar</b> anda com qualquer ferramenta.")]),
       P_.sec("Teclado", [P_.hint("<kbd>Delete</kbd> exclui · <kbd>Ctrl</kbd>+<kbd>D</kbd> duplica · setas empurram (com <kbd>Shift</kbd>, 10 vezes mais) · <kbd>Esc</kbd> solta a seleção.")]),
+      P_.sec("Girar carimbos e imagens", [P_.hint("Arraste a <b>bolinha acima</b> do carimbo, marca, equipamento ou imagem selecionado (com <kbd>Shift</kbd>, de 15 em 15°), ou use os botões ↺ ↻ da barra. <kbd>R</kbd> gira 90° para a direita; <kbd>Shift</kbd>+<kbd>R</kbd>, para a esquerda. Clicar no ângulo deixa digitar, por exemplo 45.")]),
     ];
   },
   hover(e, at) {
@@ -539,6 +606,7 @@ Tools.select = {
     if (e.key === "Delete" || e.key === "Backspace") { objDelete(Sel.page, [o.id]); return true; }
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "d") { if (o.ours) objDuplicate(Sel.page, o.id); return true; }
     if (e.key === "Enter" && o.ours && (o.kind === "text" || o.kind === "note")) { editTextObject(Sel.page, o); return true; }
+    if (!e.ctrlKey && !e.metaKey && !e.altKey && e.key.toLowerCase() === "r" && canRotate(o)) { objRotate(Sel.page, o, (+o.props.rot || 0) + (e.shiftKey ? -90 : 90)); return true; }
     const step = e.shiftKey ? 10 : 1;
     const arrows = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] };
     if (arrows[e.key]) { nudge(...arrows[e.key]); return true; }

@@ -178,11 +178,18 @@ var AQUA = (function () {
   function newEq(type, p, rot, extra) { return Object.assign({ id: newId(), type, p: [p[0], p[1]], rot: rot || 0 }, EQ[type].def, extra || {}); }
 
   const MPP50 = 25.4 / 72 * 50 / 1000;
+  /**
+   * Tamanho dos símbolos, da espessura dos tubos e das etiquetas: o ajuste "Símbolos" do painel vezes o fator da escala.
+   * Proporcional à escala: 1 em 1:50 e nas escalas menores (1:75, 1:100…); numa folha mais ampliada (1:25, 1:20, 1:10…)
+   * cresce na proporção do desenho, como os equipamentos em tamanho real. Mesmo fator do Medir e do Croqui.
+   */
+  const scaleK = (mpp) => (mpp > 0 ? Math.min(12, Math.max(1, MPP50 / mpp)) : 1);
+  const szOf = (m) => ((m.st && m.st.size) || 1) * scaleK(m.mpp);
   /** Desenho do símbolo, caixa e escala (pt da folha por unidade). */
   function shape(m, e) {
     const d = EQ[e.type];
     if (d.real) { const r = d.real(e); return { draw: r.draw, box: r.box, s: 1 / (1000 * (m.mpp || MPP50)), abs: true }; }
-    return { draw: d.draw, box: d.box, s: d.u * MM / 100 * ((m.st && m.st.size) || 1), abs: false };
+    return { draw: d.draw, box: d.box, s: d.u * MM / 100 * szOf(m), abs: false };
   }
   /** Raio do símbolo na folha (pt) — também a distância para "ligar" um tubo nele. */
   function eqRadius(m, e) { const sh = shape(m, e); return Math.max(6, Math.hypot(sh.box[0], sh.box[1]) / 2 * sh.s); }
@@ -279,7 +286,7 @@ var AQUA = (function () {
    */
   function geom(model, opt) {
     opt = opt || {};
-    const m = norm(model), out = { items: [], texts: [] }, sz = m.st.size || 1;
+    const m = norm(model), out = { items: [], texts: [] }, sz = szOf(m);
     const lineOf = (pts, w, color) => out.items.push({ pts, closed: false, fill: null, stroke: color, w });
     const mixed = new Set(m.pipes.filter((p) => p.role !== "ban").map((p) => p.mat)).size > 1;
     for (const role of opt.noPipes || opt.noPipeLines ? [] : ["ret", "ida"]) {

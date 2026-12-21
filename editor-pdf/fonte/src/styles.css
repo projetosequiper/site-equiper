@@ -149,6 +149,7 @@ select.field { padding-right: 6px; }
 .brand:hover { background: #1c1c1c; }
 .brand::after { content: ""; position: absolute; left: 8px; right: 12px; bottom: -6px; height: 2px; background: var(--red); border-radius: 2px; }
 .wordmark { font: 700 18px/1 var(--ui); letter-spacing: -.02em; }
+.wordmark .wm-sub { font-weight: 500; opacity: .72; }
 .app-name { font: 500 15px/1 var(--tech); color: #b6b9bf; padding-left: 10px; border-left: 1px solid #3a3a3a; letter-spacing: .01em; }
 .tb {
   display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: 36px; padding: 0 11px;
@@ -434,7 +435,7 @@ body.no-doc #home, body.home-peek #home { display: block; }
 .tile:hover { border-color: #000; }
 .tile:hover::before { content: ""; position: absolute; left: 16px; top: -1px; width: 30px; height: 3px; background: var(--brand); border-radius: 0 0 3px 3px; }
 .sheet-side { display: flex; flex-direction: column; justify-content: flex-end; border-left: 1.6px solid #000; }
-.recents { flex: 1; padding: 22px 18px 14px; min-height: 0; overflow: auto; }
+.recents { flex: 1; padding: 22px 18px 14px; min-height: 190px; overflow: auto; }
 .recents-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 8px; font-size: 12.5px; font-weight: 650; color: #17181b; }
 .recents-head .link { font-weight: 450; color: #5c6067; }
 .recents-empty { margin: 0; color: #8a8f97; font-size: 12.5px; line-height: 1.45; max-width: 30ch; }
@@ -446,18 +447,42 @@ body.no-doc #home, body.home-peek #home { display: block; }
 .recent .rn b { display: block; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .recent .rn small { color: #5c6067; font: 500 13px var(--tech); }
 
+/* quadro de revisões, acima do carimbo, como numa prancha: as últimas versões e o que cada uma trouxe */
+.revs { border-top: 1.6px solid #000; color: #000; }
+.revs-head { display: flex; align-items: baseline; justify-content: space-between; padding: 9px 12px 7px 10px; font-size: 12.5px; font-weight: 650; color: #17181b; }
+.revs-head .link { font-weight: 450; color: #5c6067; }
+.revs-cols, .rev-row { display: grid; grid-template-columns: 46px 48px minmax(0, 1fr); width: 100%; border: 0; border-top: 1px solid #000; background: transparent; color: inherit; text-align: left; padding: 0; }
+.revs-cols small { padding: 3px 0 3px 10px; font-size: 10px; line-height: 1.2; color: #5c6067; }
+.revs-cols small + small, .rev-row > * + * { border-left: 1px solid #000; }
+.rev-row { cursor: pointer; }
+.rev-row > * { padding: 6px 8px 7px 10px; }
+.rev-row:hover, .rev-row:focus-visible { background: #f1f2f4; }
+.rev-row:focus-visible { outline: 2px solid var(--brand); outline-offset: -2px; }
+.rev-v { font: 600 15px/1.25 var(--tech); letter-spacing: .01em; }
+.rev-row.cur .rev-v { color: var(--brand); }
+.rev-d { font: 500 13px/1.45 var(--tech); color: #4f5359; }
+.rev-t { display: flex; flex-direction: column; gap: 1px; font-size: 12px; line-height: 1.35; color: #17181b; }
+.rev-t small { font-size: 11px; color: #5c6067; }
+/* Ajuda › Revisões */
+.rev-sec h3 { display: flex; align-items: baseline; gap: 10px; }
+.rev-sec h3 b { font: 600 17px/1 var(--tech); }
+.rev-sec h3 span { font: 500 13px var(--tech); color: var(--text-2); }
+.rev-sec h3 em { font-style: normal; font-size: 11.5px; font-weight: 600; color: var(--red); }
+.rev-sec li b { font-weight: 650; }
+
 /* carimbo da prancha (legenda no canto inferior direito) */
 .titleblock { display: grid; grid-template-columns: 1fr 1fr 1fr; border-top: 1.6px solid #000; color: #000; }
 .tb-cell { min-height: 46px; padding: 6px 10px 7px; border-top: 1px solid #000; border-left: 1px solid #000; display: flex; flex-direction: column; justify-content: center; }
-.tb-cell:nth-child(-n+1) { border-top: 0; }
+.tb-cell:nth-child(-n+2) { border-top: 0; }
 .tb-cell small { font-size: 10px; color: #5c6067; line-height: 1.2; }
 .tb-cell b { font: 600 15px/1.2 var(--tech); letter-spacing: .01em; }
 .tb-cell.wide { grid-column: 1 / -1; border-left: 0; }
-.tb-cell.tb-logo { grid-column: 1 / -1; flex-direction: row; align-items: center; justify-content: flex-start; gap: 9px; border-left: 0; border-top: 0; min-height: 58px; }
-.tb-cell.tb-logo { justify-content: center; padding: 10px; background: #fff; }
-.tb-cell.tb-logo img { display: block; height: 104px; width: auto; }
 img.mark { display: block; border-radius: 50%; }
-.titleblock .tb-cell:nth-last-child(3) { border-left: 0; }
+/* Programa e Empresa à esquerda; à direita, na altura das duas linhas, o ícone do programa */
+.tb-cell.tb-name { grid-column: 1 / 3; border-left: 0; }
+.tb-cell.tb-icon { grid-column: 3; grid-row: 1 / 3; align-items: center; justify-content: center; padding: 4px; background: #fff; }
+.tb-cell.tb-icon img { display: block; width: 84px; height: 84px; object-fit: contain; }
+.tb-cell.tb-first { border-left: 0; }
 
 /* ------------------------------------------------------------------ legenda (rodapé) */
 
@@ -569,7 +594,8 @@ kbd { display: inline-block; min-width: 20px; padding: 1px 6px; border: 1px soli
 .m-area { fill: #12a150; fill-opacity: .22; stroke: #0c7a3c; stroke-width: 1.5; }
 .m-area.soft { fill-opacity: .1; stroke-dasharray: 4 3; }
 .m-area.poly { fill-opacity: .18; stroke-width: 2; }
-.m-area-t { fill: #0a5f2f; font: 700 1px var(--ui); paint-order: stroke; stroke: #fff; stroke-width: 3px; stroke-linejoin: round; }
+/* o tamanho vem do atributo font-size de cada texto (pontos da folha): não pôr tamanho aqui, a regra passaria por cima dele */
+.m-area-t { fill: #0a5f2f; font-family: var(--ui); font-weight: 700; paint-order: stroke; stroke: #fff; stroke-width: 3px; stroke-linejoin: round; }
 .m-area-t.seg { fill: var(--grip); font-weight: 600; }
 .m-vtx { fill: #fff; stroke: var(--grip); stroke-width: 1.5; }
 .mk-v { flex: none; font: 600 13px var(--tech); padding: 0 4px; white-space: nowrap; }
@@ -628,7 +654,7 @@ kbd { display: inline-block; min-width: 20px; padding: 1px 6px; border: 1px soli
 .m-dist { stroke: #1f5fd1; stroke-width: 2; }
 .m-path { fill: none; stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; opacity: .85; }
 .m-pt { stroke: #fff; stroke-width: 1.5; }
-.m-pt-t { fill: #fff; font: 700 1px var(--ui); }
+.m-pt-t { fill: #fff; font-family: var(--ui); font-weight: 700; }
 /* equipamentos */
 .lib.eqs { grid-template-columns: repeat(3, 1fr); gap: 6px; }
 .lib.mks { grid-template-columns: repeat(6, 1fr); gap: 5px; }

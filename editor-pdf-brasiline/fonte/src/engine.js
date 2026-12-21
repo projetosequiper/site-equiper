@@ -699,6 +699,53 @@ function createEngine(mupdf, options) {
     return p;
   }
 
+  // ---- água quente (kind "aq"): tubos, equipamentos e pontos de uso, com cores (aqua.js)
+
+  const AQX = typeof AQUA !== "undefined" ? AQUA : (typeof require === "function" ? require("./aqua.js") : null);
+
+  function buildAq(model) {
+    const g = AQX.geom(model);
+    if (!g.rect) fail("O circuito de água quente está vazio.");
+    const r = g.rect, T = [1, 0, 0, 1, -r[0], -r[1]];
+    const list = new mupdf.DisplayList([0, 0, r[2] - r[0], r[3] - r[1]]);
+    const dev = new mupdf.DisplayListDevice(list);
+    try {
+      for (const it of g.items) {
+        if (it.pts.length < 2) continue;
+        const path = new mupdf.Path();
+        path.moveTo(it.pts[0][0], it.pts[0][1]);
+        for (let k = 1; k < it.pts.length; k++) path.lineTo(it.pts[k][0], it.pts[k][1]);
+        if (it.closed) path.closePath();
+        if (it.fill) dev.fillPath(path, false, T, RGB, it.fill, 1);
+        if (it.stroke && it.w > 0) {
+          const st = new mupdf.StrokeState({ lineCap: "Round", lineJoin: "Round", lineWidth: it.w, miterLimit: 10 });
+          dev.strokePath(path, st, T, RGB, it.stroke, 1);
+          st.destroy();
+        }
+        path.destroy();
+      }
+      for (const t of g.texts) {
+        const rec = fontFor("sans", !!t.bold, false), tw = measure(rec, t.s, t.size, 1);
+        const ox = t.align === "l" ? t.p[0] : t.p[0] - t.r[0] * tw / 2, oy = t.align === "l" ? t.p[1] : t.p[1] - t.r[1] * tw / 2;
+        showLine(dev, [t.r[0], t.r[1], -t.r[1], t.r[0], ox - r[0], oy - r[1]], rec, t.s, t.size, 1, 0, 0, t.color || [0, 0, 0]);
+      }
+      dev.close();
+    } finally { dev.destroy(); }
+    return { list, rect: r };
+  }
+  function placeAq(pg, an, props) {
+    const b = buildAq(props.m);
+    setCustom(pg, an, b.rect, b.list);
+    writeMark(an, props);
+    applyCustom(pg, an, b.list);
+  }
+  function cleanAqProps(s) {
+    const p = { k: "aq", m: AQX.norm(s.m || s.model) };
+    if (AQX.isEmpty(p.m)) fail("O circuito de água quente está vazio.");
+    p.layer = s.layer || "Água quente";
+    return p;
+  }
+
   // ---- traço à mão livre com aparência própria (kind "pen"): pincéis, tracejados, seta e nome no traço
 
   const PEN_BRUSHES = { pen: 1, marker: 1, brush: 1, sketch: 1, dash: 1, dot: 1, axis: 1 };
@@ -935,6 +982,65 @@ function createEngine(mupdf, options) {
     applyCustom(pg, an, b.list);
   }
 
+  /**
+   * Gira um carimbo ou imagem (kinds "stamp" e "image") em torno do centro.
+   * deg = ângulo final em graus, no sentido horário como se vê na tela (0 = sem giro).
+   * A aparência original não é tocada: ela vai dentro de um quadro (Form XObject) girado,
+   * marcado com /EQPRot. Assim girar várias vezes não perde qualidade nem duplica a imagem,
+   * e duplicados que dividem a mesma aparência não se afetam.
+   * Na marca ficam rot (graus) e rw, rh (largura e altura sem giro, em pt da folha).
+   */
+  function rotateAppearance(pg, an, deg) {
+    const data = readMark(an) || {};
+    deg = ((+deg || 0) % 360 + 540) % 360 - 180;          // (-180, 180]
+    if (Math.abs(deg) < 0.05 || Math.abs(Math.abs(deg) - 360) < 0.05) deg = 0;
+    if (deg === -180) deg = 180;
+    const r = an.getRect();
+    const cur = +data.rot || 0;
+    const w = cur && data.rw ? +data.rw : r[2] - r[0], h = cur && data.rh ? +data.rh : r[3] - r[1];
+    const cx = (r[0] + r[2]) / 2, cy = (r[1] + r[3]) / 2;
+    const th = deg * Math.PI / 180, c = Math.abs(Math.cos(th)), sn = Math.abs(Math.sin(th));
+    const W = w * c + h * sn, H = w * sn + h * c;
+    const ap = an.getObject().get("AP");
+    if (!ap || !ap.isDictionary()) fail("Este objeto não tem desenho para girar.");
+    let base = ap.get("N");
+    const isWrap = (o) => o && o.isStream() && o.get("EQPRot").isNumber();
+    if (isWrap(base)) {
+      const res = base.get("Resources"), xo = res.isDictionary() ? res.get("XObject") : null;
+      const x0 = xo && xo.isDictionary() ? xo.get("X0") : null;
+      if (x0 && x0.isStream()) base = x0;
+    }
+    if (!base || !base.isStream()) fail("Este objeto não tem desenho para girar.");
+    // ficha de aparência nova: a antiga pode ser dividida com um duplicado
+    const nap = pdf.newDictionary();
+    an.getObject().put("AP", nap);
+    if (deg === 0) {
+      nap.put("N", base);
+      delete data.rot; delete data.rw; delete data.rh;
+    } else {
+      // caixa do desenho original já transformada pela matriz dele
+      const num = (arr, k, d) => (arr && arr.isArray() && arr.length > k ? arr.get(k).asNumber() : d);
+      const bx = base.get("BBox"), mx = base.get("Matrix");
+      const b = [num(bx, 0, 0), num(bx, 1, 0), num(bx, 2, w), num(bx, 3, h)];
+      const m = [num(mx, 0, 1), num(mx, 1, 0), num(mx, 2, 0), num(mx, 3, 1), num(mx, 4, 0), num(mx, 5, 0)];
+      const pts = [[b[0], b[1]], [b[2], b[1]], [b[0], b[3]], [b[2], b[3]]].map(([x, y]) => [m[0] * x + m[2] * y + m[4], m[1] * x + m[3] * y + m[5]]);
+      const bb = [Math.min(...pts.map((q) => q[0])), Math.min(...pts.map((q) => q[1])), Math.max(...pts.map((q) => q[0])), Math.max(...pts.map((q) => q[1]))];
+      // o PDF tem y para cima: horário na tela = ângulo negativo no PDF
+      const ca = Math.cos(-th), sa = Math.sin(-th), ox = (bb[0] + bb[2]) / 2, oy = (bb[1] + bb[3]) / 2;
+      const M = [ca, sa, -sa, ca, ox - (ca * ox - sa * oy), oy - (sa * ox + ca * oy)];
+      const res = pdf.newDictionary(), xo = pdf.newDictionary();
+      xo.put("X0", base); res.put("XObject", xo);
+      const box = pdf.newArray(); for (const v of bb) box.push(pdf.newReal(v));
+      const mat = pdf.newArray(); for (const v of M) mat.push(pdf.newReal(v));
+      const form = pdf.addStream("q /X0 Do Q", { Type: "XObject", Subtype: "Form", BBox: box, Matrix: mat, Resources: res, EQPRot: pdf.newInteger(1) });
+      nap.put("N", form);
+      data.rot = Math.round(deg * 100) / 100; data.rw = w; data.rh = h;
+    }
+    const nw = deg === 0 ? w : W, nh = deg === 0 ? h : H;
+    putRectDirect(pg, an, [cx - nw / 2, cy - nh / 2, cx + nw / 2, cy + nh / 2]);
+    writeMark(an, data);
+  }
+
   function buildImage(image, w, h) {
     const list = new mupdf.DisplayList([0, 0, w, h]);
     const dev = new mupdf.DisplayListDevice(list);
@@ -1086,7 +1192,7 @@ function createEngine(mupdf, options) {
 
   function addObject(i, s) {
     need();
-    const names = { plan: "Croqui", pen: "Desenho", ink: "Desenho", rect: "Retângulo", cloud: "Nuvem de revisão", arrow: "Seta", highlight: "Marca-texto", text: "Texto", note: "Nota", image: "Imagem", stamp: "Carimbo" };
+    const names = { plan: "Croqui", aq: "Água quente", pen: "Desenho", ink: "Desenho", rect: "Retângulo", cloud: "Nuvem de revisão", arrow: "Seta", highlight: "Marca-texto", text: "Texto", note: "Nota", image: "Imagem", stamp: "Carimbo" };
     return op("Inserir " + (names[s.kind] || "objeto").toLowerCase(), [i], () => {
       const pg = P(i);
       let an;
@@ -1103,6 +1209,7 @@ function createEngine(mupdf, options) {
         writeMark(an, Object.assign({ k: "image", name: s.name || "" }, s.layer ? { layer: s.layer } : {}, s.meta || {}));
         applyCustom(pg, an, list);
         img.destroy();
+        if (s.rot) rotateAppearance(pg, an, s.rot);
       } else if (s.kind === "stamp") {
         an = pg.createAnnotation("Stamp");
         const props = { k: "stamp", text: String(s.text || ""), sub: s.sub ? String(s.sub) : "", color: s.color || [0.84, 0.1, 0.12] };
@@ -1112,12 +1219,16 @@ function createEngine(mupdf, options) {
         setCustom(pg, an, [s.x, s.y, s.x + b.w * scale, s.y + b.h * scale], b.list);
         writeMark(an, props);
         applyCustom(pg, an, b.list);
+        if (s.rot) rotateAppearance(pg, an, s.rot);
       } else if (s.kind === "pen") {
         an = pg.createAnnotation("Stamp");
         placePen(pg, an, cleanPenProps(s));
       } else if (s.kind === "plan") {
         an = pg.createAnnotation("Stamp");
         placePlan(pg, an, cleanPlanProps(s));
+      } else if (s.kind === "aq") {
+        an = pg.createAnnotation("Stamp");
+        placeAq(pg, an, cleanAqProps(s));
       } else {
         an = createShape(pg, s);
       }
@@ -1170,20 +1281,36 @@ function createEngine(mupdf, options) {
           placeText(pg, an, props);
         }
       } else if (k === "image" || k === "stamp") {
-        let r = an.getRect();
+        const r0 = an.getRect();
+        let r = r0;
+        const rot = +data.rot || 0;
         if (mv) r = [r[0] + mv[0], r[1] + mv[1], r[2] + mv[0], r[3] + mv[1]];
         if (patch.rect) r = normRect(patch.rect);
         if (k === "stamp" && (patch.text !== undefined || patch.sub !== undefined || patch.color !== undefined)) {
           const props = Object.assign({}, data);
           for (const key of ["text", "sub", "color"]) if (patch[key] !== undefined) props[key] = patch[key];
+          delete props.rot; delete props.rw; delete props.rh;
+          // aparência nova em folha: a antiga pode ser dividida com um duplicado (ou ser o quadro girado)
+          an.getObject().delete("AP");
           const b = buildStamp(props);
-          const hgt = r[3] - r[1], wid = b.w * (hgt / b.h);
-          setCustom(pg, an, [r[0], r[1], r[0] + wid, r[1] + hgt], b.list);
+          // girado: refaz sem giro no mesmo centro e gira de novo
+          const hgt = rot && data.rh ? +data.rh : r[3] - r[1], wid = b.w * (hgt / b.h);
+          const cx = (r[0] + r[2]) / 2, cy = (r[1] + r[3]) / 2;
+          const nr = rot ? [cx - wid / 2, cy - hgt / 2, cx + wid / 2, cy + hgt / 2] : [r[0], r[1], r[0] + wid, r[1] + hgt];
+          setCustom(pg, an, nr, b.list);
           writeMark(an, props);
           applyCustom(pg, an, b.list);
+          if (rot) rotateAppearance(pg, an, rot);
         } else {
           putRectDirect(pg, an, r);
+          // girado e com tamanho novo: a medida sem giro acompanha
+          if (rot && patch.rect && r0[2] > r0[0]) {
+            const f = (r[2] - r[0]) / (r0[2] - r0[0]);
+            data.rw = +data.rw * f; data.rh = +data.rh * f;
+            writeMark(an, data);
+          }
         }
+        if (patch.rot !== undefined) rotateAppearance(pg, an, patch.rot);
       } else if (k === "plan") {
         let model = patch.m ? PL.norm(patch.m) : PL.norm(data.m);
         if (mv) model = PL.moveAll(model, mv[0], mv[1]);
@@ -1192,6 +1319,12 @@ function createEngine(mupdf, options) {
         const hasAny = model.walls.length + model.dims.length + model.lvls.length + model.rooms.length + model.furn.length;
         if (!hasAny) { pg.deleteAnnotation(an); return { id, deleted: true }; }
         placePlan(pg, an, Object.assign({}, data, { m: model }));
+      } else if (k === "aq") {
+        let model = AQX.norm(patch.m || data.m);
+        if (mv) model = AQX.moveAll(model, mv[0], mv[1]);
+        if (patch.rect) { const o = an.getRect(), r = normRect(patch.rect); model = AQX.moveAll(model, r[0] - o[0], r[1] - o[1]); }
+        if (AQX.isEmpty(model)) { pg.deleteAnnotation(an); return { id, deleted: true }; }
+        placeAq(pg, an, Object.assign({}, data, { m: model }));
       } else if (k === "pen") {
         const props = Object.assign({}, data);
         for (const key of ["brush", "width", "color", "opacity", "smooth", "arrow", "label", "lsize", "lrep"]) if (patch[key] !== undefined) props[key] = patch[key];
@@ -1292,6 +1425,9 @@ function createEngine(mupdf, options) {
       } else if (data.k === "plan") {
         an = pg.createAnnotation("Stamp");
         placePlan(pg, an, Object.assign({}, data, { m: PL.moveAll(data.m, dx, dy) }));
+      } else if (data.k === "aq") {
+        an = pg.createAnnotation("Stamp");
+        placeAq(pg, an, Object.assign({}, data, { m: AQX.moveAll(data.m, dx, dy) }));
       } else if (data.k === "pen") {
         an = pg.createAnnotation("Stamp");
         placePen(pg, an, cleanPenProps(Object.assign({}, data, { pts: (data.pts || []).map((q) => [q[0] + dx, q[1] + dy]) })));
@@ -1300,7 +1436,10 @@ function createEngine(mupdf, options) {
         an = pg.createAnnotation("Stamp");
         an.setRect([r[0] + dx, r[1] + dy, r[2] + dx, r[3] + dy]);
         an.update();
-        an.getObject().put("AP", src.getObject().get("AP"));   // a mesma aparência (imagem) serve às duas
+        // o mesmo desenho (imagem) serve aos dois, mas cada um com a sua ficha /AP (girar um não gira o outro)
+        const nap = pdf.newDictionary();
+        nap.put("N", src.getObject().get("AP").get("N"));
+        an.getObject().put("AP", nap);
         writeMark(an, data);
       } else if (data.k === "arrow") {
         const l = src.getLine();
@@ -1777,6 +1916,124 @@ function createEngine(mupdf, options) {
       return { bytes, baked, dropped, pages: copy.countPages() };
     } finally { copy.destroy(); }
   }
+
+  // ------------------------------------------------------------------ reduzir o tamanho do PDF (Salvar › Reduzir o tamanho)
+
+  /**
+   * Reduz o PDF sem deixar de ser PDF. `step` nulo: só recompacta (nada muda na folha). Com `step = { dpi, q, requant }`:
+   * as fotos e imagens que estão na folha com mais de `dpi` pontos por polegada são diminuídas até esse valor e gravadas em
+   * JPEG de qualidade `q`; `requant` regrava também as que já são JPEG e não precisam diminuir. Textos e desenhos em linha
+   * não são tocados. Ficam como estão: imagens de 1 bit (digitalização em preto e branco), máscaras, cores especiais (CMYK
+   * etc.), imagens pequenas e as que não diminuiriam. A transparência (SMask) é mantida.
+   * O tamanho na folha vem de desenhar cada página num aparelho que só anota as imagens.
+   */
+  const SHRINK_SAVE = "garbage=deduplicate,compress,compress-fonts,compress-images,objstms";
+  function shrinkOnce(bytes, step) {
+    const doc = new mupdf.PDFDocument(bytes.slice());
+    const st = { images: 0, eligible: 0, changed: 0, before: 0, after: 0, skipped: {} };
+    const skip = (why) => { st.skipped[why] = (st.skipped[why] || 0) + 1; };
+    try {
+      if (step) {
+        const list = [], byPtr = new Map(), bySig = new Map();
+        const n = doc.countObjects();
+        for (let i = 1; i < n; i++) {
+          let o;
+          try { o = doc.newIndirect(i); if (!o.isStream()) continue; const s = o.get("Subtype"); if (!s || !s.isName() || s.asName() !== "Image") continue; } catch (e) { continue; }
+          let img; try { img = doc.loadImage(o); } catch (e) { continue; }
+          const it = { o, img, W: img.getWidth(), H: img.getHeight(), w: 0, h: 0 };
+          list.push(it); byPtr.set(img.pointer, it);
+          const sig = it.W + "x" + it.H; (bySig.get(sig) || bySig.set(sig, []).get(sig)).push(it);
+        }
+        st.images = list.length;
+        const seen = (image, ctm) => {
+          const w = Math.hypot(ctm[0], ctm[1]), h = Math.hypot(ctm[2], ctm[3]);
+          const hit = byPtr.get(image.pointer), all = hit ? [hit] : bySig.get(image.getWidth() + "x" + image.getHeight()) || [];
+          for (const it of all) { if (w > it.w) it.w = w; if (h > it.h) it.h = h; }
+        };
+        const dev = new mupdf.Device({ fillImage: (image, ctm) => seen(image, ctm) });
+        const np = doc.countPages();
+        for (let p = 0; p < np; p++) { try { const pg = doc.loadPage(p); pg.run(dev, mupdf.Matrix.identity); pg.destroy(); } catch (e) { /* segue */ } }
+        try { dev.close(); } catch (e) { /* segue */ }
+        for (const it of list) {
+          try {
+            const { o, img, W, H } = it;
+            if (!(it.w > 0 && it.h > 0)) { skip("sem uso nas folhas"); continue; }
+            if (img.getImageMask() || img.getBitsPerComponent() === 1) { skip("1 bit"); continue; }
+            const mk = o.get("Mask"); if (mk && mk.isArray()) { skip("cor transparente"); continue; }
+            const raw = o.readRawStream(), rawLen = raw.getLength(); raw.destroy();
+            if (W * H < 200 * 200 || rawLen < 12000) { skip("pequena"); continue; }
+            const f = o.get("Filter"), fname = f && f.isName() ? f.asName() : f && f.isArray() && f.length === 1 ? f.get(0).asName() : f && f.isArray() ? "varios" : "";
+            const isJpeg = fname === "DCTDecode" || fname === "JPXDecode";
+            const dpi = Math.max(W / (it.w / 72), H / (it.h / 72));
+            let k = Math.min(1, step.dpi / dpi); if (k > 0.9) k = 1;
+            if (k === 1 && isJpeg && !step.requant) { skip("já está boa"); continue; }
+            st.eligible++;
+            let pix = img.toPixmap();
+            let cs = pix.getColorSpace();
+            if (pix.getAlpha() || !cs || !(cs.isGray() || cs.isRGB())) { pix.destroy(); skip("cor especial"); st.eligible--; continue; }
+            let out = pix;
+            if (k < 1) {
+              const w2 = Math.max(1, Math.round(W * k)), h2 = Math.max(1, Math.round(H * k));
+              const base = new mupdf.Image(pix);
+              out = new mupdf.Pixmap(cs, [0, 0, w2, h2], false); out.clear(255);
+              const dd = new mupdf.DrawDevice(mupdf.Matrix.identity, out);
+              dd.fillImage(base, [w2, 0, 0, h2, 0, 0], 1); dd.close(); dd.destroy(); base.destroy(); pix.destroy();
+            }
+            const jpg = out.asJPEG(step.q, false), w2 = out.getWidth(), h2 = out.getHeight(), gray = cs.isGray();
+            out.destroy();
+            if (jpg.length > rawLen * 0.9) { skip("não diminui"); continue; }
+            const d = doc.newDictionary();
+            d.put("Type", doc.newName("XObject")); d.put("Subtype", doc.newName("Image"));
+            d.put("Width", w2); d.put("Height", h2); d.put("BitsPerComponent", 8);
+            d.put("ColorSpace", doc.newName(gray ? "DeviceGray" : "DeviceRGB")); d.put("Filter", doc.newName("DCTDecode"));
+            for (const key of ["SMask", "Mask", "OC", "Interpolate", "StructParent"]) { const v = o.get(key); if (v && !v.isNull()) d.put(key, v); }
+            o.writeObject(d); o.writeRawStream(jpg);
+            st.changed++; st.before += rawLen; st.after += jpg.length;
+          } catch (e) { skip("erro: " + (e && e.message)); }
+        }
+        for (const it of list) { try { it.img.destroy(); } catch (e) { /* segue */ } }
+      }
+      try { doc.subsetFonts(); } catch (e) { /* segue */ }
+      const buf = doc.saveToBuffer(SHRINK_SAVE), outBytes = buf.asUint8Array().slice(); buf.destroy();
+      return { bytes: outBytes, st };
+    } finally { doc.destroy(); }
+  }
+  const Shrink = { src: null, best: null, info: null };
+  /** Tem assinatura digital? (reduzir invalida a assinatura) */
+  function shrinkInfo() {
+    need();
+    let signed = false;
+    try {
+      const n = pdf.countObjects();
+      for (let i = 1; i < n && !signed; i++) {
+        try { const o = pdf.newIndirect(i); if (!o.isDictionary()) continue; const ft = o.get("FT"); if (ft && ft.isName() && ft.asName() === "Sig") { const v = o.get("V"); if (v && !v.isNull()) signed = true; } } catch (e) { /* segue */ }
+      }
+    } catch (e) { /* segue */ }
+    return { signed };
+  }
+  /** Prepara o PDF como no Salvar e guarda para as tentativas de redução. */
+  function shrinkStart(a) {
+    const out = exportDoc(a);
+    Shrink.src = out.bytes; Shrink.best = null;
+    Shrink.info = { baked: out.baked, dropped: out.dropped, pages: out.pages };
+    return { size: out.bytes.length, baked: out.baked, dropped: out.dropped };
+  }
+  /** Uma tentativa; fica guardada a menor até agora. */
+  function shrinkStep(a) {
+    if (!Shrink.src) throw new Error("Nada para reduzir.");
+    const r = shrinkOnce(Shrink.src, (a && a.step) || null);
+    if (!Shrink.best || r.bytes.length < Shrink.best.bytes.length) Shrink.best = { bytes: r.bytes, step: (a && a.step) || null, st: r.st };
+    return { size: r.bytes.length, st: r.st };
+  }
+  /** Entrega o menor resultado (ou o PDF como estava, se nada diminuiu) e solta a memória. */
+  function shrinkTake() {
+    if (!Shrink.src) throw new Error("Nada para reduzir.");
+    const b = Shrink.best && Shrink.best.bytes.length < Shrink.src.length ? Shrink.best : { bytes: Shrink.src, step: null, st: null };
+    const out = Object.assign({ bytes: b.bytes, step: b.step, st: b.st }, Shrink.info);
+    Shrink.src = null; Shrink.best = null; Shrink.info = null;
+    return out;
+  }
+  function shrinkCancel() { Shrink.src = null; Shrink.best = null; Shrink.info = null; return true; }
 
   // ------------------------------------------------------------------ desenhos iguais (Contar › Achar iguais)
 
@@ -2582,6 +2839,7 @@ function createEngine(mupdf, options) {
     objects, addObject, updateObject, deleteObjects, duplicateObject, countOurs, countPlaced,
     erase, replaceText, replaceAll, shiftContent,
     pageOp, merge, extract, exportDoc,
+    shrinkInfo, shrinkStart, shrinkStep, shrinkTake, shrinkCancel,
     isOpen: () => !!pdf,
   };
 }

@@ -229,6 +229,7 @@ select.field { padding-right: 6px; }
 .brand:hover { background: #1c1c1c; }
 .brand::after { content: ""; position: absolute; left: 8px; right: 12px; bottom: -6px; height: 2px; background: var(--red); border-radius: 2px; }
 .wordmark { font: 700 18px/1 var(--ui); letter-spacing: -.02em; }
+.wordmark .wm-sub { font-weight: 500; opacity: .72; }
 .app-name { font: 500 15px/1 var(--tech); color: #b6b9bf; padding-left: 10px; border-left: 1px solid #3a3a3a; letter-spacing: .01em; }
 .tb {
   display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: 36px; padding: 0 11px;
@@ -514,7 +515,7 @@ body.no-doc #home, body.home-peek #home { display: block; }
 .tile:hover { border-color: #000; }
 .tile:hover::before { content: ""; position: absolute; left: 16px; top: -1px; width: 30px; height: 3px; background: var(--brand); border-radius: 0 0 3px 3px; }
 .sheet-side { display: flex; flex-direction: column; justify-content: flex-end; border-left: 1.6px solid #000; }
-.recents { flex: 1; padding: 22px 18px 14px; min-height: 0; overflow: auto; }
+.recents { flex: 1; padding: 22px 18px 14px; min-height: 190px; overflow: auto; }
 .recents-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 8px; font-size: 12.5px; font-weight: 650; color: #17181b; }
 .recents-head .link { font-weight: 450; color: #5c6067; }
 .recents-empty { margin: 0; color: #8a8f97; font-size: 12.5px; line-height: 1.45; max-width: 30ch; }
@@ -526,18 +527,42 @@ body.no-doc #home, body.home-peek #home { display: block; }
 .recent .rn b { display: block; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .recent .rn small { color: #5c6067; font: 500 13px var(--tech); }
 
+/* quadro de revisões, acima do carimbo, como numa prancha: as últimas versões e o que cada uma trouxe */
+.revs { border-top: 1.6px solid #000; color: #000; }
+.revs-head { display: flex; align-items: baseline; justify-content: space-between; padding: 9px 12px 7px 10px; font-size: 12.5px; font-weight: 650; color: #17181b; }
+.revs-head .link { font-weight: 450; color: #5c6067; }
+.revs-cols, .rev-row { display: grid; grid-template-columns: 46px 48px minmax(0, 1fr); width: 100%; border: 0; border-top: 1px solid #000; background: transparent; color: inherit; text-align: left; padding: 0; }
+.revs-cols small { padding: 3px 0 3px 10px; font-size: 10px; line-height: 1.2; color: #5c6067; }
+.revs-cols small + small, .rev-row > * + * { border-left: 1px solid #000; }
+.rev-row { cursor: pointer; }
+.rev-row > * { padding: 6px 8px 7px 10px; }
+.rev-row:hover, .rev-row:focus-visible { background: #f1f2f4; }
+.rev-row:focus-visible { outline: 2px solid var(--brand); outline-offset: -2px; }
+.rev-v { font: 600 15px/1.25 var(--tech); letter-spacing: .01em; }
+.rev-row.cur .rev-v { color: var(--brand); }
+.rev-d { font: 500 13px/1.45 var(--tech); color: #4f5359; }
+.rev-t { display: flex; flex-direction: column; gap: 1px; font-size: 12px; line-height: 1.35; color: #17181b; }
+.rev-t small { font-size: 11px; color: #5c6067; }
+/* Ajuda › Revisões */
+.rev-sec h3 { display: flex; align-items: baseline; gap: 10px; }
+.rev-sec h3 b { font: 600 17px/1 var(--tech); }
+.rev-sec h3 span { font: 500 13px var(--tech); color: var(--text-2); }
+.rev-sec h3 em { font-style: normal; font-size: 11.5px; font-weight: 600; color: var(--red); }
+.rev-sec li b { font-weight: 650; }
+
 /* carimbo da prancha (legenda no canto inferior direito) */
 .titleblock { display: grid; grid-template-columns: 1fr 1fr 1fr; border-top: 1.6px solid #000; color: #000; }
 .tb-cell { min-height: 46px; padding: 6px 10px 7px; border-top: 1px solid #000; border-left: 1px solid #000; display: flex; flex-direction: column; justify-content: center; }
-.tb-cell:nth-child(-n+1) { border-top: 0; }
+.tb-cell:nth-child(-n+2) { border-top: 0; }
 .tb-cell small { font-size: 10px; color: #5c6067; line-height: 1.2; }
 .tb-cell b { font: 600 15px/1.2 var(--tech); letter-spacing: .01em; }
 .tb-cell.wide { grid-column: 1 / -1; border-left: 0; }
-.tb-cell.tb-logo { grid-column: 1 / -1; flex-direction: row; align-items: center; justify-content: flex-start; gap: 9px; border-left: 0; border-top: 0; min-height: 58px; }
-.tb-cell.tb-logo { justify-content: center; padding: 10px; background: #fff; }
-.tb-cell.tb-logo img { display: block; height: 104px; width: auto; }
 img.mark { display: block; border-radius: 50%; }
-.titleblock .tb-cell:nth-last-child(3) { border-left: 0; }
+/* Programa e Empresa à esquerda; à direita, na altura das duas linhas, o ícone do programa */
+.tb-cell.tb-name { grid-column: 1 / 3; border-left: 0; }
+.tb-cell.tb-icon { grid-column: 3; grid-row: 1 / 3; align-items: center; justify-content: center; padding: 4px; background: #fff; }
+.tb-cell.tb-icon img { display: block; width: 84px; height: 84px; object-fit: contain; }
+.tb-cell.tb-first { border-left: 0; }
 
 /* ------------------------------------------------------------------ legenda (rodapé) */
 
@@ -649,7 +674,8 @@ kbd { display: inline-block; min-width: 20px; padding: 1px 6px; border: 1px soli
 .m-area { fill: #12a150; fill-opacity: .22; stroke: #0c7a3c; stroke-width: 1.5; }
 .m-area.soft { fill-opacity: .1; stroke-dasharray: 4 3; }
 .m-area.poly { fill-opacity: .18; stroke-width: 2; }
-.m-area-t { fill: #0a5f2f; font: 700 1px var(--ui); paint-order: stroke; stroke: #fff; stroke-width: 3px; stroke-linejoin: round; }
+/* o tamanho vem do atributo font-size de cada texto (pontos da folha): não pôr tamanho aqui, a regra passaria por cima dele */
+.m-area-t { fill: #0a5f2f; font-family: var(--ui); font-weight: 700; paint-order: stroke; stroke: #fff; stroke-width: 3px; stroke-linejoin: round; }
 .m-area-t.seg { fill: var(--grip); font-weight: 600; }
 .m-vtx { fill: #fff; stroke: var(--grip); stroke-width: 1.5; }
 .mk-v { flex: none; font: 600 13px var(--tech); padding: 0 4px; white-space: nowrap; }
@@ -708,7 +734,7 @@ kbd { display: inline-block; min-width: 20px; padding: 1px 6px; border: 1px soli
 .m-dist { stroke: #1f5fd1; stroke-width: 2; }
 .m-path { fill: none; stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; opacity: .85; }
 .m-pt { stroke: #fff; stroke-width: 1.5; }
-.m-pt-t { fill: #fff; font: 700 1px var(--ui); }
+.m-pt-t { fill: #fff; font-family: var(--ui); font-weight: 700; }
 /* equipamentos */
 .lib.eqs { grid-template-columns: repeat(3, 1fr); gap: 6px; }
 .lib.mks { grid-template-columns: repeat(6, 1fr); gap: 5px; }
@@ -1062,12 +1088,13 @@ body.aq-pres .pg-n { display: none; }
           <div class="recents-head"><span>Abertos recentemente</span><button class="link" id="recentsClear">limpar</button></div>
           <div id="recentList"></div>
         </div>
+        <div class="revs" id="revs" aria-label="Revisões do programa" hidden></div>
         <div class="titleblock" aria-label="Sobre o programa">
-          <div class="tb-cell tb-logo"><img src="brand/logo.png" alt="Laer" width="464" height="102"></div>
-          <div class="tb-cell wide"><small>Programa</small><b>Editor de PDF</b></div>
-          <div class="tb-cell wide"><small>Empresa</small><b>Laer Engenharia</b></div>
-          <div class="tb-cell"><small>Uso</small><b>Interno</b></div>
-          <div class="tb-cell"><small>Versão</small><b>3.37</b></div>
+          <div class="tb-cell tb-name"><small>Programa</small><b>Editor de PDF</b></div>
+          <div class="tb-cell tb-icon"><img src="brand/mark.png" alt="Laer" width="84" height="84"></div>
+          <div class="tb-cell tb-name"><small>Empresa</small><b>Laer Engenharia</b></div>
+          <div class="tb-cell tb-first"><small>Uso</small><b>Interno</b></div>
+          <div class="tb-cell"><small>Versão</small><b>3.38</b></div>
           <div class="tb-cell"><small>Folha</small><b>01/01</b></div>
           <div class="tb-cell wide gift"><img src="brand/equiper.png" alt="" width="28" height="28"><span>Um presente da <b>Equiper Engenharia</b> para a Laer Engenharia</span></div>
         </div>
@@ -1118,6 +1145,13 @@ var PLAN = (function () {
   const MM = 72 / 25.4;                       // pontos por milímetro do papel
   const LW = { wall: 0.9, hatch: 0.22, door: 0.45, arc: 0.28, win: 0.35, dim: 0.3, tick: 0.75, furn: 0.4, lvl: 0.4 };
   const TXT = { dim: 6.5, room: 8, area: 6.5, lvl: 6.5, furn: 5 };
+  /**
+   * Os textos (cotas, nomes, áreas, níveis) são proporcionais à escala: os tamanhos acima valem em 1:50 e nas escalas menores
+   * (1:75, 1:100…, para continuarem legíveis no papel); num croqui mais ampliado (1:25, 1:20, 1:10…) crescem na proporção do
+   * desenho. Mesmo fator do Medir e da Água quente (scaleK).
+   */
+  const MPP50 = 25.4 / 72 * 50 / 1000;
+  const textK = (m) => (m && m.mpp > 0 ? Math.min(12, Math.max(1, MPP50 / m.mpp)) : 1);
 
   const sub = (a, b) => [a[0] - b[0], a[1] - b[1]];
   const add = (a, b) => [a[0] + b[0], a[1] + b[1]];
@@ -1379,9 +1413,9 @@ var PLAN = (function () {
       if (Math.abs(A) < 1e-6) continue;
       cx /= 3 * A; cy /= 3 * A;
       const area = Math.abs(A / 2) * m.mpp * m.mpp;
-      const r = [1, 0];
-      if (rm.name) out.texts.push({ s: String(rm.name).toUpperCase(), p: [cx, cy - 1], r, size: TXT.room, bold: true, align: "c", L: "AMBIENTES" });
-      out.texts.push({ s: "A = " + fmtM(area) + " m²", p: [cx, cy + TXT.area + (rm.name ? 1.5 : -2)], r, size: TXT.area, bold: false, align: "c", L: "AMBIENTES" });
+      const r = [1, 0], K = textK(m);
+      if (rm.name) out.texts.push({ s: String(rm.name).toUpperCase(), p: [cx, cy - 1 * K], r, size: TXT.room * K, bold: true, align: "c", L: "AMBIENTES" });
+      out.texts.push({ s: "A = " + fmtM(area) + " m²", p: [cx, cy + (TXT.area + (rm.name ? 1.5 : -2)) * K], r, size: TXT.area * K, bold: false, align: "c", L: "AMBIENTES" });
     }
 
     // cotas
@@ -1389,7 +1423,7 @@ var PLAN = (function () {
 
     // níveis
     for (const lv of m.lvls) {
-      const p = lv.p, R = 4.2;
+      const K = textK(m), p = lv.p, R = 4.2 * K;
       const circ = [];
       for (let k = 0; k < 32; k++) { const t = k / 32 * Math.PI * 2; circ.push([p[0] + R * Math.cos(t), p[1] + R * Math.sin(t)]); }
       out.polys.push({ pts: circ, w: LW.lvl, closed: true, L: "NIVEIS" });
@@ -1400,7 +1434,7 @@ var PLAN = (function () {
       }
       line([p[0] - R, p[1]], [p[0] + R, p[1]], LW.lvl, "NIVEIS");
       line([p[0], p[1] - R], [p[0], p[1] + R], LW.lvl, "NIVEIS");
-      out.texts.push({ s: String(lv.t || ""), p: [p[0] + R + 2, p[1] + TXT.lvl * 0.35], r: [1, 0], size: TXT.lvl, bold: false, align: "l", L: "NIVEIS" });
+      out.texts.push({ s: String(lv.t || ""), p: [p[0] + R + 2 * K, p[1] + TXT.lvl * K * 0.35], r: [1, 0], size: TXT.lvl * K, bold: false, align: "l", L: "NIVEIS" });
     }
 
     // móveis e louças
@@ -1430,7 +1464,7 @@ var PLAN = (function () {
       } else if (k === "line") poly([[pr[1], pr[2]], [pr[3], pr[4]]], false);
       else if (k === "text") {
         let r = [ca, sa]; if (r[0] < -1e-6 || (Math.abs(r[0]) <= 1e-6 && r[1] > 0)) r = [-r[0], -r[1]];
-        out.texts.push({ s: pr[3], p: T(pr[1], pr[2]), r, size: TXT.furn, bold: false, align: "c", L: "MOBILIARIO" });
+        out.texts.push({ s: pr[3], p: T(pr[1], pr[2]), r, size: TXT.furn * textK(m), bold: false, align: "c", L: "MOBILIARIO" });
       }
     }
   }
@@ -1448,7 +1482,7 @@ var PLAN = (function () {
     const proj = P.map((p) => ({ p, s: dot(sub(p, P[0]), u) }));
     proj.sort((x, y) => x.s - y.s);
     const Q = proj.map((x) => add(base, mul(u, x.s)));
-    const gap = 1.2, over = 1.6, tk = 1.5;
+    const K = textK(m), gap = 1.2 * K, over = 1.6 * K, tk = 1.5 * K;
     for (let k = 0; k < proj.length; k++) {
       const p = proj[k].p, q = Q[k], dv = sub(q, p), dl = len(dv);
       if (dl > gap + 0.2) { const dir = mul(dv, 1 / dl); out.lines.push({ a: add(p, mul(dir, gap)), b: add(q, mul(dir, over)), w: LW.dim, L: "COTAS" }); }
@@ -1463,7 +1497,7 @@ var PLAN = (function () {
       const meters = (proj[k].s - proj[k - 1].s) * m.mpp;
       if (meters < 0.005) continue;
       const mid = mul(add(Q[k - 1], Q[k]), 0.5);
-      out.texts.push({ s: fmtM(meters), p: add(mid, mul(up, 1.3)), r, size: TXT.dim, bold: false, align: "c", L: "COTAS" });
+      out.texts.push({ s: fmtM(meters), p: add(mid, mul(up, 1.3 * K)), r, size: TXT.dim * K, bold: false, align: "c", L: "COTAS" });
     }
   }
 
@@ -1869,11 +1903,18 @@ var AQUA = (function () {
   function newEq(type, p, rot, extra) { return Object.assign({ id: newId(), type, p: [p[0], p[1]], rot: rot || 0 }, EQ[type].def, extra || {}); }
 
   const MPP50 = 25.4 / 72 * 50 / 1000;
+  /**
+   * Tamanho dos símbolos, da espessura dos tubos e das etiquetas: o ajuste "Símbolos" do painel vezes o fator da escala.
+   * Proporcional à escala: 1 em 1:50 e nas escalas menores (1:75, 1:100…); numa folha mais ampliada (1:25, 1:20, 1:10…)
+   * cresce na proporção do desenho, como os equipamentos em tamanho real. Mesmo fator do Medir e do Croqui.
+   */
+  const scaleK = (mpp) => (mpp > 0 ? Math.min(12, Math.max(1, MPP50 / mpp)) : 1);
+  const szOf = (m) => ((m.st && m.st.size) || 1) * scaleK(m.mpp);
   /** Desenho do símbolo, caixa e escala (pt da folha por unidade). */
   function shape(m, e) {
     const d = EQ[e.type];
     if (d.real) { const r = d.real(e); return { draw: r.draw, box: r.box, s: 1 / (1000 * (m.mpp || MPP50)), abs: true }; }
-    return { draw: d.draw, box: d.box, s: d.u * MM / 100 * ((m.st && m.st.size) || 1), abs: false };
+    return { draw: d.draw, box: d.box, s: d.u * MM / 100 * szOf(m), abs: false };
   }
   /** Raio do símbolo na folha (pt) — também a distância para "ligar" um tubo nele. */
   function eqRadius(m, e) { const sh = shape(m, e); return Math.max(6, Math.hypot(sh.box[0], sh.box[1]) / 2 * sh.s); }
@@ -1970,7 +2011,7 @@ var AQUA = (function () {
    */
   function geom(model, opt) {
     opt = opt || {};
-    const m = norm(model), out = { items: [], texts: [] }, sz = m.st.size || 1;
+    const m = norm(model), out = { items: [], texts: [] }, sz = szOf(m);
     const lineOf = (pts, w, color) => out.items.push({ pts, closed: false, fill: null, stroke: color, w });
     const mixed = new Set(m.pipes.filter((p) => p.role !== "ban").map((p) => p.mat)).size > 1;
     for (const role of opt.noPipes || opt.noPipeLines ? [] : ["ret", "ida"]) {
@@ -5777,9 +5818,9 @@ if (typeof module !== "undefined" && module.exports) module.exports = { createEn
 })();
 </script>
 <script type="module">
-const APP_VERSION = "3.37";
-const BRAND = {"id":"laer","p":"laer","w":"laer","db":"laer-editor-pdf","short":"Laer","company":"Laer Engenharia","logo":{"src":"brand/logo.png","w":464,"h":102},"iconTool":null,"gift":true,"guest":false,"agua":false};
-const APP_BUILD = "2026-12-21 12:17";
+const APP_VERSION = "3.38";
+const BRAND = {"id":"laer","p":"laer","w":"laer","db":"laer-editor-pdf","short":"Laer","company":"Laer Engenharia","product":"Editor de PDF · Laer","program":"Editor de PDF","appIcon":"brand/mark.png","logo":{"src":"brand/logo.png","w":464,"h":102},"iconTool":null,"gift":true,"guest":false,"agua":false};
+const APP_BUILD = "2026-12-21 15:22";
 const MUPDF_VERSION = "1.28.1";
 // ===== plan.js =====
 /*
@@ -5805,6 +5846,13 @@ var PLAN = (function () {
   const MM = 72 / 25.4;                       // pontos por milímetro do papel
   const LW = { wall: 0.9, hatch: 0.22, door: 0.45, arc: 0.28, win: 0.35, dim: 0.3, tick: 0.75, furn: 0.4, lvl: 0.4 };
   const TXT = { dim: 6.5, room: 8, area: 6.5, lvl: 6.5, furn: 5 };
+  /**
+   * Os textos (cotas, nomes, áreas, níveis) são proporcionais à escala: os tamanhos acima valem em 1:50 e nas escalas menores
+   * (1:75, 1:100…, para continuarem legíveis no papel); num croqui mais ampliado (1:25, 1:20, 1:10…) crescem na proporção do
+   * desenho. Mesmo fator do Medir e da Água quente (scaleK).
+   */
+  const MPP50 = 25.4 / 72 * 50 / 1000;
+  const textK = (m) => (m && m.mpp > 0 ? Math.min(12, Math.max(1, MPP50 / m.mpp)) : 1);
 
   const sub = (a, b) => [a[0] - b[0], a[1] - b[1]];
   const add = (a, b) => [a[0] + b[0], a[1] + b[1]];
@@ -6066,9 +6114,9 @@ var PLAN = (function () {
       if (Math.abs(A) < 1e-6) continue;
       cx /= 3 * A; cy /= 3 * A;
       const area = Math.abs(A / 2) * m.mpp * m.mpp;
-      const r = [1, 0];
-      if (rm.name) out.texts.push({ s: String(rm.name).toUpperCase(), p: [cx, cy - 1], r, size: TXT.room, bold: true, align: "c", L: "AMBIENTES" });
-      out.texts.push({ s: "A = " + fmtM(area) + " m²", p: [cx, cy + TXT.area + (rm.name ? 1.5 : -2)], r, size: TXT.area, bold: false, align: "c", L: "AMBIENTES" });
+      const r = [1, 0], K = textK(m);
+      if (rm.name) out.texts.push({ s: String(rm.name).toUpperCase(), p: [cx, cy - 1 * K], r, size: TXT.room * K, bold: true, align: "c", L: "AMBIENTES" });
+      out.texts.push({ s: "A = " + fmtM(area) + " m²", p: [cx, cy + (TXT.area + (rm.name ? 1.5 : -2)) * K], r, size: TXT.area * K, bold: false, align: "c", L: "AMBIENTES" });
     }
 
     // cotas
@@ -6076,7 +6124,7 @@ var PLAN = (function () {
 
     // níveis
     for (const lv of m.lvls) {
-      const p = lv.p, R = 4.2;
+      const K = textK(m), p = lv.p, R = 4.2 * K;
       const circ = [];
       for (let k = 0; k < 32; k++) { const t = k / 32 * Math.PI * 2; circ.push([p[0] + R * Math.cos(t), p[1] + R * Math.sin(t)]); }
       out.polys.push({ pts: circ, w: LW.lvl, closed: true, L: "NIVEIS" });
@@ -6087,7 +6135,7 @@ var PLAN = (function () {
       }
       line([p[0] - R, p[1]], [p[0] + R, p[1]], LW.lvl, "NIVEIS");
       line([p[0], p[1] - R], [p[0], p[1] + R], LW.lvl, "NIVEIS");
-      out.texts.push({ s: String(lv.t || ""), p: [p[0] + R + 2, p[1] + TXT.lvl * 0.35], r: [1, 0], size: TXT.lvl, bold: false, align: "l", L: "NIVEIS" });
+      out.texts.push({ s: String(lv.t || ""), p: [p[0] + R + 2 * K, p[1] + TXT.lvl * K * 0.35], r: [1, 0], size: TXT.lvl * K, bold: false, align: "l", L: "NIVEIS" });
     }
 
     // móveis e louças
@@ -6117,7 +6165,7 @@ var PLAN = (function () {
       } else if (k === "line") poly([[pr[1], pr[2]], [pr[3], pr[4]]], false);
       else if (k === "text") {
         let r = [ca, sa]; if (r[0] < -1e-6 || (Math.abs(r[0]) <= 1e-6 && r[1] > 0)) r = [-r[0], -r[1]];
-        out.texts.push({ s: pr[3], p: T(pr[1], pr[2]), r, size: TXT.furn, bold: false, align: "c", L: "MOBILIARIO" });
+        out.texts.push({ s: pr[3], p: T(pr[1], pr[2]), r, size: TXT.furn * textK(m), bold: false, align: "c", L: "MOBILIARIO" });
       }
     }
   }
@@ -6135,7 +6183,7 @@ var PLAN = (function () {
     const proj = P.map((p) => ({ p, s: dot(sub(p, P[0]), u) }));
     proj.sort((x, y) => x.s - y.s);
     const Q = proj.map((x) => add(base, mul(u, x.s)));
-    const gap = 1.2, over = 1.6, tk = 1.5;
+    const K = textK(m), gap = 1.2 * K, over = 1.6 * K, tk = 1.5 * K;
     for (let k = 0; k < proj.length; k++) {
       const p = proj[k].p, q = Q[k], dv = sub(q, p), dl = len(dv);
       if (dl > gap + 0.2) { const dir = mul(dv, 1 / dl); out.lines.push({ a: add(p, mul(dir, gap)), b: add(q, mul(dir, over)), w: LW.dim, L: "COTAS" }); }
@@ -6150,7 +6198,7 @@ var PLAN = (function () {
       const meters = (proj[k].s - proj[k - 1].s) * m.mpp;
       if (meters < 0.005) continue;
       const mid = mul(add(Q[k - 1], Q[k]), 0.5);
-      out.texts.push({ s: fmtM(meters), p: add(mid, mul(up, 1.3)), r, size: TXT.dim, bold: false, align: "c", L: "COTAS" });
+      out.texts.push({ s: fmtM(meters), p: add(mid, mul(up, 1.3 * K)), r, size: TXT.dim * K, bold: false, align: "c", L: "COTAS" });
     }
   }
 
@@ -7198,7 +7246,7 @@ function updateChrome() {
   $("saveBtn").disabled = !o; $("saveMenuBtn").disabled = !o;
   for (const id of ["lgPageCell", "lgFormatCell", "lgZoomCell"]) $(id).hidden = !o;
   const novos = typeof Win !== "undefined" && Win.unseen ? `(${Win.unseen} ${Win.unseen === 1 ? "novo" : "novos"}) ` : "";
-  document.title = novos + (o ? (Doc.dirty ? "• " : "") + Doc.name + " — " : "") + "Editor de PDF · " + BRAND.short;
+  document.title = novos + (o ? (Doc.dirty ? "• " : "") + Doc.name + " — " : "") + BRAND.product;
   // número no ícone da barra de tarefas (programa instalado): plantas que chegaram enquanto a janela estava atrás
   const n = typeof Win !== "undefined" ? Win.unseen : 0;
   if (n !== updateChrome.badge && "setAppBadge" in navigator) {
@@ -10843,8 +10891,9 @@ function planDraw(i, m, extraSvg, hl) {
 }
 const svgDot = (p, cls) => `<circle class="${cls || "plan-snap"}" cx="${p[0]}" cy="${p[1]}" r="${4 / View.S()}"/>`;
 function svgLabel(p, text) {
-  const s = 11 / View.S();
-  return `<text class="plan-lbl" x="${p[0] + 8 / View.S()}" y="${p[1] - 8 / View.S()}" font-size="${s}">${text}</text>`;
+  // cresce com a folha e com a escala, como as medidas (ver sheetFs), mas só até o dobro: é o aviso que anda com o mouse
+  const s = sheetFs(View.page, 7, 11, 22), u = s / 11;
+  return `<text class="plan-lbl" x="${p[0] + 8 * u}" y="${p[1] - 8 * u}" font-size="${s}">${text}</text>`;
 }
 
 // ------------------------------------------------------------------ ferramenta
@@ -11273,8 +11322,7 @@ async function planCalClick(i, raw) {
   ovClear("tool");
   const d = Math.hypot(p[0] - c.a[0], p[1] - c.a[1]);
   if (d < 2) { renderPanel(); return; }
-  const t = await promptText({ title: "Calibrar a escala", label: "Comprimento real dessa medida (em metros)", value: "", okLabel: "Calibrar", text: "Ex.: 3,50" });
-  const L = parseBR(String(t || "").replace(/\s*m$/i, ""));
+  const L = await calAsk(i, d);
   if (!(L > 0)) { renderPanel(); return; }
   const mpp = L / d, written = areaScaleFromPage(i), denom = Math.round(mpp * 1000 / PT_MM);
   await planSetDocScale(i, { kind: "cal", mpp, label: "≈ 1:" + denom, page: i, ratio: written ? mpp / (PT_MM * written / 1000) : null }, `Escala calibrada: ≈ 1:${denom}.`);
@@ -11452,6 +11500,22 @@ const Areas = {
   similar: null,                // Contar › Achar iguais: { step: "box" } | { step: "review", page, hits, on: [bool] }
 };
 const PT_MM = 25.4 / 72;
+/**
+ * Texto proporcional à escala. Em 1:50 (e nas escalas menores: 1:75, 1:100…) o texto tem o tamanho normal de um desenho no
+ * papel; numa folha mais ampliada (1:25, 1:20, 1:10…) cresce na mesma proporção do desenho, para continuar legível ao lado
+ * dos textos da planta. `scaleK` é esse fator (1 em 1:50; 2 em 1:25; no máximo 12).
+ */
+const MPP50 = PT_MM * 50 / 1000;
+function scaleK(mpp) { return mpp > 0 ? clamp(MPP50 / mpp, 1, 12) : 1; }
+function pageTextK(i) { let mpp = null; try { mpp = areaMpp(i); } catch (e) { /* sem escala */ } return scaleK(mpp); }
+/**
+ * Tamanho (em pontos da folha) dos textos de tela das medidas: presos à folha — aproximando a vista eles crescem junto com a
+ * planta, como os textos do desenho — com `pt` pontos em 1:50 e nunca menores que `px` pixels na tela (vista afastada).
+ */
+function sheetFs(i, pt, px, maxPx) {
+  const S = View.S(), fs = Math.max((px || 11) / S, (pt || 7) * pageTextK(i));
+  return maxPx ? Math.min(fs, maxPx / S) : fs;
+}
 const SCALES = [20, 25, 50, 75, 100, 125, 200, 250, 500, 1000];
 
 /** Sistemas de rede: cor da linha e camada onde ela entra. */
@@ -11720,7 +11784,7 @@ async function areasDrawPathOnSheet(it) {
     const a = it.pts[best - 1], b = it.pts[best];
     let ang = Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI;
     if (ang > 90) ang -= 180; else if (ang < -90) ang += 180;
-    const size = Math.round(clamp(Math.min(pg.w, pg.h) / 90, 5, 12) * 2) / 2;
+    const size = Math.round(Math.max(clamp(Math.min(pg.w, pg.h) / 90, 5, 12), 7 * pageTextK(it.page)) * 2) / 2;
     const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2;
     const off = size * 0.4, nx = Math.sin(ang * Math.PI / 180) * off, ny = -Math.cos(ang * Math.PI / 180) * off;
     const txt = pathLabelText(it);
@@ -12101,7 +12165,8 @@ function areasTotal() { return surveySummary().areaTotal; }
 function areasDraw(i) {
   if (!PV[i] || !PV[i].near) return;
   if (Tool !== Tools.areas) { ovSet(i, "pick", ""); return; }
-  const S = 1 / View.S(), fs = 11 * S;
+  // S: unidade das alças (fixa na tela); U: unidade dos textos e das bolinhas de contagem (acompanha a folha e a escala)
+  const S = 1 / View.S(), fs = sheetFs(i), U = fs / 11;
   let html = "";
   const label = (x, y, t, cls, color) => `<text class="m-area-t${cls ? " " + cls : ""}" x="${x}" y="${y}" font-size="${fs}" text-anchor="middle"${color ? ` style="fill:${color}"` : ""}>${escapeHtml(t)}</text>`;
   const catN = {};
@@ -12118,15 +12183,15 @@ function areasDraw(i) {
     } else if (it.kind === "dist") {
       const [a, b] = it.pts;
       html += `<line class="m-dist" x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}"/>` + [a, b].map((p) => `<circle class="m-vtx" cx="${p[0]}" cy="${p[1]}" r="${3 * S}"/>`).join("");
-      html += label((a[0] + b[0]) / 2, (a[1] + b[1]) / 2 - 4 * S, fmtLen(it.value) + " m", "seg");
+      html += label((a[0] + b[0]) / 2, (a[1] + b[1]) / 2 - 4 * U, fmtLen(it.value) + " m", "seg");
     } else if (it.kind === "path") {
       const col = rgbHex(sysOf(it.sys).c), last = it.pts[it.pts.length - 1];
       html += `<polyline class="m-path" style="stroke:${col}" points="${it.pts.map((p) => p.join(",")).join(" ")}"/>`;
-      html += label(last[0] + 6 * S, last[1] - 6 * S, fmtLen(it.value) + " m", "", col);
+      html += label(last[0] + 6 * U, last[1] - 6 * U, fmtLen(it.value) + " m", "", col);
     } else if (it.kind === "pt") {
       catN[it.cat] = (catN[it.cat] || 0) + 1;
       const col = rgbHex(catOf(it.cat).c);
-      html += `<circle class="m-pt" style="fill:${col}" cx="${it.p[0]}" cy="${it.p[1]}" r="${7 * S}"/><text class="m-pt-t" x="${it.p[0]}" y="${it.p[1] + 3.4 * S}" font-size="${9.5 * S}" text-anchor="middle">${catN[it.cat]}</text>`;
+      html += `<circle class="m-pt" style="fill:${col}" cx="${it.p[0]}" cy="${it.p[1]}" r="${7 * U}"/><text class="m-pt-t" x="${it.p[0]}" y="${it.p[1] + 3.4 * U}" font-size="${9.5 * U}" text-anchor="middle">${catN[it.cat]}</text>`;
     }
   }
   html += similarDraw(i);
@@ -12166,7 +12231,7 @@ function surveyBoardText() {
 }
 async function areasPlace(i, x, y) {
   Areas.placing = null;
-  const pg = Doc.pages[i], size = Math.round(clamp(Math.min(pg.w, pg.h) / 70, 7, 14) * 2) / 2;
+  const pg = Doc.pages[i], size = Math.round(Math.max(clamp(Math.min(pg.w, pg.h) / 70, 7, 14), 8 * pageTextK(i)) * 2) / 2;
   const text = surveyBoardText(), st = areasState();
   const id = await objAdd(i, { kind: "text", text, px: x, py: y, font: "sans", size, bold: false, italic: false, color: [0, 0, 0] }, "quadro do levantamento");
   if (id) (st.boards = st.boards || []).push({ page: i, id, text });
@@ -12180,7 +12245,7 @@ async function areasPlaceLegend(i, x, y) {
   Areas.placing = null;
   const S = surveySummary();
   if (!S.bySys.length) return;
-  const pg = Doc.pages[i], size = Math.round(clamp(Math.min(pg.w, pg.h) / 75, 6, 12) * 2) / 2, gap = size * 1.7, L = size * 3.2;
+  const pg = Doc.pages[i], size = Math.round(Math.max(clamp(Math.min(pg.w, pg.h) / 75, 6, 12), 7.5 * pageTextK(i)) * 2) / 2, gap = size * 1.7, L = size * 3.2;
   const w = clamp(Math.min(pg.w, pg.h) / 450, 1, 3);
   busy("Inserindo a legenda…", null);
   const lg = { page: i, rows: [] };
@@ -12211,13 +12276,30 @@ async function areasCalibrate() {
   toast("Clique no começo e no fim de uma medida conhecida (ex.: uma cota).", { ms: 6000 });
   renderPanel();
 }
+/**
+ * Pergunta o comprimento real da medida clicada (`d`, em pontos da folha). O campo já vem com o que essa medida dá na escala
+ * atual: se estiver certo, basta Enter (a escala fica como está); se não, corrige-se o número e a escala é calibrada.
+ * Devolve o comprimento em metros, ou null quando não há o que mudar.
+ */
+async function calAsk(i, d) {
+  const mpp = areaMpp(i), lab = areaScaleLabel(i), cur = mpp && lab ? d * mpp : 0;
+  const shown = cur ? cur.toFixed(cur < 1 ? 3 : 2).replace(".", ",") : "";
+  const t = await promptText({
+    title: "Calibrar a escala", label: "Comprimento real dessa medida (em metros)", value: shown, okLabel: cur ? "Confirmar" : "Calibrar",
+    text: cur ? `Pela escala atual, ${lab}, essa medida dá ${shown} m. Se estiver certo, é só dar Enter. Se não, digite a medida real.` : "Ex.: 3,50",
+  });
+  if (t == null) return null;
+  const txt = String(t).trim().replace(/\s*m$/i, ""), L = parseBR(txt);
+  if (!(L > 0)) return null;
+  if (cur && txt === shown) { toast(`Escala conferida: ${lab} está certa.`); return null; }
+  return L;
+}
 async function areasCalDone(i, a, b) {
   Areas.cal = null;
   ovSet(i, "tool", "");
   const d = Math.hypot(b[0] - a[0], b[1] - a[1]);
   if (d < 2) { renderPanel(); return; }
-  const t = await promptText({ title: "Calibrar a escala", label: "Comprimento real dessa medida (em metros)", value: "", okLabel: "Calibrar", text: "Ex.: 3,50" });
-  const L = parseBR(String(t || "").replace(/\s*m$/i, ""));
+  const L = await calAsk(i, d);
   if (!(L > 0)) { renderPanel(); return; }
   const mpp = L / d, denom = Math.round(mpp * 1000 / PT_MM), written = areaScaleFromPage(i);
   const before = surveySnapshot();
@@ -12658,11 +12740,11 @@ function areasDrawDraft() {
   for (const p of d.pts) html += `<circle class="m-vtx" cx="${p[0]}" cy="${p[1]}" r="${4 * S}"/>`;
   const mpp = areaMpp(d.page);
   if (mpp && pts.length >= 2) {
-    const fs = 11 * S, last = d.pts[d.pts.length - 1];
+    const fs = sheetFs(d.page), U = fs / 11, last = d.pts[d.pts.length - 1];
     const seg = last && d.cur ? Math.hypot(d.cur[0] - last[0], d.cur[1] - last[1]) * mpp : 0;
     let t = fmtLen(seg) + " m";
     if (Areas.mode === "path" && pts.length > 2) t = fmtLen(seg) + " m · total " + fmtLen(polyLen(pts) * mpp) + " m";
-    if (d.cur) html += `<text class="m-area-t seg" x="${d.cur[0] + 8 * S}" y="${d.cur[1] - 8 * S}" font-size="${fs}">${t}</text>`;
+    if (d.cur) html += `<text class="m-area-t seg" x="${d.cur[0] + 8 * U}" y="${d.cur[1] - 8 * U}" font-size="${fs}">${t}</text>`;
     if (isArea && pts.length >= 3) {
       const c = polyCentroid(pts);
       html += `<text class="m-area-t" x="${c[0]}" y="${c[1]}" font-size="${fs}" text-anchor="middle">${fmtArea(polyArea(pts) * mpp * mpp)} m²</text>`;
@@ -12769,7 +12851,7 @@ function ofsArcPts(c, r, a0, sweep) {
   return pts;
 }
 
-const ofsLabel = (x, y, t) => `<text class="m-area-t seg" x="${x}" y="${y}" font-size="${11 / View.S()}">${t}</text>`;
+const ofsLabel = (x, y, t) => `<text class="m-area-t seg" x="${x}" y="${y}" font-size="${sheetFs(View.page)}">${t}</text>`;
 const ofsPoly = (pts, cls, style) => `<polyline class="${cls}" ${style ? `style="${style}"` : ""} points="${pts.map((q) => q.join(",")).join(" ")}"/>`;
 const OFS_STYLE = "stroke:#d91f8c;stroke-width:2;stroke-dasharray:6 4";
 
@@ -15774,11 +15856,113 @@ function installHelp() {
       el("ul", null, [
         el("li", { text: "Ele abre em janela própria, pelo menu Iniciar, e pode ser fixado na barra de tarefas." }),
         el("li", { text: "Funciona sem internet: o motor de PDF fica guardado neste computador." }),
-        el("li", { text: "Para abrir PDFs direto nele, clique com o botão direito num PDF → Abrir com → Editor de PDF · " + BRAND.short + "." }),
+        el("li", { text: "Para abrir PDFs direto nele, clique com o botão direito num PDF → Abrir com → " + BRAND.product + "." }),
         el("li", { text: "Quando houver versão nova, ele avisa ao abrir e pergunta se é para atualizar." }),
       ]),
     ]),
   });
+}
+
+
+// ===== 88_revisoes.js =====
+// ------------------------------------------------------------------ revisões (o que entrou em cada versão)
+//
+// A tela inicial é uma prancha: acima do carimbo fica o quadro de revisões, com as últimas versões e o que cada uma trouxe.
+// A lista completa abre em Ajuda › Revisões. A CADA VERSÃO NOVA, acrescente uma entrada no começo de REVS:
+//   v: versão; d: data da publicação (dd/mm/aaaa) — na versão que está sendo montada pode ficar null: usa a data da montagem;
+//   items: { t: título curto (até uns 32 caracteres, aparece na tela inicial), s: frase de explicação (só na lista completa),
+//            only: "agua" (só onde existe a Água quente) | "interna" (só na versão interna da Equiper) | "equiper" (as duas da Equiper) }
+// Escreva para quem usa o programa: o que dá para fazer agora, sem nomes de arquivo ou de função.
+const REVS = [
+  { v: "3.38", d: "21/12/2026", items: [
+    { t: "Medidas com texto legível", s: "O texto das medidas fica preso à folha e é proporcional à escala: aproximando a vista, cresce junto com a planta. Vale também para as cotas do Croqui e para o comprimento escrito nos trajetos." },
+    { t: "Calibrar já vem preenchido", s: "O campo traz o que a medida clicada dá na escala atual. Se estiver certo, é só dar Enter; se não, digite a medida real." },
+    { t: "Revisões na tela inicial", s: "As últimas versões e o que cada uma trouxe, acima do carimbo, como numa prancha." },
+    { t: "Novo nome: " + BRAND.product, s: "O programa passa a se chamar " + BRAND.product + ".", only: "equiper" },
+    { t: "Ícone novo do programa", s: "O ícone novo aparece no programa instalado, no atalho, na aba e no carimbo da tela inicial.", only: "equiper" },
+  ] },
+  { v: "3.37", d: "21/12/2026", items: [
+    { t: "Reduzir o tamanho do PDF", s: "Na seta ao lado de Salvar. Sugere 10 MB, o limite para assinar no Gov.br: recompacta sem alterar nada e, se não couber, diminui fotos e imagens só até caber." },
+    { t: "Escala única para o PDF", s: "A escala escolhida ou calibrada numa ferramenta vale para todas. O Croqui ganhou Calibrar com uma medida." },
+    { t: "Botão direito termina o tubo", s: "Na Água quente, desenhando um tubo, o botão direito do mouse vale como Enter.", only: "agua" },
+    { t: "Banheiro: velocidade do tempo", s: "Na simulação do banheiro, botões para deixar o tempo mais devagar ou mais rápido (¼× a 5×).", only: "agua" },
+  ] },
+  { v: "3.36", d: "21/12/2026", items: [
+    { t: "Água quente: duas simulações", s: "Simulação 1, a espera pela água quente até a ducha; Simulação 2, o banheiro, com o tempo depois de mexer no registro. As duas ficam sempre presentes.", only: "agua" },
+  ] },
+  { v: "3.35", d: "21/12/2026", items: [
+    { t: "Simulação do banheiro", s: "Do registro até a ducha: registro único ou duplos, Y misturador perto dos registros ou solução Equiper, ducha de parede ou de teto.", only: "agua" },
+    { t: "Dividir o tubo num ponto", s: "Em Editar, para mudar a bitola só de uma parte do tubo.", only: "agua" },
+  ] },
+  { v: "3.34", d: "21/12/2026", items: [
+    { t: "Trocar de ducha mantém a água", s: "Na apresentação, a água quente continua no tubo ao trocar de ducha; só o botão Esfriar esfria.", only: "agua" },
+  ] },
+  { v: "3.33", d: "20/12/2026", items: [
+    { t: "Duchas numeradas", s: "Cada ponto de uso entra numerado (Ducha 1, 2, 3…) e dá para escolher qual testar.", only: "agua" },
+    { t: "Esfriar a água no tubo", s: "Botão na apresentação para recomeçar com o tubo frio.", only: "agua" },
+  ] },
+  { v: "3.32", d: "20/12/2026", items: [
+    { t: "Duas versões da Equiper", s: "A interna, com tudo, e a cedida a amigos e parceiros.", only: "interna" },
+  ] },
+  { v: "3.31", d: "20/12/2026", items: [
+    { t: "Aquecedores e boilers reais", s: "Aquecedor a gás normal e grande e boilers no tamanho real, na escala da planta.", only: "agua" },
+    { t: "Circulação mais fácil de ligar", s: "O quadro de tempos diz o que falta para a circulação funcionar; a escala pode ser calibrada numa medida conhecida.", only: "agua" },
+  ] },
+  { v: "3.30", d: "20/12/2026", items: [
+    { t: "Girar carimbos e imagens", s: "Carimbos, marcas, equipamentos e imagens podem ser girados." },
+    { t: "Água quente e circulação", s: "Tubos de ida e retorno na planta, tempo até a água quente chegar e apresentação para o cliente.", only: "agua" },
+  ] },
+  { v: "3.29", d: "18/12/2026", items: [
+    { t: "Medir: Offset e Arco", s: "Linhas de construção paralelas e arcos, na escala da folha." },
+  ] },
+  { v: "3.28", d: "17/12/2026", items: [
+    { t: "Botão + para a tela inicial", s: "Mostra os arquivos recentes sem fechar o que está aberto." },
+    { t: "Barra de título própria", s: "No programa instalado, a barra preta do editor pode virar a barra de título." },
+  ] },
+  { v: "3.27", d: "17/12/2026", items: [
+    { t: "O editor vem para a frente", s: "Abrir um PDF pelo Windows traz o editor para a frente, com a planta nova na aba ativa. Passou a ser o padrão." },
+  ] },
+  { v: "3.25", d: "16/12/2026", items: [
+    { t: "Voltar e Limpar tudo", s: "Botões no alto do painel das ferramentas de desenho, dos Carimbos, do Croqui e do Medir." },
+    { t: "Fechar as outras abas", s: "Um botão fecha todas as abas menos a atual." },
+  ] },
+  { v: "3.24", d: "14/12/2026", items: [
+    { t: "Extrair várias folhas", s: "Para outro PDF, por intervalo: 18-35, 18-fim, 3, 5-7." },
+  ] },
+];
+
+/** As revisões que valem para esta versão do programa (cada marca vê só o que ela tem). */
+function revsList() {
+  const has = (o) => !o || (o === "agua" ? BRAND.agua : o === "interna" ? BRAND.id === "equiper" : o === "equiper" ? BRAND.id === "equiper" || BRAND.id === "amigos" : true);
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(APP_BUILD || ""), built = m ? `${m[3]}/${m[2]}/${m[1]}` : "";
+  return REVS.map((r) => ({ v: r.v, d: r.d || built, cur: r.v === APP_VERSION, items: r.items.filter((it) => has(it.only)) })).filter((r) => r.items.length);
+}
+
+/** Quadro de revisões da tela inicial: as três últimas, com até dois itens cada; um clique abre a lista completa. */
+function revsHome() {
+  const box = $("revs");
+  if (!box) return;
+  const list = revsList().slice(0, 3);
+  box.hidden = !list.length;
+  if (!list.length) return;
+  box.textContent = "";
+  box.append(
+    el("div", { class: "revs-head" }, [el("span", { text: "Revisões" }), el("button", { class: "link", type: "button", text: "ver todas", onclick: () => helpDialog("revisoes") })]),
+    el("div", { class: "revs-cols", "aria-hidden": "true" }, [el("small", { text: "Rev." }), el("small", { text: "Data" }), el("small", { text: "O que entrou" })]),
+    ...list.map((r) => el("button", { class: "rev-row" + (r.cur ? " cur" : ""), type: "button", title: "Ver tudo o que entrou na " + r.v, onclick: () => helpDialog("revisoes") }, [
+      el("b", { class: "rev-v", text: r.v }),
+      el("span", { class: "rev-d", text: r.d.slice(0, 5) }),
+      el("span", { class: "rev-t" }, r.items.slice(0, 2).map((it) => el("span", { text: it.t })).concat(r.items.length > 2 ? [el("small", { text: `e mais ${r.items.length - 2}` })] : [])),
+    ])),
+  );
+}
+
+/** Ajuda › Revisões: tudo o que entrou em cada versão. */
+function revsHelp() {
+  return revsList().map((r) => el("section", { class: "rev-sec" + (r.cur ? " cur" : "") }, [
+    el("h3", null, [el("b", { text: r.v }), el("span", { text: r.d }), r.cur ? el("em", { text: "esta versão" }) : null]),
+    el("ul", null, r.items.map((it) => el("li", null, [el("b", { text: it.t }), it.s ? el("span", { text: " " + it.s }) : null]))),
+  ]));
 }
 
 
@@ -15962,6 +16146,7 @@ HELP_MORE.carimbos = [
 HELP_MORE.medir = [
   "<b>Offset</b> (como no AutoCAD e no Revit): escreva a distância no campo (ex.: 0,60) ou use um dos botões prontos. Passe o mouse perto de uma linha — da planta ou desenhada aqui — e a cópia paralela aparece; clique do lado em que ela deve sair. Dá para repetir e fazer offset do offset. <b>Arco</b>: usa a mesma distância como raio. Clique no centro (encaixa nas pontas das linhas), depois onde começa, gire o mouse no sentido que quiser e clique onde termina. Bom para abertura de porta, alcance de mangueira ou raio de giro. As linhas saem tracejadas, em rosa, na camada “Construção”. <kbd>Esc</kbd> cancela o arco; <b>Voltar</b> e <b>Limpar tudo</b> do painel valem para elas.",
   "<b>Medir</b> (tecla M) tem cinco modos. <b>Ler áreas</b>: clique em cada ambiente e o editor acha a área escrita (ex.: 40,57 m²), o nome e o pé-direito. <b>Área</b>: clique nos cantos; dá a área e o perímetro, e o <b>recorte</b> desconta pilar ou vazio. Com pé-direito, sai o volume. <b>Distância</b>: dois cliques, como uma régua. <b>Trajeto</b>: clique ao longo do tubo, eletroduto ou cabo; soma os trechos por sistema (água fria, quente, esgoto, pluvial, gás, elétrica, piscina), com acréscimo em %. Se quiser, a linha é desenhada na folha, na cor do sistema e com o comprimento escrito, e dá para inserir a legenda. <b>Contar</b>: clique em cada ponto de água, ralo ou tomada (dá para criar outros itens), ou conte quantas vezes um texto como “TUG” aparece nas folhas. <b>Tirar marcas</b>: botão direito em cima de uma marca tira essa; botão direito fora das marcas tira a última do item escolhido; Shift + arrastar um retângulo tira todas as marcas do item dentro dele (o aviso tem “Pôr de volta”). <b>Achar iguais</b>: arraste um retângulo em volta de um símbolo de exemplo e o editor acha os desenhos iguais na folha aberta, também em pé, de cabeça para baixo e espelhados. Em plantas com alas inclinadas, marque <b>Também desenhos girados em outro ângulo</b> e escreva o ângulo (ex.: 45); o editor já sugere o ângulo das paredes da folha. Um desenho encostado no outro (tomada dupla, uma sobre a outra) conta separado. A cor também conta: um símbolo vermelho não é achado numa grelha cinza. O editor diferencia tomada baixa, média e alta (vazia, meio cheia, cheia) e com ou sem círculo em volta. Símbolos de desenho igual que mudam só pelo texto ao lado (ex.: 20A) se separam em <b>Texto junto do símbolo</b>: “Só com” ou “Só sem” o texto. Confira (clique num quadro para tirar) e confirme. Funciona em plantas exportadas do CAD, não em plantas escaneadas. Enquanto procura, o botão <b>Interromper</b> (ou <kbd>Esc</kbd>) para a procura a qualquer momento. Se a procura passar de 1 minuto, ele pergunta se continua ou interrompe (dá para marcar “Não perguntar de novo nesta procura”). Interrompendo, você confere e conta os que já foram achados.",
+  "O texto das medidas é proporcional à escala e fica preso à folha: aproximando a vista, ele cresce junto com a planta, como os textos do desenho. Em 1:50 tem o tamanho de uma cota comum; numa folha mais ampliada (1:25, 1:20…) cresce na mesma proporção; afastando a vista, nunca fica menor que o legível na tela. O mesmo vale para as cotas e nomes do Croqui e para o comprimento escrito nos trajetos.",
   "A escala é uma só para o PDF, seja qual for a ferramenta em que você escolheu ou calibrou (Medir, Croqui…): lida da folha (“ESC.: 1/50”), escolhida na lista ou calibrada clicando numa cota conhecida. <kbd>Shift</kbd> deixa o trecho reto. Na Área e no Trajeto, o <b>botão direito</b> do mouse termina o traço (o mesmo que duplo clique ou <kbd>Enter</kbd>). Ao calibrar ou trocar a escala, tudo é refeito: as medidas da lista, o comprimento escrito nos trajetos, a legenda, o quadro, o croqui e os equipamentos colocados em escala (o que você editou ou redimensionou à mão fica como está). Calibrando numa folha que tem a escala escrita, as outras folhas recebem a mesma correção, proporcional à escala de cada uma.",
   "O resultado sai em <b>Copiar</b> (cola no Excel), <b>Excel</b> (.xlsx), <b>Relatório PDF</b> no padrão " + BRAND.short + ", com as folhas marcadas (na janela de impressão, escolha “Salvar como PDF”), ou <b>Inserir na folha</b>.",
   "<b>Lupa</b> (tecla <kbd>Z</kbd> ou o botão ao lado do zoom): mostra a folha 4× maior em volta do mouse, para conferir uma cota sem mudar o zoom.",
@@ -16002,7 +16187,7 @@ HELP_MORE.aguaquente = [
   "Tudo fica no PDF (camada <b>Água quente</b>), com as etiquetas de bitola e comprimento. Para continuar mexendo ou apresentar de novo depois de salvar, salve com <b>Manter textos e marcações editáveis</b> (em Salvar como…); sem essa opção o desenho fica gravado na folha, mas os dados da simulação não voltam.",
 ];
 HELP_MORE.croqui = [
-  "<b>Escala:</b> é uma só para o PDF, a mesma do Medir e dos equipamentos em escala: lida da folha (“ESC.: 1/50”), escolhida na lista ou calibrada. Em <b>Calibrar com uma medida</b>, clique no começo e no fim de uma cota conhecida e digite o comprimento. Quando a escala muda, aqui ou em outra ferramenta, o croqui fica no mesmo lugar na folha e as cotas, as áreas e a espessura das paredes são refeitas; a calibração fica guardada no croqui e volta a valer ao reabrir o PDF.",
+  "<b>Escala:</b> é uma só para o PDF, a mesma do Medir e dos equipamentos em escala: lida da folha (“ESC.: 1/50”), escolhida na lista ou calibrada. Em <b>Calibrar com uma medida</b>, clique no começo e no fim de uma cota conhecida: o campo já vem com o que ela dá na escala atual — se estiver certo, é só dar <kbd>Enter</kbd>; se não, digite a medida real. Quando a escala muda, aqui ou em outra ferramenta, o croqui fica no mesmo lugar na folha e as cotas, as áreas e a espessura das paredes são refeitas; a calibração fica guardada no croqui e volta a valer ao reabrir o PDF.",
   "<b>Parede:</b> clique ponto a ponto. Para dar a medida, digite o comprimento (ex.: 4,20) e <kbd>Enter</kbd>. <kbd>Shift</kbd> trava em 0°, 45° e 90°. Termine com <kbd>Enter</kbd>, duplo clique ou <kbd>Esc</kbd>; clicar no primeiro ponto fecha o contorno. <kbd>Backspace</kbd> ou botão direito volta um ponto. Espessuras prontas (0,10 a 0,25 m) ou qualquer outra; a parede pode ir pelo eixo ou por uma das faces. As paredes que se encontram se juntam sozinhas (L, T e cruz).",
   "Os cliques puxam para as pontas e cantos do croqui e para as linhas do desenho do PDF (dá para desligar em “Encaixar nas linhas da planta”).",
   "<b>Porta</b> (de abrir, dupla, de correr ou só o vão) e <b>Janela</b>: escolha a largura, passe sobre uma parede e clique. A porta abre para o lado do mouse; <kbd>F</kbd> troca a dobradiça.",
@@ -16066,11 +16251,11 @@ function helpDialog(tab) {
     body.append(...HELP[k]().filter(Boolean));
     hydrateIcons(body);
   };
-  for (const [k, label] of [["uso", "Como usar"], ["atalhos", "Atalhos"], ["sobre", "Sobre"]]) {
+  for (const [k, label] of [["uso", "Como usar"], ["atalhos", "Atalhos"], ["revisoes", "Revisões"], ["sobre", "Sobre"]]) {
     tabs.append(el("button", { "data-k": k, role: "tab", text: label, onclick: () => show(k) }));
   }
   show(tab || "uso");
-  dialog({ title: "Editor de PDF · " + BRAND.short, tabs, body, wide: true });
+  dialog({ title: BRAND.product, tabs, body, wide: true });
 }
 
 const li = (html) => el("li", { html });
@@ -16098,13 +16283,14 @@ const HELP = {
     const table = (list) => el("table", null, list.map(([a, b]) => el("tr", null, [el("td", { text: a }), el("td", { html: b })])));
     return [el("h3", { text: "Gerais" }), table(rows), el("h3", { text: "Ferramentas" }), table(tools)];
   },
+  revisoes: () => revsHelp(),
   sobre: () => [
     el("div", { class: "about-block" }, [
-      el("div", { class: "tb-cell tb-logo", html: `<img src="${BRAND.logo.src}" alt="${BRAND.short}">` }),
-      el("div", { class: "tb-cell wide" }, [el("small", { text: "Programa" }), el("b", { text: "Editor de PDF" })]),
-      el("div", { class: "tb-cell wide" }, [el("small", { text: "Empresa" }), el("b", { text: BRAND.company })]),
-      BRAND.guest ? el("div", { class: "tb-cell" }, [el("small", { text: "Cedido a" }), el("b", { text: "Amigos e parceiros" })])
-        : el("div", { class: "tb-cell" }, [el("small", { text: "Uso" }), el("b", { text: "Interno" })]),
+      el("div", { class: "tb-cell tb-name" }, [el("small", { text: "Programa" }), el("b", { text: BRAND.program })]),
+      el("div", { class: "tb-cell tb-icon", html: `<img src="${BRAND.appIcon}" alt="${BRAND.short}" width="84" height="84">` }),
+      el("div", { class: "tb-cell tb-name" }, [el("small", { text: "Empresa" }), el("b", { text: BRAND.company })]),
+      BRAND.guest ? el("div", { class: "tb-cell tb-first" }, [el("small", { text: "Cedido a" }), el("b", { text: "Amigos e parceiros" })])
+        : el("div", { class: "tb-cell tb-first" }, [el("small", { text: "Uso" }), el("b", { text: "Interno" })]),
       el("div", { class: "tb-cell" }, [el("small", { text: "Versão" }), el("b", { text: APP_VERSION + " · " + fmtBuild(APP_BUILD) })]),
       el("div", { class: "tb-cell" }, [el("small", { text: "Motor" }), el("b", { text: "MuPDF " + MUPDF_VERSION })]),
     ]),
@@ -16348,6 +16534,7 @@ async function boot() {
   launchPump();
 
   recentsLoad();
+  revsHome();
   libLoad();
 
   const bar = $("bootBar"), msg = $("bootMsg");

@@ -10,7 +10,7 @@ const SRC = path.join(ROOT, "src");
 const STATIC = path.join(ROOT, "static");
 const MUPDF = path.join(ROOT, "node_modules", "mupdf");
 
-const VERSION = "3.37";
+const VERSION = "3.38";
 // carimbo da montagem (horário de Brasília): é por ele que o programa sabe que há versão nova
 const BUILD = new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 16).replace("T", " ");
 const MUPDF_VERSION = JSON.parse(fs.readFileSync(path.join(MUPDF, "package.json"), "utf8")).version;
@@ -49,18 +49,20 @@ put("/*__APP__*/", safeScript(app));
 put("__VERSION__", VERSION);
 put("__BUILD__", BUILD);
 put("__MUPDF_VERSION__", MUPDF_VERSION);
-const brandJs = { id: B.id, p: B.p, w: B.w || B.p, db: B.db, short: B.short, company: B.company, logo: B.logo, iconTool: B.iconTool, gift: B.gift, guest: !!B.guest, agua: B.agua !== false };
+const brandJs = { id: B.id, p: B.p, w: B.w || B.p, db: B.db, short: B.short, company: B.company, product: B.product || "Editor de PDF · " + B.short, program: B.product || "Editor de PDF", appIcon: B.appIcon || "brand/mark.png", logo: B.logo, iconTool: B.iconTool, gift: B.gift, guest: !!B.guest, agua: B.agua !== false };
 const DESC = B.guest ? `Editor de PDF cedido pela ${B.company} a amigos e parceiros. Os arquivos são processados neste computador.`
   : `Editor de PDF de uso interno da ${B.company}. Os arquivos são processados neste computador.`;
 put("__BRAND_JSON__", JSON.stringify(brandJs));
 put("__BRAND_HEADER__", B.header);
-put("__BRAND_LOGO__", `<img src="${B.logo.src}" alt="${B.short}" width="${B.logo.w}" height="${B.logo.h}">`);
+// ícone do programa no carimbo da tela inicial (à direita de Programa e Empresa): o ícone do programa; sem ele, a marca da empresa
+put("__BRAND_APPICON__", `<img src="${B.appIcon || "brand/mark.png"}" alt="${B.short}" width="84" height="84">`);
 put("__BRAND_GIFT__", B.gift ? `\n          <div class="tb-cell wide gift"><img src="brand/equiper.png" alt="" width="28" height="28"><span>Um presente da <b>Equiper Engenharia</b> para a ${B.company}</span></div>`
   : B.guest ? `\n          <div class="tb-cell wide gift"><img src="brand/mark.png" alt="" width="28" height="28"><span>Um presente da <b>Equiper Engenharia</b> para amigos e parceiros</span></div>` : "");
 put("__BRAND_USE__", B.guest ? "<small>Cedido a</small><b>amigos e parceiros</b>" : "<small>Uso</small><b>interno</b>");
 put("__BRAND_DESC__", DESC);
 put("__BRAND_USE_TB__", B.guest ? "<small>Cedido a</small><b>Parceiros</b>" : "<small>Uso</small><b>Interno</b>");
 put("__BRAND_W__", B.w || B.p);
+put("__BRAND_PROGRAM__", B.product || "Editor de PDF");
 put("__BRAND_SHORT__", B.short);
 put("__BRAND_COMPANY__", B.company);
 put("__BRAND_THEME__", B.theme);
@@ -77,10 +79,15 @@ if (!B.equiperAssets) {
   fs.rmSync(path.join(DIST, "ferramentas"), { recursive: true, force: true });
   copyDir(path.join(ROOT, "brands", B.id, "static"), DIST);
 }
+else if (fs.existsSync(path.join(ROOT, "brands", B.id, "static"))) {
+  // a marca usa os arquivos da Equiper e troca só alguns (ex.: o ícone "Professional" da versão interna)
+  copyDir(path.join(ROOT, "brands", B.id, "static"), DIST);
+}
 // manifesto e service worker com o nome, a cor e o prefixo da marca
 const man = JSON.parse(read(path.join(STATIC, "manifest.json")));
 man.name = B.name || "Editor de PDF · " + B.short;
 man.description = DESC;
+if (B.product) man.short_name = B.product;
 man.background_color = man.theme_color = B.theme;
 fs.writeFileSync(path.join(DIST, "manifest.json"), JSON.stringify(man, null, 2) + "\n");
 // o mesmo manifesto no modo "o editor vem para a frente" (Configurações; a página escolhe qual dos dois apresenta).

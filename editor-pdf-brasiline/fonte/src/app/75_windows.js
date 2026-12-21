@@ -49,7 +49,7 @@ const Inbox = {
   open() {
     if (this.db) return this.db;
     this.db = new Promise((resolve, reject) => {
-      const q = indexedDB.open(BRAND.p + "-pdf-inbox", 1);
+      const q = indexedDB.open(BRAND.w + "-pdf-inbox", 1);
       q.onupgradeneeded = () => { q.result.createObjectStore("items", { keyPath: "id" }); };
       q.onsuccess = () => resolve(q.result);
       q.onerror = () => reject(q.error);
@@ -80,7 +80,7 @@ function winTryCollect() {
   if (Win.collector) return Promise.resolve(true);
   if (!navigator.locks) return Promise.resolve(true);
   return new Promise((resolve) => {
-    navigator.locks.request(BRAND.p + "-coletora", { ifAvailable: true }, (lock) => {
+    navigator.locks.request(BRAND.w + "-coletora", { ifAvailable: true }, (lock) => {
       if (!lock) { resolve(false); return undefined; }
       Win.collector = true; Win.last = Date.now();
       resolve(true);
@@ -182,7 +182,7 @@ function winArrived(name) {
  */
 async function winRescue() {
   let retried = false, n = 0;
-  try { retried = +sessionStorage.getItem(BRAND.p + ".bootRetry") > 0; } catch (e) { retried = false; }
+  try { retried = +sessionStorage.getItem(BRAND.w + ".bootRetry") > 0; } catch (e) { retried = false; }
   if (window.indexedDB) {
     let items = [];
     try { items = (await Inbox.all()).filter((x) => x.from === "vigia").sort((a, b) => a.when - b.when || a.seq - b.seq); } catch (e) { items = []; }
@@ -232,7 +232,7 @@ function winWaitLaunch(ms) {
  * Decide o papel desta janela ao abrir. Devolve "closed" se ela entregou tudo para a coletora e se fechou.
  */
 async function winStart() {
-  try { Win.bc = new BroadcastChannel(BRAND.p + "-caixa"); } catch (e) { Win.bc = null; }
+  try { Win.bc = new BroadcastChannel(BRAND.w + "-caixa"); } catch (e) { Win.bc = null; }
   const seen = () => { if (Win.unseen && document.hasFocus()) { Win.unseen = 0; updateChrome(); } };
   window.addEventListener("focus", seen);
   document.addEventListener("visibilitychange", () => { if (!document.hidden) setTimeout(seen, 0); });

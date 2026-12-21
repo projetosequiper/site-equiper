@@ -181,8 +181,9 @@ function planDraw(i, m, extraSvg, hl) {
 }
 const svgDot = (p, cls) => `<circle class="${cls || "plan-snap"}" cx="${p[0]}" cy="${p[1]}" r="${4 / View.S()}"/>`;
 function svgLabel(p, text) {
-  const s = 11 / View.S();
-  return `<text class="plan-lbl" x="${p[0] + 8 / View.S()}" y="${p[1] - 8 / View.S()}" font-size="${s}">${text}</text>`;
+  // cresce com a folha e com a escala, como as medidas (ver sheetFs), mas só até o dobro: é o aviso que anda com o mouse
+  const s = sheetFs(View.page, 7, 11, 22), u = s / 11;
+  return `<text class="plan-lbl" x="${p[0] + 8 * u}" y="${p[1] - 8 * u}" font-size="${s}">${text}</text>`;
 }
 
 // ------------------------------------------------------------------ ferramenta
@@ -611,8 +612,7 @@ async function planCalClick(i, raw) {
   ovClear("tool");
   const d = Math.hypot(p[0] - c.a[0], p[1] - c.a[1]);
   if (d < 2) { renderPanel(); return; }
-  const t = await promptText({ title: "Calibrar a escala", label: "Comprimento real dessa medida (em metros)", value: "", okLabel: "Calibrar", text: "Ex.: 3,50" });
-  const L = parseBR(String(t || "").replace(/\s*m$/i, ""));
+  const L = await calAsk(i, d);
   if (!(L > 0)) { renderPanel(); return; }
   const mpp = L / d, written = areaScaleFromPage(i), denom = Math.round(mpp * 1000 / PT_MM);
   await planSetDocScale(i, { kind: "cal", mpp, label: "≈ 1:" + denom, page: i, ratio: written ? mpp / (PT_MM * written / 1000) : null }, `Escala calibrada: ≈ 1:${denom}.`);

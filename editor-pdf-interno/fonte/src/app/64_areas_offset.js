@@ -86,7 +86,7 @@ function ofsArcPts(c, r, a0, sweep) {
   return pts;
 }
 
-const ofsLabel = (x, y, t) => `<text class="m-area-t seg" x="${x}" y="${y}" font-size="${11 / View.S()}">${t}</text>`;
+const ofsLabel = (x, y, t) => `<text class="m-area-t seg" x="${x}" y="${y}" font-size="${sheetFs(View.page)}">${t}</text>`;
 const ofsPoly = (pts, cls, style) => `<polyline class="${cls}" ${style ? `style="${style}"` : ""} points="${pts.map((q) => q.join(",")).join(" ")}"/>`;
 const OFS_STYLE = "stroke:#d91f8c;stroke-width:2;stroke-dasharray:6 4";
 

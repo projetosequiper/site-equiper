@@ -15,6 +15,7 @@ const SHELL_FILES = [
   "manifest.json",
   "brand/mark.png",
   "brand/logo.jpg",
+  "brand/app.png",
   "icons/favicon.ico",
   "icons/icon-192.png",
   "icons/icon-512.png",

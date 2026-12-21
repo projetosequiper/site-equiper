@@ -688,6 +688,115 @@ section("croqui de planta");
   E.close();
 }
 
+section("girar carimbos, marcas, equipamentos e imagens");
+{
+  E.open(read("doc_a4.pdf"), "doc_a4.pdf");
+  E.pageOp({ op: "blank", at: 0 });            // folha em branco: as cores do teste não se misturam com o texto
+  // imagem 40x20: metade esquerda vermelha, direita azul
+  const pix = new mupdf.Pixmap(mupdf.ColorSpace.DeviceRGB, [0, 0, 40, 20], false), px = pix.getPixels();
+  for (let y = 0; y < 20; y++) for (let x = 0; x < 40; x++) { const q = (y * 40 + x) * 3; px[q] = x < 20 ? 255 : 0; px[q + 1] = 0; px[q + 2] = x < 20 ? 0 : 255; }
+  const png = pix.asPNG(); pix.destroy();
+  const col = (x, y) => { const p = E.renderRegion({ page: 0, k: 1, x, y, w: 1, h: 1, annots: true }).pixels; return p[0] > 200 && p[2] < 80 ? "R" : p[2] > 200 && p[0] < 80 ? "B" : "?"; };
+  const obj = (id) => E.objects(0).find((o) => o.id === id);
+  const bnd = (id) => obj(id).bounds.map((v) => Math.round(v * 10) / 10);
+  const im = E.addObject(0, { kind: "image", data: png, x: 100, y: 100, w: 80, h: 40, name: "teste" });
+  E.updateObject(0, im.id, { rot: 90 });
+  ok(JSON.stringify(bnd(im.id)) === "[120,80,160,160]", "girar 90°: caixa em pé, mesmo centro", bnd(im.id));
+  ok(col(140, 90) === "R" && col(140, 150) === "B", "girar 90° é no sentido horário (o lado esquerdo vai para cima)", [col(140, 90), col(140, 150)]);
+  ok(obj(im.id).props.rot === 90 && near(obj(im.id).props.rw, 80) && near(obj(im.id).props.rh, 40), "ângulo e tamanho sem giro guardados", obj(im.id).props);
+  E.updateObject(0, im.id, { rot: 30 });
+  ok(JSON.stringify(bnd(im.id)) === "[95.4,82.7,184.6,157.3]", "girar 30°: caixa em volta do desenho girado", bnd(im.id));
+  E.updateObject(0, im.id, { move: [10, 5] });
+  ok(JSON.stringify(bnd(im.id)) === "[105.4,87.7,194.6,162.3]" && obj(im.id).props.rot === 30, "mover girado mantém o giro", bnd(im.id));
+  const b0 = obj(im.id).bounds, cx = (b0[0] + b0[2]) / 2, cy = (b0[1] + b0[3]) / 2, k = 1.5;
+  E.updateObject(0, im.id, { rect: [cx - (b0[2] - b0[0]) * k / 2, cy - (b0[3] - b0[1]) * k / 2, cx + (b0[2] - b0[0]) * k / 2, cy + (b0[3] - b0[1]) * k / 2] });
+  ok(near(obj(im.id).props.rw, 120) && near(obj(im.id).props.rh, 60), "aumentar girado aumenta a medida sem giro", obj(im.id).props);
+  E.updateObject(0, im.id, { rot: 0 });
+  const bz = obj(im.id).bounds;
+  ok(near(bz[2] - bz[0], 120) && near(bz[3] - bz[1], 60) && !("rot" in obj(im.id).props), "voltar a 0° deixa a imagem como era (no tamanho novo)", bz);
+  ok(col(bz[0] + 5, (bz[1] + bz[3]) / 2) === "R" && col(bz[2] - 5, (bz[1] + bz[3]) / 2) === "B", "a 0° o vermelho volta para a esquerda");
+  E.updateObject(0, im.id, { rot: 180 });
+  ok(col(bz[0] + 5, (bz[1] + bz[3]) / 2) === "B", "180° vira de cabeça para baixo");
+  const d = E.duplicateObject(0, im.id, 0, 100);
+  ok(obj(d.id).props.rot === 180, "duplicar mantém o giro", obj(d.id).props);
+  E.updateObject(0, d.id, { rot: 90 });
+  ok(obj(im.id).props.rot === 180 && col(bz[0] + 5, (bz[1] + bz[3]) / 2) === "B" && col(bz[2] - 5, (bz[1] + bz[3]) / 2) === "R", "girar a cópia não mexe no original (dividem a imagem)");
+  E.undo();
+  ok(obj(d.id).props.rot === 180 && col(bz[0] + 5, (bz[1] + bz[3]) / 2 + 100) === "B" && col(bz[2] - 5, (bz[1] + bz[3]) / 2 + 100) === "R", "desfazer volta o giro anterior (ângulo e desenho)", obj(d.id).props);
+  // carimbo de texto girado e depois trocado de cor
+  const st = E.addObject(0, { kind: "stamp", text: "APROVADO", x: 300, y: 400, h: 30, rot: -90 });
+  const sb = obj(st.id).bounds;
+  ok(obj(st.id).props.rot === -90 && sb[3] - sb[1] > sb[2] - sb[0], "carimbo criado já girado (em pé)", sb);
+  E.updateObject(0, st.id, { color: [0, 0.4, 0.9] });
+  const sb2 = obj(st.id).bounds;
+  ok(obj(st.id).props.rot === -90 && near(sb2[0], sb[0]) && near(sb2[3], sb[3]) && obj(st.id).props.color[2] === 0.9, "trocar a cor do carimbo girado mantém giro e lugar", [sb, sb2]);
+  // salvar achatado e com objetos editáveis
+  const flat = E.exportDoc({ flatten: true });
+  const doc = reopen(flat.bytes), pg = doc.loadPage(0);
+  const fp = pg.toPixmap(mupdf.Matrix.identity, mupdf.ColorSpace.DeviceRGB, false, true);
+  const at = (x, y) => { const p = fp.getPixels(), q = (Math.round(y) * fp.getWidth() + Math.round(x)) * 3; return p[q] > 200 && p[q + 2] < 80 ? "R" : p[q + 2] > 200 && p[q] < 80 ? "B" : "?"; };
+  ok(at(bz[0] + 5, (bz[1] + bz[3]) / 2) === "B" && pg.getAnnotations().length === 0, "salvo achatado: o giro fica na folha", [flat.baked, at(bz[0] + 5, (bz[1] + bz[3]) / 2), at(bz[2] - 5, (bz[1] + bz[3]) / 2), pg.getAnnotations().length, bz]);
+  fp.destroy(); pg.destroy(); doc.destroy();
+  const keep = E.exportDoc({ flatten: false });
+  E.open(keep.bytes, "x.pdf");
+  const o2 = E.objects(0).find((o) => o.props && o.props.text === "APROVADO");
+  ok(o2 && o2.props.rot === -90, "salvo editável: reabrindo, continua girado e dá para mudar", o2 && o2.props);
+  E.updateObject(0, o2.id, { rot: 0 });
+  const o3 = E.objects(0).find((o) => o.id === o2.id).bounds;
+  ok(o3[2] - o3[0] > o3[3] - o3[1], "e volta a ficar deitado", o3);
+  // folha girada (Rotate 90): o giro continua sendo o que se vê na tela
+  E.open(read("doc_a4.pdf"), "doc_a4.pdf");
+  E.pageOp({ op: "blank", at: 0 });
+  E.pageOp({ op: "rotate", pages: [0], angle: 90 });
+  const im2 = E.addObject(0, { kind: "image", data: png, x: 100, y: 100, w: 80, h: 40, name: "teste" });
+  E.updateObject(0, im2.id, { rot: 90 });
+  ok(JSON.stringify(E.objects(0).find((o) => o.id === im2.id).bounds.map(Math.round)) === "[120,80,160,160]" && col(140, 90) === "R" && col(140, 150) === "B", "em folha girada, 90° também é horário na tela", [col(140, 90), col(140, 150)]);
+}
+
+section("água quente (tubos, equipamentos e simulação no PDF)");
+{
+  const A = require("../src/aqua.js");
+  E.open(read("doc_a4.pdf"), "doc_a4.pdf");
+  E.pageOp({ op: "blank", at: 0 });
+  const mpp = 0.3528 * 50 / 1000;
+  const m = A.empty(mpp);
+  m.eq.push(Object.assign(A.newEq("boilerV", [100, 100]), { id: "bl" }), Object.assign(A.newEq("ducha", [300, 250]), { id: "du" }));
+  m.pipes.push({ id: "p1", role: "ida", mat: "cpvc", d: 28, pts: [[100, 100], [100, 200], [250, 200]] }, { id: "p2", role: "ida", mat: "cpvc", d: 22, pts: [[250, 200], [300, 200], [300, 250]] });
+  const r = E.addObject(0, { kind: "aq", m });
+  const obj = () => E.objects(0).find((o) => o.kind === "aq");
+  ok(obj() && obj().props.layer === "Água quente" && obj().props.m.pipes.length === 2, "circuito gravado na folha, camada Água quente", obj() && obj().props.layer);
+  const px = (x, y) => { const p = E.renderRegion({ page: 0, k: 4, x: x * 4, y: y * 4, w: 1, h: 1, annots: true }).pixels; return [p[0], p[1], p[2]]; };
+  const red = (c) => c[0] > 150 && c[1] < 90 && c[2] < 90;
+  ok(red(px(100, 160)) && red(px(180, 200)), "tubo de ida desenhado em vermelho", [px(100, 160), px(180, 200)]);
+  const b = obj().bounds;
+  ok(b[0] < 90 && b[1] < 90 && b[2] > 305 && b[3] > 255, "caixa cobre tubos, símbolos e etiquetas", b);
+  // retorno e bomba
+  const m2 = JSON.parse(JSON.stringify(obj().props.m));
+  m2.pipes.push({ id: "r1", role: "ret", mat: "cpvc", d: 22, pts: [[300, 250], [320, 250], [320, 120], [112, 120], [110, 112]] });
+  m2.eq.push(A.newEq("bomba", [220, 120]));
+  E.updateObject(0, r.id, { m: m2 });
+  ok(obj().props.m.pipes.length === 3 && obj().props.m.eq.length === 3, "retorno e bomba gravados");
+  const orange = (c) => c[0] > 180 && c[1] > 80 && c[1] < 170 && c[2] < 90;
+  const ret = []; for (let y = 150; y < 160; y += 0.5) ret.push(px(320, y));
+  ok(ret.some(orange) && ret.some((c) => c[0] > 240 && c[1] > 240), "retorno tracejado em laranja", ret);
+  const res = A.results(obj().props.m);
+  ok(res.an.ring && res.points[0].scen.cp && res.points[0].scen.sp.t > 5, "dados gravados dão a simulação", res.issues);
+  E.updateObject(0, r.id, { move: [10, 0] });
+  ok(obj().props.m.eq[0].p[0] === 110 && obj().props.m.pipes[0].pts[0][0] === 110, "mover leva o circuito junto");
+  const d = E.duplicateObject(0, r.id, 0, 300);
+  ok(E.objects(0).filter((o) => o.kind === "aq").length === 2 && E.objects(0).find((o) => o.id === d.id).props.m.eq[0].p[1] === 400, "duplicar");
+  E.updateObject(0, d.id, { m: A.empty(mpp) });
+  ok(E.objects(0).filter((o) => o.kind === "aq").length === 1, "circuito vazio sai da folha");
+  const ex = E.exportDoc({ flatten: true });
+  const doc = reopen(ex.bytes), pg = doc.loadPage(0), pix = pg.toPixmap([2, 0, 0, 2, 0, 0], mupdf.ColorSpace.DeviceRGB, false, true), pp = pix.getPixels(), W = pix.getWidth();
+  const at = (x, y) => { const q = (Math.round(y * 2) * W + Math.round(x * 2)) * 3; return [pp[q], pp[q + 1], pp[q + 2]]; };
+  ok(red(at(110, 160)), "salvo (achatado): o tubo continua no PDF", at(110, 160));
+  const keep = E.exportDoc({ flatten: false });
+  E.open(keep.bytes, "x.pdf");
+  ok(E.objects(0).some((o) => o.kind === "aq" && o.props.m.pipes.length === 3), "salvo editável: reabre com o circuito para continuar");
+  E.close();
+}
+
 console.log(`\n${failN ? "FALHOU" : "OK"}: ${pass} passaram, ${failN} falharam`);
 if (failN) { for (const f of failures) console.log(" -", f); }
 const relevant = warnings.filter((w) => !/unknown search option|dropping unprocessed/.test(w));

@@ -19,7 +19,41 @@ const Lib = {
   clearWhite: prefs.get("clearWhite", true), mm: prefs.get("stampSize", 10),   // altura do carimbo de texto (sem nome e data), em mm
   draft: { text: "", color: [0.84, 0.1, 0.12] },
   counts: null,          // Map key → { key, kind, label, n, pages } do que já foi colocado neste PDF
+  rot: 0,                // giro (graus, horário) das próximas peças colocadas
 };
+let PlaceRot = 0;        // giro aplicado por objAdd enquanto libPlace coloca uma peça
+
+/** Medida da caixa em volta de uma peça w×h girada `deg` graus. */
+function rotBox(w, h, deg) {
+  const t = deg * Math.PI / 180, c = Math.abs(Math.cos(t)), s = Math.abs(Math.sin(t));
+  return [w * c + h * s, w * s + h * c];
+}
+/** Contorno (polígono) de uma peça w×h centrada em (cx, cy), girada `deg` graus. */
+function rotPoly(cx, cy, w, h, deg) {
+  const t = deg * Math.PI / 180, c = Math.cos(t), s = Math.sin(t);
+  return [[-w / 2, -h / 2], [w / 2, -h / 2], [w / 2, h / 2], [-w / 2, h / 2]].map(([x, y]) => [cx + x * c - y * s, cy + x * s + y * c]);
+}
+const polySvg = (pts, cls) => `<polygon class="${cls}" points="${pts.map((p) => p.join(",")).join(" ")}"/>`;
+function libRotSet(v) {
+  Lib.rot = Math.round(((((v % 360) + 540) % 360) - 180) * 10) / 10;
+  if (Lib.rot === -180) Lib.rot = 180;
+  renderPanel();
+  if (Tool === Tools.library && Lib.last) Tools.library.hover(Lib.last.e, Lib.last.at);
+}
+function libRotSection() {
+  return el("div", { class: "row rot-row" }, [
+    el("span", { class: "unit", text: "Girar ao colocar" }),
+    P_.btn("", "rotL", () => libRotSet(Lib.rot - 90), "", { title: "90° para a esquerda (Shift+R)" }),
+    el("button", { class: "btn rot-val" + (Lib.rot ? " on" : ""), title: Lib.rot ? "Voltar a 0°" : "Digitar o ângulo", text: fmtRot(Lib.rot), onclick: async () => {
+      if (Lib.rot) { libRotSet(0); return; }
+      const v = await promptText({ title: "Girar ao colocar", label: "Ângulo em graus, no sentido do relógio", value: "0", placeholder: "Ex.: 45" });
+      if (v == null) return;
+      const n = parseFloat(String(v).replace(",", "."));
+      if (isFinite(n)) libRotSet(n);
+    } }),
+    P_.btn("", "rotR", () => libRotSet(Lib.rot + 90), "", { title: "90° para a direita (R)" }),
+  ]);
+}
 
 /** Conta os carimbos, marcas e equipamentos já colocados no PDF aberto (para os números nos quadradinhos). */
 async function libCount() {
@@ -153,6 +187,8 @@ async function libPlace(i, rect) {
   const item = Lib.pick;
   if (!item) return;
   let id;
+  PlaceRot = Lib.rot || 0;
+  try {
   if (item.type === "equip") {
     id = await equipPlace(i, rect, item);
   } else if (item.type === "mark") {
@@ -162,6 +198,7 @@ async function libPlace(i, rect) {
   } else {
     id = await objAdd(i, { kind: "stamp", text: item.text, sub: stampSub(), color: item.color, x: rect[0], y: rect[1], h: rect[3] - rect[1] }, "carimbo " + item.text);
   }
+  } finally { PlaceRot = 0; }
   if (id && item.type !== "image") { renderPanel(); return; }   // continua escolhido: dá para carimbar vários seguidos (e desfazer não para o carimbo)
   if (id) { setTool("select"); select(i, id); }
 }
@@ -193,7 +230,11 @@ Tools.library = {
   undoBar: { many: "carimbos, marcas e equipamentos", one: "carimbo, marca ou equipamento",
     match: (o) => o.kind === "stamp" || (o.kind === "image" && (layerOf(o) === "Marcas" || EQUIP_CATS.includes(layerOf(o)))),
     after: () => { if (typeof libCount === "function") libCount(); } },
-  enter() { if (!Lib.loaded) libLoad(); libCount(); },
+  enter() {
+    if (!Lib.loaded) libLoad(); libCount();
+    // os equipamentos em escala usam a calibração feita em qualquer ferramenta (guardada no croqui ou na água quente)
+    if (Doc.open && typeof docScaleAdoptPage === "function") docScaleAdoptPage(View.page).then((got) => { if (got && Tool && Tool.id === "library") renderPanel(); });
+  },
   leave() { ovClear("tool"); },
   panel() {
     const images = Lib.items.filter((x) => x.type === "image"), stamps = Lib.items.filter((x) => x.type === "stamp");
@@ -210,6 +251,7 @@ Tools.library = {
         ? (Lib.pick.type === "image" ? "Agora clique na folha para colocar. Arraste para escolher o tamanho."
           : "Clique na folha quantas vezes quiser: continua escolhido. Arraste para escolher o tamanho. Esc para parar; para mover um já colocado, use Selecionar.")
         : "Escolha um item e clique na folha. Depois dá para mover e mudar o tamanho.")]),
+      P_.sec(null, [libRotSection(), Lib.rot ? P_.hint("O giro vale para as próximas peças colocadas. <kbd>R</kbd> e <kbd>Shift</kbd>+<kbd>R</kbd> giram 90° enquanto escolhe o lugar.") : null]),
       markPanelSection(),
       equipPanelSection(),
       P_.sec("Assinaturas e imagens", [
@@ -232,16 +274,28 @@ Tools.library = {
   },
   hover(e, at) {
     ovClear("tool");
+    Lib.last = e && at ? { e, at } : null;
     if (!e || !at || !at.inside || !Lib.pick) { setCursor(Lib.pick ? "copy" : ""); return; }
     const pg = Doc.pages[at.page], [w, h] = libSize(Lib.pick, pg, at.page);
-    const x = clamp(at.x - w / 2, 0, Math.max(0, pg.w - w)), y = clamp(at.y - h / 2, 0, Math.max(0, pg.h - h));
-    ovSet(at.page, "tool", svgRect([x, y, x + w, y + h], "m-draw fill"));
+    if (Lib.rot) {
+      // contorno girado e um risco do centro até o lado de cima da peça (mostra para onde ela aponta)
+      const poly = rotPoly(at.x, at.y, w, h, Lib.rot), tx = (poly[0][0] + poly[1][0]) / 2, ty = (poly[0][1] + poly[1][1]) / 2;
+      ovSet(at.page, "tool", polySvg(poly, "m-draw fill") + `<line class="m-draw" x1="${at.x}" y1="${at.y}" x2="${tx}" y2="${ty}"/>`);
+    } else {
+      const x = clamp(at.x - w / 2, 0, Math.max(0, pg.w - w)), y = clamp(at.y - h / 2, 0, Math.max(0, pg.h - h));
+      ovSet(at.page, "tool", svgRect([x, y, x + w, y + h], "m-draw fill"));
+    }
     setCursor("copy");
+  },
+  keydown(e) {
+    if (Lib.pick && !e.ctrlKey && !e.metaKey && !e.altKey && e.key.toLowerCase() === "r") { libRotSet(Lib.rot + (e.shiftKey ? -90 : 90)); return true; }
+    return false;
   },
   down(e, at) {
     if (!at.inside) return null;
     if (!Lib.pick) { toast("Escolha um carimbo ou uma imagem no painel."); return null; }
-    const i = at.page, pg = Doc.pages[i], item = Lib.pick, [w0, h0] = libSize(item, pg, i), ratio = w0 / h0;
+    const i = at.page, pg = Doc.pages[i], item = Lib.pick, [w0, h0] = libSize(item, pg, i), rot = Lib.rot || 0;
+    const [bw0, bh0] = rotBox(w0, h0, rot), ratio = bw0 / bh0;    // a caixa arrastada é a da peça já girada
     const x0 = at.x, y0 = at.y;
     let r = null;
     return {
@@ -250,14 +304,18 @@ Tools.library = {
         let w = Math.abs(p[0] - x0), h = Math.abs(p[1] - y0);
         if (w / ratio > h) h = w / ratio; else w = h * ratio;
         const x = p[0] < x0 ? x0 - w : x0, y = p[1] < y0 ? y0 - h : y0;
-        r = [x, y, x + w, y + h];
-        ovSet(i, "tool", svgRect(r, "m-draw fill"));
+        const k = w / bw0, cx = x + w / 2, cy = y + h / 2;
+        r = [cx - w0 * k / 2, cy - h0 * k / 2, cx + w0 * k / 2, cy + h0 * k / 2];     // sem giro, no mesmo centro
+        ovSet(i, "tool", rot ? polySvg(rotPoly(cx, cy, w0 * k, h0 * k, rot), "m-draw fill") : svgRect(r, "m-draw fill"));
       },
       up(ev, moved) {
         ovSet(i, "tool", "");
         if (!moved || !r || r[2] - r[0] < 6) {
-          const x = clamp(x0 - w0 / 2, 0, Math.max(0, pg.w - w0)), y = clamp(y0 - h0 / 2, 0, Math.max(0, pg.h - h0));
-          r = [x, y, x + w0, y + h0];
+          if (rot) r = [x0 - w0 / 2, y0 - h0 / 2, x0 + w0 / 2, y0 + h0 / 2];
+          else {
+            const x = clamp(x0 - w0 / 2, 0, Math.max(0, pg.w - w0)), y = clamp(y0 - h0 / 2, 0, Math.max(0, pg.h - h0));
+            r = [x, y, x + w0, y + h0];
+          }
         }
         libPlace(i, r);
       },

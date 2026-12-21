@@ -49,11 +49,11 @@ function helpDialog(tab) {
     body.append(...HELP[k]().filter(Boolean));
     hydrateIcons(body);
   };
-  for (const [k, label] of [["uso", "Como usar"], ["atalhos", "Atalhos"], ["sobre", "Sobre"]]) {
+  for (const [k, label] of [["uso", "Como usar"], ["atalhos", "Atalhos"], ["revisoes", "Revisões"], ["sobre", "Sobre"]]) {
     tabs.append(el("button", { "data-k": k, role: "tab", text: label, onclick: () => show(k) }));
   }
   show(tab || "uso");
-  dialog({ title: "Editor de PDF · " + BRAND.short, tabs, body, wide: true });
+  dialog({ title: BRAND.product, tabs, body, wide: true });
 }
 
 const li = (html) => el("li", { html });
@@ -81,13 +81,14 @@ const HELP = {
     const table = (list) => el("table", null, list.map(([a, b]) => el("tr", null, [el("td", { text: a }), el("td", { html: b })])));
     return [el("h3", { text: "Gerais" }), table(rows), el("h3", { text: "Ferramentas" }), table(tools)];
   },
+  revisoes: () => revsHelp(),
   sobre: () => [
     el("div", { class: "about-block" }, [
-      el("div", { class: "tb-cell tb-logo", html: `<img src="${BRAND.logo.src}" alt="${BRAND.short}">` }),
-      el("div", { class: "tb-cell wide" }, [el("small", { text: "Programa" }), el("b", { text: "Editor de PDF" })]),
-      el("div", { class: "tb-cell wide" }, [el("small", { text: "Empresa" }), el("b", { text: BRAND.company })]),
-      BRAND.guest ? el("div", { class: "tb-cell" }, [el("small", { text: "Cedido a" }), el("b", { text: "Amigos e parceiros" })])
-        : el("div", { class: "tb-cell" }, [el("small", { text: "Uso" }), el("b", { text: "Interno" })]),
+      el("div", { class: "tb-cell tb-name" }, [el("small", { text: "Programa" }), el("b", { text: BRAND.program })]),
+      el("div", { class: "tb-cell tb-icon", html: `<img src="${BRAND.appIcon}" alt="${BRAND.short}" width="84" height="84">` }),
+      el("div", { class: "tb-cell tb-name" }, [el("small", { text: "Empresa" }), el("b", { text: BRAND.company })]),
+      BRAND.guest ? el("div", { class: "tb-cell tb-first" }, [el("small", { text: "Cedido a" }), el("b", { text: "Amigos e parceiros" })])
+        : el("div", { class: "tb-cell tb-first" }, [el("small", { text: "Uso" }), el("b", { text: "Interno" })]),
       el("div", { class: "tb-cell" }, [el("small", { text: "Versão" }), el("b", { text: APP_VERSION + " · " + fmtBuild(APP_BUILD) })]),
       el("div", { class: "tb-cell" }, [el("small", { text: "Motor" }), el("b", { text: "MuPDF " + MUPDF_VERSION })]),
     ]),
@@ -331,6 +332,7 @@ async function boot() {
   launchPump();
 
   recentsLoad();
+  revsHome();
   libLoad();
 
   const bar = $("bootBar"), msg = $("bootMsg");

@@ -21,7 +21,7 @@ try {
   await pick("#openBtn", [S + "areas/planta_texto.pdf"]); await idle();
   await p.evaluate(() => EQP.setTool("compare")); await p.waitForTimeout(400);
   const tabs = await p.evaluate(() => EQP.Tabs.list.map((t) => t.id));
-  let sels = await p.$$("#panel select"); await sels[0].selectOption(String(tabs[1])); sels = await p.$$("#panel select"); await sels[1].selectOption(String(tabs[0]));
+  let sels = await p.$$("#panel select"); await sels[0].selectOption(String(tabs[1])); sels = await p.$$("#panel select"); await sels[2].selectOption(String(tabs[0]));
   // 1) comparação sem alinhar à mão (o automático não acerta escala): muita diferença falsa
   await p.click("#panel button:has-text('Comparar')"); await idle();
   const before = await colors();
@@ -29,7 +29,7 @@ try {
   await p.click(".tab.on .tab-x"); await idle();
   await p.locator(".tab", { hasText: "planta_texto" }).click(); await p.waitForTimeout(300);
   await p.evaluate(() => EQP.setTool("compare")); await p.waitForTimeout(300);
-  sels = await p.$$("#panel select"); await sels[0].selectOption(String(tabs[1])); sels = await p.$$("#panel select"); await sels[1].selectOption(String(tabs[0]));
+  sels = await p.$$("#panel select"); await sels[0].selectOption(String(tabs[1])); sels = await p.$$("#panel select"); await sels[2].selectOption(String(tabs[0]));
   // 2) alinhar à mão com 2 pares de pontos
   await p.click("#panel button:has-text('Alinhar à mão')"); await idle();
   await p.waitForSelector("#aligner"); await p.waitForTimeout(500);
@@ -46,7 +46,7 @@ try {
     await p.mouse.click(a[0], a[1]); await p.waitForTimeout(120);
     await p.mouse.click(o[0], o[1]); await p.waitForTimeout(120);
   }
-  const sc2 = await p.inputValue("#aligner input[aria-label^='Escala']");
+  const sc2 = await p.inputValue("#aligner input[aria-label^='Tamanho']");
   ok(Math.abs(parseFloat(sc2) - 97) < 0.6, "2 pares de pontos acham a escala (97%)", sc2);
   ok(Math.abs(parseFloat(await p.inputValue("#aligner input[aria-label^='Giro']"))) < 0.3, "giro ~0°");
   await p.screenshot({ path: S + "k2_alinhado.png" });
