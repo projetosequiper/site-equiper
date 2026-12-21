@@ -5,6 +5,7 @@
  */
 
 const AqPres = { on: false };
+if (/[?&]teste\b/.test(location.search)) window.__aqPres = AqPres;
 
 function aqPresent(i) {
   if (AqPres.on) return;
@@ -289,10 +290,19 @@ function aqPresDraw(time) {
   const pe = an.points[P.point].eq, ph = AQUA.eqHalf(m, pe), Tout = N ? sim.Tw[N - 1] : Ta;
   const hot = Tout >= +m.par.tHot;
   pill(pe.p[0] + ph[0] + 4 / S, pe.p[1], AQUA.eqName(pe) + " · " + Math.round(Tout) + " °C", hot ? "#d71a1f" : "#2f7fe0");
+  P.frontAt = null;
   if (P.phase === "open" && P.hotAt == null) {
-    let front = -1;
-    for (let s = 0; s < N; s++) if (sim.Tw[s] >= +m.par.tHot) front = s; else break;
-    if (front >= 0 && front < N - 1) { const g = geo[front][geo[front].length - 1]; if (g) pill(g[1][0] + 5 / S, g[1][1] - 6 / S, "água quente chegando · " + Math.round(sim.Tw[0]) + " °C", "#d71a1f"); }
+    // a frente da água quente que chega primeiro na ducha: a última fatia quente antes da água fria que ainda está no fim do tubo.
+    // (Não é a primeira água quente a partir do aquecedor: trocando de ducha, o tronco já está quente; e o aquecedor,
+    // enquanto acende, manda um pouco de água fria atrás dessa água quente.)
+    let front = N - 1;
+    while (front >= 0 && sim.Tw[front] < +m.par.tHot) front--;
+    if (front >= 0 && front < N - 1) {
+      const g = geo[front][geo[front].length - 1];
+      let Tf = sim.Tw[front];
+      for (let s = Math.max(0, front - 10); s < front; s++) if (sim.Tw[s] > Tf) Tf = sim.Tw[s];
+      if (g) { P.frontAt = [g[1][0], g[1][1]]; pill(g[1][0] + 5 / S, g[1][1] - 6 / S, "água quente chegando · " + Math.round(Tf) + " °C", "#d71a1f"); }
+    }
   }
 }
 

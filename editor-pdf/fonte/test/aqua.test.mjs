@@ -270,5 +270,112 @@ section("água dos tubos entre duchas (apresentação)");
   ok(Fc.edges.filter((e) => e.ring).length > 0 && Fc.edges.filter((e) => e.ring).every((e) => e.Tw[0] === 45), "com circulação, o anel não esfria");
 }
 
+section("banheiro: trajeto do registro até a ducha (3.35)");
+{
+  const base = exemplo({ ret: false });
+  const rBase = A.results(base), tBase = rBase.points.find((p) => p.eq.id === "du").scen.sp.t;
+  const du = base.eq.find((e) => e.id === "du");
+  const m = JSON.parse(JSON.stringify(base));
+  m.pipes.push({ id: "b1", role: "ban", mat: "cpvc", d: 22, pts: [[du.p[0] + 170, du.p[1]], [du.p[0], du.p[1]]] });
+  m.pipes.push({ id: "b2", role: "ban", mat: "ppr25", d: 20, pts: [[100, 700], [100, 760]], n: 1 });
+  const n = A.norm(JSON.parse(JSON.stringify(m))), b1 = n.pipes.find((p) => p.id === "b1"), b2 = n.pipes.find((p) => p.id === "b2");
+  ok(b1.role === "ban" && b2.role === "ban" && b2.n === 1 && b1.n === 2, "trajetos numerados (quem repete ganha o menor livre)", [b1.n, b2.n]);
+  ok(b1.bath.reg === "duplo" && b1.bath.mix === "reg" && b1.bath.duc === "parede" && b1.bath.hMix === 0.9 && b1.bath.hRun === 1.2 && b1.bath.hDuc === 2.1, "opções padrão: duplos, Y nos registros, parede, 0,90 / 1,20 / 2,10", b1.bath);
+  ok(A.nextBath(n) === 3, "próximo número de banheiro");
+  const r = A.results(m);
+  ok(r.an.edges.every((e) => e.role !== "ban") && Math.abs(r.points.find((p) => p.eq.id === "du").scen.sp.t - tBase) < 1e-9 && r.issues.length === rBase.issues.length, "o trajeto do banheiro não entra na rede de água quente", [tBase, r.issues]);
+  const g = A.geom(m);
+  ok(g.texts.some((t) => /^Banheiro 2 · \d,\d\d m$/.test(t.s)) && g.texts.some((t) => t.s === "R"), "na planta: etiqueta com a distância e o R no registro", g.texts.map((t) => t.s));
+  ok(!A.geom(m, { noPipeLines: true }).texts.some((t) => /Banheiro/.test(t.s)), "na apresentação do circuito o trajeto não aparece");
+  // dados do banheiro
+  const inf = A.bathInfo(m, "b1");
+  ok(inf.name === "Banheiro 2" && inf.duc && inf.duc.id === "du" && inf.q0 === du.q && inf.Th === 60 && inf.Tc === 22 && Math.abs(inf.D - 170 * m.mpp) < 1e-9, "distância na escala, ducha ligada, vazão dela e água do boiler", [inf.D, inf.q0, inf.Th]);
+  const rev = JSON.parse(JSON.stringify(m)); rev.pipes.find((p) => p.id === "b1").pts.reverse();
+  ok(A.bathInfo(rev, "b1").duc.id === "du" && A.geom(rev).items.length === g.items.length, "trajeto traçado da ducha para o registro também serve");
+  const solto = A.bathInfo(m, "b2");
+  ok(!solto.duc && solto.q0 === 12, "sem ducha na ponta: vazão padrão de 12 L/min");
+  ok(A.bathInfo(m, "p1") == null, "um tubo de ida não é banheiro");
+  // desenho em vista
+  const D = inf.D, gp = A.bathGeom({}, D), ge = A.bathGeom({ mix: "eqp" }, D), gt = A.bathGeom({ duc: "teto" }, D), gte = A.bathGeom({ duc: "teto", mix: "eqp" }, D), gu = A.bathGeom({ reg: "unico", mix: "eqp" }, D);
+  ok(Math.abs(gp.Lmix - (0.12 + D + 0.9 + 0.3)) < 1e-9, "parede, Y nos registros: do Y sobe 0,12 + trajeto + 0,90 sobe + braço", gp.Lmix);
+  // entre os registros é um Y invertido (não um tê): pernas a 45° subindo dos registros até o Y, que fica acima e no meio
+  const legs = gp.branch.map((b) => [b.pts[1][0] - b.pts[0][0], b.pts[1][1] - b.pts[0][1]]);
+  ok(gp.y[0] === 0 && Math.abs(gp.y[1] - 1.08) < 1e-9 && legs.every((v) => Math.abs(Math.abs(v[0]) - v[1]) < 1e-9 && v[1] > 0.1) && legs[0][0] > 0 && legs[1][0] < 0, "Y invertido entre os registros: duas pernas a 45° para cima", [gp.y, legs]);
+  ok(gp.valves.every((v) => v.p[1] === 0.9) && gp.mixed[0][1] === gp.y[1] && gp.mixed[1][1] === 1.2, "registros a 0,90 m; do Y o tubo sobe até o trecho horizontal a 1,20 m");
+  const low = A.bathGeom({ hRun: 1.0 }, D);
+  ok(low.y[1] < 1.0 && low.y[1] > 0.9, "trecho horizontal baixo: o Y continua abaixo dele", low.y);
+  ok(ge.eqp && ge.Lmix < 0.6 && ge.Lbranch > D && ge.y[0] === D, "solução Equiper: Y junto da ducha, quente e fria separadas até lá", [ge.Lmix, ge.Lbranch]);
+  ok(Math.abs(gt.Lmix - (1.62 + (D - 0.4) + Math.SQRT2 * 0.1 + 0.3 + 0.28)) < 1e-9 && gt.head.x === D, "teto: sobe ao forro, 2 joelhos de 45° e 1 de 90° para baixo", gt.Lmix);
+  ok(gte.Lmix < 1 && gte.y[0] < D - 0.4, "teto na solução Equiper: Y antes dos joelhos", gte.Lmix);
+  ok(gu.uni && !gu.eqp && gu.valves.length === 1 && Math.abs(gu.Lmix - (0.3 + D + 0.9 + 0.3)) < 1e-9 && gu.y[1] === 0.9, "registro único: mistura nele (a solução Equiper não se aplica)");
+  ok(A.bathGeom({ hRun: 5, hDuc: 2.2 }, D).cfg.hRun <= 2.1 + 1e-9, "alturas absurdas são limitadas");
+  // simulação
+  const B = A.makeBath(m, "b1").comfort(38);
+  ok(Math.abs(B.flow.T - 38) < 1e-6 && Math.abs(B.out - 38) < 1e-6 && B.flow.q > 0 && B.marks.length === 0, "começa num banho a 38 °C com o tubo cheio", [B.flow.T, B.flow.lpm]);
+  ok(Math.abs(B.flow.delay - B.V / B.flow.q) < 1e-9 && Math.abs(B.V - Math.PI * 0.009 * 0.009 * gp.Lmix * 1000) < 1e-6, "atraso = água misturada no tubo ÷ vazão", [B.V, B.flow.delay]);
+  ok(B.flow.lpm > 10 && B.flow.lpm < 13.2, "vazão perto da nominal com 12 mca", B.flow.lpm);
+  ok(B.mark() == null, "sem mudança de temperatura não marca nada");
+  B.set({ h: 0.9 });
+  const mk = B.mark(), T2 = B.flow.T;
+  ok(mk && T2 > 40 && mk.from === 38, "abrir mais o quente: mistura mais quente entra no tubo", T2);
+  let t = 0, early = null;
+  while (!mk.done && t < 60) { B.advance(1 / 60); t += 1 / 60; if (early == null && t >= B.flow.delay * 0.6) early = B.out; }
+  ok(mk.done && Math.abs(mk.arr - B.flow.delay) < 0.05, "a mudança chega na ducha depois do tempo do tubo", [mk.arr, B.flow.delay]);
+  ok(Math.abs(early - 38) < 0.2, "antes disso a ducha continua na temperatura antiga", early);
+  for (let k = 0; k < 240; k++) B.advance(1 / 60);
+  ok(Math.abs(B.out - T2) < 0.6, "depois, a ducha fica na temperatura nova", [B.out, T2]);
+  const q1 = B.flow.q;
+  B.set(null, true);
+  ok(B.flow.P === 25 && B.flow.q > q1 * 1.3 && Math.abs(B.flow.T - T2) < 1e-9, "com pressurização: mais vazão, mesma mistura", [q1 * 60, B.flow.lpm]);
+  // solução Equiper: quase sem atraso
+  const me = JSON.parse(JSON.stringify(m)); me.pipes.find((p) => p.id === "b1").bath = { mix: "eqp" };
+  const E = A.makeBath(me, "b1").comfort(38);
+  ok(E.flow.delay < 1 && E.flow.delay < B.flow.delay / 4, "solução Equiper: atraso abaixo de 1 s", [E.flow.delay]);
+  // registro único: a temperatura não mexe na vazão; fechado, nada anda
+  const mu = JSON.parse(JSON.stringify(m)); mu.pipes.find((p) => p.id === "b1").bath = { reg: "unico", q: 20, tq: 55 };
+  const U = A.makeBath(mu, "b1").comfort(38), qu = U.flow.q;
+  ok(U.q0 === 20 && U.Th === 55, "vazão e água quente informadas no banheiro valem", [U.q0, U.Th]);
+  U.set({ x: 0.9 });
+  ok(Math.abs(U.flow.q - qu) < 1e-6 && U.flow.T > 50, "registro único: muda a temperatura sem mudar a vazão", [qu, U.flow.q, U.flow.T]);
+  U.set({ o: 0 });
+  ok(U.flow.q === 0 && U.flow.T == null && U.mark() == null, "registro fechado: sem vazão");
+  const outBefore = U.out; U.advance(2);
+  ok(Math.abs(U.out - outBefore) < 1e-9, "fechado, a água fica parada no tubo");
+  // notas e cores
+  ok([0, 11.9, 12, 16, 19.9, 20, 30, 30.1].map((v) => A.flowRating(v).label).join("|") === "fechada|baixa|boa|boa|boa|muito boa|muito boa|excelente", "nota da vazão: <12 baixa · 12–20 boa · 20–30 muito boa · >30 excelente");
+  const feel = (T, par) => { const f = A.bathFeel(T, par || n.par); return f.k + (f.out ? "!" : ""); };
+  ok([32.9, 33, 35.9, 36, 40, 40.1, 44, 44.1].map((T) => feel(T)).join("|") === "fria!|fresca|fresca|boa|boa|morna|morna|quente!", "a pessoa sai abaixo de 33 °C e acima de 44 °C; 36 a 40 °C é confortável");
+  ok(feel(43, { tMin: 30, tMax: 42 }) === "quente!" && feel(31, { tMin: 30, tMax: 42 }) === "fresca", "os limites podem ser mudados");
+  const cols = [24, 32, 38, 41, 43, 46].map((T) => A.bathColor(T)), far = (a, b) => Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) + Math.abs(a[2] - b[2]);
+  ok(cols.every((c, k) => !k || far(c, cols[k - 1]) > 0.35), "cores bem diferentes a cada faixa de temperatura", cols.map((c) => A.cssRgb(c)));
+}
+
+section("dividir um tubo para mudar a bitola de uma parte (3.35)");
+{
+  const m = exemplo({ ret: false }), r0 = A.results(m), p0 = r0.points.find((p) => p.eq.id === "du");
+  const big = m.pipes.reduce((a, b) => (A.pipeLen(m, b) > A.pipeLen(m, a) ? b : a)), n0 = m.pipes.length, L0 = A.pipeLen(m, big);
+  let seg = 1, bl = 0;
+  for (let k = 1; k < big.pts.length; k++) { const l = Math.hypot(big.pts[k][0] - big.pts[k - 1][0], big.pts[k][1] - big.pts[k - 1][1]); if (l > bl) { bl = l; seg = k; } }
+  const a = big.pts[seg - 1], b = big.pts[seg], mid = [(a[0] + b[0]) / 2 + 0.8, (a[1] + b[1]) / 2 + 0.8];
+  const m1 = JSON.parse(JSON.stringify(m)), ids = A.splitPipe(m1, big.id, mid);
+  const P1 = m1.pipes.find((p) => p.id === ids[0]), P2 = m1.pipes.find((p) => p.id === ids[1]);
+  ok(ids && ids[0] === big.id && ids[1] !== big.id && m1.pipes.length === n0 + 1, "divide em dois trechos (o primeiro mantém o id)", ids);
+  ok(P1.d === big.d && P2.d === big.d && P1.mat === big.mat && P2.role === big.role && !!P2.ins === !!big.ins, "os dois trechos saem iguais ao original");
+  const x = P1.pts[P1.pts.length - 1];
+  ok(x[0] === P2.pts[0][0] && x[1] === P2.pts[0][1] && Math.abs(A.pipeLen(m1, P1) + A.pipeLen(m1, P2) - L0) < 1e-9, "o ponto fica em cima do tubo e o comprimento total é o mesmo", [A.pipeLen(m1, P1), A.pipeLen(m1, P2), L0]);
+  const r1 = A.results(m1), p1 = r1.points.find((p) => p.eq.id === "du");
+  ok(p1.ok && Math.abs(p1.L - p0.L) < 1e-9 && Math.abs(p1.scen.sp.t - p0.scen.sp.t) < 0.05 && r1.issues.length === r0.issues.length, "dividido com a mesma bitola: a rede e a espera continuam as mesmas", [p0.scen.sp.t, p1.scen.sp.t]);
+  // muda a bitola só do trecho de depois
+  P2.d = 22;
+  const p2 = A.results(m1).points.find((p) => p.eq.id === "du");
+  ok(p2.ok && p2.V < p0.V - 0.05 && p2.scen.sp.t < p0.scen.sp.t && p2.vel.length === p0.vel.length + (p0.vel.some((v) => v.d === 22) ? 0 : 1), "bitola menor numa parte: menos água no tubo, a quente chega antes", [p0.V, p2.V, p0.scen.sp.t, p2.scen.sp.t]);
+  // num canto divide no canto; na ponta não divide; trajeto de banheiro não divide
+  if (big.pts.length > 2) { const m2 = JSON.parse(JSON.stringify(m)), c = big.pts[1], i2 = A.splitPipe(m2, big.id, [c[0] + 0.4, c[1] - 0.3]), q = m2.pipes.find((p) => p.id === i2[1]); ok(q.pts[0][0] === c[0] && q.pts[0][1] === c[1] && m2.pipes.find((p) => p.id === i2[0]).pts.length === 2, "perto de um canto: divide exatamente no canto"); }
+  const m3 = JSON.parse(JSON.stringify(m));
+  ok(A.splitPipe(m3, big.id, big.pts[0]) == null && A.splitPipe(m3, big.id, big.pts[big.pts.length - 1]) == null && m3.pipes.length === n0, "na ponta do tubo não há o que dividir");
+  m3.pipes.push({ id: "bb", role: "ban", mat: "cpvc", d: 22, pts: [[0, 0], [50, 0]] });
+  ok(A.splitPipe(m3, "bb", [25, 0]) == null && A.splitPipe(m3, "nao-existe", [0, 0]) == null, "trajeto de banheiro (ou tubo que não existe) não divide");
+}
+
 console.log(`\n${pass} ok, ${failN} falhas`);
 process.exit(failN ? 1 : 0);

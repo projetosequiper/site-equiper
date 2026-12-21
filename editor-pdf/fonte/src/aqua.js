@@ -66,7 +66,7 @@ var AQUA = (function () {
 
   // ------------------------------------------------------------------ equipamentos
 
-  const RED = [0.84, 0.1, 0.12], ORANGE = [0.93, 0.52, 0.1], BLUE = [0.12, 0.4, 0.84], BLACK = [0, 0, 0], WHITE = [1, 1, 1], GRAY = [0.55, 0.58, 0.62];
+  const RED = [0.84, 0.1, 0.12], ORANGE = [0.93, 0.52, 0.1], BLUE = [0.12, 0.4, 0.84], BLACK = [0, 0, 0], WHITE = [1, 1, 1], GRAY = [0.55, 0.58, 0.62], GREEN = [0.02, 0.5, 0.4];
   const drops = (pts) => pts.map(([x, y]) => ["circle", x, y, 5, { fill: "C" }]);
 
   /** Boilers da linha Solis: volume (L), diâmetro, comprimento tubo a tubo e distância entre os suportes (mm). */
@@ -125,7 +125,7 @@ var AQUA = (function () {
   };
   const EQ_ORDER = ["aquecedor", "boilerV", "boilerH", "bomba", "ducha", "lavatorio", "pia", "banheira"];
 
-  const DEF_PAR = { pRef: 10, floors: 4, mcaFloor: 3, pPress: 25, tAmb: 22, tHot: 38, hours: 2 };
+  const DEF_PAR = { pRef: 10, floors: 4, mcaFloor: 3, pPress: 25, tAmb: 22, tHot: 38, hours: 2, tMin: 33, tMax: 44 };
   const DEF_ST = { labels: true, size: 1 };
 
   function empty(mpp) { return { v: 1, mpp: mpp || null, pipes: [], eq: [], par: Object.assign({}, DEF_PAR), st: Object.assign({}, DEF_ST) }; }
@@ -140,7 +140,16 @@ var AQUA = (function () {
       if (e.type === "boilerV" || e.type === "boilerH") e.vol = boilerSize(+e.vol).vol;
       if (e.type === "aquecedor" && !HEATERS[e.model]) e.model = "normal";
     }
-    for (const p of out.pipes) { if (!MATS[p.mat]) p.mat = "cpvc"; p.d = dims(p.mat, p.d).d; if (p.role !== "ret") p.role = "ida"; }
+    for (const p of out.pipes) { if (!MATS[p.mat]) p.mat = "cpvc"; p.d = dims(p.mat, p.d).d; if (p.role !== "ret" && p.role !== "ban") p.role = "ida"; }
+    // trajetos de banheiro (do registro até a ducha): numerados e com as opções da simulação
+    const bu = new Set(), btodo = [];
+    for (const p of out.pipes) {
+      if (p.role !== "ban") continue;
+      p.bath = bathCfg(p.bath); p.ins = false;
+      const n = Math.round(+p.n);
+      if (n > 0 && !bu.has(n)) { p.n = n; bu.add(n); } else btodo.push(p);
+    }
+    for (const p of btodo) { let n = 1; while (bu.has(n)) n++; p.n = n; bu.add(n); }
     // pontos de uso numerados por tipo (Ducha 1, Ducha 2…): quem não tem número (ou repete) ganha o menor livre
     const used = {}, todo = [];
     for (const e of out.eq) {
@@ -156,6 +165,12 @@ var AQUA = (function () {
   /** Próximo número livre para um ponto de uso deste tipo. */
   function nextNum(m, type) {
     const u = new Set(((m && m.eq) || []).filter((e) => e.type === type).map((e) => Math.round(+e.n)));
+    let n = 1; while (u.has(n)) n++;
+    return n;
+  }
+  /** Próximo número livre para um trajeto de banheiro. */
+  function nextBath(m) {
+    const u = new Set(((m && m.pipes) || []).filter((p) => p.role === "ban").map((p) => Math.round(+p.n)));
     let n = 1; while (u.has(n)) n++;
     return n;
   }
@@ -266,7 +281,7 @@ var AQUA = (function () {
     opt = opt || {};
     const m = norm(model), out = { items: [], texts: [] }, sz = m.st.size || 1;
     const lineOf = (pts, w, color) => out.items.push({ pts, closed: false, fill: null, stroke: color, w });
-    const mixed = new Set(m.pipes.map((p) => p.mat)).size > 1;
+    const mixed = new Set(m.pipes.filter((p) => p.role !== "ban").map((p) => p.mat)).size > 1;
     for (const role of opt.noPipes || opt.noPipeLines ? [] : ["ret", "ida"]) {
       for (const p of m.pipes) {
         if (p.role !== role) continue;
@@ -275,10 +290,22 @@ var AQUA = (function () {
         else lineOf(p.pts, w, col);
       }
     }
+    // trajeto do banheiro: pontilhado verde, do registro (bolinha com o R) até a ducha
+    const showBan = !(opt.noPipes || opt.noPipeLines);
+    if (showBan) for (const p of m.pipes) {
+      if (p.role !== "ban") continue;
+      const col = opt.color || GREEN, w = 0.9 * sz, a = banStart(m, p), r = 2.6 * sz;
+      for (const seg of dashed(p.pts, 1.6 * sz, 1.5 * sz)) lineOf(seg, w, col);
+      out.items.push({ pts: circlePts(a[0], a[1], r, 24), closed: true, fill: WHITE, stroke: col, w: 0.7 * sz });
+      out.texts.push({ s: "R", p: [a[0], a[1] + r * 0.42], r: [1, 0], size: r * 1.15, bold: true, color: col, align: "c" });
+      const b = a === p.pts[0] ? p.pts[p.pts.length - 1] : p.pts[0];
+      out.items.push({ pts: circlePts(b[0], b[1], 0.9 * sz, 12), closed: true, fill: col, stroke: null, w: 0 });
+    }
     for (const e of m.eq) eqGeom(m, e, out, opt.color);
     if (m.st.labels !== false && !opt.noLabels) {
       const fs = 5.6 * sz;
       for (const p of opt.noPipes ? [] : m.pipes) {
+        if (p.role === "ban" && !showBan) continue;
         let best = -1, bl = 0;
         for (let k = 1; k < p.pts.length; k++) { const l = dist(p.pts[k], p.pts[k - 1]); if (l > bl) { bl = l; best = k; } }
         if (best < 0 || bl < 4) continue;
@@ -286,8 +313,10 @@ var AQUA = (function () {
         let r = mul(sub(b, a), 1 / bl);
         if (r[0] < -1e-6 || (Math.abs(r[0]) <= 1e-6 && r[1] > 0)) r = mul(r, -1);
         const up = [r[1], -r[0]], mid = mul(add(a, b), 0.5), off = pipeW(p) * sz / 2 + 1.6 * sz;
-        const txt = (p.role === "ida" ? "AQ " : "RET ") + p.d + (mixed ? " " + MATS[p.mat].name : "") + (p.ins ? " isol." : "") + (m.mpp ? " · " + fmt(pipeLen(m, p)) + " m" : "");
-        out.texts.push({ s: txt, p: add(mid, mul(up, off)), r, size: fs, bold: true, color: opt.color || (p.role === "ida" ? RED : ORANGE), align: "c" });
+        const txt = p.role === "ban" ? "Banheiro " + p.n + (m.mpp ? " · " + fmt(pipeLen(m, p)) + " m" : "")
+          : (p.role === "ida" ? "AQ " : "RET ") + p.d + (mixed ? " " + MATS[p.mat].name : "") + (p.ins ? " isol." : "") + (m.mpp ? " · " + fmt(pipeLen(m, p)) + " m" : "");
+        // a etiqueta do banheiro fica do outro lado da linha: o trajeto costuma passar por cima do tubo de ida
+        out.texts.push({ s: txt, p: p.role === "ban" ? add(mid, mul(up, -(off + fs * 0.78))) : add(mid, mul(up, off)), r, size: fs, bold: true, color: opt.color || (p.role === "ban" ? GREEN : p.role === "ida" ? RED : ORANGE), align: "c" });
       }
       // nome do equipamento: embaixo, em cima, à direita ou à esquerda — onde não cruzar tubo nem outro símbolo
       const segs = [];
@@ -403,6 +432,25 @@ var AQUA = (function () {
     }
     return best;
   }
+  /**
+   * Divide um tubo no ponto p (trazido para cima do tubo): viram dois trechos iguais, um até o ponto e outro dali em diante,
+   * para poder trocar a bitola de uma parte. Num canto, divide no canto. Devolve [id de antes, id de depois]; null se o ponto
+   * cai na ponta do tubo (não há o que dividir) ou se é o trajeto de um banheiro.
+   */
+  function splitPipe(model, id, p, tol) {
+    const k = model.pipes.findIndex((x) => x.id === id), pp = model.pipes[k];
+    if (!pp || pp.role === "ban" || !Array.isArray(pp.pts) || pp.pts.length < 2) return null;
+    tol = tol || 1.5;
+    let best = null, bd = Infinity;
+    for (let s = 1; s < pp.pts.length; s++) { const pr = projOnSeg(p, pp.pts[s - 1], pp.pts[s]), d = dist(p, pr.p); if (d < bd) { bd = d; best = { s, p: pr.p }; } }
+    const x = best.p, n = pp.pts.length;
+    if (dist(x, pp.pts[0]) < tol || dist(x, pp.pts[n - 1]) < tol) return null;
+    const vi = pp.pts.findIndex((q, i) => i > 0 && i < n - 1 && dist(q, x) < tol);
+    const a = vi > 0 ? pp.pts.slice(0, vi + 1) : pp.pts.slice(0, best.s).concat([x]), b = vi > 0 ? pp.pts.slice(vi) : [x].concat(pp.pts.slice(best.s));
+    const first = Object.assign({}, pp, { pts: a.map((q) => [q[0], q[1]]) }), second = Object.assign({}, pp, { id: newId(), pts: b.map((q) => [q[0], q[1]]) });
+    model.pipes.splice(k, 1, first, second);
+    return [first.id, second.id];
+  }
   function removeItem(model, kind, id) {
     if (kind === "eq") model.eq = model.eq.filter((e) => e.id !== id);
     else model.pipes = model.pipes.filter((p) => p.id !== id);
@@ -415,7 +463,7 @@ var AQUA = (function () {
    * Devolve { issues, source, pump, ring, points: [{ eq, ok, issue, pieces: [{ a, b, L, mat, d, ins, ring }], L, V, Vdead }] }.
    */
   function analyze(model) {
-    const m = norm(model), issues = [], TOL = 1.2;
+    const m0 = norm(model), m = Object.assign({}, m0, { pipes: m0.pipes.filter((p) => p.role !== "ban") }), issues = [], TOL = 1.2;
     const res = { issues, source: null, pump: null, ring: false, ringNote: "", points: [], m };
     const srcs = m.eq.filter((e) => EQ[e.type].cat === "src"), uses = m.eq.filter((e) => EQ[e.type].cat === "use"), pumps = m.eq.filter((e) => e.type === "bomba");
     const ida = m.pipes.filter((p) => p.role === "ida"), ret = m.pipes.filter((p) => p.role === "ret");
@@ -830,6 +878,202 @@ var AQUA = (function () {
     return Ta + (Tsrc - Ta) * Math.exp(-(hours || 0) * 3600 / tau);
   }
 
+  // ------------------------------------------------------------------ banheiro: dos registros até a ducha
+
+  /**
+   * Opções do banheiro (ficam no trajeto, tubo de role "ban", traçado na planta do registro até a ducha):
+   * reg: "duplo" (registro de quente e de fria) | "unico" (um registro só, que mistura);
+   * mix: "reg" (Y misturador perto dos registros) | "eqp" (solução Equiper: quente e fria seguem separadas e o Y fica perto da ducha);
+   * duc: "parede" (alimentada por baixo: sai do misturador, anda na horizontal e sobe perto da ducha) |
+   *      "teto" (dois joelhos de 45° subindo um pouco perto da ducha e um de 90° para baixo: não fica pingando);
+   * alturas em metros: hMix misturador, hRun trecho horizontal, hDuc ducha de parede, hTeto forro.
+   * q: vazão da ducha em L/min (0 = a da ducha ligada ao fim do trajeto, ou 12); tq: água quente nos registros (0 = a do boiler/aquecedor).
+   */
+  const DEF_BATH = { reg: "duplo", mix: "reg", duc: "parede", hMix: 0.9, hRun: 1.2, hDuc: 2.1, hTeto: 2.6, q: 0, tq: 0 };
+  const VALVE_K = 3;        // registro todo aberto: 3× a passagem da ducha (quase não segura a água)
+  function bathCfg(b) {
+    const c = Object.assign({}, DEF_BATH, b || {});
+    if (c.reg !== "unico") c.reg = "duplo";
+    if (c.mix !== "eqp") c.mix = "reg";
+    if (c.duc !== "teto") c.duc = "parede";
+    const num = (v, d, a, z) => clamp(isFinite(+v) && +v > 0 ? +v : d, a, z);
+    c.hMix = num(c.hMix, 0.9, 0.3, 1.6); c.hDuc = num(c.hDuc, 2.1, 1.7, 2.6); c.hRun = num(c.hRun, 1.2, 0.2, c.hDuc - 0.1); c.hTeto = num(c.hTeto, 2.6, 2.2, 4);
+    c.q = +c.q > 0 ? clamp(+c.q, 1, 80) : 0; c.tq = +c.tq > 0 ? clamp(+c.tq, 30, 85) : 0;
+    return c;
+  }
+  /** Ducha em cima deste ponto (a que o trajeto alimenta). */
+  function banDucha(m, pt) {
+    let best = null, bd = Infinity;
+    for (const e of m.eq) if (e.type === "ducha") { const d = dist(e.p, pt); if (d <= eqRadius(m, e) + 4 && d < bd) { bd = d; best = e; } }
+    return best;
+  }
+  /** Ponta do registro: a que não está em cima de uma ducha (o trajeto pode ter sido traçado ao contrário). */
+  function banStart(m, p) { const a = p.pts[0], b = p.pts[p.pts.length - 1]; return banDucha(m, a) && !banDucha(m, b) ? b : a; }
+  /** Dados de um banheiro: distância na planta, a ducha ligada, vazão, temperaturas. */
+  function bathInfo(model, id) {
+    const m = norm(model), p = m.pipes.find((x) => x.id === id && x.role === "ban");
+    if (!p) return null;
+    const a = banStart(m, p), duc = banDucha(m, a === p.pts[0] ? p.pts[p.pts.length - 1] : p.pts[0]);
+    const srcs = m.eq.filter((e) => EQ[e.type].cat === "src").sort((x, y) => (x.type === "aquecedor") - (y.type === "aquecedor"));
+    const cfg = p.bath;
+    return { m, pipe: p, cfg, n: p.n, name: "Banheiro " + p.n, duc, D: pipeLen(m, p), par: m.par,
+      q0: cfg.q || (duc ? +duc.q || 12 : 12), Th: cfg.tq || (srcs[0] ? +srcs[0].t || 50 : 50), Tc: +m.par.tAmb };
+  }
+  /**
+   * Desenho do banheiro em vista (metros; x ao longo do trajeto, z = altura): chegadas de quente e de fria,
+   * registros, os tubos separados até o Y (solução Equiper), o Y e o tubo com a água misturada até a ducha.
+   */
+  function bathGeom(cfg, D) {
+    const c = bathCfg(cfg), teto = c.duc === "teto", uni = c.reg === "unico", eqp = !uni && c.mix === "eqp";
+    D = Math.max(teto ? 1 : 0.4, +D || 0);
+    const s = 0.18, o = 0.045, zc = c.hTeto + 0.1, zr = teto ? zc : c.hRun;
+    const g = { cfg: c, D, teto, uni, eqp, valves: [], supply: [], branch: [], mixed: [], ceil: c.hTeto };
+    if (uni) {
+      g.valves.push({ k: "mono", p: [0, c.hMix] });
+      g.supply.push({ k: "q", pts: [[-0.14, 0], [-0.14, c.hMix - 0.14], [0, c.hMix]] }, { k: "f", pts: [[0.14, 0], [0.14, c.hMix - 0.14], [0, c.hMix]] });
+    } else {
+      g.valves.push({ k: "q", p: [-s, c.hMix] }, { k: "f", p: [s, c.hMix] });
+      g.supply.push({ k: "q", pts: [[-s, 0], [-s, c.hMix]] }, { k: "f", pts: [[s, 0], [s, c.hMix]] });
+    }
+    // chegada na ducha: de parede, sobe e sai o braço; de teto, 45° + 45° subindo e 90° para baixo
+    const tail = teto ? [[D - 0.4, zc], [D - 0.3, zc + 0.1], [D, zc + 0.1], [D, c.hTeto - 0.08]] : [[D, c.hDuc], [D + 0.3, c.hDuc]];
+    if (!eqp) {
+      // entre os registros é um Y invertido, não um tê: as duas pernas sobem a 45° dos registros até o Y e dele sai o tubo com a mistura
+      const rise = uni ? 0 : zr > c.hMix ? clamp(zr - c.hMix - 0.04, 0.06, s) : s * 0.7;
+      g.y = [0, c.hMix + rise];
+      if (!uni) g.branch.push({ k: "q", pts: [[-s, c.hMix], g.y] }, { k: "f", pts: [[s, c.hMix], g.y] });
+      g.mixed = teto ? [g.y, [0, zc], ...tail] : [g.y, [0, zr], [D, zr], ...tail];
+    } else if (teto) {
+      const y = [D - 0.52, zc];
+      g.branch.push({ k: "q", pts: [[-s, c.hMix], [-s, zc + o], [D - 0.6, zc + o], y] }, { k: "f", pts: [[s, c.hMix], [s, zc - o], [D - 0.6, zc - o], y] });
+      g.y = y; g.mixed = [y, ...tail];
+    } else {
+      const hy = c.hDuc - 0.22, y = [D, hy];
+      g.branch.push({ k: "q", pts: [[-s, c.hMix], [-s, zr + o], [D - o, zr + o], [D - o, hy - 0.07], y] }, { k: "f", pts: [[s, c.hMix], [s, zr - o], [D + o, zr - o], [D + o, hy - 0.07], y] });
+      g.y = y; g.mixed = [y, ...tail];
+    }
+    g.head = teto ? { p: [D, c.hTeto - 0.08], dir: [0, -1], x: D } : { p: [D + 0.3, c.hDuc], dir: [0.22, -1], x: D + 0.5 };
+    g.Lmix = polyLenPt(g.mixed);
+    g.Lbranch = eqp ? polyLenPt(g.branch[0].pts) : 0;
+    return g;
+  }
+  /**
+   * Cor da água no banheiro. Não é realista: cada faixa de temperatura tem uma cor bem diferente, para a mudança aparecer no tubo.
+   * Azul (fria) → turquesa → verde (confortável, 36 a 40 °C) → amarelo → laranja → vermelho (44 °C) → vinho (muito quente).
+   */
+  const BATH_STOPS = [[22, [0.12, 0.4, 0.84]], [30, [0.05, 0.68, 0.86]], [34, [0, 0.64, 0.56]], [37, [0.16, 0.68, 0.24]], [39, [0.55, 0.77, 0.12]],
+    [41, [0.98, 0.8, 0.05]], [43, [0.96, 0.45, 0.04]], [45, [0.88, 0.14, 0.12]], [56, [0.52, 0.05, 0.12]]];
+  function bathColor(T) {
+    const st = BATH_STOPS;
+    if (!(T > st[0][0])) return st[0][1];
+    for (let k = 1; k < st.length; k++) if (T <= st[k][0]) { const f = (T - st[k - 1][0]) / (st[k][0] - st[k - 1][0]), a = st[k - 1][1], b = st[k][1]; return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f]; }
+    return st[st.length - 1][1];
+  }
+  /** Nota da vazão da ducha (L/min): abaixo de 12 baixa · de 12 a 20 boa · de 20 a 30 muito boa · acima de 30 excelente. */
+  function flowRating(lpm) {
+    if (!(lpm > 0)) return { k: 0, label: "fechada" };
+    if (lpm < 12) return { k: 1, label: "baixa" };
+    if (lpm < 20) return { k: 2, label: "boa" };
+    if (lpm <= 30) return { k: 3, label: "muito boa" };
+    return { k: 4, label: "excelente" };
+  }
+  /** Como a pessoa sente a água: abaixo de tMin ou acima de tMax ela sai de baixo da ducha; de 36 a 40 °C está confortável. */
+  function bathFeel(T, par) {
+    const lo = +(par && par.tMin) || 33, hi = +(par && par.tMax) || 44;
+    if (T < lo) return { k: "fria", out: true, label: "fria demais" };
+    if (T > hi) return { k: "quente", out: true, label: "quente demais" };
+    if (T < 36) return { k: "fresca", out: false, label: "um pouco fria" };
+    if (T > 40) return { k: "morna", out: false, label: "um pouco quente" };
+    return { k: "boa", out: false, label: "confortável" };
+  }
+  /**
+   * Simulação do banheiro: os registros dosam quente e fria, a mistura entra no tubo no Y e anda até a ducha.
+   * O que interessa é o atraso: quanto tempo a água de uma mexida no registro leva para chegar na ducha
+   * (o volume de água misturada no tubo ÷ a vazão). A pressão é a mesma do apartamento (com ou sem pressurização).
+   */
+  function makeBath(model, id) {
+    const info = bathInfo(model, id);
+    if (!info) return null;
+    const par = info.par, pipe = info.pipe;
+    const B = {
+      info, cfg: bathCfg(info.cfg), press: false, ctl: { h: 0, c: 0, o: 0, x: 0.5 }, Th: info.Th, Tc: info.Tc, q0: info.q0,
+      t: 0, marks: [], accV: 0, out: info.Tc, lastT: null, flow: null,
+      /** Refaz o desenho e as fatias (ao trocar uma opção ou uma altura); o tubo fica cheio da mistura atual. */
+      build() {
+        const g = bathGeom(this.cfg, info.D), pcs = [];
+        for (let k = 1; k < g.mixed.length; k++) pcs.push({ a: g.mixed[k - 1], b: g.mixed[k], L: dist(g.mixed[k - 1], g.mixed[k]), mat: pipe.mat, d: pipe.d, ins: false });
+        this.g = g; this.pieces = pcs; this.S = makeSlots(pcs); this.N = this.S.N;
+        this.branch = g.eqp ? [{ L: g.Lbranch, mat: pipe.mat, d: pipe.d }] : null;
+        this.Tw = new Float64Array(this.N); this.Tm = new Float64Array(this.N);
+        this.V = this.S.V * 1000;                         // litros de água misturada dentro do tubo
+        this.gStill = ginFor(this.S, 0);
+        this.solve();
+        return this.fill();
+      },
+      pressure() { return this.press && +par.pPress > 0 ? +par.pPress : (+par.floors) * (+par.mcaFloor); },
+      /** Vazão e temperatura da mistura para as aberturas atuais dos registros. */
+      solve() {
+        const c = this.ctl, uni = this.cfg.reg === "unico";
+        const Ks = this.q0 / 60 / Math.sqrt(+par.pRef || 10), Kv = (op) => VALVE_K * Ks * Math.pow(clamp(+op || 0, 0, 1), 1.5);
+        const xs = clamp(+c.x || 0, 0, 1), Kh = uni ? Kv(c.o) * xs : Kv(c.h), Kc = uni ? Kv(c.o) * (1 - xs) : Kv(c.c), Kp = Kh + Kc;
+        const x = Kp > 0 ? Kh / Kp : 0, P = this.pressure();
+        let q = 0, hf = 0;
+        if (Kp > 1e-9 && P > 0) {
+          const loss = (v) => v * v / (Kp * Kp) + v * v / (Ks * Ks) + headLoss(this.pieces, v) + (this.branch ? x * headLoss(this.branch, v * x) + (1 - x) * headLoss(this.branch, v * (1 - x)) : 0);
+          let lo = 0, hi = Ks * Math.sqrt(P);
+          for (let k = 0; k < 50; k++) { const mid = (lo + hi) / 2; if (loss(mid) < P) lo = mid; else hi = mid; }
+          q = (lo + hi) / 2; hf = headLoss(this.pieces, q);
+        }
+        if (q < 1e-5) q = 0;
+        this.flow = { q, lpm: q * 60, x, P, hf, T: q > 0 ? this.Tc + x * (this.Th - this.Tc) : null, delay: q > 0 ? this.V / q : null };
+        this.gFlow = ginFor(this.S, q);
+        return this.flow;
+      },
+      /** Tubo cheio da mistura atual (regime), sem marcas de mudança. */
+      fill() {
+        const on = this.flow.q > 0, T = on ? this.flow.T : this.Tc;
+        this.Tw.fill(T); this.Tm.fill(T); this.out = T; this.lastT = on ? T : null; this.marks = []; this.accV = 0; this.t = 0;
+        return this;
+      },
+      /** Mexe nos registros (h, c: abertura de quente e de fria; o, x: abertura e temperatura do registro único) ou na pressurização. */
+      set(ctl, press) { Object.assign(this.ctl, ctl || {}); if (press != null) this.press = !!press; return this.solve(); },
+      /** Aberturas que dão a temperatura T na ducha, com o tubo já cheio dela (o banho começa confortável). */
+      comfort(T) {
+        const x = clamp(((T || 38) - this.Tc) / Math.max(1, this.Th - this.Tc), 0.03, 0.97), r = Math.pow(x / (1 - x), 1 / 1.5);
+        this.ctl = { o: 0.7, x, h: x >= 0.5 ? 0.7 : 0.7 * r, c: x >= 0.5 ? 0.7 / r : 0.7 };
+        this.solve();
+        return this.fill();
+      },
+      /** Marca a mudança de temperatura que acabou de entrar no tubo: o cronômetro conta até ela chegar na ducha. */
+      mark() {
+        const f = this.flow;
+        if (!(f.q > 0)) { this.lastT = null; return null; }
+        if (this.lastT != null && Math.abs(f.T - this.lastT) < 0.3) return null;
+        const mk = { T: f.T, from: this.lastT, v: 0, t: 0, done: false, arr: null };
+        this.lastT = f.T; this.marks.push(mk);
+        if (this.marks.length > 6) this.marks.shift();
+        return mk;
+      },
+      advance(sec) {
+        const q = this.flow.q, S = this.S, N = this.N, Cw = RHOC_W * S.dV;
+        this.t += sec;
+        if (!N) return;
+        if (!(q > 0)) { for (let s = 0; s < N; s++) exchange(this.Tw, this.Tm, s, Cw, S.Cm[s], this.gStill[s], S.Gout[s], this.Tc, sec); return; }
+        for (const mk of this.marks) if (!mk.done) { mk.t += sec; mk.v += q * sec; if (mk.v >= this.V) { mk.done = true; mk.arr = mk.t - (mk.v - this.V) / q; mk.v = this.V; } }
+        this.accV += q * sec / 1000;
+        const dt = S.dV * 1000 / q;
+        for (let guard = 0; this.accV >= S.dV && guard < 5000; guard++) {
+          this.accV -= S.dV;
+          for (let s = N - 1; s > 0; s--) this.Tw[s] = this.Tw[s - 1];
+          this.Tw[0] = this.flow.T;
+          for (let s = 0; s < N; s++) exchange(this.Tw, this.Tm, s, Cw, S.Cm[s], this.gFlow[s], S.Gout[s], this.Tc, dt);
+        }
+        this.out = this.Tw[N - 1];
+      },
+    };
+    return B.build();
+  }
+
   /**
    * Resultados de todos os pontos de uso: vazões, velocidades e o tempo até a água quente nos quatro cenários.
    */
@@ -875,8 +1119,9 @@ var AQUA = (function () {
   return {
     MM, MATS, EQ, EQ_ORDER, DEF_PAR, BOILERS, HEATERS, boilerSize, RED, ORANGE, BLUE, BLACK, GRAY,
     fmt, fmtTime, newId, dims, equiv, pipeW, empty, norm, isEmpty, newEq, eqName, nextNum, eqRadius, eqHalf, eqGeom,
-    pipeLen, polyLenPt, dashed, geom, svg, cssRgb, moveAll, hit, snapPoints, nearPipe, removeItem, distToSeg, projOnSeg,
+    pipeLen, polyLenPt, dashed, geom, svg, cssRgb, moveAll, hit, snapPoints, nearPipe, removeItem, splitPipe, distToSeg, projOnSeg,
     analyze, pieceTherm, coolTau, headLoss, solveFlow, makeSlots, makeSim, makeField, standingTemp, results, tempColor, T_MIX,
+    GREEN, DEF_BATH, bathCfg, nextBath, bathInfo, bathGeom, bathColor, flowRating, bathFeel, makeBath,
   };
 })();
 

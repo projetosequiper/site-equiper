@@ -909,6 +909,43 @@ body.aq-pres .pg { box-shadow: none; }
 body.aq-pres .pg-n { display: none; }
 .aq-mtx td.na { font: 500 11.5px var(--ui); color: var(--text-3); text-align: left; padding: 6px 8px; line-height: 1.3; }
 .aqp-bar .seg button.off { opacity: .55; }
+/* simulação do banheiro (janela em vista) */
+.aqb { position: fixed; inset: 0; z-index: 58; background: #fff; }
+.aqb-cv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.aqb-card { width: 316px; max-height: calc(100vh - 218px); overflow: auto; }
+.aqb-opts { display: grid; gap: 6px; padding-bottom: 12px; margin-bottom: 12px; border-bottom: 1px solid var(--line-soft); }
+.aqb-opt { display: grid; grid-template-columns: 58px 1fr; align-items: center; gap: 8px; }
+.aqb-opt > span { font: 600 12px var(--ui); color: var(--text-3); }
+.aqb-opt .seg button { flex: 1; padding: 5px 4px; font-size: 12px; white-space: nowrap; }
+.aqb-opt .seg button:disabled { opacity: .45; cursor: default; }
+.aqb-optn { font: 500 11.5px var(--ui); color: var(--text-3); margin: -2px 0 0 66px; }
+.aqb-card .aqp-t { font-size: 46px; }
+.aqb-chip { display: inline-block; width: 11px; height: 11px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; }
+.aqb-feel { margin-top: 2px; text-align: right; }
+.aqb-feel.boa { color: #1e8a4c; font-weight: 700; }
+.aqb-feel.fria { color: #1f5fae; font-weight: 700; }
+.aqb-feel.quente { color: #c0392b; font-weight: 700; }
+.aqb-leg { margin-top: 12px; display: grid; grid-template-columns: auto 1fr auto; gap: 3px 8px; font: 500 11px var(--ui); color: var(--text-3); }
+.aqb-leg i { grid-column: 1 / -1; height: 8px; border-radius: 4px; }
+.aqb-leg span:nth-child(3) { text-align: center; }
+.aqb-med { margin-top: 12px; border-top: 1px solid var(--line-soft); padding-top: 8px; }
+.aqb-med summary { cursor: pointer; font: 600 12.5px var(--ui); color: var(--text-2); }
+.aqb-med .aq-kv { font-size: 12.5px; margin: 5px 0; }
+.aqb-ro { font: 600 13px var(--tech, inherit); min-width: 70px; text-align: right; padding-right: 54px; }
+.aqb-bar { gap: 16px; }
+.aqb-sl { display: flex; flex-direction: column; gap: 4px; min-width: 200px; }
+.aqb-sl label { display: flex; justify-content: space-between; gap: 10px; font: 600 12.5px var(--ui); color: var(--text-2); white-space: nowrap; }
+.aqb-sl label b { font: 700 13px var(--tech, inherit); color: var(--text); }
+.aqb-sl input[type=range] { width: 100%; accent-color: #555; }
+.aqb-sl.q input[type=range] { accent-color: #c0161c; }
+.aqb-sl.f input[type=range] { accent-color: #2f7fe0; }
+.aqb-sl.t input[type=range] { accent-color: #e07b12; }
+.aqb-again { display: flex; align-items: center; gap: 6px; border: 1px solid var(--line); background: var(--panel); color: var(--text); border-radius: 10px; padding: 8px 12px; font: 600 13px var(--ui); cursor: pointer; white-space: nowrap; }
+.aq-ban { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 6px 0; }
+.aq-ban > div { min-width: 0; display: flex; flex-direction: column; font-size: 13px; }
+.aq-ban small { color: var(--text-3); font-size: 11.5px; line-height: 1.25; }
+.aq-roles button { padding-left: 4px; padding-right: 4px; }
+.aq-roles button span { font-size: 12px; white-space: nowrap; }
 .aqp-note { position: fixed; left: 50%; transform: translateX(-50%); bottom: 96px; max-width: min(560px, calc(100vw - 40px)); padding: 10px 14px; border-radius: 12px; background: #1d1d1d; color: #fff; font: 600 13px var(--ui); line-height: 1.35; z-index: 61; box-shadow: 0 8px 24px rgba(0, 0, 0, .25); }
 .aq-fb { position: absolute; transform: translate(-50%, calc(-100% - 10px)); display: flex; align-items: center; gap: 2px; padding: 3px; background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 4px 14px rgba(0, 0, 0, .18); z-index: 6; pointer-events: auto; white-space: nowrap; }
 .aq-fb-b, .aq-fb-a { display: flex; align-items: center; border: 0; background: transparent; color: var(--text); border-radius: 7px; padding: 4px 6px; cursor: pointer; font: 600 12px var(--tech, inherit); }
@@ -1007,7 +1044,7 @@ body.aq-pres .pg-n { display: none; }
           <div class="tb-cell wide"><small>Programa</small><b>Editor de PDF</b></div>
           <div class="tb-cell wide"><small>Empresa</small><b>Equiper Engenharia</b></div>
           <div class="tb-cell"><small>Uso</small><b>Interno</b></div>
-          <div class="tb-cell"><small>Versão</small><b>3.34</b></div>
+          <div class="tb-cell"><small>Versão</small><b>3.35</b></div>
           <div class="tb-cell"><small>Folha</small><b>01/01</b></div>
         </div>
       </div>
@@ -1696,7 +1733,7 @@ var AQUA = (function () {
 
   // ------------------------------------------------------------------ equipamentos
 
-  const RED = [0.84, 0.1, 0.12], ORANGE = [0.93, 0.52, 0.1], BLUE = [0.12, 0.4, 0.84], BLACK = [0, 0, 0], WHITE = [1, 1, 1], GRAY = [0.55, 0.58, 0.62];
+  const RED = [0.84, 0.1, 0.12], ORANGE = [0.93, 0.52, 0.1], BLUE = [0.12, 0.4, 0.84], BLACK = [0, 0, 0], WHITE = [1, 1, 1], GRAY = [0.55, 0.58, 0.62], GREEN = [0.02, 0.5, 0.4];
   const drops = (pts) => pts.map(([x, y]) => ["circle", x, y, 5, { fill: "C" }]);
 
   /** Boilers da linha Solis: volume (L), diâmetro, comprimento tubo a tubo e distância entre os suportes (mm). */
@@ -1755,7 +1792,7 @@ var AQUA = (function () {
   };
   const EQ_ORDER = ["aquecedor", "boilerV", "boilerH", "bomba", "ducha", "lavatorio", "pia", "banheira"];
 
-  const DEF_PAR = { pRef: 10, floors: 4, mcaFloor: 3, pPress: 25, tAmb: 22, tHot: 38, hours: 2 };
+  const DEF_PAR = { pRef: 10, floors: 4, mcaFloor: 3, pPress: 25, tAmb: 22, tHot: 38, hours: 2, tMin: 33, tMax: 44 };
   const DEF_ST = { labels: true, size: 1 };
 
   function empty(mpp) { return { v: 1, mpp: mpp || null, pipes: [], eq: [], par: Object.assign({}, DEF_PAR), st: Object.assign({}, DEF_ST) }; }
@@ -1770,7 +1807,16 @@ var AQUA = (function () {
       if (e.type === "boilerV" || e.type === "boilerH") e.vol = boilerSize(+e.vol).vol;
       if (e.type === "aquecedor" && !HEATERS[e.model]) e.model = "normal";
     }
-    for (const p of out.pipes) { if (!MATS[p.mat]) p.mat = "cpvc"; p.d = dims(p.mat, p.d).d; if (p.role !== "ret") p.role = "ida"; }
+    for (const p of out.pipes) { if (!MATS[p.mat]) p.mat = "cpvc"; p.d = dims(p.mat, p.d).d; if (p.role !== "ret" && p.role !== "ban") p.role = "ida"; }
+    // trajetos de banheiro (do registro até a ducha): numerados e com as opções da simulação
+    const bu = new Set(), btodo = [];
+    for (const p of out.pipes) {
+      if (p.role !== "ban") continue;
+      p.bath = bathCfg(p.bath); p.ins = false;
+      const n = Math.round(+p.n);
+      if (n > 0 && !bu.has(n)) { p.n = n; bu.add(n); } else btodo.push(p);
+    }
+    for (const p of btodo) { let n = 1; while (bu.has(n)) n++; p.n = n; bu.add(n); }
     // pontos de uso numerados por tipo (Ducha 1, Ducha 2…): quem não tem número (ou repete) ganha o menor livre
     const used = {}, todo = [];
     for (const e of out.eq) {
@@ -1786,6 +1832,12 @@ var AQUA = (function () {
   /** Próximo número livre para um ponto de uso deste tipo. */
   function nextNum(m, type) {
     const u = new Set(((m && m.eq) || []).filter((e) => e.type === type).map((e) => Math.round(+e.n)));
+    let n = 1; while (u.has(n)) n++;
+    return n;
+  }
+  /** Próximo número livre para um trajeto de banheiro. */
+  function nextBath(m) {
+    const u = new Set(((m && m.pipes) || []).filter((p) => p.role === "ban").map((p) => Math.round(+p.n)));
     let n = 1; while (u.has(n)) n++;
     return n;
   }
@@ -1896,7 +1948,7 @@ var AQUA = (function () {
     opt = opt || {};
     const m = norm(model), out = { items: [], texts: [] }, sz = m.st.size || 1;
     const lineOf = (pts, w, color) => out.items.push({ pts, closed: false, fill: null, stroke: color, w });
-    const mixed = new Set(m.pipes.map((p) => p.mat)).size > 1;
+    const mixed = new Set(m.pipes.filter((p) => p.role !== "ban").map((p) => p.mat)).size > 1;
     for (const role of opt.noPipes || opt.noPipeLines ? [] : ["ret", "ida"]) {
       for (const p of m.pipes) {
         if (p.role !== role) continue;
@@ -1905,10 +1957,22 @@ var AQUA = (function () {
         else lineOf(p.pts, w, col);
       }
     }
+    // trajeto do banheiro: pontilhado verde, do registro (bolinha com o R) até a ducha
+    const showBan = !(opt.noPipes || opt.noPipeLines);
+    if (showBan) for (const p of m.pipes) {
+      if (p.role !== "ban") continue;
+      const col = opt.color || GREEN, w = 0.9 * sz, a = banStart(m, p), r = 2.6 * sz;
+      for (const seg of dashed(p.pts, 1.6 * sz, 1.5 * sz)) lineOf(seg, w, col);
+      out.items.push({ pts: circlePts(a[0], a[1], r, 24), closed: true, fill: WHITE, stroke: col, w: 0.7 * sz });
+      out.texts.push({ s: "R", p: [a[0], a[1] + r * 0.42], r: [1, 0], size: r * 1.15, bold: true, color: col, align: "c" });
+      const b = a === p.pts[0] ? p.pts[p.pts.length - 1] : p.pts[0];
+      out.items.push({ pts: circlePts(b[0], b[1], 0.9 * sz, 12), closed: true, fill: col, stroke: null, w: 0 });
+    }
     for (const e of m.eq) eqGeom(m, e, out, opt.color);
     if (m.st.labels !== false && !opt.noLabels) {
       const fs = 5.6 * sz;
       for (const p of opt.noPipes ? [] : m.pipes) {
+        if (p.role === "ban" && !showBan) continue;
         let best = -1, bl = 0;
         for (let k = 1; k < p.pts.length; k++) { const l = dist(p.pts[k], p.pts[k - 1]); if (l > bl) { bl = l; best = k; } }
         if (best < 0 || bl < 4) continue;
@@ -1916,8 +1980,10 @@ var AQUA = (function () {
         let r = mul(sub(b, a), 1 / bl);
         if (r[0] < -1e-6 || (Math.abs(r[0]) <= 1e-6 && r[1] > 0)) r = mul(r, -1);
         const up = [r[1], -r[0]], mid = mul(add(a, b), 0.5), off = pipeW(p) * sz / 2 + 1.6 * sz;
-        const txt = (p.role === "ida" ? "AQ " : "RET ") + p.d + (mixed ? " " + MATS[p.mat].name : "") + (p.ins ? " isol." : "") + (m.mpp ? " · " + fmt(pipeLen(m, p)) + " m" : "");
-        out.texts.push({ s: txt, p: add(mid, mul(up, off)), r, size: fs, bold: true, color: opt.color || (p.role === "ida" ? RED : ORANGE), align: "c" });
+        const txt = p.role === "ban" ? "Banheiro " + p.n + (m.mpp ? " · " + fmt(pipeLen(m, p)) + " m" : "")
+          : (p.role === "ida" ? "AQ " : "RET ") + p.d + (mixed ? " " + MATS[p.mat].name : "") + (p.ins ? " isol." : "") + (m.mpp ? " · " + fmt(pipeLen(m, p)) + " m" : "");
+        // a etiqueta do banheiro fica do outro lado da linha: o trajeto costuma passar por cima do tubo de ida
+        out.texts.push({ s: txt, p: p.role === "ban" ? add(mid, mul(up, -(off + fs * 0.78))) : add(mid, mul(up, off)), r, size: fs, bold: true, color: opt.color || (p.role === "ban" ? GREEN : p.role === "ida" ? RED : ORANGE), align: "c" });
       }
       // nome do equipamento: embaixo, em cima, à direita ou à esquerda — onde não cruzar tubo nem outro símbolo
       const segs = [];
@@ -2033,6 +2099,25 @@ var AQUA = (function () {
     }
     return best;
   }
+  /**
+   * Divide um tubo no ponto p (trazido para cima do tubo): viram dois trechos iguais, um até o ponto e outro dali em diante,
+   * para poder trocar a bitola de uma parte. Num canto, divide no canto. Devolve [id de antes, id de depois]; null se o ponto
+   * cai na ponta do tubo (não há o que dividir) ou se é o trajeto de um banheiro.
+   */
+  function splitPipe(model, id, p, tol) {
+    const k = model.pipes.findIndex((x) => x.id === id), pp = model.pipes[k];
+    if (!pp || pp.role === "ban" || !Array.isArray(pp.pts) || pp.pts.length < 2) return null;
+    tol = tol || 1.5;
+    let best = null, bd = Infinity;
+    for (let s = 1; s < pp.pts.length; s++) { const pr = projOnSeg(p, pp.pts[s - 1], pp.pts[s]), d = dist(p, pr.p); if (d < bd) { bd = d; best = { s, p: pr.p }; } }
+    const x = best.p, n = pp.pts.length;
+    if (dist(x, pp.pts[0]) < tol || dist(x, pp.pts[n - 1]) < tol) return null;
+    const vi = pp.pts.findIndex((q, i) => i > 0 && i < n - 1 && dist(q, x) < tol);
+    const a = vi > 0 ? pp.pts.slice(0, vi + 1) : pp.pts.slice(0, best.s).concat([x]), b = vi > 0 ? pp.pts.slice(vi) : [x].concat(pp.pts.slice(best.s));
+    const first = Object.assign({}, pp, { pts: a.map((q) => [q[0], q[1]]) }), second = Object.assign({}, pp, { id: newId(), pts: b.map((q) => [q[0], q[1]]) });
+    model.pipes.splice(k, 1, first, second);
+    return [first.id, second.id];
+  }
   function removeItem(model, kind, id) {
     if (kind === "eq") model.eq = model.eq.filter((e) => e.id !== id);
     else model.pipes = model.pipes.filter((p) => p.id !== id);
@@ -2045,7 +2130,7 @@ var AQUA = (function () {
    * Devolve { issues, source, pump, ring, points: [{ eq, ok, issue, pieces: [{ a, b, L, mat, d, ins, ring }], L, V, Vdead }] }.
    */
   function analyze(model) {
-    const m = norm(model), issues = [], TOL = 1.2;
+    const m0 = norm(model), m = Object.assign({}, m0, { pipes: m0.pipes.filter((p) => p.role !== "ban") }), issues = [], TOL = 1.2;
     const res = { issues, source: null, pump: null, ring: false, ringNote: "", points: [], m };
     const srcs = m.eq.filter((e) => EQ[e.type].cat === "src"), uses = m.eq.filter((e) => EQ[e.type].cat === "use"), pumps = m.eq.filter((e) => e.type === "bomba");
     const ida = m.pipes.filter((p) => p.role === "ida"), ret = m.pipes.filter((p) => p.role === "ret");
@@ -2460,6 +2545,202 @@ var AQUA = (function () {
     return Ta + (Tsrc - Ta) * Math.exp(-(hours || 0) * 3600 / tau);
   }
 
+  // ------------------------------------------------------------------ banheiro: dos registros até a ducha
+
+  /**
+   * Opções do banheiro (ficam no trajeto, tubo de role "ban", traçado na planta do registro até a ducha):
+   * reg: "duplo" (registro de quente e de fria) | "unico" (um registro só, que mistura);
+   * mix: "reg" (Y misturador perto dos registros) | "eqp" (solução Equiper: quente e fria seguem separadas e o Y fica perto da ducha);
+   * duc: "parede" (alimentada por baixo: sai do misturador, anda na horizontal e sobe perto da ducha) |
+   *      "teto" (dois joelhos de 45° subindo um pouco perto da ducha e um de 90° para baixo: não fica pingando);
+   * alturas em metros: hMix misturador, hRun trecho horizontal, hDuc ducha de parede, hTeto forro.
+   * q: vazão da ducha em L/min (0 = a da ducha ligada ao fim do trajeto, ou 12); tq: água quente nos registros (0 = a do boiler/aquecedor).
+   */
+  const DEF_BATH = { reg: "duplo", mix: "reg", duc: "parede", hMix: 0.9, hRun: 1.2, hDuc: 2.1, hTeto: 2.6, q: 0, tq: 0 };
+  const VALVE_K = 3;        // registro todo aberto: 3× a passagem da ducha (quase não segura a água)
+  function bathCfg(b) {
+    const c = Object.assign({}, DEF_BATH, b || {});
+    if (c.reg !== "unico") c.reg = "duplo";
+    if (c.mix !== "eqp") c.mix = "reg";
+    if (c.duc !== "teto") c.duc = "parede";
+    const num = (v, d, a, z) => clamp(isFinite(+v) && +v > 0 ? +v : d, a, z);
+    c.hMix = num(c.hMix, 0.9, 0.3, 1.6); c.hDuc = num(c.hDuc, 2.1, 1.7, 2.6); c.hRun = num(c.hRun, 1.2, 0.2, c.hDuc - 0.1); c.hTeto = num(c.hTeto, 2.6, 2.2, 4);
+    c.q = +c.q > 0 ? clamp(+c.q, 1, 80) : 0; c.tq = +c.tq > 0 ? clamp(+c.tq, 30, 85) : 0;
+    return c;
+  }
+  /** Ducha em cima deste ponto (a que o trajeto alimenta). */
+  function banDucha(m, pt) {
+    let best = null, bd = Infinity;
+    for (const e of m.eq) if (e.type === "ducha") { const d = dist(e.p, pt); if (d <= eqRadius(m, e) + 4 && d < bd) { bd = d; best = e; } }
+    return best;
+  }
+  /** Ponta do registro: a que não está em cima de uma ducha (o trajeto pode ter sido traçado ao contrário). */
+  function banStart(m, p) { const a = p.pts[0], b = p.pts[p.pts.length - 1]; return banDucha(m, a) && !banDucha(m, b) ? b : a; }
+  /** Dados de um banheiro: distância na planta, a ducha ligada, vazão, temperaturas. */
+  function bathInfo(model, id) {
+    const m = norm(model), p = m.pipes.find((x) => x.id === id && x.role === "ban");
+    if (!p) return null;
+    const a = banStart(m, p), duc = banDucha(m, a === p.pts[0] ? p.pts[p.pts.length - 1] : p.pts[0]);
+    const srcs = m.eq.filter((e) => EQ[e.type].cat === "src").sort((x, y) => (x.type === "aquecedor") - (y.type === "aquecedor"));
+    const cfg = p.bath;
+    return { m, pipe: p, cfg, n: p.n, name: "Banheiro " + p.n, duc, D: pipeLen(m, p), par: m.par,
+      q0: cfg.q || (duc ? +duc.q || 12 : 12), Th: cfg.tq || (srcs[0] ? +srcs[0].t || 50 : 50), Tc: +m.par.tAmb };
+  }
+  /**
+   * Desenho do banheiro em vista (metros; x ao longo do trajeto, z = altura): chegadas de quente e de fria,
+   * registros, os tubos separados até o Y (solução Equiper), o Y e o tubo com a água misturada até a ducha.
+   */
+  function bathGeom(cfg, D) {
+    const c = bathCfg(cfg), teto = c.duc === "teto", uni = c.reg === "unico", eqp = !uni && c.mix === "eqp";
+    D = Math.max(teto ? 1 : 0.4, +D || 0);
+    const s = 0.18, o = 0.045, zc = c.hTeto + 0.1, zr = teto ? zc : c.hRun;
+    const g = { cfg: c, D, teto, uni, eqp, valves: [], supply: [], branch: [], mixed: [], ceil: c.hTeto };
+    if (uni) {
+      g.valves.push({ k: "mono", p: [0, c.hMix] });
+      g.supply.push({ k: "q", pts: [[-0.14, 0], [-0.14, c.hMix - 0.14], [0, c.hMix]] }, { k: "f", pts: [[0.14, 0], [0.14, c.hMix - 0.14], [0, c.hMix]] });
+    } else {
+      g.valves.push({ k: "q", p: [-s, c.hMix] }, { k: "f", p: [s, c.hMix] });
+      g.supply.push({ k: "q", pts: [[-s, 0], [-s, c.hMix]] }, { k: "f", pts: [[s, 0], [s, c.hMix]] });
+    }
+    // chegada na ducha: de parede, sobe e sai o braço; de teto, 45° + 45° subindo e 90° para baixo
+    const tail = teto ? [[D - 0.4, zc], [D - 0.3, zc + 0.1], [D, zc + 0.1], [D, c.hTeto - 0.08]] : [[D, c.hDuc], [D + 0.3, c.hDuc]];
+    if (!eqp) {
+      // entre os registros é um Y invertido, não um tê: as duas pernas sobem a 45° dos registros até o Y e dele sai o tubo com a mistura
+      const rise = uni ? 0 : zr > c.hMix ? clamp(zr - c.hMix - 0.04, 0.06, s) : s * 0.7;
+      g.y = [0, c.hMix + rise];
+      if (!uni) g.branch.push({ k: "q", pts: [[-s, c.hMix], g.y] }, { k: "f", pts: [[s, c.hMix], g.y] });
+      g.mixed = teto ? [g.y, [0, zc], ...tail] : [g.y, [0, zr], [D, zr], ...tail];
+    } else if (teto) {
+      const y = [D - 0.52, zc];
+      g.branch.push({ k: "q", pts: [[-s, c.hMix], [-s, zc + o], [D - 0.6, zc + o], y] }, { k: "f", pts: [[s, c.hMix], [s, zc - o], [D - 0.6, zc - o], y] });
+      g.y = y; g.mixed = [y, ...tail];
+    } else {
+      const hy = c.hDuc - 0.22, y = [D, hy];
+      g.branch.push({ k: "q", pts: [[-s, c.hMix], [-s, zr + o], [D - o, zr + o], [D - o, hy - 0.07], y] }, { k: "f", pts: [[s, c.hMix], [s, zr - o], [D + o, zr - o], [D + o, hy - 0.07], y] });
+      g.y = y; g.mixed = [y, ...tail];
+    }
+    g.head = teto ? { p: [D, c.hTeto - 0.08], dir: [0, -1], x: D } : { p: [D + 0.3, c.hDuc], dir: [0.22, -1], x: D + 0.5 };
+    g.Lmix = polyLenPt(g.mixed);
+    g.Lbranch = eqp ? polyLenPt(g.branch[0].pts) : 0;
+    return g;
+  }
+  /**
+   * Cor da água no banheiro. Não é realista: cada faixa de temperatura tem uma cor bem diferente, para a mudança aparecer no tubo.
+   * Azul (fria) → turquesa → verde (confortável, 36 a 40 °C) → amarelo → laranja → vermelho (44 °C) → vinho (muito quente).
+   */
+  const BATH_STOPS = [[22, [0.12, 0.4, 0.84]], [30, [0.05, 0.68, 0.86]], [34, [0, 0.64, 0.56]], [37, [0.16, 0.68, 0.24]], [39, [0.55, 0.77, 0.12]],
+    [41, [0.98, 0.8, 0.05]], [43, [0.96, 0.45, 0.04]], [45, [0.88, 0.14, 0.12]], [56, [0.52, 0.05, 0.12]]];
+  function bathColor(T) {
+    const st = BATH_STOPS;
+    if (!(T > st[0][0])) return st[0][1];
+    for (let k = 1; k < st.length; k++) if (T <= st[k][0]) { const f = (T - st[k - 1][0]) / (st[k][0] - st[k - 1][0]), a = st[k - 1][1], b = st[k][1]; return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f]; }
+    return st[st.length - 1][1];
+  }
+  /** Nota da vazão da ducha (L/min): abaixo de 12 baixa · de 12 a 20 boa · de 20 a 30 muito boa · acima de 30 excelente. */
+  function flowRating(lpm) {
+    if (!(lpm > 0)) return { k: 0, label: "fechada" };
+    if (lpm < 12) return { k: 1, label: "baixa" };
+    if (lpm < 20) return { k: 2, label: "boa" };
+    if (lpm <= 30) return { k: 3, label: "muito boa" };
+    return { k: 4, label: "excelente" };
+  }
+  /** Como a pessoa sente a água: abaixo de tMin ou acima de tMax ela sai de baixo da ducha; de 36 a 40 °C está confortável. */
+  function bathFeel(T, par) {
+    const lo = +(par && par.tMin) || 33, hi = +(par && par.tMax) || 44;
+    if (T < lo) return { k: "fria", out: true, label: "fria demais" };
+    if (T > hi) return { k: "quente", out: true, label: "quente demais" };
+    if (T < 36) return { k: "fresca", out: false, label: "um pouco fria" };
+    if (T > 40) return { k: "morna", out: false, label: "um pouco quente" };
+    return { k: "boa", out: false, label: "confortável" };
+  }
+  /**
+   * Simulação do banheiro: os registros dosam quente e fria, a mistura entra no tubo no Y e anda até a ducha.
+   * O que interessa é o atraso: quanto tempo a água de uma mexida no registro leva para chegar na ducha
+   * (o volume de água misturada no tubo ÷ a vazão). A pressão é a mesma do apartamento (com ou sem pressurização).
+   */
+  function makeBath(model, id) {
+    const info = bathInfo(model, id);
+    if (!info) return null;
+    const par = info.par, pipe = info.pipe;
+    const B = {
+      info, cfg: bathCfg(info.cfg), press: false, ctl: { h: 0, c: 0, o: 0, x: 0.5 }, Th: info.Th, Tc: info.Tc, q0: info.q0,
+      t: 0, marks: [], accV: 0, out: info.Tc, lastT: null, flow: null,
+      /** Refaz o desenho e as fatias (ao trocar uma opção ou uma altura); o tubo fica cheio da mistura atual. */
+      build() {
+        const g = bathGeom(this.cfg, info.D), pcs = [];
+        for (let k = 1; k < g.mixed.length; k++) pcs.push({ a: g.mixed[k - 1], b: g.mixed[k], L: dist(g.mixed[k - 1], g.mixed[k]), mat: pipe.mat, d: pipe.d, ins: false });
+        this.g = g; this.pieces = pcs; this.S = makeSlots(pcs); this.N = this.S.N;
+        this.branch = g.eqp ? [{ L: g.Lbranch, mat: pipe.mat, d: pipe.d }] : null;
+        this.Tw = new Float64Array(this.N); this.Tm = new Float64Array(this.N);
+        this.V = this.S.V * 1000;                         // litros de água misturada dentro do tubo
+        this.gStill = ginFor(this.S, 0);
+        this.solve();
+        return this.fill();
+      },
+      pressure() { return this.press && +par.pPress > 0 ? +par.pPress : (+par.floors) * (+par.mcaFloor); },
+      /** Vazão e temperatura da mistura para as aberturas atuais dos registros. */
+      solve() {
+        const c = this.ctl, uni = this.cfg.reg === "unico";
+        const Ks = this.q0 / 60 / Math.sqrt(+par.pRef || 10), Kv = (op) => VALVE_K * Ks * Math.pow(clamp(+op || 0, 0, 1), 1.5);
+        const xs = clamp(+c.x || 0, 0, 1), Kh = uni ? Kv(c.o) * xs : Kv(c.h), Kc = uni ? Kv(c.o) * (1 - xs) : Kv(c.c), Kp = Kh + Kc;
+        const x = Kp > 0 ? Kh / Kp : 0, P = this.pressure();
+        let q = 0, hf = 0;
+        if (Kp > 1e-9 && P > 0) {
+          const loss = (v) => v * v / (Kp * Kp) + v * v / (Ks * Ks) + headLoss(this.pieces, v) + (this.branch ? x * headLoss(this.branch, v * x) + (1 - x) * headLoss(this.branch, v * (1 - x)) : 0);
+          let lo = 0, hi = Ks * Math.sqrt(P);
+          for (let k = 0; k < 50; k++) { const mid = (lo + hi) / 2; if (loss(mid) < P) lo = mid; else hi = mid; }
+          q = (lo + hi) / 2; hf = headLoss(this.pieces, q);
+        }
+        if (q < 1e-5) q = 0;
+        this.flow = { q, lpm: q * 60, x, P, hf, T: q > 0 ? this.Tc + x * (this.Th - this.Tc) : null, delay: q > 0 ? this.V / q : null };
+        this.gFlow = ginFor(this.S, q);
+        return this.flow;
+      },
+      /** Tubo cheio da mistura atual (regime), sem marcas de mudança. */
+      fill() {
+        const on = this.flow.q > 0, T = on ? this.flow.T : this.Tc;
+        this.Tw.fill(T); this.Tm.fill(T); this.out = T; this.lastT = on ? T : null; this.marks = []; this.accV = 0; this.t = 0;
+        return this;
+      },
+      /** Mexe nos registros (h, c: abertura de quente e de fria; o, x: abertura e temperatura do registro único) ou na pressurização. */
+      set(ctl, press) { Object.assign(this.ctl, ctl || {}); if (press != null) this.press = !!press; return this.solve(); },
+      /** Aberturas que dão a temperatura T na ducha, com o tubo já cheio dela (o banho começa confortável). */
+      comfort(T) {
+        const x = clamp(((T || 38) - this.Tc) / Math.max(1, this.Th - this.Tc), 0.03, 0.97), r = Math.pow(x / (1 - x), 1 / 1.5);
+        this.ctl = { o: 0.7, x, h: x >= 0.5 ? 0.7 : 0.7 * r, c: x >= 0.5 ? 0.7 / r : 0.7 };
+        this.solve();
+        return this.fill();
+      },
+      /** Marca a mudança de temperatura que acabou de entrar no tubo: o cronômetro conta até ela chegar na ducha. */
+      mark() {
+        const f = this.flow;
+        if (!(f.q > 0)) { this.lastT = null; return null; }
+        if (this.lastT != null && Math.abs(f.T - this.lastT) < 0.3) return null;
+        const mk = { T: f.T, from: this.lastT, v: 0, t: 0, done: false, arr: null };
+        this.lastT = f.T; this.marks.push(mk);
+        if (this.marks.length > 6) this.marks.shift();
+        return mk;
+      },
+      advance(sec) {
+        const q = this.flow.q, S = this.S, N = this.N, Cw = RHOC_W * S.dV;
+        this.t += sec;
+        if (!N) return;
+        if (!(q > 0)) { for (let s = 0; s < N; s++) exchange(this.Tw, this.Tm, s, Cw, S.Cm[s], this.gStill[s], S.Gout[s], this.Tc, sec); return; }
+        for (const mk of this.marks) if (!mk.done) { mk.t += sec; mk.v += q * sec; if (mk.v >= this.V) { mk.done = true; mk.arr = mk.t - (mk.v - this.V) / q; mk.v = this.V; } }
+        this.accV += q * sec / 1000;
+        const dt = S.dV * 1000 / q;
+        for (let guard = 0; this.accV >= S.dV && guard < 5000; guard++) {
+          this.accV -= S.dV;
+          for (let s = N - 1; s > 0; s--) this.Tw[s] = this.Tw[s - 1];
+          this.Tw[0] = this.flow.T;
+          for (let s = 0; s < N; s++) exchange(this.Tw, this.Tm, s, Cw, S.Cm[s], this.gFlow[s], S.Gout[s], this.Tc, dt);
+        }
+        this.out = this.Tw[N - 1];
+      },
+    };
+    return B.build();
+  }
+
   /**
    * Resultados de todos os pontos de uso: vazões, velocidades e o tempo até a água quente nos quatro cenários.
    */
@@ -2505,8 +2786,9 @@ var AQUA = (function () {
   return {
     MM, MATS, EQ, EQ_ORDER, DEF_PAR, BOILERS, HEATERS, boilerSize, RED, ORANGE, BLUE, BLACK, GRAY,
     fmt, fmtTime, newId, dims, equiv, pipeW, empty, norm, isEmpty, newEq, eqName, nextNum, eqRadius, eqHalf, eqGeom,
-    pipeLen, polyLenPt, dashed, geom, svg, cssRgb, moveAll, hit, snapPoints, nearPipe, removeItem, distToSeg, projOnSeg,
+    pipeLen, polyLenPt, dashed, geom, svg, cssRgb, moveAll, hit, snapPoints, nearPipe, removeItem, splitPipe, distToSeg, projOnSeg,
     analyze, pieceTherm, coolTau, headLoss, solveFlow, makeSlots, makeSim, makeField, standingTemp, results, tempColor, T_MIX,
+    GREEN, DEF_BATH, bathCfg, nextBath, bathInfo, bathGeom, bathColor, flowRating, bathFeel, makeBath,
   };
 })();
 
@@ -5340,9 +5622,9 @@ if (typeof module !== "undefined" && module.exports) module.exports = { createEn
 })();
 </script>
 <script type="module">
-const APP_VERSION = "3.34";
+const APP_VERSION = "3.35";
 const BRAND = {"id":"equiper","p":"eqp","w":"eqpi","db":"equiper-editor-pdf","short":"Equiper","company":"Equiper Engenharia","logo":{"src":"brand/logo.jpg","w":150,"h":138},"iconTool":{"bat":"Icone_PDF_Equiper.bat","keep":true},"gift":false,"guest":false,"agua":true};
-const APP_BUILD = "2026-12-21 09:09";
+const APP_BUILD = "2026-12-21 10:09";
 const MUPDF_VERSION = "1.28.1";
 // ===== plan.js =====
 /*
@@ -6009,7 +6291,7 @@ var AQUA = (function () {
 
   // ------------------------------------------------------------------ equipamentos
 
-  const RED = [0.84, 0.1, 0.12], ORANGE = [0.93, 0.52, 0.1], BLUE = [0.12, 0.4, 0.84], BLACK = [0, 0, 0], WHITE = [1, 1, 1], GRAY = [0.55, 0.58, 0.62];
+  const RED = [0.84, 0.1, 0.12], ORANGE = [0.93, 0.52, 0.1], BLUE = [0.12, 0.4, 0.84], BLACK = [0, 0, 0], WHITE = [1, 1, 1], GRAY = [0.55, 0.58, 0.62], GREEN = [0.02, 0.5, 0.4];
   const drops = (pts) => pts.map(([x, y]) => ["circle", x, y, 5, { fill: "C" }]);
 
   /** Boilers da linha Solis: volume (L), diâmetro, comprimento tubo a tubo e distância entre os suportes (mm). */
@@ -6068,7 +6350,7 @@ var AQUA = (function () {
   };
   const EQ_ORDER = ["aquecedor", "boilerV", "boilerH", "bomba", "ducha", "lavatorio", "pia", "banheira"];
 
-  const DEF_PAR = { pRef: 10, floors: 4, mcaFloor: 3, pPress: 25, tAmb: 22, tHot: 38, hours: 2 };
+  const DEF_PAR = { pRef: 10, floors: 4, mcaFloor: 3, pPress: 25, tAmb: 22, tHot: 38, hours: 2, tMin: 33, tMax: 44 };
   const DEF_ST = { labels: true, size: 1 };
 
   function empty(mpp) { return { v: 1, mpp: mpp || null, pipes: [], eq: [], par: Object.assign({}, DEF_PAR), st: Object.assign({}, DEF_ST) }; }
@@ -6083,7 +6365,16 @@ var AQUA = (function () {
       if (e.type === "boilerV" || e.type === "boilerH") e.vol = boilerSize(+e.vol).vol;
       if (e.type === "aquecedor" && !HEATERS[e.model]) e.model = "normal";
     }
-    for (const p of out.pipes) { if (!MATS[p.mat]) p.mat = "cpvc"; p.d = dims(p.mat, p.d).d; if (p.role !== "ret") p.role = "ida"; }
+    for (const p of out.pipes) { if (!MATS[p.mat]) p.mat = "cpvc"; p.d = dims(p.mat, p.d).d; if (p.role !== "ret" && p.role !== "ban") p.role = "ida"; }
+    // trajetos de banheiro (do registro até a ducha): numerados e com as opções da simulação
+    const bu = new Set(), btodo = [];
+    for (const p of out.pipes) {
+      if (p.role !== "ban") continue;
+      p.bath = bathCfg(p.bath); p.ins = false;
+      const n = Math.round(+p.n);
+      if (n > 0 && !bu.has(n)) { p.n = n; bu.add(n); } else btodo.push(p);
+    }
+    for (const p of btodo) { let n = 1; while (bu.has(n)) n++; p.n = n; bu.add(n); }
     // pontos de uso numerados por tipo (Ducha 1, Ducha 2…): quem não tem número (ou repete) ganha o menor livre
     const used = {}, todo = [];
     for (const e of out.eq) {
@@ -6099,6 +6390,12 @@ var AQUA = (function () {
   /** Próximo número livre para um ponto de uso deste tipo. */
   function nextNum(m, type) {
     const u = new Set(((m && m.eq) || []).filter((e) => e.type === type).map((e) => Math.round(+e.n)));
+    let n = 1; while (u.has(n)) n++;
+    return n;
+  }
+  /** Próximo número livre para um trajeto de banheiro. */
+  function nextBath(m) {
+    const u = new Set(((m && m.pipes) || []).filter((p) => p.role === "ban").map((p) => Math.round(+p.n)));
     let n = 1; while (u.has(n)) n++;
     return n;
   }
@@ -6209,7 +6506,7 @@ var AQUA = (function () {
     opt = opt || {};
     const m = norm(model), out = { items: [], texts: [] }, sz = m.st.size || 1;
     const lineOf = (pts, w, color) => out.items.push({ pts, closed: false, fill: null, stroke: color, w });
-    const mixed = new Set(m.pipes.map((p) => p.mat)).size > 1;
+    const mixed = new Set(m.pipes.filter((p) => p.role !== "ban").map((p) => p.mat)).size > 1;
     for (const role of opt.noPipes || opt.noPipeLines ? [] : ["ret", "ida"]) {
       for (const p of m.pipes) {
         if (p.role !== role) continue;
@@ -6218,10 +6515,22 @@ var AQUA = (function () {
         else lineOf(p.pts, w, col);
       }
     }
+    // trajeto do banheiro: pontilhado verde, do registro (bolinha com o R) até a ducha
+    const showBan = !(opt.noPipes || opt.noPipeLines);
+    if (showBan) for (const p of m.pipes) {
+      if (p.role !== "ban") continue;
+      const col = opt.color || GREEN, w = 0.9 * sz, a = banStart(m, p), r = 2.6 * sz;
+      for (const seg of dashed(p.pts, 1.6 * sz, 1.5 * sz)) lineOf(seg, w, col);
+      out.items.push({ pts: circlePts(a[0], a[1], r, 24), closed: true, fill: WHITE, stroke: col, w: 0.7 * sz });
+      out.texts.push({ s: "R", p: [a[0], a[1] + r * 0.42], r: [1, 0], size: r * 1.15, bold: true, color: col, align: "c" });
+      const b = a === p.pts[0] ? p.pts[p.pts.length - 1] : p.pts[0];
+      out.items.push({ pts: circlePts(b[0], b[1], 0.9 * sz, 12), closed: true, fill: col, stroke: null, w: 0 });
+    }
     for (const e of m.eq) eqGeom(m, e, out, opt.color);
     if (m.st.labels !== false && !opt.noLabels) {
       const fs = 5.6 * sz;
       for (const p of opt.noPipes ? [] : m.pipes) {
+        if (p.role === "ban" && !showBan) continue;
         let best = -1, bl = 0;
         for (let k = 1; k < p.pts.length; k++) { const l = dist(p.pts[k], p.pts[k - 1]); if (l > bl) { bl = l; best = k; } }
         if (best < 0 || bl < 4) continue;
@@ -6229,8 +6538,10 @@ var AQUA = (function () {
         let r = mul(sub(b, a), 1 / bl);
         if (r[0] < -1e-6 || (Math.abs(r[0]) <= 1e-6 && r[1] > 0)) r = mul(r, -1);
         const up = [r[1], -r[0]], mid = mul(add(a, b), 0.5), off = pipeW(p) * sz / 2 + 1.6 * sz;
-        const txt = (p.role === "ida" ? "AQ " : "RET ") + p.d + (mixed ? " " + MATS[p.mat].name : "") + (p.ins ? " isol." : "") + (m.mpp ? " · " + fmt(pipeLen(m, p)) + " m" : "");
-        out.texts.push({ s: txt, p: add(mid, mul(up, off)), r, size: fs, bold: true, color: opt.color || (p.role === "ida" ? RED : ORANGE), align: "c" });
+        const txt = p.role === "ban" ? "Banheiro " + p.n + (m.mpp ? " · " + fmt(pipeLen(m, p)) + " m" : "")
+          : (p.role === "ida" ? "AQ " : "RET ") + p.d + (mixed ? " " + MATS[p.mat].name : "") + (p.ins ? " isol." : "") + (m.mpp ? " · " + fmt(pipeLen(m, p)) + " m" : "");
+        // a etiqueta do banheiro fica do outro lado da linha: o trajeto costuma passar por cima do tubo de ida
+        out.texts.push({ s: txt, p: p.role === "ban" ? add(mid, mul(up, -(off + fs * 0.78))) : add(mid, mul(up, off)), r, size: fs, bold: true, color: opt.color || (p.role === "ban" ? GREEN : p.role === "ida" ? RED : ORANGE), align: "c" });
       }
       // nome do equipamento: embaixo, em cima, à direita ou à esquerda — onde não cruzar tubo nem outro símbolo
       const segs = [];
@@ -6346,6 +6657,25 @@ var AQUA = (function () {
     }
     return best;
   }
+  /**
+   * Divide um tubo no ponto p (trazido para cima do tubo): viram dois trechos iguais, um até o ponto e outro dali em diante,
+   * para poder trocar a bitola de uma parte. Num canto, divide no canto. Devolve [id de antes, id de depois]; null se o ponto
+   * cai na ponta do tubo (não há o que dividir) ou se é o trajeto de um banheiro.
+   */
+  function splitPipe(model, id, p, tol) {
+    const k = model.pipes.findIndex((x) => x.id === id), pp = model.pipes[k];
+    if (!pp || pp.role === "ban" || !Array.isArray(pp.pts) || pp.pts.length < 2) return null;
+    tol = tol || 1.5;
+    let best = null, bd = Infinity;
+    for (let s = 1; s < pp.pts.length; s++) { const pr = projOnSeg(p, pp.pts[s - 1], pp.pts[s]), d = dist(p, pr.p); if (d < bd) { bd = d; best = { s, p: pr.p }; } }
+    const x = best.p, n = pp.pts.length;
+    if (dist(x, pp.pts[0]) < tol || dist(x, pp.pts[n - 1]) < tol) return null;
+    const vi = pp.pts.findIndex((q, i) => i > 0 && i < n - 1 && dist(q, x) < tol);
+    const a = vi > 0 ? pp.pts.slice(0, vi + 1) : pp.pts.slice(0, best.s).concat([x]), b = vi > 0 ? pp.pts.slice(vi) : [x].concat(pp.pts.slice(best.s));
+    const first = Object.assign({}, pp, { pts: a.map((q) => [q[0], q[1]]) }), second = Object.assign({}, pp, { id: newId(), pts: b.map((q) => [q[0], q[1]]) });
+    model.pipes.splice(k, 1, first, second);
+    return [first.id, second.id];
+  }
   function removeItem(model, kind, id) {
     if (kind === "eq") model.eq = model.eq.filter((e) => e.id !== id);
     else model.pipes = model.pipes.filter((p) => p.id !== id);
@@ -6358,7 +6688,7 @@ var AQUA = (function () {
    * Devolve { issues, source, pump, ring, points: [{ eq, ok, issue, pieces: [{ a, b, L, mat, d, ins, ring }], L, V, Vdead }] }.
    */
   function analyze(model) {
-    const m = norm(model), issues = [], TOL = 1.2;
+    const m0 = norm(model), m = Object.assign({}, m0, { pipes: m0.pipes.filter((p) => p.role !== "ban") }), issues = [], TOL = 1.2;
     const res = { issues, source: null, pump: null, ring: false, ringNote: "", points: [], m };
     const srcs = m.eq.filter((e) => EQ[e.type].cat === "src"), uses = m.eq.filter((e) => EQ[e.type].cat === "use"), pumps = m.eq.filter((e) => e.type === "bomba");
     const ida = m.pipes.filter((p) => p.role === "ida"), ret = m.pipes.filter((p) => p.role === "ret");
@@ -6773,6 +7103,202 @@ var AQUA = (function () {
     return Ta + (Tsrc - Ta) * Math.exp(-(hours || 0) * 3600 / tau);
   }
 
+  // ------------------------------------------------------------------ banheiro: dos registros até a ducha
+
+  /**
+   * Opções do banheiro (ficam no trajeto, tubo de role "ban", traçado na planta do registro até a ducha):
+   * reg: "duplo" (registro de quente e de fria) | "unico" (um registro só, que mistura);
+   * mix: "reg" (Y misturador perto dos registros) | "eqp" (solução Equiper: quente e fria seguem separadas e o Y fica perto da ducha);
+   * duc: "parede" (alimentada por baixo: sai do misturador, anda na horizontal e sobe perto da ducha) |
+   *      "teto" (dois joelhos de 45° subindo um pouco perto da ducha e um de 90° para baixo: não fica pingando);
+   * alturas em metros: hMix misturador, hRun trecho horizontal, hDuc ducha de parede, hTeto forro.
+   * q: vazão da ducha em L/min (0 = a da ducha ligada ao fim do trajeto, ou 12); tq: água quente nos registros (0 = a do boiler/aquecedor).
+   */
+  const DEF_BATH = { reg: "duplo", mix: "reg", duc: "parede", hMix: 0.9, hRun: 1.2, hDuc: 2.1, hTeto: 2.6, q: 0, tq: 0 };
+  const VALVE_K = 3;        // registro todo aberto: 3× a passagem da ducha (quase não segura a água)
+  function bathCfg(b) {
+    const c = Object.assign({}, DEF_BATH, b || {});
+    if (c.reg !== "unico") c.reg = "duplo";
+    if (c.mix !== "eqp") c.mix = "reg";
+    if (c.duc !== "teto") c.duc = "parede";
+    const num = (v, d, a, z) => clamp(isFinite(+v) && +v > 0 ? +v : d, a, z);
+    c.hMix = num(c.hMix, 0.9, 0.3, 1.6); c.hDuc = num(c.hDuc, 2.1, 1.7, 2.6); c.hRun = num(c.hRun, 1.2, 0.2, c.hDuc - 0.1); c.hTeto = num(c.hTeto, 2.6, 2.2, 4);
+    c.q = +c.q > 0 ? clamp(+c.q, 1, 80) : 0; c.tq = +c.tq > 0 ? clamp(+c.tq, 30, 85) : 0;
+    return c;
+  }
+  /** Ducha em cima deste ponto (a que o trajeto alimenta). */
+  function banDucha(m, pt) {
+    let best = null, bd = Infinity;
+    for (const e of m.eq) if (e.type === "ducha") { const d = dist(e.p, pt); if (d <= eqRadius(m, e) + 4 && d < bd) { bd = d; best = e; } }
+    return best;
+  }
+  /** Ponta do registro: a que não está em cima de uma ducha (o trajeto pode ter sido traçado ao contrário). */
+  function banStart(m, p) { const a = p.pts[0], b = p.pts[p.pts.length - 1]; return banDucha(m, a) && !banDucha(m, b) ? b : a; }
+  /** Dados de um banheiro: distância na planta, a ducha ligada, vazão, temperaturas. */
+  function bathInfo(model, id) {
+    const m = norm(model), p = m.pipes.find((x) => x.id === id && x.role === "ban");
+    if (!p) return null;
+    const a = banStart(m, p), duc = banDucha(m, a === p.pts[0] ? p.pts[p.pts.length - 1] : p.pts[0]);
+    const srcs = m.eq.filter((e) => EQ[e.type].cat === "src").sort((x, y) => (x.type === "aquecedor") - (y.type === "aquecedor"));
+    const cfg = p.bath;
+    return { m, pipe: p, cfg, n: p.n, name: "Banheiro " + p.n, duc, D: pipeLen(m, p), par: m.par,
+      q0: cfg.q || (duc ? +duc.q || 12 : 12), Th: cfg.tq || (srcs[0] ? +srcs[0].t || 50 : 50), Tc: +m.par.tAmb };
+  }
+  /**
+   * Desenho do banheiro em vista (metros; x ao longo do trajeto, z = altura): chegadas de quente e de fria,
+   * registros, os tubos separados até o Y (solução Equiper), o Y e o tubo com a água misturada até a ducha.
+   */
+  function bathGeom(cfg, D) {
+    const c = bathCfg(cfg), teto = c.duc === "teto", uni = c.reg === "unico", eqp = !uni && c.mix === "eqp";
+    D = Math.max(teto ? 1 : 0.4, +D || 0);
+    const s = 0.18, o = 0.045, zc = c.hTeto + 0.1, zr = teto ? zc : c.hRun;
+    const g = { cfg: c, D, teto, uni, eqp, valves: [], supply: [], branch: [], mixed: [], ceil: c.hTeto };
+    if (uni) {
+      g.valves.push({ k: "mono", p: [0, c.hMix] });
+      g.supply.push({ k: "q", pts: [[-0.14, 0], [-0.14, c.hMix - 0.14], [0, c.hMix]] }, { k: "f", pts: [[0.14, 0], [0.14, c.hMix - 0.14], [0, c.hMix]] });
+    } else {
+      g.valves.push({ k: "q", p: [-s, c.hMix] }, { k: "f", p: [s, c.hMix] });
+      g.supply.push({ k: "q", pts: [[-s, 0], [-s, c.hMix]] }, { k: "f", pts: [[s, 0], [s, c.hMix]] });
+    }
+    // chegada na ducha: de parede, sobe e sai o braço; de teto, 45° + 45° subindo e 90° para baixo
+    const tail = teto ? [[D - 0.4, zc], [D - 0.3, zc + 0.1], [D, zc + 0.1], [D, c.hTeto - 0.08]] : [[D, c.hDuc], [D + 0.3, c.hDuc]];
+    if (!eqp) {
+      // entre os registros é um Y invertido, não um tê: as duas pernas sobem a 45° dos registros até o Y e dele sai o tubo com a mistura
+      const rise = uni ? 0 : zr > c.hMix ? clamp(zr - c.hMix - 0.04, 0.06, s) : s * 0.7;
+      g.y = [0, c.hMix + rise];
+      if (!uni) g.branch.push({ k: "q", pts: [[-s, c.hMix], g.y] }, { k: "f", pts: [[s, c.hMix], g.y] });
+      g.mixed = teto ? [g.y, [0, zc], ...tail] : [g.y, [0, zr], [D, zr], ...tail];
+    } else if (teto) {
+      const y = [D - 0.52, zc];
+      g.branch.push({ k: "q", pts: [[-s, c.hMix], [-s, zc + o], [D - 0.6, zc + o], y] }, { k: "f", pts: [[s, c.hMix], [s, zc - o], [D - 0.6, zc - o], y] });
+      g.y = y; g.mixed = [y, ...tail];
+    } else {
+      const hy = c.hDuc - 0.22, y = [D, hy];
+      g.branch.push({ k: "q", pts: [[-s, c.hMix], [-s, zr + o], [D - o, zr + o], [D - o, hy - 0.07], y] }, { k: "f", pts: [[s, c.hMix], [s, zr - o], [D + o, zr - o], [D + o, hy - 0.07], y] });
+      g.y = y; g.mixed = [y, ...tail];
+    }
+    g.head = teto ? { p: [D, c.hTeto - 0.08], dir: [0, -1], x: D } : { p: [D + 0.3, c.hDuc], dir: [0.22, -1], x: D + 0.5 };
+    g.Lmix = polyLenPt(g.mixed);
+    g.Lbranch = eqp ? polyLenPt(g.branch[0].pts) : 0;
+    return g;
+  }
+  /**
+   * Cor da água no banheiro. Não é realista: cada faixa de temperatura tem uma cor bem diferente, para a mudança aparecer no tubo.
+   * Azul (fria) → turquesa → verde (confortável, 36 a 40 °C) → amarelo → laranja → vermelho (44 °C) → vinho (muito quente).
+   */
+  const BATH_STOPS = [[22, [0.12, 0.4, 0.84]], [30, [0.05, 0.68, 0.86]], [34, [0, 0.64, 0.56]], [37, [0.16, 0.68, 0.24]], [39, [0.55, 0.77, 0.12]],
+    [41, [0.98, 0.8, 0.05]], [43, [0.96, 0.45, 0.04]], [45, [0.88, 0.14, 0.12]], [56, [0.52, 0.05, 0.12]]];
+  function bathColor(T) {
+    const st = BATH_STOPS;
+    if (!(T > st[0][0])) return st[0][1];
+    for (let k = 1; k < st.length; k++) if (T <= st[k][0]) { const f = (T - st[k - 1][0]) / (st[k][0] - st[k - 1][0]), a = st[k - 1][1], b = st[k][1]; return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f]; }
+    return st[st.length - 1][1];
+  }
+  /** Nota da vazão da ducha (L/min): abaixo de 12 baixa · de 12 a 20 boa · de 20 a 30 muito boa · acima de 30 excelente. */
+  function flowRating(lpm) {
+    if (!(lpm > 0)) return { k: 0, label: "fechada" };
+    if (lpm < 12) return { k: 1, label: "baixa" };
+    if (lpm < 20) return { k: 2, label: "boa" };
+    if (lpm <= 30) return { k: 3, label: "muito boa" };
+    return { k: 4, label: "excelente" };
+  }
+  /** Como a pessoa sente a água: abaixo de tMin ou acima de tMax ela sai de baixo da ducha; de 36 a 40 °C está confortável. */
+  function bathFeel(T, par) {
+    const lo = +(par && par.tMin) || 33, hi = +(par && par.tMax) || 44;
+    if (T < lo) return { k: "fria", out: true, label: "fria demais" };
+    if (T > hi) return { k: "quente", out: true, label: "quente demais" };
+    if (T < 36) return { k: "fresca", out: false, label: "um pouco fria" };
+    if (T > 40) return { k: "morna", out: false, label: "um pouco quente" };
+    return { k: "boa", out: false, label: "confortável" };
+  }
+  /**
+   * Simulação do banheiro: os registros dosam quente e fria, a mistura entra no tubo no Y e anda até a ducha.
+   * O que interessa é o atraso: quanto tempo a água de uma mexida no registro leva para chegar na ducha
+   * (o volume de água misturada no tubo ÷ a vazão). A pressão é a mesma do apartamento (com ou sem pressurização).
+   */
+  function makeBath(model, id) {
+    const info = bathInfo(model, id);
+    if (!info) return null;
+    const par = info.par, pipe = info.pipe;
+    const B = {
+      info, cfg: bathCfg(info.cfg), press: false, ctl: { h: 0, c: 0, o: 0, x: 0.5 }, Th: info.Th, Tc: info.Tc, q0: info.q0,
+      t: 0, marks: [], accV: 0, out: info.Tc, lastT: null, flow: null,
+      /** Refaz o desenho e as fatias (ao trocar uma opção ou uma altura); o tubo fica cheio da mistura atual. */
+      build() {
+        const g = bathGeom(this.cfg, info.D), pcs = [];
+        for (let k = 1; k < g.mixed.length; k++) pcs.push({ a: g.mixed[k - 1], b: g.mixed[k], L: dist(g.mixed[k - 1], g.mixed[k]), mat: pipe.mat, d: pipe.d, ins: false });
+        this.g = g; this.pieces = pcs; this.S = makeSlots(pcs); this.N = this.S.N;
+        this.branch = g.eqp ? [{ L: g.Lbranch, mat: pipe.mat, d: pipe.d }] : null;
+        this.Tw = new Float64Array(this.N); this.Tm = new Float64Array(this.N);
+        this.V = this.S.V * 1000;                         // litros de água misturada dentro do tubo
+        this.gStill = ginFor(this.S, 0);
+        this.solve();
+        return this.fill();
+      },
+      pressure() { return this.press && +par.pPress > 0 ? +par.pPress : (+par.floors) * (+par.mcaFloor); },
+      /** Vazão e temperatura da mistura para as aberturas atuais dos registros. */
+      solve() {
+        const c = this.ctl, uni = this.cfg.reg === "unico";
+        const Ks = this.q0 / 60 / Math.sqrt(+par.pRef || 10), Kv = (op) => VALVE_K * Ks * Math.pow(clamp(+op || 0, 0, 1), 1.5);
+        const xs = clamp(+c.x || 0, 0, 1), Kh = uni ? Kv(c.o) * xs : Kv(c.h), Kc = uni ? Kv(c.o) * (1 - xs) : Kv(c.c), Kp = Kh + Kc;
+        const x = Kp > 0 ? Kh / Kp : 0, P = this.pressure();
+        let q = 0, hf = 0;
+        if (Kp > 1e-9 && P > 0) {
+          const loss = (v) => v * v / (Kp * Kp) + v * v / (Ks * Ks) + headLoss(this.pieces, v) + (this.branch ? x * headLoss(this.branch, v * x) + (1 - x) * headLoss(this.branch, v * (1 - x)) : 0);
+          let lo = 0, hi = Ks * Math.sqrt(P);
+          for (let k = 0; k < 50; k++) { const mid = (lo + hi) / 2; if (loss(mid) < P) lo = mid; else hi = mid; }
+          q = (lo + hi) / 2; hf = headLoss(this.pieces, q);
+        }
+        if (q < 1e-5) q = 0;
+        this.flow = { q, lpm: q * 60, x, P, hf, T: q > 0 ? this.Tc + x * (this.Th - this.Tc) : null, delay: q > 0 ? this.V / q : null };
+        this.gFlow = ginFor(this.S, q);
+        return this.flow;
+      },
+      /** Tubo cheio da mistura atual (regime), sem marcas de mudança. */
+      fill() {
+        const on = this.flow.q > 0, T = on ? this.flow.T : this.Tc;
+        this.Tw.fill(T); this.Tm.fill(T); this.out = T; this.lastT = on ? T : null; this.marks = []; this.accV = 0; this.t = 0;
+        return this;
+      },
+      /** Mexe nos registros (h, c: abertura de quente e de fria; o, x: abertura e temperatura do registro único) ou na pressurização. */
+      set(ctl, press) { Object.assign(this.ctl, ctl || {}); if (press != null) this.press = !!press; return this.solve(); },
+      /** Aberturas que dão a temperatura T na ducha, com o tubo já cheio dela (o banho começa confortável). */
+      comfort(T) {
+        const x = clamp(((T || 38) - this.Tc) / Math.max(1, this.Th - this.Tc), 0.03, 0.97), r = Math.pow(x / (1 - x), 1 / 1.5);
+        this.ctl = { o: 0.7, x, h: x >= 0.5 ? 0.7 : 0.7 * r, c: x >= 0.5 ? 0.7 / r : 0.7 };
+        this.solve();
+        return this.fill();
+      },
+      /** Marca a mudança de temperatura que acabou de entrar no tubo: o cronômetro conta até ela chegar na ducha. */
+      mark() {
+        const f = this.flow;
+        if (!(f.q > 0)) { this.lastT = null; return null; }
+        if (this.lastT != null && Math.abs(f.T - this.lastT) < 0.3) return null;
+        const mk = { T: f.T, from: this.lastT, v: 0, t: 0, done: false, arr: null };
+        this.lastT = f.T; this.marks.push(mk);
+        if (this.marks.length > 6) this.marks.shift();
+        return mk;
+      },
+      advance(sec) {
+        const q = this.flow.q, S = this.S, N = this.N, Cw = RHOC_W * S.dV;
+        this.t += sec;
+        if (!N) return;
+        if (!(q > 0)) { for (let s = 0; s < N; s++) exchange(this.Tw, this.Tm, s, Cw, S.Cm[s], this.gStill[s], S.Gout[s], this.Tc, sec); return; }
+        for (const mk of this.marks) if (!mk.done) { mk.t += sec; mk.v += q * sec; if (mk.v >= this.V) { mk.done = true; mk.arr = mk.t - (mk.v - this.V) / q; mk.v = this.V; } }
+        this.accV += q * sec / 1000;
+        const dt = S.dV * 1000 / q;
+        for (let guard = 0; this.accV >= S.dV && guard < 5000; guard++) {
+          this.accV -= S.dV;
+          for (let s = N - 1; s > 0; s--) this.Tw[s] = this.Tw[s - 1];
+          this.Tw[0] = this.flow.T;
+          for (let s = 0; s < N; s++) exchange(this.Tw, this.Tm, s, Cw, S.Cm[s], this.gFlow[s], S.Gout[s], this.Tc, dt);
+        }
+        this.out = this.Tw[N - 1];
+      },
+    };
+    return B.build();
+  }
+
   /**
    * Resultados de todos os pontos de uso: vazões, velocidades e o tempo até a água quente nos quatro cenários.
    */
@@ -6818,8 +7344,9 @@ var AQUA = (function () {
   return {
     MM, MATS, EQ, EQ_ORDER, DEF_PAR, BOILERS, HEATERS, boilerSize, RED, ORANGE, BLUE, BLACK, GRAY,
     fmt, fmtTime, newId, dims, equiv, pipeW, empty, norm, isEmpty, newEq, eqName, nextNum, eqRadius, eqHalf, eqGeom,
-    pipeLen, polyLenPt, dashed, geom, svg, cssRgb, moveAll, hit, snapPoints, nearPipe, removeItem, distToSeg, projOnSeg,
+    pipeLen, polyLenPt, dashed, geom, svg, cssRgb, moveAll, hit, snapPoints, nearPipe, removeItem, splitPipe, distToSeg, projOnSeg,
     analyze, pieceTherm, coolTau, headLoss, solveFlow, makeSlots, makeSim, makeField, standingTemp, results, tempColor, T_MIX,
+    GREEN, DEF_BATH, bathCfg, nextBath, bathInfo, bathGeom, bathColor, flowRating, bathFeel, makeBath,
   };
 })();
 
@@ -14786,7 +15313,7 @@ bus.on("cfg", async (k) => {
  * Cada folha tem um circuito (um objeto "aq", camada "Água quente"); cada alteração é um passo do Desfazer.
  */
 
-const AQ_DEF = { tab: "draw", mode: "eq", eq: "boilerV", role: "ida", mat: "cpvc", d: 28, ins: false, par: null, heater: "normal", vol: 200 };
+const AQ_DEF = { tab: "draw", mode: "eq", eq: "boilerV", role: "ida", mat: "cpvc", d: 28, ins: false, par: null, heater: "normal", vol: 200, bmat: "cpvc", bd: 22 };
 const AqCfg = Object.assign({}, AQ_DEF, prefs.get("aq", {}) || {});
 delete AqCfg.denom;   // a escala não vale para outros arquivos (era guardada até a 3.30)
 function aqSaveCfg() { prefs.set("aq", AqCfg); }
@@ -14802,10 +15329,13 @@ const Aq = {
   res: null,          // { key, r } resultados da simulação
   cal: null,          // calibração em andamento: { page, a }
   point: null,        // id do ponto de uso escolhido para o teste (Dados e resultado e apresentação)
+  split: false,       // Editar: o próximo clique num tubo divide ele naquele ponto
 };
 
 const AQ_MODES = [{ v: "eq", label: "Equipamentos" }, { v: "pipe", label: "Tubos" }, { v: "edit", label: "Editar" }];
 const AQ_ROLES = [{ v: "ida", label: "Ida (água quente)" }, { v: "ret", label: "Retorno" }];
+// ao traçar: também o trajeto do banheiro (do registro até a ducha), que não entra na rede e serve à simulação do banheiro
+const AQ_ROLES_DRAW = AQ_ROLES.concat([{ v: "ban", label: "Banheiro", title: "Trajeto do registro até a ducha, para a simulação do banheiro" }]);
 const AQ_MATS = [{ v: "cpvc", label: "CPVC" }, { v: "ppr20", label: "PPR PN 20" }, { v: "ppr25", label: "PPR PN 25" }];
 
 // ------------------------------------------------------------------ o circuito da folha
@@ -14830,7 +15360,7 @@ async function aqLoad(i) {
   entry.loading = false;
   return entry.obj;
 }
-bus.on("doc:open", () => { Aq.cache.clear(); Aq.sel = null; Aq.draft = null; Aq.res = null; });
+bus.on("doc:open", () => { Aq.cache.clear(); Aq.sel = null; Aq.draft = null; Aq.res = null; Aq.split = false; });
 bus.on("doc:struct", () => { Aq.cache.clear(); Aq.sel = null; Aq.res = null; });
 bus.on("doc:pages", () => { if (Tool && Tool.id === "agua") renderPanel(); });
 
@@ -14932,10 +15462,10 @@ function aqHl(m, h, withGrips) {
 
 Tools.agua = {
   undoBar: { many: "circuitos de água quente", one: "circuito de água quente", match: (o) => o.kind === "aq",
-    after: (i) => { Aq.cache.delete(i); Aq.sel = null; Aq.draft = null; Aq.res = null; ovClear("tool"); } },
+    after: (i) => { Aq.cache.delete(i); Aq.sel = null; Aq.draft = null; Aq.res = null; Aq.split = false; ovClear("tool"); } },
   id: "agua", label: "Água quente", short: "Água q.", icon: "water", key: "U", cursor: "cross", title: "Água quente · circulação",
-  enter() { Aq.draft = null; Aq.typed = ""; Aq.cal = null; const i = View.page; if (Doc.open) aqLoad(i).then((o) => { aqAdoptScale(i, o); if (Tool && Tool.id === "agua") renderPanel(); }); },
-  leave() { aqFinish(); Aq.sel = null; aqFbUpdate(); ovClear("tool"); ovClear("hover"); for (let i = 0; i < Doc.count; i++) aqHideReal(i, false); },
+  enter() { Aq.draft = null; Aq.typed = ""; Aq.cal = null; Aq.split = false; const i = View.page; if (Doc.open) aqLoad(i).then((o) => { aqAdoptScale(i, o); if (Tool && Tool.id === "agua") renderPanel(); }); },
+  leave() { aqFinish(); Aq.sel = null; Aq.split = false; aqFbUpdate(); ovClear("tool"); ovClear("hover"); for (let i = 0; i < Doc.count; i++) aqHideReal(i, false); },
   panel() { return aqPanel(); },
   hover(e, at) {
     if (!e || !at || !at.inside) { if (!Aq.draft) { ovClear("hover"); if (AqCfg.tab === "draw" && AqCfg.mode === "eq") ovClear("tool"); } return; }
@@ -14946,9 +15476,15 @@ Tools.agua = {
     if (!at || !at.inside) return null;
     return aqDown(e, at);
   },
-  dblclick() { if (Aq.draft) { aqFinish(); return true; } return false; },
+  dblclick(e, at) {
+    if (Aq.draft) { aqFinish(); return true; }
+    // Editar: dois cliques num tubo dividem ele naquele ponto
+    if (at && at.inside && !AqPres.on && !Aq.cal && AqCfg.tab === "draw" && AqCfg.mode === "edit") return aqSplitAt(at.page, [at.x, at.y], true);
+    return false;
+  },
   escape() {
     if (Aq.cal) { Aq.cal = null; ovClear("tool"); renderPanel(); return true; }
+    if (Aq.split) { Aq.split = false; ovClear("tool"); renderPanel(); return true; }
     if (Aq.draft) { aqFinish(); return true; }
     if (Aq.sel) { Aq.sel = null; ovClear("hover"); aqFbUpdate(); renderPanel(); return true; }
     return false;
@@ -14960,12 +15496,13 @@ Tools.agua = {
 function aqSetMode(v) {
   aqFinish();
   AqCfg.mode = v; AqCfg.tab = "draw"; aqSaveCfg();
-  Aq.sel = null; Aq.typed = "";
+  Aq.sel = null; Aq.typed = ""; Aq.split = false;
   ovClear("tool"); ovClear("hover");
   renderPanel();
 }
 function aqSetTab(v) {
   aqFinish();
+  Aq.split = false;
   AqCfg.tab = v; aqSaveCfg();
   ovClear("tool"); ovClear("hover");
   renderPanel();
@@ -15003,6 +15540,14 @@ function aqHover(i, raw, e) {
   if (mode === "edit") {
     const o = aqObj(i);
     if (!o) { ovClear("hover"); return; }
+    if (Aq.split) {
+      // dividir: o ponto aparece em cima do tubo, encaixado no lavatório ou num canto se estiver perto
+      const t = aqSplitTarget(i, raw);
+      setCursor(t ? "pointer" : "");
+      ovSet(i, "tool", t ? svgDot(t.p) + svgLabel(t.p, "dividir aqui" + (t.kind ? " · " + t.kind : "")) : "");
+      ovSet(i, "hover", Aq.sel && Aq.sel.page === i ? aqHl(o.m, Aq.sel, Aq.sel.kind === "pipe") : "");
+      return;
+    }
     const h = AQUA.hit(o.m, raw, 6 / View.S());
     setCursor(h ? (h.kind === "eq" || h.vertex != null ? "move" : "pointer") : "");
     const selH = Aq.sel && Aq.sel.page === i ? aqHl(o.m, Aq.sel, Aq.sel.kind === "pipe") : "";
@@ -15035,7 +15580,8 @@ function aqDraftPreview(i, p, kind) {
   if (!d) { aqDraw(i, null, svgDot(p) + (kind ? svgLabel(p, kind) : "")); return; }
   aqHideReal(i, true);
   const a = aqDraftLast(d), L = Math.hypot(p[0] - a[0], p[1] - a[1]) * m.mpp, run = d.runs[d.runs.length - 1];
-  aqDraw(i, aqWithDraft(m, d, p), svgDot(p) + svgLabel(p, AQUA.fmt(L) + " m · " + run.d + (Aq.typed ? " (digitado: " + Aq.typed + ")" : "") + (kind ? " · " + kind : "")));
+  const txt = d.role === "ban" ? "registro → ducha: " + AQUA.fmt(AQUA.polyLenPt(aqDraftPts(d).concat([p])) * m.mpp) + " m" : AQUA.fmt(L) + " m · " + run.d;
+  aqDraw(i, aqWithDraft(m, d, p), svgDot(p) + svgLabel(p, txt + (Aq.typed ? " (digitado: " + Aq.typed + ")" : "") + (kind ? " · " + kind : "")));
 }
 
 // ---- clique
@@ -15062,7 +15608,8 @@ function aqDown(e, at) {
     if (d && d.page !== i) { aqFinish(); d = null; }
     const p = Aq.cursor && Aq.last && Aq.last.page === i ? Aq.cursor : aqSnap(i, raw, { from: d ? aqDraftLast(d) : null, shift: e.shiftKey }).p;
     if (!d) {
-      Aq.draft = d = { page: i, role: AqCfg.role, runs: [{ d: AqCfg.d, mat: AqCfg.mat, ins: !!AqCfg.ins, pts: [p.slice()] }] };
+      const ban = AqCfg.role === "ban";
+      Aq.draft = d = { page: i, role: AqCfg.role, runs: [{ d: ban ? AqCfg.bd : AqCfg.d, mat: ban ? AqCfg.bmat : AqCfg.mat, ins: ban ? false : !!AqCfg.ins, pts: [p.slice()] }] };
       Aq.typed = ""; aqDraftPreview(i, p, ""); renderPanel();
       return { up() {} };
     }
@@ -15080,6 +15627,8 @@ function aqDraftRestyle() {
   const d = Aq.draft;
   if (!d) return;
   const run = d.runs[d.runs.length - 1];
+  // o trajeto do banheiro é um tubo só: a bitola vale para ele inteiro
+  if (d.role === "ban") { Object.assign(run, { d: AqCfg.bd, mat: AqCfg.bmat }); if (Aq.last) aqHover(Aq.last.page, Aq.last.raw, { shiftKey: Aq.last.shift }); return; }
   if (run.pts.length >= 2) d.runs.push({ d: AqCfg.d, mat: AqCfg.mat, ins: !!AqCfg.ins, pts: [run.pts[run.pts.length - 1].slice()] });
   else Object.assign(run, { d: AqCfg.d, mat: AqCfg.mat, ins: !!AqCfg.ins });
   if (Aq.last) aqHover(Aq.last.page, Aq.last.raw, { shiftKey: Aq.last.shift });
@@ -15093,6 +15642,20 @@ function aqFinish() {
   const i = d.page, m = aqModel(i);
   ovClear("tool"); ovClear("hover");
   aqHideReal(i, false);
+  if (d.role === "ban") {
+    // trajeto do banheiro: um tubo só, numerado; fica escolhido, com o botão de simular no painel
+    const pts = aqDraftPts(d).filter((q, k, all) => !k || Math.hypot(q[0] - all[k - 1][0], q[1] - all[k - 1][1]) > 0.05);
+    if (pts.length < 2) { if (Tool && Tool.id === "agua") renderPanel(); return; }
+    const id = AQUA.newId(), num = AQUA.nextBath(m);
+    m.pipes.push({ id, role: "ban", mat: d.runs[0].mat, d: d.runs[0].d, ins: false, n: num, pts, bath: {} });
+    aqCommit(i, m, "trajeto do banheiro " + num).then(() => {
+      AqCfg.mode = "edit"; aqSaveCfg(); Aq.sel = { page: i, kind: "pipe", id };
+      const o2 = aqObj(i);
+      if (o2) ovSet(i, "hover", aqHl(o2.m, Aq.sel, true));
+      if (Tool && Tool.id === "agua") renderPanel();
+    });
+    return;
+  }
   let n = 0;
   for (const r of d.runs) if (r.pts.length >= 2) { m.pipes.push({ id: AQUA.newId(), role: d.role, mat: r.mat, d: r.d, ins: !!r.ins, pts: r.pts }); n++; }
   if (n) aqCommit(i, m, d.role === "ret" ? "tubo de retorno" : "tubo de água quente");
@@ -15134,6 +15697,7 @@ function aqRefresh() { if (Aq.last) aqHover(Aq.last.page, Aq.last.raw, { shiftKe
 function aqEditDown(e, i, raw) {
   const o = aqObj(i);
   if (!o) return null;
+  if (Aq.split && aqSplitAt(i, raw)) return { up() {} };
   const h = AQUA.hit(o.m, raw, 6 / View.S());
   if (!h) { if (Aq.sel) { Aq.sel = null; ovClear("hover"); renderPanel(); } return null; }
   Aq.sel = { page: i, kind: h.kind, id: h.id };
@@ -15172,6 +15736,37 @@ function aqEditDown(e, i, raw) {
     },
     cancel() { aqHideReal(i, false); ovClear("tool"); },
   };
+}
+/** Onde o clique divide: o ponto em cima do tubo (de preferência o tubo escolhido), encaixado num equipamento ou canto que esteja sobre ele. */
+function aqSplitTarget(i, raw) {
+  const o = aqObj(i);
+  if (!o) return null;
+  const tol = 8 / View.S(), net = o.m.pipes.filter((p) => p.role !== "ban"), only = (list) => Object.assign({}, o.m, { pipes: list });
+  const selP = Aq.sel && Aq.sel.page === i && Aq.sel.kind === "pipe" ? net.filter((p) => p.id === Aq.sel.id) : [];
+  const sn = aqSnap(i, raw, { model: only(net) });
+  for (const list of [selP, net]) {
+    if (!list.length) continue;
+    const exact = sn.kind && sn.kind !== "linha" && sn.kind !== "no tubo" ? AQUA.nearPipe(only(list), sn.p, 1.5) : null;
+    const np = exact || AQUA.nearPipe(only(list), raw, tol);
+    if (np) return { p: np.p, id: np.pipe.id, kind: exact ? sn.kind : "" };
+  }
+  return null;
+}
+/**
+ * Divide o tubo no ponto clicado: viram dois trechos e o de depois do ponto fica escolhido, para trocar a bitola dele.
+ * quiet: sem aviso quando o ponto cai na ponta (o segundo clique de um duplo clique, por exemplo).
+ */
+function aqSplitAt(i, raw, quiet) {
+  const t = aqSplitTarget(i, raw);
+  if (!t) return false;
+  const o = aqObj(i), m = JSON.parse(JSON.stringify(o.m));
+  const ids = AQUA.splitPipe(m, t.id, t.p);
+  if (!ids) { if (!quiet) toast("Para dividir, clique no meio do tubo, não na ponta."); return true; }
+  Aq.sel = { page: i, kind: "pipe", id: ids[1] };
+  ovClear("tool");
+  aqCommit(i, m, "tubo dividido").then(() => { const o2 = aqObj(i); if (o2 && Aq.sel) ovSet(i, "hover", aqHl(o2.m, Aq.sel, true)); });
+  toast("Tubo dividido. O trecho depois do ponto está escolhido: troque a bitola dele no painel.", { ms: 5000 });
+  return true;
 }
 function aqSelItem() {
   const s = Aq.sel;
@@ -15349,8 +15944,17 @@ function aqPanel() {
       P_.hint("Clique na planta para colocar. O aquecedor e os boilers ficam no tamanho real, na escala da folha. Logo depois de colocar, use os botões <b>↺ ↻</b> em cima do equipamento (ou <kbd>R</kbd>) para girar. A ducha e o lavatório ligam no tubo quando ficam em cima da ponta (ou do meio) do tubo de ida; a bomba fica em cima do tubo de retorno.")]));
   } else if (AqCfg.mode === "pipe") {
     const setP = (k, v) => { AqCfg[k] = v; aqSaveCfg(); if (Aq.draft) aqDraftRestyle(); renderPanel(); };
-    nodes.push(P_.sec("Tubos", [
-      P_.seg(AQ_ROLES, AqCfg.role, (v) => { aqFinish(); AqCfg.role = v; aqSaveCfg(); renderPanel(); }),
+    const roleSeg = P_.seg(AQ_ROLES_DRAW, AqCfg.role, (v) => { aqFinish(); AqCfg.role = v; aqSaveCfg(); renderPanel(); });
+    roleSeg.classList.add("aq-roles");
+    if (AqCfg.role === "ban") nodes.push(P_.sec("Tubos", [
+      roleSeg,
+      P_.hint("<b>Trajeto do banheiro:</b> clique no <b>registro</b> e siga até a <b>ducha</b>, ponto a ponto (termine em cima da ducha). O programa mede a distância na escala da folha. Termine com <kbd>Enter</kbd> ou duplo clique. Depois, <b>Simular o banheiro</b> abre a janela com os registros, o misturador e a ducha."),
+      P_.seg(AQ_MATS, AqCfg.bmat, (v) => { const d = AQUA.equiv(v, AqCfg.bd, AqCfg.bmat); AqCfg.bmat = v; setP("bd", d); }),
+      el("div", { class: "sec-title aq-sub" }, ["Bitola do tubo até a ducha"]),
+      aqBitolas(AqCfg.bmat, AqCfg.bd, (d) => setP("bd", d)),
+    ]));
+    else nodes.push(P_.sec("Tubos", [
+      roleSeg,
       P_.seg(AQ_MATS, AqCfg.mat, (v) => { const d = AQUA.equiv(v, AqCfg.d, AqCfg.mat); AqCfg.mat = v; setP("d", d); }),
       el("div", { class: "sec-title aq-sub" }, ["Bitola do trecho", el("small", { text: Aq.draft ? "troque antes do próximo clique" : "" })]),
       aqBitolas(AqCfg.mat, AqCfg.d, (d) => setP("d", d)),
@@ -15364,6 +15968,8 @@ function aqPanel() {
   if (o) {
     const r = aqResults(i);
     if (r) nodes.push(aqSummary(i, r));
+    const bs = aqBathSec(i, o);
+    if (bs) nodes.push(bs);
   }
   if (o) nodes.push(P_.sec("Aparência", [
     P_.check("Etiquetas (bitola, comprimento, equipamentos)", o.m.st.labels !== false, (v) => { const m = JSON.parse(JSON.stringify(o.m)); m.st.labels = v; aqCommit(i, m, "etiquetas da água quente"); }),
@@ -15450,7 +16056,7 @@ async function aqCalClick(i, raw) {
 
 function aqEditPanel(i) {
   const r = aqSelItem();
-  if (!r) return P_.sec("Editar", [P_.hint("Clique num tubo ou equipamento para escolher. Arraste um equipamento ou o canto de um tubo para mover: os tubos ligados acompanham. <kbd>R</kbd> gira o equipamento; <kbd>Delete</kbd> exclui o escolhido.")]);
+  if (!r) return P_.sec("Editar", [P_.hint("Clique num tubo ou equipamento para escolher. Arraste um equipamento ou o canto de um tubo para mover: os tubos ligados acompanham. Para mudar a bitola só de uma parte do tubo, dê <b>dois cliques</b> no ponto onde ela muda: o tubo é dividido ali. <kbd>R</kbd> gira o equipamento; <kbd>Delete</kbd> exclui o escolhido.")]);
   const s = Aq.sel, it = r.item, m = r.o.m;
   const del = P_.btn("Excluir", "trash", () => aqDeleteSel(), "danger");
   if (s.kind === "eq") {
@@ -15458,12 +16064,26 @@ function aqEditPanel(i) {
     return P_.sec(AQUA.eqName(it, true), [...aqEqFields(i, it), P_.btn("Girar 90° (R)", "rotR", () => aqRotateSel(90)), del]);
   }
   const L = AQUA.pipeLen(m, it), dm = AQUA.dims(it.mat, it.d), vol = Math.PI * Math.pow(dm.di / 1000, 2) / 4 * L * 1000;
+  if (it.role === "ban") {
+    const inf = AQUA.bathInfo(m, it.id);
+    return P_.sec("Banheiro " + it.n, [
+      P_.hint(`Do registro até a ducha: <b>${AQUA.fmt(L)} m</b> na planta` + (inf && inf.duc ? ` · alimenta a <b>${esc(AQUA.eqName(inf.duc))}</b>` : "") + "."),
+      P_.btn("Simular o banheiro", "play", () => aqBathOpen(i, it.id), "primary full"),
+      aqKv("Número", aqNum(it.n || 1, 1, 99, 1, "", "Número do banheiro", (v) => aqSetBathNum(i, it.id, v)), "se já existir, os dois trocam"),
+      P_.seg(AQ_MATS, it.mat, (v) => aqEditSel((x) => { x.d = AQUA.equiv(v, x.d, x.mat); x.mat = v; }, "material do tubo")),
+      aqBitolas(it.mat, it.d, (d) => aqEditSel((x) => { x.d = d; }, "bitola do tubo")),
+      P_.hint("Arraste as pontas para acertar o trajeto. As opções (registro único ou duplos, Y, ducha de parede ou de teto) ficam na janela da simulação."),
+      del,
+    ]);
+  }
   return P_.sec(it.role === "ret" ? "Tubo de retorno" : "Tubo de água quente (ida)", [
     P_.seg(AQ_ROLES, it.role, (v) => aqEditSel((x) => { x.role = v; }, "tubo alterado")),
     P_.seg(AQ_MATS, it.mat, (v) => aqEditSel((x) => { x.d = AQUA.equiv(v, x.d, x.mat); x.mat = v; }, "material do tubo")),
     aqBitolas(it.mat, it.d, (d) => aqEditSel((x) => { x.d = d; }, "bitola do tubo")),
     P_.check("Tubo com isolamento térmico", !!it.ins, (v) => aqEditSel((x) => { x.ins = v; }, "isolamento do tubo")),
     P_.hint(`Comprimento <b>${AQUA.fmt(L)} m</b> · diâmetro interno ${AQUA.fmt(dm.di, 1)} mm · <b>${AQUA.fmt(vol, 2)} L</b> de água dentro.`),
+    el("div", { class: "row" }, [P_.btn(Aq.split ? "Clique no tubo onde dividir…" : "Dividir o tubo num ponto", "cut", () => { Aq.split = !Aq.split; ovClear("tool"); renderPanel(); }, "grow" + (Aq.split ? " on" : ""))]),
+    P_.hint("Para mudar a bitola só de uma parte: divida o tubo no ponto onde ela muda (o botão e um clique no tubo, ou dois cliques direto no tubo). O trecho depois do ponto fica escolhido para trocar a bitola. Dá para dividir em vários pontos; <kbd>Esc</kbd> sai."),
     del,
   ]);
 }
@@ -15473,14 +16093,39 @@ function aqTrechos(i, o) {
   const list = el("div", { class: "mklist" }, m.pipes.map((p) => {
     const on = Aq.sel && Aq.sel.id === p.id;
     return el("div", { class: "mk" + (on ? " on" : "") }, [
-      el("span", { class: "mk-dot", style: { background: p.role === "ret" ? "#ee8418" : "#d71a1f" } }),
-      el("button", { class: "mk-t", text: (p.role === "ret" ? "Retorno" : "Ida") + (mixed ? " · " + AQUA.MATS[p.mat].name : "") + (p.ins ? " · isolado" : ""), title: "Escolher este tubo",
+      el("span", { class: "mk-dot", style: { background: p.role === "ban" ? "#058066" : p.role === "ret" ? "#ee8418" : "#d71a1f" } }),
+      el("button", { class: "mk-t", text: (p.role === "ban" ? "Banheiro " + p.n : p.role === "ret" ? "Retorno" : "Ida") + (mixed ? " · " + AQUA.MATS[p.mat].name : "") + (p.ins ? " · isolado" : ""), title: "Escolher este tubo",
         onclick: () => { AqCfg.mode = "edit"; AqCfg.tab = "draw"; aqSaveCfg(); Aq.sel = { page: i, kind: "pipe", id: p.id }; renderPanel(); ovSet(i, "hover", aqHl(m, Aq.sel, true)); } }),
       el("span", { class: "aq-d", text: String(p.d) }),
       el("span", { class: "mk-v", text: AQUA.fmt(AQUA.pipeLen(m, p)) + " m" }),
     ]);
   }));
   return P_.sec("Trechos", [m.pipes.length ? list : P_.hint("Nenhum tubo ainda.")], m.pipes.length || null);
+}
+
+/** Banheiros traçados na folha (do registro até a ducha), cada um com o botão da simulação. */
+function aqBathSec(i, o) {
+  const bs = o.m.pipes.filter((p) => p.role === "ban").sort((a, b) => a.n - b.n);
+  if (!bs.length) return null;
+  return P_.sec("Banheiros", bs.map((p) => {
+    const inf = AQUA.bathInfo(o.m, p.id);
+    return el("div", { class: "aq-ban" }, [
+      el("div", null, [el("b", { text: "Banheiro " + p.n }), el("small", { text: AQUA.fmt(inf.D) + " m do registro até a ducha" + (inf.duc ? " · " + AQUA.eqName(inf.duc) : "") })]),
+      P_.btn("Simular", "play", () => aqBathOpen(i, p.id), "primary"),
+    ]);
+  }), "registros e ducha");
+}
+/** Muda o número de um banheiro; se outro já tem esse número, os dois trocam. */
+function aqSetBathNum(i, id, n) {
+  n = Math.max(1, Math.round(+n || 1));
+  const o = aqObj(i);
+  if (!o) return;
+  const m = JSON.parse(JSON.stringify(o.m)), p = m.pipes.find((x) => x.id === id);
+  if (!p || p.n === n) return;
+  const other = m.pipes.find((x) => x.id !== id && x.role === "ban" && x.n === n);
+  if (other) other.n = p.n;
+  p.n = n;
+  aqCommit(i, m, "número do banheiro");
 }
 
 /** Resumo na aba Desenhar: o que falta e a espera na ducha. */
@@ -15521,8 +16166,9 @@ function aqDataPanel(i, o) {
     el("div", { class: "aq-eqh" }, [el("span", { class: "aq-eqi", html: aqEqIcon(e.type, e) }), el("b", { text: AQUA.eqName(e, true) })]),
     ...aqEqFields(i, e),
   ]))));
+  const bathSec = aqBathSec(i, o) || P_.sec("Banheiros", [P_.hint("Para simular os registros e a ducha de um banheiro, trace o trajeto do registro até a ducha em <b>Desenhar › Tubos › Banheiro</b>.")]);
   const r = aqResults(i);
-  if (!r) return nodes;
+  if (!r) return nodes.concat([bathSec]);
   const res = [];
   for (const s of r.issues) res.push(el("div", { class: "aq-issue", text: s }));
   const k = aqTestIdx(r), cur = r.points[k];
@@ -15535,6 +16181,7 @@ function aqDataPanel(i, o) {
   nodes.push(P_.sec("Espera pela água quente", res));
   if (cur && cur.ok) nodes.push(P_.sec(null, [P_.btn(r.points.length > 1 ? "Apresentar ao cliente · " + cur.name : "Apresentar ao cliente", "", () => { Aq.point = cur.eq.id; aqPresent(i); }, "primary full"),
     P_.hint("A apresentação não muda o PDF. Para apresentar de novo depois de salvar e reabrir, salve com <b>Manter textos e marcações editáveis</b>.")]));
+  nodes.push(bathSec);
   return nodes;
 }
 /** Por que a circulação não roda (curto, para o quadro e a apresentação). */
@@ -15576,6 +16223,7 @@ function aqResultCard(m, r, p) {
  */
 
 const AqPres = { on: false };
+if (/[?&]teste\b/.test(location.search)) window.__aqPres = AqPres;
 
 function aqPresent(i) {
   if (AqPres.on) return;
@@ -15860,10 +16508,19 @@ function aqPresDraw(time) {
   const pe = an.points[P.point].eq, ph = AQUA.eqHalf(m, pe), Tout = N ? sim.Tw[N - 1] : Ta;
   const hot = Tout >= +m.par.tHot;
   pill(pe.p[0] + ph[0] + 4 / S, pe.p[1], AQUA.eqName(pe) + " · " + Math.round(Tout) + " °C", hot ? "#d71a1f" : "#2f7fe0");
+  P.frontAt = null;
   if (P.phase === "open" && P.hotAt == null) {
-    let front = -1;
-    for (let s = 0; s < N; s++) if (sim.Tw[s] >= +m.par.tHot) front = s; else break;
-    if (front >= 0 && front < N - 1) { const g = geo[front][geo[front].length - 1]; if (g) pill(g[1][0] + 5 / S, g[1][1] - 6 / S, "água quente chegando · " + Math.round(sim.Tw[0]) + " °C", "#d71a1f"); }
+    // a frente da água quente que chega primeiro na ducha: a última fatia quente antes da água fria que ainda está no fim do tubo.
+    // (Não é a primeira água quente a partir do aquecedor: trocando de ducha, o tronco já está quente; e o aquecedor,
+    // enquanto acende, manda um pouco de água fria atrás dessa água quente.)
+    let front = N - 1;
+    while (front >= 0 && sim.Tw[front] < +m.par.tHot) front--;
+    if (front >= 0 && front < N - 1) {
+      const g = geo[front][geo[front].length - 1];
+      let Tf = sim.Tw[front];
+      for (let s = Math.max(0, front - 10); s < front; s++) if (sim.Tw[s] > Tf) Tf = sim.Tw[s];
+      if (g) { P.frontAt = [g[1][0], g[1][1]]; pill(g[1][0] + 5 / S, g[1][1] - 6 / S, "água quente chegando · " + Math.round(Tf) + " °C", "#d71a1f"); }
+    }
   }
 }
 
@@ -15988,6 +16645,368 @@ function aqPresKey(e) {
   if (e.key === "Delete" || e.key === "Backspace") { e.stopPropagation(); e.preventDefault(); }
 }
 document.addEventListener("fullscreenchange", () => { if (AqPres.on && !document.fullscreenElement && AqPres.fs) { AqPres.fs = false; aqPresExit(); } });
+
+
+// ===== 73_aguaquente_banho.js =====
+/*
+ * Água quente · simulação do banheiro: uma vista (esquema, não a elevação real) com as chegadas de quente e
+ * de fria, os registros, o Y misturador, o tubo até a ducha (de parede ou de teto), o jato proporcional à
+ * vazão e uma pessoa no banho. Mexendo num registro, a água nova entra no tubo com outra cor e o cronômetro
+ * conta até ela chegar na ducha. O modelo fica em aqua.js (makeBath); as opções ficam guardadas no trajeto
+ * do banheiro (ao fechar, se algo mudou, é um passo do Desfazer).
+ */
+
+const AqBan = { on: false };
+if (/[?&]teste\b/.test(location.search)) window.__aqBan = AqBan;
+
+function aqBathOpen(i, id) {
+  if (AqBan.on || AqPres.on) return;
+  const o = aqObj(i);
+  if (!o) return;
+  const m = JSON.parse(JSON.stringify(o.m)), sim = AQUA.makeBath(m, id);
+  if (!sim) return;
+  if (!(sim.info.D > 0.05)) { toast("Confira a escala da folha: o trajeto do banheiro ficou sem comprimento."); return; }
+  aqFinish(); ovClear("tool"); ovClear("hover");
+  if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  sim.comfort(38);
+  Object.assign(AqBan, { on: true, i, id, m, sim, dirty: false, raf: 0, last: 0, time: 0, medOpen: false, person: { x: null, out: true, why: "" }, view: null, ui: null });
+  aqBanUi();
+  window.addEventListener("keydown", aqBanKey, true);
+  window.addEventListener("resize", aqBanFit);
+  aqBanFit();
+  AqBan.raf = requestAnimationFrame(aqBanFrame);
+}
+function aqBanClose() {
+  const B = AqBan;
+  if (!B.on) return;
+  B.on = false;
+  cancelAnimationFrame(B.raf);
+  window.removeEventListener("keydown", aqBanKey, true);
+  window.removeEventListener("resize", aqBanFit);
+  for (const n of Object.values(B.ui.roots)) n.remove();
+  B.ui = null;
+  if (B.dirty) aqCommit(B.i, B.m, "banheiro " + B.sim.info.n);
+  else if (Tool && Tool.id === "agua") renderPanel();
+}
+function aqBanKey(e) {
+  if (!AqBan.on) return;
+  if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); aqBanClose(); return; }
+  e.stopPropagation();   // os atalhos do editor ficam parados enquanto a simulação está aberta
+}
+/** Muda uma opção, altura ou temperatura do banheiro: refaz a simulação com os registros como estavam. */
+function aqBanChange(fn) {
+  const B = AqBan, p = B.m.pipes.find((x) => x.id === B.id), old = B.sim;
+  p.bath = Object.assign({}, p.bath);
+  fn(p.bath, B.m.par);
+  B.dirty = true;
+  const sim = AQUA.makeBath(B.m, B.id);
+  sim.set(old.ctl, old.press); sim.fill();
+  B.sim = sim;
+  B.person.x = null;
+  aqBanCard(); aqBanBar(); aqBanFit();
+}
+
+// ------------------------------------------------------------------ tela: barra de cima, quadro e registros
+
+function aqBanUi() {
+  const B = AqBan, brand = (typeof BRAND !== "undefined" && BRAND.short) || "Equiper", inf = B.sim.info;
+  const cv = el("canvas", { class: "aqb-cv" });
+  const root = el("div", { class: "aqb" }, [cv]);
+  const top = el("div", { class: "aqp-top" }, [
+    el("b", { class: "aqp-brand", text: brand }), el("span", { class: "aqp-title", text: "Simulação do banheiro" }),
+    el("span", { class: "aqp-sub", text: inf.name + (inf.duc ? " · " + AQUA.eqName(inf.duc) : "") + " · " + (Doc.name || "").replace(/\.pdf$/i, "") }), el("span", { class: "sp" }),
+    el("button", { class: "aqp-exit", onclick: aqBanClose }, [el("span", { text: "Fechar a simulação" }), el("kbd", { text: "Esc" })]),
+  ]);
+  const card = el("div", { class: "aqp-card aqb-card" }), bar = el("div", { class: "aqp-bar aqb-bar" });
+  document.body.append(root, top, card, bar);
+  B.ui = { roots: { root, top, card, bar }, cv, card, bar, live: {} };
+  aqBanCard(); aqBanBar();
+}
+function aqBanCard() {
+  const B = AqBan, sim = B.sim, c = sim.cfg, par = sim.info.par, uni = c.reg === "unico", card = B.ui.card;
+  const row = (label, seg) => el("div", { class: "aqb-opt" }, [el("span", { text: label }), seg]);
+  const segReg = P_.seg([{ v: "unico", label: "Único" }, { v: "duplo", label: "Duplos" }], c.reg, (v) => aqBanChange((b) => { b.reg = v; }));
+  const segMix = P_.seg([{ v: "reg", label: "Y nos registros", title: "Y misturador perto dos registros: a água misturada anda o tubo todo até a ducha" },
+    { v: "eqp", label: "Solução Equiper", title: "Quente e fria seguem separadas e o Y fica perto da ducha" }], uni ? "" : c.mix, (v) => aqBanChange((b) => { b.mix = v; }));
+  if (uni) for (const b of segMix.querySelectorAll("button")) b.disabled = true;
+  const segDuc = P_.seg([{ v: "parede", label: "De parede" }, { v: "teto", label: "De teto" }], c.duc, (v) => aqBanChange((b) => { b.duc = v; }));
+  const live = B.ui.live = {};
+  const mk = (k, tag, cls) => (live[k] = el(tag, { class: cls || "" }));
+  // legenda: as cores são de propósito bem diferentes entre si, para a mudança aparecer no tubo
+  const stops = [];
+  for (let T = 24; T <= 48; T += 2) stops.push(AQUA.cssRgb(AQUA.bathColor(T)) + " " + Math.round((T - 24) / 24 * 100) + "%");
+  const leg = el("div", { class: "aqb-leg" }, [el("i", { style: { background: "linear-gradient(90deg, " + stops.join(", ") + ")" } }),
+    el("span", { text: "fria" }), el("span", { text: "36 a 40 °C: confortável" }), el("span", { text: "quente" })]);
+  const num = (v, min, max, step, unit, label, fn) => aqNum(v, min, max, step, unit, label, (x) => aqBanChange((b, pr) => fn(x, b, pr)));
+  const med = el("details", { class: "aqb-med" }, [
+    el("summary", { text: "Medidas e temperaturas" }),
+    aqKv("Misturador (registros)", num(c.hMix, 0.3, 1.6, 0.05, "m", "Altura do misturador", (x, b) => { b.hMix = x; }), "altura na parede"),
+    c.duc === "parede" ? aqKv("Trecho horizontal", num(c.hRun, 0.2, 2.5, 0.05, "m", "Altura do trecho horizontal", (x, b) => { b.hRun = x; })) : null,
+    c.duc === "parede" ? aqKv("Ducha", num(c.hDuc, 1.7, 2.6, 0.05, "m", "Altura da ducha", (x, b) => { b.hDuc = x; })) : null,
+    aqKv("Forro", num(c.hTeto, 2.2, 4, 0.05, "m", "Altura do forro", (x, b) => { b.hTeto = x; })),
+    aqKv("Vazão da ducha", num(sim.q0, 1, 80, 0.5, "L/min", "Vazão da ducha", (x, b) => { b.q = x; }), "com " + AQUA.fmt(+par.pRef, 0) + " mca"),
+    aqKv("Água quente", num(sim.Th, 30, 85, 1, "°C", "Temperatura da água quente nos registros", (x, b) => { b.tq = x; }), "nos registros"),
+    aqKv("Água fria", el("span", { class: "aqb-ro", text: AQUA.fmt(sim.Tc, 0) + " °C" }), "a de Dados › Ambiente e água fria"),
+    aqKv("A pessoa sai abaixo de", num(+par.tMin, 20, 36, 1, "°C", "A pessoa sai abaixo de", (x, b, pr) => { pr.tMin = x; })),
+    aqKv("A pessoa sai acima de", num(+par.tMax, 40, 60, 1, "°C", "A pessoa sai acima de", (x, b, pr) => { pr.tMax = x; })),
+  ]);
+  med.open = !!B.medOpen;
+  med.addEventListener("toggle", () => { B.medOpen = med.open; });
+  card.textContent = "";
+  card.append(
+    el("div", { class: "aqb-opts" }, [row("Registro", segReg), row("Mistura", segMix), uni ? el("div", { class: "aqb-optn", text: "Com registro único, a mistura é feita nele mesmo." }) : null, row("Ducha", segDuc)]),
+    el("div", { class: "aqp-l", text: "Da mexida no registro até a ducha" }),
+    mk("sw", "div", "aqp-t"), mk("swsub", "div", "aqp-s"),
+    el("div", { class: "aqp-r" }, [el("span", { text: "Água na ducha" }), mk("tout", "b")]),
+    mk("feel", "div", "aqp-s aqb-feel"),
+    el("div", { class: "aqp-r" }, [el("span", { text: "Vazão da ducha" }), mk("q", "b")]),
+    el("div", { class: "aqp-r" }, [el("span", { text: "Pressão" }), mk("p", "b")]),
+    el("div", { class: "aqp-r" }, [el("span", { text: "Água misturada no tubo" }), mk("v", "b")]),
+    mk("delay", "div", "aqp-s"),
+    leg, med,
+  );
+}
+function aqBanBar() {
+  const B = AqBan, sim = B.sim, uni = sim.cfg.reg === "unico", bar = B.ui.bar, hasP = +sim.info.par.pPress > 0;
+  const slider = (cls, label, key) => {
+    const val = el("b"), inp = el("input", { type: "range", min: 0, max: 100, step: 1, value: String(Math.round(sim.ctl[key] * 100)), "aria-label": label });
+    const show = () => { val.textContent = key === "x" ? Math.round(B.sim.Tc + (+inp.value / 100) * (B.sim.Th - B.sim.Tc)) + " °C" : inp.value + "%"; };
+    inp.addEventListener("input", () => { B.sim.set({ [key]: +inp.value / 100 }); show(); });
+    // ao soltar, a água da nova mistura começa a ser cronometrada
+    inp.addEventListener("change", () => { B.sim.set({ [key]: +inp.value / 100 }); B.sim.mark(); show(); });
+    show();
+    return el("div", { class: "aqb-sl " + cls }, [el("label", null, [el("span", { text: label }), val]), inp]);
+  };
+  const segP = P_.seg([{ v: "s", label: "Sem pressurização" }, { v: "c", label: "Com pressurização", title: hasP ? "" : "Informe a pressão com pressurizador em Dados e resultado" }], sim.press ? "c" : "s",
+    (v) => { if (v === "c" && !hasP) return; B.sim.set(null, v === "c"); aqBanBar(); });
+  if (!hasP) segP.lastChild.disabled = true;
+  const again = el("button", { class: "aqb-again", title: "Volta os registros para um banho a 38 °C, com o tubo já cheio dessa água", onclick: () => { B.sim.comfort(38); aqBanBar(); } }, [ic("refresh", 17), el("span", { text: "Recomeçar" })]);
+  bar.textContent = "";
+  bar.append(...(uni ? [slider("o", "Abertura do registro", "o"), slider("t", "Temperatura", "x")] : [slider("q", "Registro de quente", "h"), slider("f", "Registro de fria", "c")]), segP, again);
+}
+/** Números do quadro (só troca o texto quando ele muda). */
+function aqBanLive() {
+  const B = AqBan, L = B.ui.live, sim = B.sim, f = sim.flow, on = f.q > 0, fmt = AQUA.fmt;
+  const set = (n, html, cls) => { if (n.__h !== html) { n.__h = html; n.innerHTML = html; } if (cls != null && n.__c !== cls) { n.__c = cls; n.className = cls; } };
+  const mk = sim.marks[sim.marks.length - 1];
+  set(L.sw, fmt(mk ? (mk.done ? mk.arr : mk.t) : 0, 1) + "<small> s</small>");
+  set(L.swsub, !mk ? "mexa num registro para medir" : mk.done ? `a água a ${Math.round(mk.T)} °C chegou na ducha` : `a água a ${Math.round(mk.T)} °C está a caminho da ducha`, "aqp-s" + (mk && mk.done ? " ok" : ""));
+  const feel = on ? AQUA.bathFeel(sim.out, sim.info.par) : null;
+  set(L.tout, on ? `<i class="aqb-chip" style="background:${AQUA.cssRgb(AQUA.bathColor(sim.out))}"></i>${fmt(sim.out, 1)} °C` : "—");
+  set(L.feel, !on ? "ducha fechada" : feel.label + (feel.out ? ": a pessoa sai de baixo da ducha" : ""), "aqp-s aqb-feel" + (feel ? " " + feel.k : ""));
+  set(L.q, on ? fmt(f.lpm, 1) + " L/min · " + AQUA.flowRating(f.lpm).label : "fechada");
+  set(L.p, fmt(f.P, f.P % 1 ? 1 : 0) + " mca" + (sim.press ? " · pressurizado" : ""));
+  set(L.v, fmt(sim.g.Lmix, 2) + " m · " + fmt(sim.V, 2) + " L");
+  set(L.delay, on ? `nesta vazão, a água leva ${fmt(f.delay, 1)} s do Y até a ducha` : "abra um registro");
+}
+
+// ------------------------------------------------------------------ enquadramento e animação
+
+function aqBanFit() {
+  const B = AqBan;
+  if (!B.on || !B.ui) return;
+  const cv = B.ui.cv, dpr = window.devicePixelRatio || 1, W = window.innerWidth, H = window.innerHeight;
+  cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+  const card = B.ui.card.getBoundingClientRect(), bar = B.ui.bar.getBoundingClientRect();
+  const area = { l: 28, t: 54 + 16, r: card.left - 24, b: bar.top - 16 };
+  const g = B.sim.g, x0 = -1.0, x1 = g.head.x + 1.35, z0 = -0.38, z1 = g.cfg.hTeto + 0.5;
+  const aw = Math.max(200, area.r - area.l), ah = Math.max(160, area.b - area.t);
+  const S = Math.min(aw / (x1 - x0), ah / (z1 - z0), 240);
+  const ox = area.l + (aw - (x1 - x0) * S) / 2 - x0 * S, oy = area.t + (ah + (z1 - z0) * S) / 2 + z0 * S;
+  B.view = { S, dpr, W, H, x0, x1, z0, z1, area, X: (x) => ox + x * S, Y: (z) => oy - z * S };
+}
+function aqBanFrame(ts) {
+  const B = AqBan;
+  if (!B.on) return;
+  const dt = B.last ? Math.min(0.1, (ts - B.last) / 1000) : 0;
+  B.last = ts; B.time += dt;
+  B.sim.advance(dt);
+  aqBanPerson(dt);
+  aqBanDraw();
+  aqBanLive();
+  B.raf = requestAnimationFrame(aqBanFrame);
+}
+/** A pessoa fica embaixo da ducha enquanto a água está suportável; fria ou quente demais, sai de lado e reclama. */
+function aqBanPerson(dt) {
+  const B = AqBan, sim = B.sim, P = B.person, par = sim.info.par, on = sim.flow.q > 0, T = sim.out;
+  const lo = +par.tMin || 33, hi = +par.tMax || 44;
+  if (!on) { P.out = true; P.why = ""; }
+  else if (T < lo) { P.out = true; P.why = "fria"; }
+  else if (T > hi) { P.out = true; P.why = "quente"; }
+  else if (P.out && (P.why === "" || (P.why === "fria" && T >= lo + 0.5) || (P.why === "quente" && T <= hi - 0.5))) { P.out = false; P.why = ""; }
+  const under = sim.g.head.x, target = P.out ? under + 0.85 : under;
+  if (P.x == null) P.x = target;
+  const step = 1.8 * dt;
+  P.x = Math.abs(target - P.x) <= step ? target : P.x + Math.sign(target - P.x) * step;
+}
+
+// ------------------------------------------------------------------ desenho
+
+function aqBanDraw() {
+  const B = AqBan, V = B.view, sim = B.sim, g = sim.g, c = g.cfg, ctx = B.ui.cv.getContext("2d");
+  if (!V) return;
+  const { S, X, Y } = V, time = B.time, f = sim.flow, on = f.q > 0, fmt = AQUA.fmt;
+  const css = (T) => AQUA.cssRgb(AQUA.bathColor(T));
+  const FONT = "Arial, Helvetica, sans-serif";
+  ctx.setTransform(V.dpr, 0, 0, V.dpr, 0, 0);
+  ctx.clearRect(0, 0, V.W, V.H);
+  ctx.lineCap = "round"; ctx.lineJoin = "round";
+  const pw = clamp(S * 0.045, 5, 9);
+  const path = (pts) => { ctx.beginPath(); pts.forEach((q, k) => (k ? ctx.lineTo(X(q[0]), Y(q[1])) : ctx.moveTo(X(q[0]), Y(q[1])))); };
+  const line = (pts, color, w) => { path(pts); ctx.strokeStyle = color; ctx.lineWidth = w; ctx.stroke(); };
+  const text = (s, x, y, o) => {
+    o = o || {};
+    ctx.font = `${o.bold ? 700 : 500} ${o.size || 11.5}px ${FONT}`; ctx.textAlign = o.align || "left"; ctx.textBaseline = o.base || "middle";
+    if (o.halo !== false) { ctx.lineWidth = 3.5; ctx.strokeStyle = "rgba(255,255,255,.92)"; ctx.strokeText(s, x, y); }
+    ctx.fillStyle = o.color || "#5d6673"; ctx.fillText(s, x, y);
+    ctx.textBaseline = "alphabetic";
+  };
+  const rrect = (x, y, w, h, r) => { ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x, y, w, h, r); else ctx.rect(x, y, w, h); };
+  /** Etiqueta arredondada; a letra fica escura em fundo claro (amarelo). */
+  const pill = (x, y, txt, rgb, anchor) => {
+    ctx.font = `700 12px ${FONT}`;
+    const w = ctx.measureText(txt).width + 16, h = 21, x0 = anchor === "r" ? x - w : anchor === "c" ? x - w / 2 : x;
+    ctx.fillStyle = AQUA.cssRgb(rgb); rrect(x0, y - h / 2, w, h, h / 2); ctx.fill();
+    ctx.fillStyle = 0.299 * rgb[0] + 0.587 * rgb[1] + 0.114 * rgb[2] > 0.62 ? "#222" : "#fff";
+    ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(txt, x0 + w / 2, y + 0.5); ctx.textBaseline = "alphabetic";
+    return w;
+  };
+
+  // 1) o cômodo: parede, forro e piso
+  const xl = X(V.x0 + 0.12), xr = X(V.x1 - 0.05), yf = Y(0), yc = Y(c.hTeto);
+  ctx.fillStyle = "#eef1f5"; ctx.fillRect(xl, Y(V.z1 - 0.06), xr - xl, yc - Y(V.z1 - 0.06));
+  ctx.fillStyle = "#f8f9fb"; ctx.fillRect(xl, yc, xr - xl, yf - yc);
+  ctx.strokeStyle = "#aab2bd"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(xl, yc); ctx.lineTo(xr, yc); ctx.stroke();
+  ctx.fillStyle = "#8d96a3"; ctx.fillRect(xl, yf, xr - xl, 7);
+  // alturas (régua à esquerda)
+  const marks = [[c.hMix, "registros"], [c.hTeto, "forro"]];
+  if (!g.teto) marks.push([c.hRun, "trecho horizontal"], [c.hDuc, "ducha"]);
+  for (const [z, name] of marks) {
+    ctx.strokeStyle = "#c3c9d2"; ctx.lineWidth = 1; ctx.setLineDash([3, 4]); ctx.beginPath(); ctx.moveTo(xl, Y(z)); ctx.lineTo(X(-0.45), Y(z)); ctx.stroke(); ctx.setLineDash([]);
+    text(fmt(z, 2) + " m", xl + 6, Y(z) - 8, { size: 11, bold: true, color: "#7a8492" });
+    text(name, xl + 6, Y(z) + 8, { size: 10.5, color: "#98a1ad" });
+  }
+  // distância medida na planta
+  const yd = Y(-0.2);
+  ctx.strokeStyle = "#058066"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(X(0), yd); ctx.lineTo(X(g.D), yd);
+  for (const x of [0, g.D]) { ctx.moveTo(X(x), yd - 5); ctx.lineTo(X(x), yd + 5); }
+  ctx.stroke();
+  text(fmt(sim.info.D, 2) + " m do registro até a ducha (medido na planta)", (X(0) + X(g.D)) / 2, yd + 13, { align: "center", bold: true, color: "#058066", size: 11.5 });
+
+  // 2) chegadas e tubos separados (quente e fria puras)
+  const colH = css(sim.Th), colC = css(sim.Tc);
+  for (const sp of g.supply.concat(g.branch)) line(sp.pts, "#fff", pw + 3);
+  for (const sp of g.supply.concat(g.branch)) line(sp.pts, sp.k === "q" ? colH : colC, pw);
+  const hx = g.supply[0].pts[0][0], cx0 = g.supply[1].pts[0][0];
+  text("quente " + fmt(sim.Th, 0) + " °C", X(hx) - pw - 5, Y(0.3), { align: "right", bold: true, color: colH });
+  text("fria " + fmt(sim.Tc, 0) + " °C", X(cx0) + pw + 5, Y(0.3), { bold: true, color: colC });
+
+  // 3) tubo com a água misturada: cada fatia com a cor da sua temperatura
+  line(g.mixed, "#fff", pw + 3);
+  const geo = sim.S.geo, N = sim.N;
+  ctx.lineWidth = pw;
+  for (let s = 0; s < N; s++) {
+    ctx.strokeStyle = css(sim.Tw[s]);
+    for (const q of geo[s]) { ctx.beginPath(); ctx.moveTo(X(q[0][0]), Y(q[0][1])); ctx.lineTo(X(q[1][0]), Y(q[1][1])); ctx.stroke(); }
+  }
+  // setinhas na velocidade da água
+  const segs = [];
+  let total = 0;
+  for (let k = 1; k < g.mixed.length; k++) { const a = [X(g.mixed[k - 1][0]), Y(g.mixed[k - 1][1])], b = [X(g.mixed[k][0]), Y(g.mixed[k][1])], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L > 0.5) { segs.push({ a, b, L, at: total }); total += L; } }
+  const along = (d) => { let j = 0; while (j < segs.length - 1 && segs[j].at + segs[j].L < d) j++; const sg = segs[j], t = clamp((d - sg.at) / sg.L, 0, 1); return { x: sg.a[0] + (sg.b[0] - sg.a[0]) * t, y: sg.a[1] + (sg.b[1] - sg.a[1]) * t, ux: (sg.b[0] - sg.a[0]) / sg.L, uy: (sg.b[1] - sg.a[1]) / sg.L }; };
+  if (on && total > 30) {
+    const vel = f.q / (sim.V / g.Lmix) * S, step = 26, a = pw * 0.36;
+    ctx.strokeStyle = "rgba(255,255,255,.92)"; ctx.lineWidth = 1.6;
+    for (let d = (time * vel) % step; d < total; d += step) { const p = along(d); ctx.beginPath(); ctx.moveTo(p.x - p.ux * a - p.uy * a, p.y - p.uy * a + p.ux * a); ctx.lineTo(p.x, p.y); ctx.lineTo(p.x - p.ux * a + p.uy * a, p.y - p.uy * a - p.ux * a); ctx.stroke(); }
+  }
+  // marcas das mudanças a caminho da ducha
+  sim.marks.forEach((mk, k) => {
+    if (mk.done || !on || !(sim.V > 0)) return;
+    const p = along(mk.v / sim.V * total);
+    ctx.fillStyle = "#fff"; ctx.strokeStyle = "#111"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(p.x, p.y, pw * 0.72, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    if (k >= sim.marks.length - 2) pill(p.x + (Math.abs(p.uy) > 0.5 ? -pw - 6 : 0), p.y - (Math.abs(p.uy) > 0.5 ? 0 : pw + 14), Math.round(mk.T) + " °C", AQUA.bathColor(mk.T), Math.abs(p.uy) > 0.5 ? "r" : "c");
+  });
+
+  // 4) Y misturador e registros
+  const R = clamp(S * 0.085, 11, 17);
+  if (!g.uni) {
+    ctx.fillStyle = "#222"; ctx.beginPath(); ctx.arc(X(g.y[0]), Y(g.y[1]), pw * 0.62, 0, Math.PI * 2); ctx.fill();
+    if (g.eqp) text("Y misturador", X(g.y[0]) - pw - 8, Y(g.y[1]) + (g.teto ? 16 : 0), { align: "right", bold: true, color: "#222" });
+    else text("Y misturador", X(g.valves[1].p[0]) + R + 4, Y(g.y[1] - 0.03), { bold: true, color: "#222" });
+  }
+  for (const v of g.valves) {
+    const x = X(v.p[0]), y = Y(v.p[1]), open = v.k === "q" ? sim.ctl.h : v.k === "f" ? sim.ctl.c : sim.ctl.o;
+    const col = v.k === "q" ? colH : v.k === "f" ? colC : "#333";
+    ctx.fillStyle = "#fff"; ctx.strokeStyle = "#d5d9df"; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(x, y, R, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    if (open > 0.005) { ctx.strokeStyle = col; ctx.beginPath(); ctx.arc(x, y, R, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * clamp(open, 0, 1)); ctx.stroke(); }
+    text(v.k === "q" ? "Q" : v.k === "f" ? "F" : "M", x, y + 0.5, { align: "center", bold: true, size: 12, color: col, halo: false });
+    if (v.k === "mono") text("registro único · " + Math.round(open * 100) + "%", x + R + 8, y, { bold: true, color: "#222" });
+    else text(Math.round(open * 100) + "%", x + (v.k === "q" ? -R - 7 : R + 7), y, { align: v.k === "q" ? "right" : "left", bold: true, color: col });
+  }
+
+  // 5) ducha
+  const hp = g.head.p, dl = Math.hypot(g.head.dir[0], g.head.dir[1]), dir = [g.head.dir[0] / dl, g.head.dir[1] / dl], perp = [-dir[1], dir[0]];
+  const hl = g.teto ? 0.07 : 0.12, w0 = g.teto ? 0.05 : 0.04, w1 = g.teto ? 0.15 : 0.11;
+  const at = (t, u) => [hp[0] + dir[0] * t + perp[0] * u, hp[1] + dir[1] * t + perp[1] * u];
+  path([at(0, -w0), at(hl, -w1), at(hl, w1), at(0, w0)]); ctx.closePath(); ctx.fillStyle = "#59626e"; ctx.fill();
+  if (g.teto) text("2 joelhos de 45° + 1 de 90°", X(g.D - 0.2), Y(c.hTeto + 0.36), { align: "center", size: 10.5, color: "#7a8492" });
+
+  // 6) a pessoa
+  const P = B.person, feel = on ? AQUA.bathFeel(sim.out, sim.info.par) : null, complain = on && P.out && P.why;
+  const px = X(P.x == null ? g.head.x : P.x) + (complain && P.why === "fria" ? Math.sin(time * 38) * 1.6 : 0), u = S;
+  const hotOut = complain && P.why === "quente";            // água quente demais: sai com os braços para cima
+  P.armsUp = !!hotOut;
+  const bodyCol = complain ? (P.why === "fria" ? "#9dbcec" : "#f1a59c") : "#b3bac4";
+  ctx.fillStyle = bodyCol;
+  ctx.beginPath(); ctx.arc(px, yf - 1.6 * u, 0.105 * u, 0, Math.PI * 2); ctx.fill();
+  rrect(px - 0.17 * u, yf - 1.46 * u, 0.34 * u, 0.64 * u, 0.08 * u); ctx.fill();
+  if (hotOut) {
+    const wave = Math.sin(time * 9) * 0.03;
+    ctx.strokeStyle = bodyCol; ctx.lineWidth = 0.07 * u;
+    for (const sd of [-1, 1]) { ctx.beginPath(); ctx.moveTo(px + sd * 0.2 * u, yf - 1.4 * u); ctx.lineTo(px + sd * (0.33 + sd * wave) * u, yf - 1.93 * u); ctx.stroke(); }
+  } else {
+    rrect(px - 0.255 * u, yf - 1.44 * u, 0.07 * u, 0.56 * u, 0.035 * u); ctx.fill();
+    rrect(px + 0.185 * u, yf - 1.44 * u, 0.07 * u, 0.56 * u, 0.035 * u); ctx.fill();
+  }
+  rrect(px - 0.15 * u, yf - 0.86 * u, 0.135 * u, 0.86 * u, 0.05 * u); ctx.fill();
+  rrect(px + 0.015 * u, yf - 0.86 * u, 0.135 * u, 0.86 * u, 0.05 * u); ctx.fill();
+
+  // 7) jato: quanto mais vazão, mais fios, mais abertos e mais grossos
+  if (on) {
+    const n = clamp(Math.round(f.lpm * 0.75), 2, 26), spread = clamp(4 + f.lpm * 0.45, 5, 20) * Math.PI / 180;
+    const col = AQUA.bathColor(sim.out);
+    ctx.strokeStyle = `rgba(${Math.round(col[0] * 255)},${Math.round(col[1] * 255)},${Math.round(col[2] * 255)},.82)`;
+    ctx.lineWidth = clamp(1.2 + f.lpm * 0.035, 1.4, 2.8);
+    ctx.setLineDash([7, 6]); ctx.lineDashOffset = -time * clamp(60 + f.lpm * 6, 80, 260);
+    for (let k = 0; k < n; k++) {
+      const uu = n > 1 ? k / (n - 1) * 2 - 1 : 0, a = uu * spread, d = [dir[0] * Math.cos(a) - dir[1] * Math.sin(a), dir[0] * Math.sin(a) + dir[1] * Math.cos(a)];
+      const st = at(hl, uu * w1 * 0.9), t = d[1] < -0.05 ? st[1] / -d[1] : 0;
+      ctx.beginPath(); ctx.moveTo(X(st[0]), Y(st[1])); ctx.lineTo(X(st[0] + d[0] * t), Y(0)); ctx.stroke();
+    }
+    ctx.setLineDash([]); ctx.lineDashOffset = 0;
+  }
+
+  // 8) etiquetas: vazão na ducha, temperatura no jato, a reclamação
+  const hx0 = X(hp[0]), hy0 = Y(hp[1]);
+  const qTxt = on ? fmt(f.lpm, 1) + " L/min · " + AQUA.flowRating(f.lpm).label : "ducha fechada";
+  if (g.teto) pill(hx0 - 22, hy0 + 22, qTxt, [0.11, 0.11, 0.11], "r"); else pill(hx0 - 6, hy0 - 22, qTxt, [0.11, 0.11, 0.11], "c");
+  if (on) pill(X(g.head.x) + (P.out ? 0 : 0.3 * u), Y(0.42), fmt(sim.out, 1) + " °C", AQUA.bathColor(sim.out), P.out ? "c" : "l");
+  if (complain) {
+    const msg = P.why === "fria" ? "Tá fria!" : "Tá quente demais!";
+    ctx.font = `700 14px ${FONT}`;
+    const w = ctx.measureText(msg).width + 22, h = 30;
+    // o balão fica acima da pessoa (com os braços para cima, mais alto), sem passar do quadro da direita
+    const bx = Math.min(px + 0.14 * u, V.area.r - w), by = yf - (hotOut ? 2.04 : 1.8) * u - h;
+    const tx = clamp(px + 0.1 * u, bx + 14, bx + w - 14);
+    ctx.fillStyle = "#fff"; ctx.strokeStyle = P.why === "fria" ? "#2f7fe0" : "#d71a1f"; ctx.lineWidth = 2;
+    rrect(bx, by, w, h, 10); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(tx - 7, by + h - 1); ctx.lineTo(px + 0.05 * u, yf - 1.73 * u); ctx.lineTo(tx + 7, by + h - 1); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#fff"; ctx.fillRect(tx - 6, by + h - 4, 12, 3.5);
+    ctx.fillStyle = P.why === "fria" ? "#1f5fae" : "#b3151b"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(msg, bx + w / 2, by + h / 2 + 0.5); ctx.textBaseline = "alphabetic";
+  } else if (on && !P.out && feel && feel.k === "boa") {
+    text("♪", px + 0.2 * u, yf - 1.78 * u - Math.sin(time * 3) * 3, { size: 17, bold: true, color: "#1e8a4c", halo: false });
+  }
+}
 
 
 // ===== 75_windows.js =====
@@ -17444,10 +18463,13 @@ HELP_MORE.aguaquente = [
   "<b>Tubos:</b> ida (vermelho) e retorno (laranja tracejado), em CPVC (15, 22, 28, 35, 42 e 54) ou PPR PN 20 / PN 25 (20, 25, 32, 40, 50 e 63). Cada trecho guarda a sua bitola: mude a bitola no painel antes do próximo clique e o trecho seguinte começa ali (ex.: 28 até o lavatório e 22 até a ducha). Os cliques encaixam no boiler, nos pontos de uso, nas pontas e no meio dos tubos (um ramal começa em T). Digite o comprimento e <kbd>Enter</kbd> para dar a medida; <kbd>Shift</kbd> trava em 0°/45°/90°.",
   "<b>Escala:</b> é uma só para o PDF, a mesma do Medir: lida da folha (“ESC.: 1/50”), escolhida ou calibrada; se não achar escala, o painel avisa. Para conferir, use <b>Calibrar com uma medida</b>: clique no começo e no fim de uma cota (ou de uma porta) e digite o comprimento real. Calibrando aqui ou no Medir, tudo acompanha: os comprimentos e os tempos, o aquecedor e os boilers (que ficam em tamanho real) e as medidas do Medir. A calibração fica guardada no circuito e volta ao reabrir o PDF.",
   "<b>Editar:</b> clique num tubo para trocar ida/retorno, material, bitola e isolamento; clique num equipamento para mudar os dados. Arraste um equipamento ou o canto de um tubo: os tubos ligados acompanham. <kbd>Delete</kbd> exclui.",
+  "<b>Mudar a bitola de uma parte do tubo:</b> em Editar, divida o tubo no ponto onde a bitola muda: dê <b>dois cliques</b> no tubo ali, ou escolha o tubo, clique em <b>Dividir o tubo num ponto</b> e clique no lugar (o ponto encaixa no lavatório ou num canto que esteja em cima do tubo). Viram dois trechos; o de depois do ponto fica escolhido para você trocar a bitola. Dá para dividir em vários pontos (<kbd>Esc</kbd> sai) e <kbd>Ctrl</kbd>+<kbd>Z</kbd> desfaz cada divisão.",
   "<b>Dados e resultado:</b> andares acima do apartamento (3 mca por andar, sem pressurização), pressão com pressurizador, a pressão em que valem as vazões dos pontos de uso, a temperatura ambiente, a de “quente” e há quanto tempo o tubo está parado. Com mais de um ponto de uso, escolha em <b>Testar</b> qual ducha (ou outro ponto) ver; a apresentação começa nele. O quadro mostra a espera sem e com circulação e sem e com pressurização, a vazão, a velocidade da água em cada bitola, a água fria jogada fora por banho e quantos minutos de banho o boiler cheio dá.",
   "<b>Como é calculado:</b> a vazão de cada ponto cresce com a raiz da pressão que sobra depois da perda de carga nos tubos (Fair-Whipple-Hsiao, mais 30% das conexões). A água do tubo é dividida em fatias: parada, ela esfria trocando calor com a parede do tubo e com o ar (CPVC 0,14 W/m·K, PPR 0,24 W/m·K, isolamento de 10 mm); com o chuveiro aberto, a água quente empurra a fria e esquenta a parede no caminho. Com circulação, a bomba mantém o anel (do boiler até onde o retorno sai) quente, e só o trecho depois dele espera. Aquecedor de passagem sem boiler soma o tempo de acender.",
   "<b>Para a circulação funcionar:</b> o tubo de <b>retorno</b> (Tubos › Retorno) sai da ducha (ou do último ponto de uso) e termina em cima do boiler ou do aquecedor, e a <b>bomba de circulação</b> fica em cima dele. Enquanto faltar algo, o quadro de tempos e o botão Com circulação dizem o quê.",
   "<b>Apresentar ao cliente</b> abre a planta em tela cheia: os tubos têm a cor da temperatura (azul fria, roxo morna, vermelho quente), <b>Abrir o chuveiro</b> mostra a água andando, com o cronômetro, a temperatura na ducha e a água fria jogada fora, e <b>Esfriar a água no tubo</b> fecha o chuveiro e mostra a água parada esfriando até o tempo de <b>Tubo parado há</b> (para repetir o teste). Com mais de uma ducha, troque em <b>Testar</b>, no quadro da direita: a água quente que ficou nos tubos continua lá (o tronco quente faz a outra ducha esquentar mais rápido); trocar de ducha, de circulação ou de pressurização não esfria nada, só o botão Esfriar. Troque também entre sem e com circulação e com e sem pressurização. <kbd>Espaço</kbd> abre ou pausa; <kbd>Esc</kbd> sai. A apresentação não muda o PDF.",
+  "<b>Simulação do banheiro:</b> em <b>Tubos › Banheiro</b>, trace o trajeto dentro do banheiro, do <b>registro</b> até a <b>ducha</b> (termine em cima da ducha): o programa mede a distância na escala da folha e numera (Banheiro 1, 2…). <b>Simular o banheiro</b> abre uma janela em vista (um esquema, não a elevação real) com as chegadas de quente e de fria, os registros, o Y misturador, o tubo e a ducha. As opções: <b>registro único</b> ou <b>duplos</b>; com duplos, <b>Y nos registros</b> (um Y invertido entre os dois, não um tê) ou <b>solução Equiper</b> (quente e fria seguem separadas e o Y fica perto da ducha); ducha <b>de parede</b> (sai do misturador a 0,90 m, anda na horizontal a 1,20 m e sobe até a ducha a 2,10 m) ou <b>de teto</b> (dois joelhos de 45° subindo e um de 90° para baixo, para não pingar). As alturas, a vazão da ducha e a água quente mudam em <b>Medidas e temperaturas</b>.",
+  "<b>Na janela do banheiro:</b> o banho começa a 38 °C. Mexa num registro e solte: a água da nova mistura entra no tubo com outra cor (as cores não são realistas, de propósito: azul fria, verde confortável de 36 a 40 °C, amarelo, laranja e vermelho a partir de 44 °C) e o <b>cronômetro</b> conta até ela chegar na ducha; o tempo é a água misturada dentro do tubo dividida pela vazão. Abaixo de 33 °C ou acima de 44 °C a pessoa sai de baixo da ducha e reclama. O jato cresce com a vazão, com a nota: abaixo de 12 L/min baixa, de 12 a 20 boa, de 20 a 30 muito boa, acima de 30 excelente. <b>Com pressurização</b> usa a pressão informada em Dados e resultado. A abertura do registro é um modelo simples (serve para mostrar o atraso, não para dimensionar). Ao fechar, as opções ficam guardadas no banheiro.",
   "Tudo fica no PDF (camada <b>Água quente</b>), com as etiquetas de bitola e comprimento. Para continuar mexendo ou apresentar de novo depois de salvar, salve com <b>Manter textos e marcações editáveis</b> (em Salvar como…); sem essa opção o desenho fica gravado na folha, mas os dados da simulação não voltam.",
 ];
 HELP_MORE.croqui = [
