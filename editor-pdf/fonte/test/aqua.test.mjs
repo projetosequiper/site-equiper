@@ -231,5 +231,44 @@ section("pontos de uso numerados (3.33)");
   ok(r.points.find((p) => p.name === "Ducha 2").issue.startsWith("Ducha 2 "), "o aviso diz qual ducha", r.points.find((p) => p.name === "Ducha 2").issue);
 }
 
+section("água dos tubos entre duchas (apresentação)");
+{
+  // ramal para uma segunda ducha, saindo do tronco
+  const m = exemplo({ ret: false });
+  m.pipes.push({ id: "p3", role: "ida", mat: "cpvc", d: 22, pts: [[872, 300], [700, 300]] });
+  m.eq.push(Object.assign(A.newEq("ducha", [700, 300]), { id: "du2" }));
+  const an = A.analyze(m), i1 = an.points.findIndex((p) => p.eq.id === "du"), i2 = an.points.findIndex((p) => p.eq.id === "du2");
+  ok(an.points[i1].ok && an.points[i2].ok && an.points[i1].pieces.every((pc) => pc.ed != null), "duas duchas ligadas; trechos com a aresta da rede");
+  const F = A.makeField(m, an).reset(2);
+  const std1 = A.makeSim(m, an, i1, { circ: false, press: false }).reset(2), std2 = A.makeSim(m, an, i2, { circ: false, press: false }).reset(2);
+  const t1 = std1.timeToHot().t, t2 = std2.timeToHot().t;
+  const s1 = F.link(A.makeSim(m, an, i1, { circ: false, press: false }), an.points[i1]); F.load(s1);
+  let dmax = 0; for (let s = 0; s < s1.N; s++) dmax = Math.max(dmax, Math.abs(s1.Tw[s] - std1.Tw[s]));
+  ok(dmax < 0.6 && Math.abs(s1.timeToHot().t - t1) < 0.5, "tubos parados 2 h: igual à simulação de sempre", [dmax, s1.timeToHot().t, t1]);
+  // banho na Ducha 1 até a água quente chegar, e mais 3 s
+  let hot = null;
+  for (let k = 0; k < 20000; k++) { s1.advance(0.05); if (hot == null && s1.out >= 38) hot = s1.t; if (hot != null && s1.t > hot + 3) break; }
+  F.store(s1);
+  const pipeMean = (id) => { let sum = 0, n = 0; for (const e of F.edges) if (an.edges[e.i].pipe.id === id) for (let k = 0; k < e.K; k++) { sum += e.Tw[k]; n++; } return sum / n; };
+  ok(pipeMean("p2") > 40 && pipeMean("p3") < 30, "depois do banho: ramal da Ducha 1 quente, ramal da outra frio", [pipeMean("p2"), pipeMean("p3")]);
+  // trocar para a outra ducha: o tronco continua quente
+  const s2 = F.link(A.makeSim(m, an, i2, { circ: false, press: false }), an.points[i2]); F.load(s2);
+  const t2now = s2.timeToHot().t;
+  ok(t2now > 0.5 && t2now < t2 * 0.6, "a outra ducha espera menos: o tronco ainda está quente", [t2now, t2]);
+  ok(pipeMean("p2") > 40, "trocar de ducha não esfria o ramal da primeira", pipeMean("p2"));
+  // voltar para a primeira: já sai quente
+  F.store(s2);
+  const s1b = F.link(A.makeSim(m, an, i1, { circ: false, press: false }), an.points[i1]); F.load(s1b);
+  ok(s1b.timeToHot().t < 1, "voltar para a Ducha 1: a água já sai quente", s1b.timeToHot().t);
+  // esfriar 2 h: volta perto do tempo de sempre
+  F.cool(2 * 3600, false); F.load(s1b);
+  const t1c = s1b.timeToHot().t;
+  ok(t1c > t1 * 0.85 && t1c < t1 * 1.1, "esfriar 2 h: a espera volta", [t1c, t1]);
+  // circulação: o anel fica quente
+  const mc = exemplo(), anc = A.analyze(mc), Fc = A.makeField(mc, anc).reset(8);
+  Fc.hold(45); Fc.cool(3600, true);
+  ok(Fc.edges.filter((e) => e.ring).length > 0 && Fc.edges.filter((e) => e.ring).every((e) => e.Tw[0] === 45), "com circulação, o anel não esfria");
+}
+
 console.log(`\n${pass} ok, ${failN} falhas`);
 process.exit(failN ? 1 : 0);

@@ -19,6 +19,8 @@ function aqPresent(i) {
   Object.assign(AqPres, {
     on: true, i, m: o.m, r, an: r.an, point: du.k, circ: false, press: false, hours: +o.m.par.hours, speed: 1,
     playing: false, phase: "closed", sim: null, raf: 0, last: 0, coolAnim: null, hotAt: null, after: 0, times: {},
+    // a água de todos os tubos: trocar de ducha não mexe nela; só "Esfriar a água no tubo" esfria
+    field: AQUA.makeField(o.m, r.an).reset(+o.m.par.hours), fresh: true,
     prev: { zoom: View.zoom, left: v.scrollLeft, top: v.scrollTop, zoomMode: prefs.get("zoomMode", null) }, fs: false,
   });
   aqPresUi();
@@ -27,7 +29,7 @@ function aqPresent(i) {
   if (root.requestFullscreen && !document.fullscreenElement) { root.requestFullscreen().then(() => { AqPres.fs = true; }).catch(() => {}); }
   window.addEventListener("keydown", aqPresKey, true);
   window.addEventListener("resize", aqPresOnResize);
-  requestAnimationFrame(() => requestAnimationFrame(() => { aqPresFit(); aqPresRebuild(); AqPres.raf = requestAnimationFrame(aqPresFrame); }));
+  requestAnimationFrame(() => requestAnimationFrame(() => { aqPresFit(); aqPresLoad(); AqPres.raf = requestAnimationFrame(aqPresFrame); }));
 }
 
 function aqPresExit() {
@@ -102,39 +104,52 @@ function aqPresOnResize() { clearTimeout(aqPresResizeT); aqPresResizeT = setTime
 
 // ------------------------------------------------------------------ simulação do cenário
 
-function aqPresRebuild() {
+/**
+ * Simulação do ponto escolhido, começando da água que está nos tubos (P.field). Usada ao trocar de ducha,
+ * de circulação ou de pressurização: nada disso esfria a água; o chuveiro fica fechado e o cronômetro zera.
+ */
+function aqPresLoad() {
   const P = AqPres;
-  P.sim = AQUA.makeSim(P.m, P.an, P.point, { circ: P.circ, press: P.press });
-  P.sim.reset(P.hours);
+  if (P.sim && P.sim.fieldLink) P.field.store(P.sim);
+  const sim = AQUA.makeSim(P.m, P.an, P.point, { circ: P.circ, press: P.press });
+  if (sim.circ) P.field.hold(sim.Tring);
+  P.field.link(sim, P.an.points[P.point]);
+  P.field.load(sim);
+  P.sim = sim;
   P.phase = "closed"; P.playing = false; P.hotAt = null; P.after = 0;
-  // tempos dos dois casos (com e sem circulação) para o quadro
+  P.tHot = sim.timeToHot(600);
+  aqPresTimes();
+  aqPresUiState();
+}
+/** Tempos de referência do quadro (tubo parado há P.hours, sem e com circulação). */
+function aqPresTimes() {
+  const P = AqPres;
   P.times = {};
   for (const c of P.an.ring ? [false, true] : [false]) {
     const s = AQUA.makeSim(P.m, P.an, P.point, { circ: c, press: P.press }).reset(P.hours);
     P.times[c ? "c" : "s"] = s.timeToHot(600);
   }
-  P.tHot = P.times[P.circ ? "c" : "s"];
-  aqPresUiState();
 }
 /**
- * Esfriar a água no tubo: fecha o chuveiro e mostra a água parada esfriando até o tempo de "Tubo parado há".
- * Depois de um banho, esfria a água que ficou no tubo; antes, mostra desde logo depois de um banho.
+ * Esfriar a água no tubo: fecha o chuveiro e, em 5 s, a água parada em todos os tubos esfria até o tempo de "Tubo parado há".
+ * Se ainda não abriu nenhum chuveiro, mostra desde logo depois de um banho.
  */
 function aqPresCool() {
   const P = AqPres;
   if (P.coolAnim || !P.sim) return;
   if (P.hours <= 0) { P.hours = 2; P.ui.hours.value = "2"; }
-  if (P.phase === "closed") P.sim.reset(0);
+  if (P.fresh) { P.field.reset(0); if (P.sim.circ) P.field.hold(P.sim.Tring); P.field.load(P.sim); }
   Object.assign(P.sim, { t: 0, wasted: 0, acc: 0 });
   P.playing = false; P.phase = "closed"; P.hotAt = null; P.after = 0;
   P.coolAnim = { t: 0, dur: 5, to: P.hours, done: 0 };
   aqPresUiState();
 }
-function aqPresSetHours(h, keepPhase) {
+/** "Tubo parado há": com a água ainda parada desde o começo, refaz os tubos; depois de um banho, só vale para o Esfriar. */
+function aqPresSetHours(h) {
   const P = AqPres;
   P.hours = h;
-  if (!keepPhase) aqPresRebuild();
-  else { P.sim.reset(h); }
+  if (P.fresh) { P.field.reset(h); P.sim = null; aqPresLoad(); }
+  else { aqPresTimes(); aqPresUiState(); }
 }
 
 function aqPresFrame(ts) {
@@ -146,15 +161,17 @@ function aqPresFrame(ts) {
     const ca = P.coolAnim, sim = P.sim;
     ca.t += dt;
     const f = Math.min(1, ca.t / ca.dur), h = ca.to * f;
-    sim.cool((h - ca.done) * 3600); ca.done = h;
+    const dsec = (h - ca.done) * 3600;
+    sim.cool(dsec); P.field.cool(dsec, sim.circ); P.field.store(sim); ca.done = h;
     sim.out = sim.N ? sim.Tw[sim.N - 1] : sim.Ta;
     P.hours = h;
     P.ui.hours.value = String(h);
-    if (f >= 1) { P.coolAnim = null; P.hours = ca.to; aqPresRebuild(); }
+    if (f >= 1) { P.coolAnim = null; P.hours = ca.to; P.fresh = true; P.tHot = sim.timeToHot(600); aqPresTimes(); }
     aqPresUiState();
   }
   if (P.playing && P.sim) {
     P.sim.advance(dt * P.speed);
+    P.field.store(P.sim);
     if (P.hotAt == null && P.sim.out >= +P.m.par.tHot) P.hotAt = P.tHot && P.tHot.t != null ? P.tHot.t : P.sim.t;
     if (P.hotAt != null) { P.after += dt * P.speed; if (P.after > 4) { P.playing = false; P.phase = "done"; aqPresUiState(); } }
     if (P.sim.t > 600 && P.hotAt == null) { P.playing = false; P.phase = "done"; aqPresUiState(); }
@@ -190,17 +207,31 @@ function aqPresDraw(time) {
   const wOf = (d, mat) => Math.max(AQUA.pipeW({ d, mat }) * 1.8, 2.6 / S);
   const onPath = new Set(an.points[P.point].pieces.map((pc) => pc.pipe));
   const circOn = P.circ && an.ring;
-  // 1) tubos fora do caminho simulado (e o retorno)
+  // 1) retorno
   for (const p of m.pipes) {
-    const isRet = p.role === "ret", w = wOf(p.d, p.mat);
-    let T, color;
-    if (isRet) { T = circOn ? sim.Tring - 2 : AQUA.standingTemp(p, Tsrc, Ta, P.hours); color = circOn ? col(T) : "rgb(150,156,164)"; }
-    else { T = circOn && an.ringPipes.has(p.id) ? sim.Tring : AQUA.standingTemp(p, Tsrc, Ta, P.hours); color = col(T); }
+    if (p.role !== "ret") continue;
+    const w = wOf(p.d, p.mat), T = circOn ? sim.Tring - 2 : AQUA.standingTemp(p, Tsrc, Ta, P.hours), color = circOn ? col(T) : "rgb(150,156,164)";
     ctx.beginPath(); p.pts.forEach((q, k) => k ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1]));
     ctx.setLineDash([]); ctx.strokeStyle = "#fff"; ctx.lineWidth = w + 2.2; ctx.stroke();
-    if (isRet) { ctx.setLineDash([5, 3]); ctx.lineDashOffset = circOn ? -time * 9 : 0; }
+    ctx.setLineDash([5, 3]); ctx.lineDashOffset = circOn ? -time * 9 : 0;
     ctx.strokeStyle = color; ctx.lineWidth = w; ctx.stroke();
     ctx.setLineDash([]); ctx.lineDashOffset = 0;
+  }
+  // tubos de ida fora do caminho: a água que está em cada um (a de outra ducha continua quente até esfriar)
+  for (const e of P.field.edges) {
+    ctx.strokeStyle = "#fff"; ctx.lineWidth = wOf(e.d, e.mat) + 2.2;
+    ctx.beginPath(); ctx.moveTo(e.a[0], e.a[1]); ctx.lineTo(e.b[0], e.b[1]); ctx.stroke();
+  }
+  for (const e of P.field.edges) {
+    ctx.lineWidth = wOf(e.d, e.mat);
+    const dx = (e.b[0] - e.a[0]) / e.K, dy = (e.b[1] - e.a[1]) / e.K;
+    for (let k = 0; k < e.K;) {
+      const c = col(e.Tw[k]);
+      let k2 = k + 1;
+      while (k2 < e.K && Math.abs(e.Tw[k2] - e.Tw[k]) < 0.4) k2++;
+      ctx.strokeStyle = c; ctx.beginPath(); ctx.moveTo(e.a[0] + dx * k, e.a[1] + dy * k); ctx.lineTo(e.a[0] + dx * k2, e.a[1] + dy * k2); ctx.stroke();
+      k = k2;
+    }
   }
   // 2) o caminho até o ponto de uso, fatia a fatia
   const geo = sim.S.geo, N = sim.N;
@@ -272,7 +303,7 @@ function aqPresUi() {
   const pts = P.r.points.map((p, k) => ({ p, k })).filter((x) => x.p.ok);
   // escolher em qual ducha (ou outro ponto) fazer o teste
   const pick = pts.length > 1 ? el("div", { class: "aqp-pick", role: "group", "aria-label": "Ponto de uso do teste" }, [el("span", { text: "Testar" }),
-    ...pts.map((x) => el("button", { "data-k": x.k, text: x.p.name, onclick: () => { if (P.point === x.k) return; P.coolAnim = null; P.point = x.k; Aq.point = x.p.eq.id; aqPresRebuild(); } }))]) : null;
+    ...pts.map((x) => el("button", { "data-k": x.k, text: x.p.name, onclick: () => { if (P.point === x.k || P.coolAnim) return; P.point = x.k; Aq.point = x.p.eq.id; aqPresLoad(); } }))]) : null;
   const top = el("div", { class: "aqp-top" }, [
     el("b", { class: "aqp-brand", text: brand }), el("span", { class: "aqp-title", text: "Circulação de água quente" }),
     el("span", { class: "aqp-sub", text: (Doc.name || "").replace(/\.pdf$/i, "") }), el("span", { class: "sp" }),
@@ -285,7 +316,7 @@ function aqPresUi() {
   const segC = el("div", { class: "seg" });
   const segP = el("div", { class: "seg" });
   const hours = el("input", { type: "range", min: 0, max: 12, step: 0.25, value: String(P.hours), "aria-label": "Tubo parado há (horas)" });
-  hours.addEventListener("input", () => { P.coolAnim = null; aqPresSetHours(+hours.value); });
+  hours.addEventListener("input", () => { if (!P.coolAnim) aqPresSetHours(+hours.value); });
   const hoursLbl = el("span", { class: "aqp-hl" });
   const speed = el("div", { class: "aqp-speed" }, [1, 2, 5].map((s) => el("button", { "data-s": s, text: s + "×", onclick: () => { P.speed = s; aqPresUiState(); } })));
   const bar = el("div", { class: "aqp-bar" }, [play, cool, segC, segP, el("div", { class: "aqp-sl" }, [hoursLbl, hours]), speed]);
@@ -295,8 +326,9 @@ function aqPresUi() {
 function aqPresPlay() {
   const P = AqPres;
   if (P.coolAnim) return;
-  if (P.phase === "done") { aqPresRebuild(); return; }
-  if (P.phase === "closed") { P.phase = "open"; P.playing = true; P.hotAt = null; P.after = 0; }
+  // depois de um banho, abrir de novo começa da água que ficou no tubo (para esfriar, o botão Esfriar)
+  if (P.phase === "done") { Object.assign(P.sim, { t: 0, wasted: 0, acc: 0 }); P.tHot = P.sim.timeToHot(600); P.phase = "closed"; }
+  if (P.phase === "closed") { P.phase = "open"; P.playing = true; P.hotAt = null; P.after = 0; P.fresh = false; }
   else P.playing = !P.playing;
   aqPresUiState();
 }
@@ -304,7 +336,7 @@ function aqPresUiState() {
   const P = AqPres, u = P.ui;
   if (!u) return;
   u.play.textContent = "";
-  const lbl = P.phase === "closed" ? ["play", "Abrir o chuveiro"] : P.phase === "done" ? ["refresh", "De novo"] : P.playing ? ["pause", "Pausar"] : ["play", "Continuar"];
+  const lbl = P.phase === "closed" || P.phase === "done" ? ["play", "Abrir o chuveiro"] : P.playing ? ["pause", "Pausar"] : ["play", "Continuar"];
   u.play.append(ic(lbl[0], 20), el("span", { text: lbl[1] }));
   u.play.disabled = !!P.coolAnim;
   u.cool.textContent = "";
@@ -314,13 +346,14 @@ function aqPresUiState() {
   const segBtn = (on, label, fn, dis, title) => el("button", { class: on ? "on" : "", "aria-pressed": String(on), disabled: dis || false, title: title || "", onclick: fn, text: label });
   u.segC.textContent = "";
   const noRing = !P.an.ring;
-  const cBtn = segBtn(P.circ, "Com circulação", () => { if (noRing) { aqPresNote(aqRingWhy(P.an)); return; } P.circ = true; aqPresRebuild(); }, false, noRing ? aqRingWhy(P.an) : "");
+  const cBtn = segBtn(P.circ, "Com circulação", () => { if (noRing) { aqPresNote(aqRingWhy(P.an)); return; } if (P.coolAnim) return; P.circ = true; aqPresLoad(); }, false, noRing ? aqRingWhy(P.an) : "");
   if (noRing) cBtn.classList.add("off");
-  u.segC.append(segBtn(!P.circ, "Sem circulação", () => { P.circ = false; aqPresRebuild(); }), cBtn);
+  u.segC.append(segBtn(!P.circ, "Sem circulação", () => { if (P.coolAnim) return; P.circ = false; aqPresLoad(); }), cBtn);
   u.segP.textContent = "";
   u.segP.hidden = !(+P.m.par.pPress > 0);
-  u.segP.append(segBtn(!P.press, "Sem pressurização", () => { P.press = false; aqPresRebuild(); }), segBtn(P.press, "Com pressurização", () => { P.press = true; aqPresRebuild(); }));
-  u.hoursLbl.textContent = "Tubo parado há " + aqHoursTxt(P.hours);
+  u.segP.append(segBtn(!P.press, "Sem pressurização", () => { if (P.coolAnim) return; P.press = false; aqPresLoad(); }), segBtn(P.press, "Com pressurização", () => { if (P.coolAnim) return; P.press = true; aqPresLoad(); }));
+  u.hoursLbl.textContent = P.fresh || P.coolAnim ? "Tubo parado há " + aqHoursTxt(P.hours) : "Ao esfriar: " + aqHoursTxt(P.hours, true) + " parado";
+  u.hours.disabled = !!P.coolAnim;
   for (const b of u.speed.children) b.classList.toggle("on", +b.dataset.s === P.speed);
 }
 /** Aviso dentro da apresentação (os avisos normais ficam escondidos nela). */
@@ -333,8 +366,8 @@ function aqPresNote(text) {
   P.ui.note = n; P.ui.roots.note = n;
   setTimeout(() => { if (P.ui && P.ui.note === n) { n.remove(); P.ui.note = null; delete P.ui.roots.note; } }, 6000);
 }
-function aqHoursTxt(h) {
-  if (h <= 0) return "0 min (logo depois de um banho)";
+function aqHoursTxt(h, short) {
+  if (h <= 0) return short ? "0 min" : "0 min (logo depois de um banho)";
   if (h < 1) return Math.round(h * 60) + " min";
   const H = Math.floor(h), M = Math.round((h - H) * 60);
   return H + " h" + (M ? " " + String(M).padStart(2, "0") : "");
@@ -365,7 +398,7 @@ function aqPresCard() {
     `<div class="aqp-r"><span>Água na ${name.toLowerCase()}</span><b style="color:${hot ? "#d71a1f" : "#2f7fe0"}">${Math.round(Tout)} °C</b></div>`,
     `<div class="aqp-r"><span>Água fria jogada fora</span><b>${AQUA.fmt(P.phase === "closed" ? 0 : Math.min(sim.wasted, P.hotAt != null && P.tHot.wasted != null ? P.tHot.wasted : sim.wasted), 1)} L</b></div>`,
     `<div class="aqp-r"><span>Vazão · pressão</span><b>${AQUA.fmt(sim.flow.q * 60, 1)} L/min · ${AQUA.fmt(sim.P, 0)} mca</b></div>`,
-    `<div class="aqp-cmp"><span>Sem circulação</span><b class="r">${sec(s && s.t)}</b>`,
+    `<div class="aqp-cmp"><span class="aqp-cmph">Tubo parado há ${aqHoursTxt(P.coolAnim ? P.coolAnim.to : P.hours, true)}</span><span>Sem circulação</span><b class="r">${sec(s && s.t)}</b>`,
   ];
   if (cc) {
     rows.push(`<span>Com circulação</span><b class="g">${sec(cc.t)}</b>`);

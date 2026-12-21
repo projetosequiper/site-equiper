@@ -798,6 +798,7 @@ body.aq-pres #top, body.aq-pres #rail, body.aq-pres #thumbs, body.aq-pres #side,
 .aqp-r b { font: 700 14.5px var(--tech, inherit); white-space: nowrap; }
 .aqp-cmp { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line-soft); display: grid; grid-template-columns: 1fr auto; gap: 6px 10px; font: 600 13px var(--ui); }
 .aqp-cmp b { font: 700 15px var(--tech, inherit); text-align: right; }
+.aqp-cmp .aqp-cmph { grid-column: 1 / -1; font: 500 11.5px var(--ui); color: var(--text-3); margin-bottom: -2px; }
 .aqp-cmp .g { color: #1e8a4c; }
 .aqp-cmp .r { color: #c0392b; }
 .aqp-bar { position: fixed; left: 50%; transform: translateX(-50%); bottom: 18px; display: flex; align-items: center; gap: 14px; padding: 10px 14px; background: var(--panel); color: var(--text); border-radius: 16px; box-shadow: 0 8px 30px rgba(0, 0, 0, .18); z-index: 60; font: 500 13px var(--ui); max-width: calc(100vw - 40px); flex-wrap: wrap; justify-content: center; }

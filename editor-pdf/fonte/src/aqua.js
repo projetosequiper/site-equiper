@@ -561,7 +561,7 @@ var AQUA = (function () {
           pt.ok = true;
           for (const st of pth) {
             const a = nodes[st.from].p, b = nodes[st.to].p, pp = st.ed.pipe, L = dist(a, b) * m.mpp;
-            const pc = { a, b, L, mat: pp.mat, d: pp.d, ins: !!pp.ins, ring: res.ring && ringEdges.has(st.ed.i), pipe: pp.id };
+            const pc = { a, b, L, mat: pp.mat, d: pp.d, ins: !!pp.ins, ring: res.ring && ringEdges.has(st.ed.i), pipe: pp.id, ed: st.ed.i };
             pt.pieces.push(pc);
             const di = dims(pp.mat, pp.d).di / 1000, vol = Math.PI * di * di / 4 * L * 1000;
             pt.L += L; pt.V += vol; if (!pc.ring) pt.Vdead += vol;
@@ -731,6 +731,91 @@ var AQUA = (function () {
     };
     return sim;
   }
+  /**
+   * Memória da temperatura da rede inteira, para a apresentação: cada trecho de ida guarda a água e a parede
+   * em amostras de ~2 cm. A simulação de um ponto de uso começa do que está nos tubos (load) e devolve o
+   * resultado (store): trocar de ducha não tira a água quente que ficou no tronco ou no ramal de outra ducha;
+   * só esfriar (cool) ou recomeçar com o tubo parado (reset) muda a água dos tubos fora do caminho.
+   */
+  function makeField(model, an) {
+    const m = norm(model), Ta = +m.par.tAmb, Tsrc = an.source ? +an.source.t || 50 : 50;
+    const E = [], byEdge = new Map(), ringSet = an.ringEdgeSet || new Set();
+    for (const ed of an.edges || []) {
+      if (ed.role !== "ida") continue;
+      const pp = ed.pipe, t = pieceTherm({ mat: pp.mat, d: pp.d, ins: !!pp.ins }), K = clamp(Math.round((ed.L || 0) / 0.02), 2, 600);
+      const e = { i: ed.i, a: ed.a, b: ed.b, d: pp.d, mat: pp.mat, K, Tw: new Float64Array(K).fill(Ta), Tm: new Float64Array(K).fill(Ta),
+        Cw: t.Cw, Cm: t.Cm, Gi: 1 / (1 / (H_STILL * Math.PI * t.di) + t.Rw1), Go: 1 / t.Rout, ring: ringSet.has(ed.i) };
+      E.push(e); byEdge.set(ed.i, e);
+    }
+    const coolPair = (e, Tw, Tm, sec) => {
+      const w = [Tw], mm = [Tm];
+      for (let left = sec; left > 1e-9; left -= 30) exchange(w, mm, 0, e.Cw, e.Cm, e.Gi, e.Go, Ta, Math.min(30, left));
+      return [w[0], mm[0]];
+    };
+    const F = {
+      edges: E, byEdge, Ta, Tsrc,
+      /** Rede toda parada há `hours` horas depois de um banho. */
+      reset(hours) {
+        const memo = new Map();
+        for (const e of E) {
+          const key = e.mat + e.d + ":" + e.Cw + ":" + e.Go;
+          if (!memo.has(key)) memo.set(key, coolPair(e, Tsrc, Tsrc, (hours || 0) * 3600));
+          const [w, mm] = memo.get(key);
+          e.Tw.fill(w); e.Tm.fill(mm);
+        }
+        return F;
+      },
+      /** Com circulação: o anel fica na temperatura da bomba. */
+      hold(Tring) { for (const e of E) if (e.ring) { e.Tw.fill(Tring); e.Tm.fill(Tring); } },
+      /** Água parada esfriando por `sec` segundos (o anel não esfria com a circulação ligada). */
+      cool(sec, circ) {
+        for (const e of E) {
+          if (circ && e.ring) continue;
+          for (let k = 0; k < e.K; k++) { const r = coolPair(e, e.Tw[k], e.Tm[k], sec); e.Tw[k] = r[0]; e.Tm[k] = r[1]; }
+        }
+      },
+      /** Liga a simulação de um ponto de uso às amostras dos trechos do caminho dele. */
+      link(sim, pt) {
+        const pcs = pt.pieces, N = sim.N, dV = sim.S.dV, Vc = [0];
+        const info = pcs.map((pc) => { const e = byEdge.get(pc.ed); return { e, dir: !e || dist(pc.a, e.a) <= dist(pc.a, e.b), Vp: pieceTherm(pc).Aw * pc.L }; });
+        info.forEach((x, j) => Vc.push(Vc[j] + x.Vp));
+        const slotK = new Array(N), back = [];
+        let j = 0;
+        for (let s = 0; s < N; s++) {
+          const v = (s + 0.5) * dV;
+          while (j < info.length - 1 && Vc[j + 1] <= v) j++;
+          const x = info[j];
+          if (!x || !x.e || !(x.Vp > 0)) { slotK[s] = null; continue; }
+          const f = clamp((v - Vc[j]) / x.Vp, 0, 1), t = x.dir ? f : 1 - f;
+          slotK[s] = [x.e, clamp(Math.floor(t * x.e.K), 0, x.e.K - 1)];
+        }
+        info.forEach((x, jj) => {
+          if (!x.e || !(dV > 0)) return;
+          for (let k = 0; k < x.e.K; k++) {
+            const t = (k + 0.5) / x.e.K, f = x.dir ? t : 1 - t;
+            back.push([x.e, k, clamp(Math.floor((Vc[jj] + f * x.Vp) / dV), 0, N - 1)]);
+          }
+        });
+        sim.fieldLink = { slotK, back };
+        return sim;
+      },
+      /** A água dos tubos entra na simulação (chuveiro fechado, cronômetro zerado). */
+      load(sim) {
+        const L = sim.fieldLink;
+        for (let s = 0; s < sim.N; s++) { const q = L.slotK[s]; if (q) { sim.Tw[s] = q[0].Tw[q[1]]; sim.Tm[s] = q[0].Tm[q[1]]; } }
+        Object.assign(sim, { t: 0, wasted: 0, acc: 0 });
+        if (sim.circ) sim.cool(0);
+        sim.out = sim.N ? sim.Tw[sim.N - 1] : Ta;
+        return sim;
+      },
+      /** O que a simulação fez volta para os tubos do caminho. */
+      store(sim) {
+        for (const [e, k, s] of sim.fieldLink.back) { e.Tw[k] = sim.Tw[s]; e.Tm[k] = sim.Tm[s]; }
+      },
+    };
+    return F;
+  }
+
   /** Troca de calor numa fatia durante dt (implícito: estável com qualquer passo). */
   function exchange(Tw, Tm, s, Cw, Cm, Gi, Go, Ta, dt) {
     const a11 = Cw + Gi * dt, a12 = -Gi * dt, a21 = -Gi * dt, a22 = Cm + Gi * dt + Go * dt;
@@ -791,7 +876,7 @@ var AQUA = (function () {
     MM, MATS, EQ, EQ_ORDER, DEF_PAR, BOILERS, HEATERS, boilerSize, RED, ORANGE, BLUE, BLACK, GRAY,
     fmt, fmtTime, newId, dims, equiv, pipeW, empty, norm, isEmpty, newEq, eqName, nextNum, eqRadius, eqHalf, eqGeom,
     pipeLen, polyLenPt, dashed, geom, svg, cssRgb, moveAll, hit, snapPoints, nearPipe, removeItem, distToSeg, projOnSeg,
-    analyze, pieceTherm, coolTau, headLoss, solveFlow, makeSlots, makeSim, standingTemp, results, tempColor, T_MIX,
+    analyze, pieceTherm, coolTau, headLoss, solveFlow, makeSlots, makeSim, makeField, standingTemp, results, tempColor, T_MIX,
   };
 })();
 

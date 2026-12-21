@@ -50,6 +50,18 @@ try {
   ok(/água quente chegou em/.test(await p.textContent(".aqp-card")), "água quente chegou na Ducha 2");
   const hot = await cardTemp();
   ok(hot >= 38, "ducha quente depois do banho", hot);
+  // trocar de ducha não tira a água quente do tubo
+  const levar = async () => { const m = (await p.textContent(".aqp-card")).match(/vai levar (\d+) s/); return m ? +m[1] : (/já sai quente/.test(await p.textContent(".aqp-card")) ? 0 : null); };
+  await p.click(".aqp-pick button >> text=Ducha 3"); await p.waitForTimeout(400);
+  const l3 = await levar();
+  ok(l3 != null && l3 < parseInt(t3) * 0.6, "Ducha 3 depois do banho na Ducha 2: o tubo ainda quente, espera menos", [l3, t3]);
+  ok((await p.textContent(".aqp-hl")).includes("Ao esfriar"), "a barra de horas passa a valer para o Esfriar", await p.textContent(".aqp-hl"));
+  await p.screenshot({ path: S + "t33_trocou.png" });
+  await p.click(".aqp-pick button >> text=Ducha 2"); await p.waitForTimeout(400);
+  ok(/já sai quente/.test(await p.textContent(".aqp-card")) && (await cardTemp()) >= 38, "voltar para a Ducha 2: a água já sai quente", await p.textContent(".aqp-card"));
+  await p.click(".aqp-bar .seg button >> text=Com pressurização"); await p.waitForTimeout(300);
+  ok((await cardTemp()) >= 38, "trocar a pressurização também não esfria");
+  await p.click(".aqp-bar .seg button >> text=Sem pressurização"); await p.waitForTimeout(300);
   ok(await p.isVisible(".aqp-esfriar >> text=Esfriar a água no tubo"), "botão Esfriar a água no tubo");
   await p.click(".aqp-esfriar"); await p.waitForTimeout(1500);
   ok(await p.isDisabled(".aqp-esfriar") && (await p.textContent(".aqp-esfriar")).includes("Esfriando") && /esfriando/.test(await p.textContent(".aqp-card")), "esfriando: botão e quadro avisam");
@@ -58,6 +70,10 @@ try {
   await p.waitForTimeout(4500);
   const cold = await cardTemp();
   ok(!(await p.isDisabled(".aqp-esfriar")) && (await p.textContent(".aqp-card")).includes("Chuveiro fechado") && /a água quente vai levar/.test(await p.textContent(".aqp-card")), "depois de esfriar: chuveiro fechado, pronto para testar de novo", await p.textContent(".aqp-card"));
+  await p.click(".aqp-pick button >> text=Ducha 3"); await p.waitForTimeout(400);
+  const l3c = await levar();
+  ok(l3c != null && Math.abs(l3c - parseInt(t3)) <= 2, "depois de esfriar, a Ducha 3 volta a esperar o tempo de sempre", [l3c, t3]);
+  await p.click(".aqp-pick button >> text=Ducha 2"); await p.waitForTimeout(400);
   ok(cold != null && cold < hot - 5, "a água na ducha esfriou", [hot, cold]);
   ok((await p.textContent(".aqp-hl")).includes("2 h"), "esfriou até o tempo de Tubo parado há (2 h)", await p.textContent(".aqp-hl"));
   await p.screenshot({ path: S + "t33_esfriou.png" });
