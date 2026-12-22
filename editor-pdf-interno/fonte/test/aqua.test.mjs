@@ -422,5 +422,42 @@ section("textos proporcionais à escala (3.38)");
   ok(sz(g25, "AMBIENTES").join() === "16,13" && sz(g50, "AMBIENTES").join() === "8,6.5" && sz(g25, "NIVEIS")[0] === 13, "croqui: nome, área e nível acompanham", [sz(g25, "AMBIENTES"), sz(g25, "NIVEIS")]);
 }
 
+section("retorno ligado à ida em mais de um ponto (3.40)");
+{
+  // segunda ligação: do lavatório (no meio da ida) até o tronco do retorno
+  const dois = () => { const m = exemplo(); m.pipes.push({ id: "r2", role: "ret", mat: "cpvc", d: 22, pts: [[872, 420], [892, 420]] }); return m; };
+  const um = A.analyze(exemplo()), an = A.analyze(dois());
+  ok(um.ring && !um.short && um.edges.filter((e) => e.role === "ret").every((e) => um.retLiveSet.has(e.i)), "uma ligação só: nada muda, o retorno inteiro circula");
+  ok(an.ring && an.short && an.short.count === 2 && Math.hypot(an.short.p[0] - 872, an.short.p[1] - 420) < 0.01, "duas ligações: a circulação volta pela mais perto do aquecimento (o lavatório)", an.short);
+  ok(an.issues.some((s) => /Retorno ligado à ida em 2 pontos/.test(s)), "o aviso aparece nos resultados", an.issues);
+  const ida = (id) => an.edges.filter((e) => e.role === "ida" && e.pipe.id === id);
+  ok(ida("p1").every((e) => an.ringEdgeSet.has(e.i)) && ida("p2").every((e) => !an.ringEdgeSet.has(e.i)), "a ida depois da primeira ligação sai do anel");
+  const live = (e) => an.retLiveSet.has(e.i), rets = an.edges.filter((e) => e.role === "ret");
+  const before = rets.filter((e) => e.pipe.id === "r1" && Math.min(e.a[1], e.b[1]) >= 420 - 0.01), after = rets.filter((e) => e.pipe.id === "r1" && Math.max(e.a[1], e.b[1]) <= 420 + 0.01);
+  ok(before.length >= 2 && before.every((e) => !live(e)) && after.length >= 3 && after.every(live) && rets.filter((e) => e.pipe.id === "r2").every(live), "retorno: só o trecho da ligação mais perto até o boiler circula", rets.map((e) => e.pipe.id + (live(e) ? "*" : "")));
+  const du = an.points.find((p) => p.eq.id === "du"), lv = an.points.find((p) => p.eq.id === "lv"), du1 = um.points.find((p) => p.eq.id === "du");
+  ok(du1.Vdead < 0.01 && du.Vdead > 0.9 && lv.Vdead < 0.01, "a ducha de depois passa a ter trecho sem circulação", [du1.Vdead, du.Vdead, lv.Vdead]);
+  const r1 = A.results(exemplo()).points.find((p) => p.eq.id === "du"), r2 = A.results(dois()).points.find((p) => p.eq.id === "du");
+  ok(r1.scen.cp.t < 1 && r2.scen.cp.t > 3 && r2.scen.cp.t < r2.scen.sp.t, "com circulação, a ducha de depois volta a esperar pela água quente", [r1.scen.cp.t, r2.scen.cp.t, r2.scen.sp.t]);
+  // Esfriar com a circulação ligada: o anel fica quente; a ida e o retorno depois da primeira ligação esfriam
+  const m = dois(), F = A.makeField(m, an), sim = A.makeSim(m, an, an.points.indexOf(du), { circ: true });
+  F.reset(0); F.hold(sim.Tring);
+  const Ta = +m.par.tAmb, hot0 = F.ret.every((e) => e.Tw > Ta + 15);
+  F.cool(2 * 3600, true);
+  const T = (id, ring) => F.edges.filter((e) => an.edges[e.i].pipe.id === id).map((e) => e.Tw[0]);
+  ok(hot0 && T("p1").every((t) => Math.abs(t - sim.Tring) < 0.01) && T("p2").every((t) => t < Ta + 6), "esfriar: a ida até a primeira ligação fica quente; depois dela esfria", [T("p1"), T("p2")]);
+  ok(F.ret.filter((e) => e.live).every((e) => Math.abs(e.Tw - sim.Tring) < 0.01) && F.ret.filter((e) => !e.live).length >= 2 && F.ret.filter((e) => !e.live).every((e) => e.Tw < Ta + 6), "esfriar: o retorno depois da primeira ligação também esfria", F.ret.map((e) => Math.round(e.Tw) + (e.live ? "*" : "")));
+  F.cool(2 * 3600, false);
+  ok(F.ret.every((e) => e.Tw < Ta + 6) && T("p1").every((t) => t < Ta + 8), "sem circulação esfria tudo");
+  // retorno desenhado ao lado da ida, com um vértice passando perto de um vértice da ida: não é uma segunda ligação
+  const perto = exemplo(); perto.pipes.find((p) => p.id === "r1").pts = [[852, 610], [892, 622], [892, 330], [875, 302], [1016, 312], [1016, 190], [1008, 176]];
+  const ap = A.analyze(perto);
+  ok(ap.ring && !ap.short && ap.points.every((p) => p.Vdead < 0.01), "retorno que só passa perto da ida não conta como ligação", ap.short);
+  // sem bomba não há circulação: o aviso é o da bomba, não o das duas ligações
+  const sb = dois(); sb.eq = sb.eq.filter((e) => e.type !== "bomba");
+  const asb = A.analyze(sb);
+  ok(!asb.ring && !asb.short && asb.issues.some((s) => /Falta a bomba/.test(s)) && !asb.issues.some((s) => /Retorno ligado/.test(s)), "sem bomba: o aviso é o da bomba", asb.issues);
+}
+
 console.log(`\n${pass} ok, ${failN} falhas`);
 process.exit(failN ? 1 : 0);

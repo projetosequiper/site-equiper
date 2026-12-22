@@ -208,14 +208,17 @@ function aqPresDraw(time) {
   const wOf = (d, mat) => Math.max(AQUA.pipeW({ d, mat }) * 1.8, 2.6 / S);
   const onPath = new Set(an.points[P.point].pieces.map((pc) => pc.pipe));
   const circOn = P.circ && an.ring;
-  // 1) retorno
-  for (const p of m.pipes) {
-    if (p.role !== "ret") continue;
-    const w = wOf(p.d, p.mat), T = circOn ? sim.Tring - 2 : AQUA.standingTemp(p, Tsrc, Ta, P.hours), color = circOn ? col(T) : "rgb(150,156,164)";
-    ctx.beginPath(); p.pts.forEach((q, k) => k ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1]));
+  // 1) retorno, trecho a trecho. Com a circulação ligada, o trecho por onde a água volta fica na temperatura do anel e os traços
+  //    andam; o que não circula (retorno solto, ou o que fica depois da ligação mais perto quando o retorno liga na ida em mais de
+  //    um ponto) mostra a água parada, que esfria. Sem circulação, o retorno todo fica cinza.
+  const along = new Map();
+  for (const e of P.field.ret) {
+    const w = wOf(e.d, e.mat), at = along.get(e.pipe) || 0, live = circOn && e.live;
+    along.set(e.pipe, at + Math.hypot(e.b[0] - e.a[0], e.b[1] - e.a[1]));
+    ctx.beginPath(); ctx.moveTo(e.a[0], e.a[1]); ctx.lineTo(e.b[0], e.b[1]);
     ctx.setLineDash([]); ctx.strokeStyle = "#fff"; ctx.lineWidth = w + 2.2; ctx.stroke();
-    ctx.setLineDash([5, 3]); ctx.lineDashOffset = circOn ? -time * 9 : 0;
-    ctx.strokeStyle = color; ctx.lineWidth = w; ctx.stroke();
+    ctx.setLineDash([5, 3]); ctx.lineDashOffset = at - (live ? time * 9 : 0);
+    ctx.strokeStyle = !circOn ? "rgb(150,156,164)" : col(live ? sim.Tring - 2 : e.Tw); ctx.lineWidth = w; ctx.stroke();
     ctx.setLineDash([]); ctx.lineDashOffset = 0;
   }
   // tubos de ida fora do caminho: a água que está em cada um (a de outra ducha continua quente até esfriar)
@@ -290,6 +293,8 @@ function aqPresDraw(time) {
   const pe = an.points[P.point].eq, ph = AQUA.eqHalf(m, pe), Tout = N ? sim.Tw[N - 1] : Ta;
   const hot = Tout >= +m.par.tHot;
   pill(pe.p[0] + ph[0] + 4 / S, pe.p[1], AQUA.eqName(pe) + " · " + Math.round(Tout) + " °C", hot ? "#d71a1f" : "#2f7fe0");
+  // retorno ligado à ida em mais de um ponto: a circulação volta pela ligação mais perto do aquecimento (o resto não circula)
+  if (circOn && an.short) pill(an.short.p[0] + 5 / S, an.short.p[1] + 22 / S, "a circulação volta por aqui", "#b45f06");
   P.frontAt = null;
   if (P.phase === "open" && P.hotAt == null) {
     // a frente da água quente que chega primeiro na ducha: a última fatia quente antes da água fria que ainda está no fim do tubo.
@@ -415,6 +420,7 @@ function aqPresCard() {
     if (s && s.wasted != null && cc.wasted != null) rows.push(`<span>Economia por banho</span><b>${AQUA.fmt(Math.max(0, s.wasted - cc.wasted), 1)} L</b>`);
   }
   rows.push("</div>");
+  if (P.an.short) rows.push(`<div class="aqp-short"><b>Retorno ligado à ida em ${P.an.short.count} pontos.</b> A circulação volta pela ligação mais perto do aquecimento; o que fica depois dela não circula e esfria.</div>`);
   rows.push(`<div class="aqp-leg"><i></i><span>fria · ${Math.round(+m.par.tAmb)} °C</span><span>quente · ${Math.round(+m.par.tHot)} °C ou mais</span></div>`);
   c.innerHTML = rows.join("");
 }

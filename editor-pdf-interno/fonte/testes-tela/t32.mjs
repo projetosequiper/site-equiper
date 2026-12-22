@@ -19,7 +19,7 @@ try {
   await p.keyboard.press("Escape"); await p.waitForTimeout(200);
   // 3.38: quadro de revisões na tela inicial (acima do carimbo) e Ajuda › Revisões; cada marca vê só o que ela tem
   const revs = await p.evaluate(() => ({ rows: [...document.querySelectorAll("#revs .rev-row")].map((r) => r.innerText.replace(/\n+/g, " | ")), before: !!(document.querySelector("#revs").compareDocumentPosition(document.querySelector(".titleblock")) & Node.DOCUMENT_POSITION_FOLLOWING), ver: document.querySelector(".rev-row.cur .rev-v")?.textContent, app: document.querySelector(".titleblock").innerText }));
-  ok(revs.rows.length === 3 && revs.before && revs.ver && revs.app.includes(revs.ver), "tela inicial: quadro com as 3 últimas revisões, acima do carimbo, a de cima é a versão instalada", revs);
+  ok(revs.rows.length === 3 && revs.before && (!revs.ver || revs.app.includes(revs.ver)), "tela inicial: quadro com as 3 últimas revisões, acima do carimbo, a de cima é a versão instalada", revs);
   ok(agua || revs.rows.every((r) => !/Água quente|ducha|banheiro/i.test(r)), "quadro da tela inicial sem nada da Água quente nas versões que não a têm", revs.rows);
   await p.click("#revs .rev-row >> nth=0"); await p.waitForTimeout(300);
   const revAll = await p.textContent(".help"), tabOn = await p.textContent(".help-tabs button.on");

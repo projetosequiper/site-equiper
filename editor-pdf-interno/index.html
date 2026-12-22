@@ -905,6 +905,8 @@ body.aq-pres #top, body.aq-pres #rail, body.aq-pres #thumbs, body.aq-pres #side,
 .aqp-cmp b { font: 700 15px var(--tech, inherit); text-align: right; }
 .aqp-cmp .aqp-cmph { grid-column: 1 / -1; font: 500 11.5px var(--ui); color: var(--text-3); margin-bottom: -2px; }
 .aqp-cmp .g { color: #1e8a4c; }
+.aqp-short { margin-top: 12px; padding: 8px 10px; border-left: 3px solid #b45f06; border-radius: 4px; background: color-mix(in srgb, #b45f06 9%, transparent); font: 500 12.5px/1.4 var(--ui); color: var(--text); }
+.aqp-short b { font-weight: 700; }
 .aqp-cmp .r { color: #c0392b; }
 .aqp-bar { position: fixed; left: 50%; transform: translateX(-50%); bottom: 18px; display: flex; align-items: center; gap: 14px; padding: 10px 14px; background: var(--panel); color: var(--text); border-radius: 16px; box-shadow: 0 8px 30px rgba(0, 0, 0, .18); z-index: 60; font: 500 13px var(--ui); max-width: calc(100vw - 40px); flex-wrap: wrap; justify-content: center; }
 .aqp-play { display: flex; align-items: center; gap: 8px; background: var(--red); color: #fff; border: 0; border-radius: 11px; padding: 11px 18px; font: 700 15px var(--ui); cursor: pointer; white-space: nowrap; }
@@ -1079,7 +1081,7 @@ body.aq-pres .pg-n { display: none; }
           <div class="tb-cell tb-icon"><img src="brand/app.png" alt="Equiper" width="84" height="84"></div>
           <div class="tb-cell tb-name"><small>Empresa</small><b>Equiper Engenharia</b></div>
           <div class="tb-cell tb-first"><small>Uso</small><b>Interno</b></div>
-          <div class="tb-cell"><small>Versão</small><b>3.39</b></div>
+          <div class="tb-cell"><small>Versão</small><b>3.40</b></div>
           <div class="tb-cell"><small>Folha</small><b>01/01</b></div>
         </div>
       </div>
@@ -2276,7 +2278,8 @@ var AQUA = (function () {
     res.source = src;
     res.boiler = srcs.find((s) => s.type !== "aquecedor") || null;
     // retorno: sai da ida (num nó R) e volta para o boiler/aquecedor; a bomba faz a água andar
-    const ringEdges = new Set();
+    const ringEdges = new Set(), retLive = new Set();
+    let short = null;
     const hasIda = (n) => n.adj.some((ed) => ed.role === "ida");
     if (src && ret.length) {
       const nearSrc = (p) => srcs.some((s) => dist(p, s.p) <= eqRadius(m, s) + 4) || dist(p, nodes[srcNode].p) <= JOIN;
@@ -2296,15 +2299,57 @@ var AQUA = (function () {
       }
       if (!comp.size) { issues.push("O retorno precisa voltar até o " + EQ[src.type].label.toLowerCase() + ": termine o tubo de retorno em cima dele."); res.ringNote = "retorno solto"; }
       else {
-        const Rs = new Set();
-        for (const k of comp) { const n = nodes[k]; if (nearSrc(n.p)) continue; const j = joinIda(n); if (j >= 0 && j !== srcNode) Rs.add(j); }
-        if (!Rs.size) { issues.push("O retorno precisa sair do tubo de ida: comece o retorno em cima da ducha (ou do último ponto de uso)."); res.ringNote = "retorno solto"; }
-        for (const R of Rs) { const pth = pathTo(dj, srcNode, R); if (pth) for (const st of pth) ringEdges.add(st.ed.i); }
+        // distância de cada nó do retorno até o boiler/aquecedor, andando só pelo retorno
+        const Dr = new Float64Array(nodes.length).fill(Infinity), pr = new Array(nodes.length).fill(null), dn = new Uint8Array(nodes.length);
+        for (const k of comp) if (nearSrc(nodes[k].p)) Dr[k] = 0;
+        for (;;) {
+          let u = -1, best = Infinity;
+          for (const k of comp) if (!dn[k] && Dr[k] < best) { best = Dr[k]; u = k; }
+          if (u < 0) break;
+          dn[u] = 1;
+          for (const ed of nodes[u].adj) { if (ed.role !== "ret") continue; const v = ed.u === u ? ed.v : ed.u, nd = Dr[u] + (ed.L || dist(ed.a, ed.b)); if (nd < Dr[v] - 1e-12) { Dr[v] = nd; pr[v] = ed; } }
+        }
+        // Interligações de verdade entre o retorno e a ida: um nó em comum, ou a PONTA de um tubo de retorno encostada na ida ou num
+        // ponto de uso. Um vértice do meio do retorno que só passa perto da ida não é ligação (é comum desenhar o retorno ao lado da ida).
+        const retEnd = (n) => ret.some((pp) => dist(pp.pts[0], n.p) <= TOL || dist(pp.pts[pp.pts.length - 1], n.p) <= TOL);
+        const byIda = new Map();
+        const collect = (strict) => {
+          for (const k of comp) {
+            const n = nodes[k];
+            if (nearSrc(n.p)) continue;
+            const j = strict ? (hasIda(n) ? n.i : retEnd(n) ? joinIda(n) : -1) : joinIda(n);
+            if (j < 0 || j === srcNode || !isFinite(dj.D[j])) continue;
+            const loop = dj.D[j] + Dr[k], cur = byIda.get(j);
+            if (!cur || loop < cur.loop) byIda.set(j, { j, k, loop });
+          }
+        };
+        collect(true);
+        const strict = byIda.size > 0;
+        if (!strict) collect(false);    // desenho antigo, ligado só por um vértice perto da ida: vale como antes
+        const joins = [...byIda.values()].sort((x, y) => x.loop - y.loop);
+        if (!joins.length) { issues.push("O retorno precisa sair do tubo de ida: comece o retorno em cima da ducha (ou do último ponto de uso)."); res.ringNote = "retorno solto"; }
+        else if (strict && joins.length > 1) {
+          // Mais de uma ligação entre a ida e o retorno: a água volta pela ligação mais perto do aquecimento (o caminho de ida e volta
+          // mais curto) e o que fica depois dela, na ida e no retorno, não circula. É um erro de instalação, que a apresentação mostra.
+          const first = joins[0], pth = pathTo(dj, srcNode, first.j);
+          if (pth) for (const st of pth) ringEdges.add(st.ed.i);
+          for (let cur = first.k; pr[cur]; ) { const ed = pr[cur]; retLive.add(ed.i); cur = ed.u === cur ? ed.v : ed.u; }
+          // o pedacinho do retorno já em cima do boiler/aquecedor faz parte da volta
+          for (const ed of edges) if (ed.role === "ret" && comp.has(ed.u) && comp.has(ed.v) && nearSrc(nodes[ed.u].p) && nearSrc(nodes[ed.v].p)) retLive.add(ed.i);
+          short = { count: joins.length, p: nodes[first.j].p.slice(), others: joins.slice(1).map((x) => nodes[x.j].p.slice()) };
+        } else {
+          for (const x of joins) { const pth = pathTo(dj, srcNode, x.j); if (pth) for (const st of pth) ringEdges.add(st.ed.i); }
+          for (const ed of edges) if (ed.role === "ret" && comp.has(ed.u) && comp.has(ed.v)) retLive.add(ed.i);
+        }
       }
       const onLoop = (pu) => { const n = nodeOf(pu); return n >= 0 && (comp.has(n) || nodes[n].adj.some((ed) => ringEdges.has(ed.i))); };
       res.pump = pumps.find(onLoop) || pumps[0] || null;
       if (ringEdges.size && !pumps.length) { issues.push("Falta a bomba de circulação: ponha a bomba em cima do tubo de retorno."); res.ringNote = "sem bomba"; }
       res.ring = ringEdges.size > 0 && pumps.length > 0;
+      if (res.ring && short) {
+        res.short = short;
+        issues.push("Retorno ligado à ida em " + short.count + " pontos: a circulação volta pela ligação mais perto do " + EQ[src.type].label.toLowerCase() + " e o que fica depois dela, na ida e no retorno, não circula e esfria.");
+      }
     } else if (pumps.length && src && !ret.length) {
       issues.push("Tem bomba de circulação, mas falta o tubo de retorno: desenhe o retorno (Tubos › Retorno) da ducha até o " + EQ[src.type].label.toLowerCase() + ".");
       res.pump = pumps[0];
@@ -2354,6 +2399,7 @@ var AQUA = (function () {
     res.ringPipes = new Set(edges.filter((ed) => ringEdges.has(ed.i)).map((ed) => ed.pipe.id));
     res.edges = edges;
     res.ringEdgeSet = ringEdges;
+    res.retLiveSet = res.ring ? retLive : new Set();
     return res;
   }
 
@@ -2523,13 +2569,22 @@ var AQUA = (function () {
         Cw: t.Cw, Cm: t.Cm, Gi: 1 / (1 / (H_STILL * Math.PI * t.di) + t.Rw1), Go: 1 / t.Rout, ring: ringSet.has(ed.i) };
       E.push(e); byEdge.set(ed.i, e);
     }
+    // Retorno, trecho a trecho, com uma temperatura só em cada um (nele a água ou circula inteira ou fica parada): "live" é o trecho
+    // por onde a circulação volta; os outros (retorno solto, ou depois da ligação mais perto quando há mais de uma) ficam parados.
+    const Rt = [], liveSet = an.retLiveSet || new Set();
+    for (const ed of an.edges || []) {
+      if (ed.role !== "ret") continue;
+      const pp = ed.pipe, t = pieceTherm({ mat: pp.mat, d: pp.d, ins: !!pp.ins });
+      Rt.push({ i: ed.i, a: ed.a, b: ed.b, d: pp.d, mat: pp.mat, pipe: pp.id, Tw: Ta, Tm: Ta,
+        Cw: t.Cw, Cm: t.Cm, Gi: 1 / (1 / (H_STILL * Math.PI * t.di) + t.Rw1), Go: 1 / t.Rout, live: liveSet.has(ed.i) });
+    }
     const coolPair = (e, Tw, Tm, sec) => {
       const w = [Tw], mm = [Tm];
       for (let left = sec; left > 1e-9; left -= 30) exchange(w, mm, 0, e.Cw, e.Cm, e.Gi, e.Go, Ta, Math.min(30, left));
       return [w[0], mm[0]];
     };
     const F = {
-      edges: E, byEdge, Ta, Tsrc,
+      edges: E, byEdge, Ta, Tsrc, ret: Rt,
       /** Rede toda parada há `hours` horas depois de um banho. */
       reset(hours) {
         const memo = new Map();
@@ -2539,15 +2594,28 @@ var AQUA = (function () {
           const [w, mm] = memo.get(key);
           e.Tw.fill(w); e.Tm.fill(mm);
         }
+        for (const e of Rt) {
+          const key = e.mat + e.d + ":" + e.Cw + ":" + e.Go;
+          if (!memo.has(key)) memo.set(key, coolPair(e, Tsrc, Tsrc, (hours || 0) * 3600));
+          const [w, mm] = memo.get(key);
+          e.Tw = w; e.Tm = mm;
+        }
         return F;
       },
       /** Com circulação: o anel fica na temperatura da bomba. */
-      hold(Tring) { for (const e of E) if (e.ring) { e.Tw.fill(Tring); e.Tm.fill(Tring); } },
+      hold(Tring) {
+        for (const e of E) if (e.ring) { e.Tw.fill(Tring); e.Tm.fill(Tring); }
+        for (const e of Rt) if (e.live) { e.Tw = Tring; e.Tm = Tring; }
+      },
       /** Água parada esfriando por `sec` segundos (o anel não esfria com a circulação ligada). */
       cool(sec, circ) {
         for (const e of E) {
           if (circ && e.ring) continue;
           for (let k = 0; k < e.K; k++) { const r = coolPair(e, e.Tw[k], e.Tm[k], sec); e.Tw[k] = r[0]; e.Tm[k] = r[1]; }
+        }
+        for (const e of Rt) {
+          if (circ && e.live) continue;
+          const r = coolPair(e, e.Tw, e.Tm, sec); e.Tw = r[0]; e.Tm = r[1];
         }
       },
       /** Liga a simulação de um ponto de uso às amostras dos trechos do caminho dele. */
@@ -5802,9 +5870,9 @@ if (typeof module !== "undefined" && module.exports) module.exports = { createEn
 })();
 </script>
 <script type="module">
-const APP_VERSION = "3.39";
+const APP_VERSION = "3.40";
 const BRAND = {"id":"equiper","p":"eqp","w":"eqpi","db":"equiper-editor-pdf","short":"Equiper","company":"Equiper Engenharia","product":"Equiper Studio Pro","program":"Equiper Studio Pro","appIcon":"brand/app.png","logo":{"src":"brand/logo.jpg","w":150,"h":138},"iconTool":{"bat":"Icone_PDF_Equiper.bat","keep":true},"gift":false,"guest":false,"agua":true};
-const APP_BUILD = "2026-12-21 16:04";
+const APP_BUILD = "2026-12-21 22:10";
 const MUPDF_VERSION = "1.28.1";
 // ===== plan.js =====
 /*
@@ -6979,7 +7047,8 @@ var AQUA = (function () {
     res.source = src;
     res.boiler = srcs.find((s) => s.type !== "aquecedor") || null;
     // retorno: sai da ida (num nó R) e volta para o boiler/aquecedor; a bomba faz a água andar
-    const ringEdges = new Set();
+    const ringEdges = new Set(), retLive = new Set();
+    let short = null;
     const hasIda = (n) => n.adj.some((ed) => ed.role === "ida");
     if (src && ret.length) {
       const nearSrc = (p) => srcs.some((s) => dist(p, s.p) <= eqRadius(m, s) + 4) || dist(p, nodes[srcNode].p) <= JOIN;
@@ -6999,15 +7068,57 @@ var AQUA = (function () {
       }
       if (!comp.size) { issues.push("O retorno precisa voltar até o " + EQ[src.type].label.toLowerCase() + ": termine o tubo de retorno em cima dele."); res.ringNote = "retorno solto"; }
       else {
-        const Rs = new Set();
-        for (const k of comp) { const n = nodes[k]; if (nearSrc(n.p)) continue; const j = joinIda(n); if (j >= 0 && j !== srcNode) Rs.add(j); }
-        if (!Rs.size) { issues.push("O retorno precisa sair do tubo de ida: comece o retorno em cima da ducha (ou do último ponto de uso)."); res.ringNote = "retorno solto"; }
-        for (const R of Rs) { const pth = pathTo(dj, srcNode, R); if (pth) for (const st of pth) ringEdges.add(st.ed.i); }
+        // distância de cada nó do retorno até o boiler/aquecedor, andando só pelo retorno
+        const Dr = new Float64Array(nodes.length).fill(Infinity), pr = new Array(nodes.length).fill(null), dn = new Uint8Array(nodes.length);
+        for (const k of comp) if (nearSrc(nodes[k].p)) Dr[k] = 0;
+        for (;;) {
+          let u = -1, best = Infinity;
+          for (const k of comp) if (!dn[k] && Dr[k] < best) { best = Dr[k]; u = k; }
+          if (u < 0) break;
+          dn[u] = 1;
+          for (const ed of nodes[u].adj) { if (ed.role !== "ret") continue; const v = ed.u === u ? ed.v : ed.u, nd = Dr[u] + (ed.L || dist(ed.a, ed.b)); if (nd < Dr[v] - 1e-12) { Dr[v] = nd; pr[v] = ed; } }
+        }
+        // Interligações de verdade entre o retorno e a ida: um nó em comum, ou a PONTA de um tubo de retorno encostada na ida ou num
+        // ponto de uso. Um vértice do meio do retorno que só passa perto da ida não é ligação (é comum desenhar o retorno ao lado da ida).
+        const retEnd = (n) => ret.some((pp) => dist(pp.pts[0], n.p) <= TOL || dist(pp.pts[pp.pts.length - 1], n.p) <= TOL);
+        const byIda = new Map();
+        const collect = (strict) => {
+          for (const k of comp) {
+            const n = nodes[k];
+            if (nearSrc(n.p)) continue;
+            const j = strict ? (hasIda(n) ? n.i : retEnd(n) ? joinIda(n) : -1) : joinIda(n);
+            if (j < 0 || j === srcNode || !isFinite(dj.D[j])) continue;
+            const loop = dj.D[j] + Dr[k], cur = byIda.get(j);
+            if (!cur || loop < cur.loop) byIda.set(j, { j, k, loop });
+          }
+        };
+        collect(true);
+        const strict = byIda.size > 0;
+        if (!strict) collect(false);    // desenho antigo, ligado só por um vértice perto da ida: vale como antes
+        const joins = [...byIda.values()].sort((x, y) => x.loop - y.loop);
+        if (!joins.length) { issues.push("O retorno precisa sair do tubo de ida: comece o retorno em cima da ducha (ou do último ponto de uso)."); res.ringNote = "retorno solto"; }
+        else if (strict && joins.length > 1) {
+          // Mais de uma ligação entre a ida e o retorno: a água volta pela ligação mais perto do aquecimento (o caminho de ida e volta
+          // mais curto) e o que fica depois dela, na ida e no retorno, não circula. É um erro de instalação, que a apresentação mostra.
+          const first = joins[0], pth = pathTo(dj, srcNode, first.j);
+          if (pth) for (const st of pth) ringEdges.add(st.ed.i);
+          for (let cur = first.k; pr[cur]; ) { const ed = pr[cur]; retLive.add(ed.i); cur = ed.u === cur ? ed.v : ed.u; }
+          // o pedacinho do retorno já em cima do boiler/aquecedor faz parte da volta
+          for (const ed of edges) if (ed.role === "ret" && comp.has(ed.u) && comp.has(ed.v) && nearSrc(nodes[ed.u].p) && nearSrc(nodes[ed.v].p)) retLive.add(ed.i);
+          short = { count: joins.length, p: nodes[first.j].p.slice(), others: joins.slice(1).map((x) => nodes[x.j].p.slice()) };
+        } else {
+          for (const x of joins) { const pth = pathTo(dj, srcNode, x.j); if (pth) for (const st of pth) ringEdges.add(st.ed.i); }
+          for (const ed of edges) if (ed.role === "ret" && comp.has(ed.u) && comp.has(ed.v)) retLive.add(ed.i);
+        }
       }
       const onLoop = (pu) => { const n = nodeOf(pu); return n >= 0 && (comp.has(n) || nodes[n].adj.some((ed) => ringEdges.has(ed.i))); };
       res.pump = pumps.find(onLoop) || pumps[0] || null;
       if (ringEdges.size && !pumps.length) { issues.push("Falta a bomba de circulação: ponha a bomba em cima do tubo de retorno."); res.ringNote = "sem bomba"; }
       res.ring = ringEdges.size > 0 && pumps.length > 0;
+      if (res.ring && short) {
+        res.short = short;
+        issues.push("Retorno ligado à ida em " + short.count + " pontos: a circulação volta pela ligação mais perto do " + EQ[src.type].label.toLowerCase() + " e o que fica depois dela, na ida e no retorno, não circula e esfria.");
+      }
     } else if (pumps.length && src && !ret.length) {
       issues.push("Tem bomba de circulação, mas falta o tubo de retorno: desenhe o retorno (Tubos › Retorno) da ducha até o " + EQ[src.type].label.toLowerCase() + ".");
       res.pump = pumps[0];
@@ -7057,6 +7168,7 @@ var AQUA = (function () {
     res.ringPipes = new Set(edges.filter((ed) => ringEdges.has(ed.i)).map((ed) => ed.pipe.id));
     res.edges = edges;
     res.ringEdgeSet = ringEdges;
+    res.retLiveSet = res.ring ? retLive : new Set();
     return res;
   }
 
@@ -7226,13 +7338,22 @@ var AQUA = (function () {
         Cw: t.Cw, Cm: t.Cm, Gi: 1 / (1 / (H_STILL * Math.PI * t.di) + t.Rw1), Go: 1 / t.Rout, ring: ringSet.has(ed.i) };
       E.push(e); byEdge.set(ed.i, e);
     }
+    // Retorno, trecho a trecho, com uma temperatura só em cada um (nele a água ou circula inteira ou fica parada): "live" é o trecho
+    // por onde a circulação volta; os outros (retorno solto, ou depois da ligação mais perto quando há mais de uma) ficam parados.
+    const Rt = [], liveSet = an.retLiveSet || new Set();
+    for (const ed of an.edges || []) {
+      if (ed.role !== "ret") continue;
+      const pp = ed.pipe, t = pieceTherm({ mat: pp.mat, d: pp.d, ins: !!pp.ins });
+      Rt.push({ i: ed.i, a: ed.a, b: ed.b, d: pp.d, mat: pp.mat, pipe: pp.id, Tw: Ta, Tm: Ta,
+        Cw: t.Cw, Cm: t.Cm, Gi: 1 / (1 / (H_STILL * Math.PI * t.di) + t.Rw1), Go: 1 / t.Rout, live: liveSet.has(ed.i) });
+    }
     const coolPair = (e, Tw, Tm, sec) => {
       const w = [Tw], mm = [Tm];
       for (let left = sec; left > 1e-9; left -= 30) exchange(w, mm, 0, e.Cw, e.Cm, e.Gi, e.Go, Ta, Math.min(30, left));
       return [w[0], mm[0]];
     };
     const F = {
-      edges: E, byEdge, Ta, Tsrc,
+      edges: E, byEdge, Ta, Tsrc, ret: Rt,
       /** Rede toda parada há `hours` horas depois de um banho. */
       reset(hours) {
         const memo = new Map();
@@ -7242,15 +7363,28 @@ var AQUA = (function () {
           const [w, mm] = memo.get(key);
           e.Tw.fill(w); e.Tm.fill(mm);
         }
+        for (const e of Rt) {
+          const key = e.mat + e.d + ":" + e.Cw + ":" + e.Go;
+          if (!memo.has(key)) memo.set(key, coolPair(e, Tsrc, Tsrc, (hours || 0) * 3600));
+          const [w, mm] = memo.get(key);
+          e.Tw = w; e.Tm = mm;
+        }
         return F;
       },
       /** Com circulação: o anel fica na temperatura da bomba. */
-      hold(Tring) { for (const e of E) if (e.ring) { e.Tw.fill(Tring); e.Tm.fill(Tring); } },
+      hold(Tring) {
+        for (const e of E) if (e.ring) { e.Tw.fill(Tring); e.Tm.fill(Tring); }
+        for (const e of Rt) if (e.live) { e.Tw = Tring; e.Tm = Tring; }
+      },
       /** Água parada esfriando por `sec` segundos (o anel não esfria com a circulação ligada). */
       cool(sec, circ) {
         for (const e of E) {
           if (circ && e.ring) continue;
           for (let k = 0; k < e.K; k++) { const r = coolPair(e, e.Tw[k], e.Tm[k], sec); e.Tw[k] = r[0]; e.Tm[k] = r[1]; }
+        }
+        for (const e of Rt) {
+          if (circ && e.live) continue;
+          const r = coolPair(e, e.Tw, e.Tm, sec); e.Tw = r[0]; e.Tm = r[1];
         }
       },
       /** Liga a simulação de um ponto de uso às amostras dos trechos do caminho dele. */
@@ -16885,14 +17019,17 @@ function aqPresDraw(time) {
   const wOf = (d, mat) => Math.max(AQUA.pipeW({ d, mat }) * 1.8, 2.6 / S);
   const onPath = new Set(an.points[P.point].pieces.map((pc) => pc.pipe));
   const circOn = P.circ && an.ring;
-  // 1) retorno
-  for (const p of m.pipes) {
-    if (p.role !== "ret") continue;
-    const w = wOf(p.d, p.mat), T = circOn ? sim.Tring - 2 : AQUA.standingTemp(p, Tsrc, Ta, P.hours), color = circOn ? col(T) : "rgb(150,156,164)";
-    ctx.beginPath(); p.pts.forEach((q, k) => k ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1]));
+  // 1) retorno, trecho a trecho. Com a circulação ligada, o trecho por onde a água volta fica na temperatura do anel e os traços
+  //    andam; o que não circula (retorno solto, ou o que fica depois da ligação mais perto quando o retorno liga na ida em mais de
+  //    um ponto) mostra a água parada, que esfria. Sem circulação, o retorno todo fica cinza.
+  const along = new Map();
+  for (const e of P.field.ret) {
+    const w = wOf(e.d, e.mat), at = along.get(e.pipe) || 0, live = circOn && e.live;
+    along.set(e.pipe, at + Math.hypot(e.b[0] - e.a[0], e.b[1] - e.a[1]));
+    ctx.beginPath(); ctx.moveTo(e.a[0], e.a[1]); ctx.lineTo(e.b[0], e.b[1]);
     ctx.setLineDash([]); ctx.strokeStyle = "#fff"; ctx.lineWidth = w + 2.2; ctx.stroke();
-    ctx.setLineDash([5, 3]); ctx.lineDashOffset = circOn ? -time * 9 : 0;
-    ctx.strokeStyle = color; ctx.lineWidth = w; ctx.stroke();
+    ctx.setLineDash([5, 3]); ctx.lineDashOffset = at - (live ? time * 9 : 0);
+    ctx.strokeStyle = !circOn ? "rgb(150,156,164)" : col(live ? sim.Tring - 2 : e.Tw); ctx.lineWidth = w; ctx.stroke();
     ctx.setLineDash([]); ctx.lineDashOffset = 0;
   }
   // tubos de ida fora do caminho: a água que está em cada um (a de outra ducha continua quente até esfriar)
@@ -16967,6 +17104,8 @@ function aqPresDraw(time) {
   const pe = an.points[P.point].eq, ph = AQUA.eqHalf(m, pe), Tout = N ? sim.Tw[N - 1] : Ta;
   const hot = Tout >= +m.par.tHot;
   pill(pe.p[0] + ph[0] + 4 / S, pe.p[1], AQUA.eqName(pe) + " · " + Math.round(Tout) + " °C", hot ? "#d71a1f" : "#2f7fe0");
+  // retorno ligado à ida em mais de um ponto: a circulação volta pela ligação mais perto do aquecimento (o resto não circula)
+  if (circOn && an.short) pill(an.short.p[0] + 5 / S, an.short.p[1] + 22 / S, "a circulação volta por aqui", "#b45f06");
   P.frontAt = null;
   if (P.phase === "open" && P.hotAt == null) {
     // a frente da água quente que chega primeiro na ducha: a última fatia quente antes da água fria que ainda está no fim do tubo.
@@ -17092,6 +17231,7 @@ function aqPresCard() {
     if (s && s.wasted != null && cc.wasted != null) rows.push(`<span>Economia por banho</span><b>${AQUA.fmt(Math.max(0, s.wasted - cc.wasted), 1)} L</b>`);
   }
   rows.push("</div>");
+  if (P.an.short) rows.push(`<div class="aqp-short"><b>Retorno ligado à ida em ${P.an.short.count} pontos.</b> A circulação volta pela ligação mais perto do aquecimento; o que fica depois dela não circula e esfria.</div>`);
   rows.push(`<div class="aqp-leg"><i></i><span>fria · ${Math.round(+m.par.tAmb)} °C</span><span>quente · ${Math.round(+m.par.tHot)} °C ou mais</span></div>`);
   c.innerHTML = rows.join("");
 }
@@ -18729,6 +18869,9 @@ function installHelp() {
 //            only: "agua" (só onde existe a Água quente) | "interna" (só na versão interna da Equiper) | "equiper" (as duas da Equiper) }
 // Escreva para quem usa o programa: o que dá para fazer agora, sem nomes de arquivo ou de função.
 const REVS = [
+  { v: "3.40", d: "21/12/2026", items: [
+    { t: "Retorno ligado em dois pontos", s: "Na Água quente, quando o retorno liga na ida em mais de um ponto, a circulação volta pela ligação mais perto do aquecimento. A apresentação mostra o erro: ao esfriar, a ida e o retorno depois dessa ligação esfriam.", only: "agua" },
+  ] },
   { v: "3.39", d: "21/12/2026", items: [
     { t: "Barra de cima mais enxuta", s: "Saiu o texto “Editor de PDF” ao lado do nome do programa. Clicar no nome ou no ícone continua abrindo o Sobre." },
   ] },
@@ -19032,6 +19175,7 @@ if (BRAND.agua === false) { const k = HELP_TOPICS.findIndex((t) => t.id === "agu
 HELP_MORE.aguaquente = [
   "<b>Equipamentos:</b> aquecedor a gás no formato Rinnai, em tamanho real (normal 35 × 17 cm ou grande 40/43 L, 47 × 27,6 cm), boiler vertical e horizontal com as medidas da linha Solis (200, 300, 400, 500, 600, 800 e 1000 L) e bomba de circulação; pontos de uso: ducha, lavatório, pia e banheira, que entram numerados por tipo (Ducha 1, Ducha 2…; em Editar dá para trocar o número). Escolha o modelo ou o volume no painel antes de clicar. Logo depois de colocar, aparecem os botões <b>↺ ↻</b> em cima do equipamento para girar 90° (o número no meio deixa digitar o ângulo); <kbd>R</kbd> e <kbd>Shift</kbd>+<kbd>R</kbd> também giram, e o próximo vem no mesmo giro. Um ponto de uso liga no tubo quando fica em cima da ponta (ou do meio) do tubo de ida; a bomba fica em cima do tubo de retorno.",
   "<b>Tubos:</b> ida (vermelho) e retorno (laranja tracejado), em CPVC (15, 22, 28, 35, 42 e 54) ou PPR PN 20 / PN 25 (20, 25, 32, 40, 50 e 63). Cada trecho guarda a sua bitola: mude a bitola no painel antes do próximo clique e o trecho seguinte começa ali (ex.: 28 até o lavatório e 22 até a ducha). Os cliques encaixam no boiler, nos pontos de uso, nas pontas e no meio dos tubos (um ramal começa em T). Digite o comprimento e <kbd>Enter</kbd> para dar a medida; <kbd>Shift</kbd> trava em 0°/45°/90°. Termine o tubo com <kbd>Enter</kbd>, com o <b>botão direito do mouse</b> ou com duplo clique; <kbd>Backspace</kbd> volta um ponto.",
+  "<b>Retorno ligado à ida em mais de um ponto:</b> é um erro de instalação — a circulação volta pela ligação mais perto do aquecimento e o que fica depois dela, na ida e no retorno, não circula. O editor avisa em Dados e resultado e a apresentação mostra: com a circulação ligada, ao clicar em <b>Esfriar a água no tubo</b> só o trecho até a primeira ligação continua quente; o resto esfria, e a ducha de depois volta a esperar pela água quente.",
   "<b>Escala:</b> é uma só para o PDF, a mesma do Medir: lida da folha (“ESC.: 1/50”), escolhida ou calibrada; se não achar escala, o painel avisa. Para conferir, use <b>Calibrar com uma medida</b>: clique no começo e no fim de uma cota (ou de uma porta) e digite o comprimento real. Calibrando aqui ou no Medir, tudo acompanha: os comprimentos e os tempos, o aquecedor e os boilers (que ficam em tamanho real) e as medidas do Medir. A calibração fica guardada no circuito e volta ao reabrir o PDF.",
   "<b>Editar:</b> clique num tubo para trocar ida/retorno, material, bitola e isolamento; clique num equipamento para mudar os dados. Arraste um equipamento ou o canto de um tubo: os tubos ligados acompanham. <kbd>Delete</kbd> exclui.",
   "<b>Mudar a bitola de uma parte do tubo:</b> em Editar, divida o tubo no ponto onde a bitola muda: dê <b>dois cliques</b> no tubo ali, ou escolha o tubo, clique em <b>Dividir o tubo num ponto</b> e clique no lugar (o ponto encaixa no lavatório ou num canto que esteja em cima do tubo). Viram dois trechos; o de depois do ponto fica escolhido para você trocar a bitola. Dá para dividir em vários pontos (<kbd>Esc</kbd> sai) e <kbd>Ctrl</kbd>+<kbd>Z</kbd> desfaz cada divisão.",

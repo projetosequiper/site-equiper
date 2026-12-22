@@ -7,6 +7,9 @@
 //            only: "agua" (só onde existe a Água quente) | "interna" (só na versão interna da Equiper) | "equiper" (as duas da Equiper) }
 // Escreva para quem usa o programa: o que dá para fazer agora, sem nomes de arquivo ou de função.
 const REVS = [
+  { v: "3.40", d: "21/12/2026", items: [
+    { t: "Retorno ligado em dois pontos", s: "Na Água quente, quando o retorno liga na ida em mais de um ponto, a circulação volta pela ligação mais perto do aquecimento. A apresentação mostra o erro: ao esfriar, a ida e o retorno depois dessa ligação esfriam.", only: "agua" },
+  ] },
   { v: "3.39", d: "21/12/2026", items: [
     { t: "Barra de cima mais enxuta", s: "Saiu o texto “Editor de PDF” ao lado do nome do programa. Clicar no nome ou no ícone continua abrindo o Sobre." },
   ] },
