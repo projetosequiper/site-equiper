@@ -7,6 +7,16 @@
 //            only: "agua" (só onde existe a Água quente) | "interna" (só na versão interna da Equiper) | "equiper" (as duas da Equiper) }
 // Escreva para quem usa o programa: o que dá para fazer agora, sem nomes de arquivo ou de função.
 const REVS = [
+  { v: "3.43", d: "22/12/2026", items: [
+    { t: "Ducha higiênica: água cruzando", s: "Na Água quente, Simulação 3: uma demonstração pronta, sem precisar desenhar. Com os dois registros da ducha higiênica abertos e o gatilho solto, a água fria passa para o tubo de quente (com o chuveiro aberto) e a quente passa para o tubo de fria (com a torneira de fria aberta). A água aparece andando nos tubos, com a cor da temperatura.", only: "agua" },
+  ] },
+  { v: "3.42", d: "22/12/2026", items: [
+    { t: "Aquecedor ligado ao boiler", s: "Na Água quente, o próprio desenho diz como o aquecedor a gás trabalha com o boiler: um tubo do aquecedor ao boiler é em série, antes; um tubo do boiler ao aquecedor, com as duchas saindo do aquecedor, é em série, depois; dois tubos entre os dois, com uma bomba pequena num deles, é em paralelo (apoio a gás). A apresentação mostra a água andando em cada caso.", only: "agua" },
+    { t: "Mais de uma fonte na planta", s: "Com dois aquecimentos na mesma planta (por exemplo, um boiler e um aquecedor), cada ducha é calculada e apresentada com a fonte que a alimenta. Antes só valia a última fonte colocada.", only: "agua" },
+  ] },
+  { v: "3.41", d: "22/12/2026", items: [
+    { t: "Tempo da volta da circulação", s: "Na apresentação da Água quente, junto do botão Com circulação: o tempo que a água leva, com a bomba ligada, até o tê onde começa o retorno e até a bomba. É só informação; a vazão da bomba se ajusta na bomba.", only: "agua" },
+  ] },
   { v: "3.40", d: "21/12/2026", items: [
     { t: "Retorno ligado em dois pontos", s: "Na Água quente, quando o retorno liga na ida em mais de um ponto, a circulação volta pela ligação mais perto do aquecimento. A apresentação mostra o erro: ao esfriar, a ida e o retorno depois dessa ligação esfriam.", only: "agua" },
   ] },

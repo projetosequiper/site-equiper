@@ -363,6 +363,6 @@ bus.on("doc:open", () => {
 bus.on("doc:close", () => { setTool("select"); recentsRender(); });
 
 // gancho para os testes automáticos (só com ?teste no endereço)
-if (/[?&]teste\b/.test(location.search)) window.EQP = { BRAND, helpDialog, openFile, openHandle, Cfg, cfgDialog, Areas, areasState, Layers, layersApply, Rev, EQ, openPdfBytes, surveyXlsxBytes, surveyReportHtml, surveyTables, areasText, saveZip, zipReadPdfs, Win, Launch, Tabs, Doc, View, get PV() { return PV; }, setTool, Engine, Erase, Search, Words, Sel: () => Sel, selObj, saveAs, buildOutput, historyStep, eraseApply, eraseToggleWords, Thumbs, Lib, get Tool() { return Tool; } };
+if (/[?&]teste\b/.test(location.search)) window.EQP = { BRAND, helpDialog, openFile, openHandle, Cfg, cfgDialog, Areas, areasState, Layers, layersApply, Rev, EQ, openPdfBytes, surveyXlsxBytes, surveyReportHtml, surveyTables, areasText, saveZip, zipReadPdfs, Win, Launch, Tabs, Doc, View, get PV() { return PV; }, setTool, Engine, Erase, Search, Words, Sel: () => Sel, selObj, saveAs, buildOutput, historyStep, eraseApply, eraseToggleWords, Thumbs, Lib, get Tool() { return Tool; }, get AQUA() { return typeof AQUA === "undefined" ? null : AQUA; } };
 
 boot();

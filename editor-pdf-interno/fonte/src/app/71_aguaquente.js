@@ -550,6 +550,7 @@ function aqEqFields(i, e) {
     rows.push(aqKv("Tempo para acender", aqNum(e.delay, 0, 60, 1, "s", "Tempo para o aquecedor acender", set("delay", "tempo do aquecedor")), "sem boiler e sem circulação"));
   } else if (e.type === "bomba") {
     rows.push(aqKv("Religa abaixo de", aqNum(e.tOn, 25, 70, 1, "°C", "Temperatura em que a bomba religa", set("tOn", "temperatura da bomba")), "temperatura do retorno"));
+    rows.push(aqKv("Vazão da bomba", aqNum(e.q, 0.5, 60, 0.5, "L/min", "Vazão de trabalho da bomba de circulação", set("q", "vazão da bomba")), "só informa o tempo da volta, na apresentação"));
   } else {
     rows.push(aqKv("Número", aqNum(e.n || 1, 1, 99, 1, "", "Número de " + def.label, (v) => aqSetNum(i, e.id, v)), "se já existir, os dois trocam"));
     rows.push(aqKv("Vazão", aqNum(e.q, 1, 80, 0.5, "L/min", "Vazão de " + def.label, set("q", "vazão de " + def.label.toLowerCase()))));
@@ -671,6 +672,7 @@ function aqPanel() {
     if (r) nodes.push(aqSummary(i, r));
   }
   if (Doc.open) nodes.push(aqBathSec(i, o));
+  nodes.push(aqCrossSec());
   if (o) nodes.push(P_.sec("Aparência", [
     P_.check("Etiquetas (bitola, comprimento, equipamentos)", o.m.st.labels !== false, (v) => { const m = JSON.parse(JSON.stringify(o.m)); m.st.labels = v; aqCommit(i, m, "etiquetas da água quente"); }),
     P_.sizeMm(Math.round((o.m.st.size || 1) * 100) / 10, { min: 5, max: 30, label: "Símbolos", onChange: (v) => { const m = JSON.parse(JSON.stringify(o.m)); m.st.size = v / 10; aqCommit(i, m, "tamanho dos símbolos"); } }),
@@ -819,6 +821,13 @@ function aqBathSec(i, o) {
   rows.push(el("div", { class: "row" }, [P_.btn(Aq.ban ? "Clique no registro e siga até a ducha…" : "Traçar o trajeto de um banheiro", "plus", aqBanStart, "grow" + (Aq.ban ? " on" : ""))]));
   return P_.sec("Simulação 2 · Banheiro", rows, "ajuste da temperatura");
 }
+/** Demonstração pronta (não usa a planta): ducha higiênica com os registros abertos. */
+function aqCrossSec() {
+  return P_.sec("Simulação 3 · Ducha higiênica", [
+    P_.btn("Ducha higiênica: quente e fria se misturando", "play", () => aqCrossOpen(), "full"),
+    P_.hint("Mostra a água fria passando para o tubo de quente, e a quente para o de fria, quando os registros da ducha higiênica ficam abertos com o gatilho solto. <b>Não precisa desenhar nada.</b>"),
+  ], "demonstração pronta");
+}
 /** Muda o número de um banheiro; se outro já tem esse número, os dois trocam. */
 function aqSetBathNum(i, id, n) {
   n = Math.max(1, Math.round(+n || 1));
@@ -842,7 +851,7 @@ function aqSummary(i, r) {
     rows.push(el("div", { class: "aq-sumrow" }, [el("span", { text: p.name }), el("b", { text: AQUA.fmtTime(sp.t) + (cp ? " → " + AQUA.fmtTime(cp.t) : "") })]));
   }
   if (r.points.some((p) => p.ok)) rows.push(el("div", { class: "row" }, [P_.btn("Dados e resultado", "", () => aqSetTab("data"), "grow"), P_.btn("Apresentar", "", () => aqPresent(i), "primary grow")]));
-  return P_.sec("Simulação 1 · Espera pela água quente", rows, r.an.ring ? "sem → com circulação" : "do aquecedor até a ducha");
+  return P_.sec("Simulação 1 · Espera pela água quente", rows, (r.an.systems || []).some((s) => s.ring) || r.an.ring ? "sem → com circulação" : "do aquecedor até a ducha");
 }
 
 function aqDataPanel(i, o) {
@@ -864,7 +873,7 @@ function aqDataPanel(i, o) {
     aqKv("“Quente” a partir de", aqNum(par.tHot, 25, 60, 1, "°C", "Temperatura de água quente", setPar("tHot", "temperatura de água quente"))),
     aqKv("Tubo parado há", aqNum(par.hours, 0, 48, 0.5, "horas", "Tempo com o tubo parado", setPar("hours", "tempo parado"))),
   ]));
-  if (!o) { nodes.push(P_.sec(null, [P_.hint("Desenhe o circuito na aba <b>Desenhar</b> para ver o resultado.")]), aqBathSec(i, o)); return nodes; }
+  if (!o) { nodes.push(P_.sec(null, [P_.hint("Desenhe o circuito na aba <b>Desenhar</b> para ver o resultado.")]), aqBathSec(i, o), aqCrossSec()); return nodes; }
   const eqs = m.eq.slice().sort((a, b) => AQUA.EQ_ORDER.indexOf(a.type) - AQUA.EQ_ORDER.indexOf(b.type));
   if (eqs.length) nodes.push(P_.sec("Equipamentos na planta", eqs.map((e) => el("div", { class: "aq-eq" }, [
     el("div", { class: "aq-eqh" }, [el("span", { class: "aq-eqi", html: aqEqIcon(e.type, e) }), el("b", { text: AQUA.eqName(e, true) })]),
@@ -872,7 +881,7 @@ function aqDataPanel(i, o) {
   ]))));
   const bathSec = aqBathSec(i, o);
   const r = aqResults(i);
-  if (!r) return nodes.concat([bathSec]);
+  if (!r) return nodes.concat([bathSec, aqCrossSec()]);
   const res = [];
   for (const s of r.issues) res.push(el("div", { class: "aq-issue", text: s }));
   const k = aqTestIdx(r), cur = r.points[k];
@@ -885,13 +894,30 @@ function aqDataPanel(i, o) {
   nodes.push(P_.sec("Simulação 1 · Espera pela água quente", res, "do aquecedor até a ducha"));
   if (cur && cur.ok) nodes.push(P_.sec(null, [P_.btn(r.points.length > 1 ? "Apresentar ao cliente · " + cur.name : "Apresentar ao cliente", "", () => { Aq.point = cur.eq.id; aqPresent(i); }, "primary full"),
     P_.hint("A apresentação não muda o PDF. Para apresentar de novo depois de salvar e reabrir, salve com <b>Manter textos e marcações editáveis</b>.")]));
-  nodes.push(bathSec);
+  nodes.push(bathSec, aqCrossSec());
   return nodes;
 }
 /** Por que a circulação não roda (curto, para o quadro e a apresentação). */
-function aqRingWhy(an) {
-  const t = an.issues.find((x) => /retorno|bomba|anel/i.test(x));
+function aqRingWhy(an, all) {
+  const re = /retorno|bomba de circulação|anel/i;
+  const t = (an.issues || []).find((x) => re.test(x)) || (all && all !== an ? all.issues.find((x) => /anel/i.test(x)) : null);
   return t || "Desenhe o tubo de retorno (Tubos › Retorno) da ducha até o boiler e ponha a bomba em cima dele.";
+}
+/**
+ * Aquecedor ligado ao boiler: como o desenho ficou (em série, antes ou depois, ou em paralelo) e, em duas frases, como funciona.
+ * Sem dimensionamento: é para o cliente entender. Devolve null quando a fonte está sozinha.
+ */
+function aqPlantTxt(sys) {
+  const pl = sys && sys.plant;
+  if (!pl) return null;
+  const T = {
+    antes: ["Aquecedor a gás em série, antes do boiler", "A água fria passa primeiro pelo aquecedor e já entra quente no boiler. Quem alimenta os pontos de uso é o boiler."],
+    depois: ["Aquecedor a gás em série, depois do boiler", "A água sai do boiler e passa pelo aquecedor, que completa a temperatura quando precisa, antes de seguir para os pontos de uso."],
+    paralelo: ["Aquecedor a gás em paralelo com o boiler (apoio a gás)", "Uma bomba pequena faz a água do boiler passar pelo aquecedor e voltar mais quente; a resistência elétrica fica desligada. Quem alimenta os pontos de uso é o boiler."],
+    serie: ["Boiler e aquecedor ligados em série", "Os dois alimentam pontos de uso: cada ponto recebe a água da fonte que está mais perto dele."],
+    varios: ["Várias fontes ligadas entre si", "Cada ponto de uso recebe a água da fonte que está mais perto dele."],
+  }[pl.kind];
+  return T ? { kind: pl.kind, title: T[0], text: T[1], short: { antes: "aquecedor a gás em série, antes", depois: "boiler em série, antes", paralelo: "aquecedor a gás em paralelo", serie: "em série", varios: "várias fontes" }[pl.kind] } : null;
 }
 function aqEqIcon(type, extra) {
   const m = aqEqAlone(type, extra);
@@ -904,10 +930,13 @@ function aqResultCard(m, r, p) {
   const head = el("tr", null, [el("th"), el("th", { text: "Sem pressurização" }), hasP ? el("th", { text: "Com pressurização" }) : null]);
   const rows = [el("tr", null, [el("th", { class: "r", text: "Sem circulação" }), cell(s.sp, false), hasP ? cell(s.sP, false) : null])];
   if (hasC) rows.push(el("tr", null, [el("th", { class: "r", text: "Com circulação" }), cell(s.cp, true), hasP ? cell(s.cP, true) : null]));
-  else rows.push(el("tr", null, [el("th", { class: "r", text: "Com circulação" }), el("td", { class: "na", colspan: hasP ? 2 : 1, text: aqRingWhy(r.an) })]));
+  const sy = (r.an.systems || [])[p.sys] || r.an, plant = aqPlantTxt(sy);
+  if (!hasC) rows.push(el("tr", null, [el("th", { class: "r", text: "Com circulação" }), el("td", { class: "na", colspan: hasP ? 2 : 1, text: aqRingWhy(sy, r.an) })]));
   const line = (a, b) => el("div", { class: "aq-tot" }, [el("span", { text: a }), el("b", { text: b })]);
   const q = (x) => AQUA.fmt(x.q * 60, 1);
   const out = [el("div", { class: "aq-ptitle" }, [el("span", { class: "aq-eqi", html: aqEqIcon(p.eq.type) }), el("b", { text: p.name })]), el("table", { class: "aq-mtx" }, [head, ...rows])];
+  // de onde vem a água deste ponto: aparece quando há mais de uma fonte ou um aquecedor ligado ao boiler
+  if (sy.source && ((r.an.systems || []).length > 1 || plant)) out.push(line("Alimentada por", AQUA.eqName(sy.source) + (plant ? " · " + plant.short : "")));
   out.push(line("Vazão" + (hasP ? " sem / com pressurização" : ""), q(s.sp) + (hasP ? " / " + q(s.sP) : "") + " L/min"));
   out.push(line("Pressão na saída", AQUA.fmt(s.sp.P - s.sp.hf, 1) + (hasP ? " / " + AQUA.fmt(s.sP.P - s.sP.hf, 1) : "") + " mca"));
   out.push(line("Velocidade da água", p.vel.map((v) => v.d + ": " + AQUA.fmt(v.v, 2)).join(" · ") + " m/s"));
@@ -915,5 +944,6 @@ function aqResultCard(m, r, p) {
   if (s.sp.wasted != null) out.push(line("Água fria no ralo por banho, sem circulação", AQUA.fmt(s.sp.wasted, 1) + " L"));
   if (p.boilerMin) out.push(line("Boiler cheio dá", "~" + Math.round(p.boilerMin) + " min de banho a 40 °C"));
   if (p.vel.some((v) => v.v > 3)) out.push(el("div", { class: "aq-issue", text: "Velocidade acima de 3 m/s (NBR 5626): aumente a bitola." }));
+  if (plant) out.push(el("div", { class: "aq-plant" }, [el("b", { text: plant.title }), el("span", { text: plant.text })]));
   return el("div", { class: "aq-card" }, out);
 }

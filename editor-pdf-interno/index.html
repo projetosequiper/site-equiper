@@ -907,6 +907,10 @@ body.aq-pres #top, body.aq-pres #rail, body.aq-pres #thumbs, body.aq-pres #side,
 .aqp-cmp .g { color: #1e8a4c; }
 .aqp-short { margin-top: 12px; padding: 8px 10px; border-left: 3px solid #b45f06; border-radius: 4px; background: color-mix(in srgb, #b45f06 9%, transparent); font: 500 12.5px/1.4 var(--ui); color: var(--text); }
 .aqp-short b { font-weight: 700; }
+/* aquecedor ligado ao boiler: como o desenho ficou e como funciona */
+.aqp-plant, .aq-plant { margin-top: 12px; padding: 8px 10px; border-left: 3px solid var(--red); border-radius: 4px; background: color-mix(in srgb, var(--red) 6%, transparent); font: 500 12.5px/1.4 var(--ui); color: var(--text); }
+.aqp-plant b, .aq-plant b { display: block; font-weight: 700; margin-bottom: 2px; }
+.aq-plant { margin-top: 8px; font-size: 12px; }
 .aqp-cmp .r { color: #c0392b; }
 .aqp-bar { position: fixed; left: 50%; transform: translateX(-50%); bottom: 18px; display: flex; align-items: center; gap: 14px; padding: 10px 14px; background: var(--panel); color: var(--text); border-radius: 16px; box-shadow: 0 8px 30px rgba(0, 0, 0, .18); z-index: 60; font: 500 13px var(--ui); max-width: calc(100vw - 40px); flex-wrap: wrap; justify-content: center; }
 .aqp-play { display: flex; align-items: center; gap: 8px; background: var(--red); color: #fff; border: 0; border-radius: 11px; padding: 11px 18px; font: 700 15px var(--ui); cursor: pointer; white-space: nowrap; }
@@ -914,6 +918,13 @@ body.aq-pres #top, body.aq-pres #rail, body.aq-pres #thumbs, body.aq-pres #side,
 .aqp-bar .seg button:disabled { opacity: .45; cursor: not-allowed; }
 .aqp-sl { display: flex; flex-direction: column; gap: 4px; min-width: 230px; }
 .aqp-hl { font: 600 12px var(--ui); color: var(--text-2); white-space: nowrap; }
+/* junto do "Com circulação": tempo da volta (informativo) */
+.aqp-circ { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.aqp-loop { display: flex; align-items: baseline; justify-content: center; gap: 10px; font: 500 12.5px/1.3 var(--ui); color: var(--text-2); white-space: nowrap; cursor: help; }
+.aqp-loop[hidden] { display: none; }
+.aqp-loop small { margin-left: -5px; }
+.aqp-loop b { font: 700 13.5px var(--tech); color: var(--text); letter-spacing: .01em; }
+.aqp-loop small { font-size: 11.5px; color: var(--text-3, var(--text-2)); opacity: .85; }
 .aqp-esfriar { display: flex; align-items: center; gap: 7px; background: #e9f2fd; color: #1f5fae; border: 1px solid #b9d4f5; border-radius: 11px; padding: 10px 14px; font: 700 14px var(--ui); cursor: pointer; white-space: nowrap; }
 .aqp-esfriar:hover:not(:disabled) { background: #dcebfc; }
 .aqp-esfriar:disabled, .aqp-play:disabled { opacity: .55; cursor: default; }
@@ -936,6 +947,46 @@ body.aq-pres .pg { box-shadow: none; }
 body.aq-pres .pg-n { display: none; }
 .aq-mtx td.na { font: 500 11.5px var(--ui); color: var(--text-3); text-align: left; padding: 6px 8px; line-height: 1.3; }
 .aqp-bar .seg button.off { opacity: .55; }
+/* demonstração pronta da ducha higiênica (quente e fria se misturando pelo misturador) */
+.aqx-card { width: 322px; }
+.aqx-pre { display: grid; gap: 6px; margin: 6px 0 12px; }
+.aqx-pb { display: flex; align-items: center; gap: 9px; text-align: left; border: 1px solid var(--line); background: var(--panel); color: var(--text); border-radius: 10px; padding: 8px 10px; font: 600 13px var(--ui); cursor: pointer; }
+.aqx-pb i { flex: none; width: 21px; height: 21px; border-radius: 50%; display: grid; place-items: center; font: 700 12px var(--ui); font-style: normal; color: #fff; background: #1f5fae; }
+.aqx-pb.qf i { background: #d71a1f; }
+.aqx-pb.ok { justify-content: center; color: #17713f; border-color: color-mix(in srgb, #1e8a4c 45%, var(--line)); }
+.aqx-pb:hover { background: var(--panel-2); }
+.aqx-pb.on { border-color: currentColor; box-shadow: inset 0 0 0 1px currentColor; }
+.aqx-pb.fq.on { color: #1f5fae; }
+.aqx-pb.qf.on { color: #c0161c; }
+.aqx-st { padding: 9px 11px; border-left: 3px solid #1e8a4c; border-radius: 4px; background: color-mix(in srgb, #1e8a4c 8%, transparent); font: 500 12.5px/1.42 var(--ui); min-height: 96px; }
+.aqx-st b { display: block; font: 700 14px/1.25 var(--ui); margin-bottom: 4px; color: #17713f; }
+.aqx-st.fq { border-color: #1f5fae; background: color-mix(in srgb, #2f7fe0 9%, transparent); }
+.aqx-st.fq b { color: #1f5fae; }
+.aqx-st.qf { border-color: #d71a1f; background: color-mix(in srgb, #d71a1f 7%, transparent); }
+.aqx-st.qf b { color: #c0161c; }
+.aqx-st.lig { border-color: #b45f06; background: color-mix(in srgb, #b45f06 9%, transparent); }
+.aqx-st.lig b { color: #9a5005; }
+.aqx-st.uso { border-color: #6b7280; background: var(--panel-2); }
+.aqx-st.uso b { color: var(--text); }
+.aqx-v.fq { color: #1f5fae; }
+.aqx-v.qf { color: #c0161c; }
+.aqx-sub { text-align: right; margin-top: 2px; min-height: 1.2em; }
+.aqx-src { margin: 8px 0 6px; }
+.aqx-src .seg button { flex: 1; padding: 6px 4px; font-size: 12.5px; }
+.aqx-note { font: 500 11.5px/1.4 var(--ui); color: var(--text-3); margin-top: 8px; }
+.aqx-bar { gap: 18px; align-items: flex-end; left: 20px; right: 20px; transform: none; width: fit-content; margin: 0 auto; }
+.aqx-grp { display: flex; flex-direction: column; gap: 5px; }
+.aqx-grp small { font: 600 11.5px var(--ui); color: var(--text-3); white-space: nowrap; }
+.aqx-row { display: flex; align-items: center; gap: 6px; }
+.aqx-tg { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; min-width: 96px; border: 1.5px solid var(--line); background: var(--panel); color: var(--text-2); border-radius: 10px; padding: 6px 11px 7px; font: 600 12px var(--ui); cursor: pointer; white-space: nowrap; }
+.aqx-tg b { font: 700 13.5px var(--ui); color: var(--text-3); }
+.aqx-tg:hover { background: var(--panel-2); }
+.aqx-tg.on { border-color: #333; color: var(--text); }
+.aqx-tg.on b { color: var(--text); }
+.aqx-tg.q.on { border-color: #d71a1f; background: color-mix(in srgb, #d71a1f 7%, var(--panel)); }
+.aqx-tg.q.on b { color: #c0161c; }
+.aqx-tg.f.on { border-color: #2f7fe0; background: color-mix(in srgb, #2f7fe0 9%, var(--panel)); }
+.aqx-tg.f.on b { color: #1f5fae; }
 /* simulação do banheiro (janela em vista) */
 .aqb { position: fixed; inset: 0; z-index: 58; background: #fff; }
 .aqb-cv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
@@ -1081,7 +1132,7 @@ body.aq-pres .pg-n { display: none; }
           <div class="tb-cell tb-icon"><img src="brand/app.png" alt="Equiper" width="84" height="84"></div>
           <div class="tb-cell tb-name"><small>Empresa</small><b>Equiper Engenharia</b></div>
           <div class="tb-cell tb-first"><small>Uso</small><b>Interno</b></div>
-          <div class="tb-cell"><small>Versão</small><b>3.40</b></div>
+          <div class="tb-cell"><small>Versão</small><b>3.43</b></div>
           <div class="tb-cell"><small>Folha</small><b>01/01</b></div>
         </div>
       </div>
@@ -1722,7 +1773,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = PLAN;
  *     par:   { pRef, floors, mcaFloor, pPress, tAmb, tHot, hours },
  *     st:    { labels, size } }
  *
- * Equipamentos: aquecedor { t, delay } · boilerV/boilerH { vol, t } · bomba { tOn } · ducha/lavatorio/pia/banheira { q }.
+ * Equipamentos: aquecedor { t, delay } · boilerV/boilerH { vol, t } · bomba { tOn, q (L/min, só para informar o tempo da volta) } · ducha/lavatorio/pia/banheira { q }.
  */
 var AQUA = (function () {
   "use strict";
@@ -1822,7 +1873,7 @@ var AQUA = (function () {
           ["rect", -body / 2, -r, body / 2, r, r * 0.45, { fill: WHITE, stroke: "C", sw: 0.9 }],
           ["text", 0, 0, "BL", 0.34, 8]] };
       } },
-    bomba: { name: "Bomba de circulação", label: "Bomba", cat: "pump", u: 6.5, box: [100, 100], color: BLACK, def: { tOn: 40 },
+    bomba: { name: "Bomba de circulação", label: "Bomba", cat: "pump", u: 6.5, box: [100, 100], color: BLACK, def: { tOn: 40, q: 5 },
       draw: [["circle", 0, 0, 44, { fill: WHITE, stroke: "C", sw: 6 }], ["path", "M-20 -26 L30 0 L-20 26 Z", { fill: "C" }]] },
     ducha: { name: "Ducha", label: "Ducha", cat: "use", u: 7, box: [100, 100], color: BLUE, def: { q: 12 },
       draw: [["circle", 0, -16, 24, { fill: WHITE, stroke: "C", sw: 7 }], ...drops([[-22, 22], [-8, 30], [8, 30], [22, 22], [0, 16], [0, 42], [-15, 40], [15, 40]])] },
@@ -2264,41 +2315,167 @@ var AQUA = (function () {
       while (cur !== from) { const ed = dj.prev[cur]; if (!ed) return null; const prv = ed.u === cur ? ed.v : ed.u; list.push({ ed, from: prv, to: cur }); cur = prv; }
       return list.reverse();
     };
-    // fonte: boiler (de preferência) ligado à rede de ida
-    const srcOrder = srcs.slice().sort((x, y) => (x.type === "aquecedor") - (y.type === "aquecedor"));
-    let src = null, srcNode = -1, dj = null, bestReach = -1;
-    for (const s of srcOrder) {
-      const n = nodeOf(s);
-      if (n < 0 || !nodes[n].adj.some((ed) => ed.role === "ida")) continue;
-      const d = dijkstra(n, "ida");
-      const reach = uses.filter((u) => { const un = nodeOf(u); return un >= 0 && isFinite(d.D[un]); }).length;
-      if (reach > bestReach) { src = s; srcNode = n; dj = d; bestReach = reach; }
+    // ------------------------------------------------------------- fontes, ligações entre elas e quem alimenta cada ponto
+    // Pode haver mais de uma fonte: cada uma com as suas duchas (sistemas separados), ou um aquecedor ligado a um boiler (em série,
+    // antes ou depois, ou em paralelo com uma bombinha). O próprio desenho diz qual é o caso.
+    const isBoiler = (s) => s.type !== "aquecedor";
+    // nós de cada fonte: as pontas de tubo em cima do símbolo dela (e o ponto onde ela foi presa ao tubo)
+    const port = new Map();
+    for (const n of nodes) {
+      let best = null, br = Infinity;
+      for (const s of srcs) { const R = eqRadius(m, s) + 4, d = dist(n.p, s.p); if (d <= R && d / R < br) { br = d / R; best = s; } }
+      if (best) port.set(n.i, best);
     }
-    if (srcs.length && ida.length && !src) issues.push("Ligue o tubo de ida ao " + EQ[srcOrder[0].type].label.toLowerCase() + " (comece o tubo em cima dele).");
-    res.source = src;
-    res.boiler = srcs.find((s) => s.type !== "aquecedor") || null;
-    // retorno: sai da ida (num nó R) e volta para o boiler/aquecedor; a bomba faz a água andar
-    const ringEdges = new Set(), retLive = new Set();
-    let short = null;
-    const hasIda = (n) => n.adj.some((ed) => ed.role === "ida");
-    if (src && ret.length) {
-      const nearSrc = (p) => srcs.some((s) => dist(p, s.p) <= eqRadius(m, s) + 4) || dist(p, nodes[srcNode].p) <= JOIN;
-      const joinIda = (n) => {
-        if (hasIda(n)) return n.i;
-        let best = -1, bd = JOIN;
-        for (const q of nodes) if (hasIda(q)) { const d = dist(q.p, n.p); if (d <= bd) { bd = d; best = q.i; } }
-        if (best >= 0) return best;
-        for (const u of uses) { const un = nodeOf(u); if (un >= 0 && dist(n.p, u.p) <= eqRadius(m, u) + 2) return un; }
-        return -1;
-      };
-      const comp = new Set(), stack = [];
-      for (const n of nodes) if (n.adj.some((ed) => ed.role === "ret") && nearSrc(n.p)) { comp.add(n.i); stack.push(n.i); }
-      while (stack.length) {
-        const u = stack.pop();
-        for (const ed of nodes[u].adj) if (ed.role === "ret") { const v = ed.u === u ? ed.v : ed.u; if (!comp.has(v)) { comp.add(v); stack.push(v); } }
+    for (const s of srcs) { const k = nodeOf(s); if (k >= 0 && !port.has(k)) port.set(k, s); }
+    const portsOf = (s) => { const l = []; for (const [k, v] of port) if (v === s) l.push(k); return l; };
+    const useAt = new Map();
+    for (const u of uses) { const k = nodeOf(u); if (k >= 0 && !port.has(k)) useAt.set(k, u); }
+    // Ligação direta entre duas fontes: um caminho de tubos (ida ou retorno) de uma até a outra, sem derivação e sem ponto de uso
+    // no meio. É o circuito entre o aquecedor e o boiler, não tubo de consumo.
+    const netEd = (ed) => !ed.pipe.ban;
+    const linkOf = new Map(), links = [];
+    for (const [k0, s0] of port) for (const e0 of nodes[k0].adj) {
+      if (!netEd(e0) || linkOf.has(e0.i)) continue;
+      const steps = [];
+      let cur = k0, ed = e0, end = null;
+      for (let g = 0; g <= edges.length; g++) {
+        const nx = ed.u === cur ? ed.v : ed.u;
+        steps.push({ ed, from: cur, to: nx }); cur = nx;
+        const s1 = port.get(cur);
+        if (s1) { if (s1 !== s0) end = s1; break; }
+        if (useAt.has(cur)) break;
+        const out = nodes[cur].adj.filter((x) => netEd(x) && x !== ed);
+        if (out.length !== 1) break;
+        ed = out[0];
       }
-      if (!comp.size) { issues.push("O retorno precisa voltar até o " + EQ[src.type].label.toLowerCase() + ": termine o tubo de retorno em cima dele."); res.ringNote = "retorno solto"; }
-      else {
+      if (!end) continue;
+      const lk = { a: s0, b: end, steps, pump: null };
+      for (const st of steps) linkOf.set(st.ed.i, lk);
+      links.push(lk);
+    }
+    for (const pu of pumps) { const k = nodeOf(pu); if (k >= 0) for (const lk of links) if (!lk.pump && lk.steps.some((st, i) => i < lk.steps.length - 1 && st.to === k)) lk.pump = pu; }
+    const linkPumps = new Set(links.map((lk) => lk.pump).filter(Boolean)), cPumps = pumps.filter((pu) => !linkPumps.has(pu));
+    // centrais: as fontes ligadas entre si
+    const pid = new Map(srcs.map((s, i) => [s, i]));
+    for (let ch = true; ch; ) { ch = false; for (const lk of links) { const a = pid.get(lk.a), b = pid.get(lk.b); if (a !== b) { const lo = Math.min(a, b); pid.set(lk.a, lo); pid.set(lk.b, lo); ch = true; } } }
+    // rede de consumo de cada fonte: tubos de ida que não são ligação entre fontes, sem atravessar outra fonte
+    const svcEd = (ed) => ed.role === "ida" && !linkOf.has(ed.i), retEd = (ed) => ed.role === "ret" && !linkOf.has(ed.i);
+    const service = (s) => {
+      const D = new Float64Array(nodes.length).fill(Infinity), prev = new Array(nodes.length).fill(null), done = new Uint8Array(nodes.length);
+      for (const k of portsOf(s)) D[k] = 0;
+      for (;;) {
+        let u = -1, best = Infinity;
+        for (let k = 0; k < nodes.length; k++) if (!done[k] && D[k] < best) { best = D[k]; u = k; }
+        if (u < 0) break;
+        done[u] = 1;
+        for (const ed of nodes[u].adj) {
+          if (!svcEd(ed)) continue;
+          const v = ed.u === u ? ed.v : ed.u, o = port.get(v);
+          if (o && o !== s) continue;
+          const nd = D[u] + (ed.L || dist(ed.a, ed.b));
+          if (nd < D[v] - 1e-12) { D[v] = nd; prev[v] = ed; }
+        }
+      }
+      return { D, prev };
+    };
+    const pathOf = (dj, to) => {
+      if (to < 0 || !isFinite(dj.D[to])) return null;
+      const list = [];
+      let cur = to;
+      for (let g = 0; dj.prev[cur] && g <= edges.length; g++) { const ed = dj.prev[cur], prv = ed.u === cur ? ed.v : ed.u; list.push({ ed, from: prv, to: cur }); cur = prv; }
+      return list.reverse();
+    };
+    // boiler de preferência (como antes), quando empata
+    const srcOrder = srcs.slice().sort((x, y) => (x.type === "aquecedor") - (y.type === "aquecedor"));
+    const cand = srcOrder.filter((s) => portsOf(s).some((k) => nodes[k].adj.some(svcEd))).map((s) => ({ s, dj: service(s), n: 0 }));
+    const feedOf = new Map();
+    for (const u of uses) {
+      const un = nodeOf(u);
+      if (un < 0) continue;
+      let best = null;
+      for (const c of cand) { const d = c.dj.D[un]; if (isFinite(d) && (!best || d < best.dj.D[un] - 1e-9)) best = c; }
+      if (best) { feedOf.set(u.id, best); best.n++; }
+    }
+    // sistemas: cada fonte que alimenta algum ponto; sem ponto ligado ainda, a primeira fonte com tubo de ida
+    let feeders = cand.filter((c) => c.n > 0).sort((x, y) => y.n - x.n);
+    if (!feeders.length && cand.length) feeders = [cand[0]];
+    if (srcs.length && ida.length && !feeders.length) issues.push("Ligue o tubo de ida ao " + EQ[srcOrder[0].type].label.toLowerCase() + " (comece o tubo em cima dele).");
+    const single = feeders.length <= 1;
+    const ringEdges = new Set(), retLive = new Set(), edgeSys = new Map();
+    const lenOf = (ed) => dist(ed.a, ed.b) * m.mpp, volOf = (ed) => { const di = dims(ed.pipe.mat, ed.pipe.d).di / 1000; return Math.PI * di * di / 4 * lenOf(ed) * 1000; };
+    const orient = (lk, from) => (lk.a === from ? lk.steps.slice() : lk.steps.slice().reverse().map((st) => ({ ed: st.ed, from: st.to, to: st.from })));
+    // componentes do retorno (sem as ligações entre fontes)
+    const retComps = [];
+    {
+      const seen = new Set();
+      for (const n of nodes) {
+        if (seen.has(n.i) || !n.adj.some(retEd)) continue;
+        const set = new Set([n.i]), st = [n.i];
+        seen.add(n.i);
+        while (st.length) { const u = st.pop(); for (const ed of nodes[u].adj) if (retEd(ed)) { const v = ed.u === u ? ed.v : ed.u; if (!set.has(v)) { set.add(v); seen.add(v); st.push(v); } } }
+        retComps.push({ set, owner: null });
+      }
+    }
+    const systems = feeders.map((c, idx) => {
+      const src = c.s, mates = srcs.filter((s) => pid.get(s) === pid.get(src));
+      const sys = { i: idx, source: src, dj: c.dj, mates, near: mates.slice(), pump: null, ring: false, ringNote: "", issues: [], loop: null, short: null, plant: null,
+        boiler: isBoiler(src) ? src : mates.find(isBoiler) || null, tOut: +src.t || 50, Tring: 0, ringEdges: new Set(), comp: new Set() };
+      if (mates.length > 1) {
+        const mine = links.filter((lk) => pid.get(lk.a) === pid.get(src)), heater = mates.find((s) => !isBoiler(s)) || null, boiler = mates.find(isBoiler) || null;
+        let kind = "varios", flows = [];
+        if (mates.length === 2 && heater && boiler) {
+          const other = src === boiler ? heater : boiler;
+          if (mine.length >= 2) {
+            // em paralelo: a água sai do boiler, passa pelo aquecedor e volta. Vai pelo tubo que tem a bomba (ou pelo de ida, se o outro
+            // é de retorno); volta pelo outro.
+            kind = "paralelo";
+            const go = mine.find((lk) => lk.pump) || mine.find((lk) => lk.steps[0].ed.role === "ida" && mine.some((o) => o !== lk && o.steps[0].ed.role === "ret")) || mine[0];
+            flows = mine.map((lk) => (lk === go ? { dir: "vai", steps: orient(lk, boiler) } : { dir: "volta", steps: orient(lk, heater) }));
+          } else if (feeders.some((f) => f.s === other)) kind = "serie";
+          else {
+            // em série: a fonte que alimenta os pontos fica depois; a outra, antes
+            kind = src === boiler ? "antes" : "depois";
+            flows = mine.map((lk) => ({ dir: "serie", steps: orient(lk, other) }));
+          }
+          if (kind === "depois") sys.tOut = Math.max(+heater.t || 0, +boiler.t || 0) || 50;
+        }
+        sys.plant = { kind, boiler, heater, flows, pump: (mine.find((lk) => lk.pump) || {}).pump || null };
+      }
+      return sys;
+    });
+    // retorno de cada sistema: sai da ida (num nó R) e volta para o boiler/aquecedor; a bomba faz a água andar
+    const loose = [];
+    const hasIda = (n) => n.adj.some(svcEd);
+    const joinIda = (n) => {
+      if (hasIda(n)) return n.i;
+      let best = -1, bd = JOIN;
+      for (const q of nodes) if (hasIda(q)) { const d = dist(q.p, n.p); if (d <= bd) { bd = d; best = q.i; } }
+      if (best >= 0) return best;
+      for (const u of uses) { const un = nodeOf(u); if (un >= 0 && dist(n.p, u.p) <= eqRadius(m, u) + 2) return un; }
+      return -1;
+    };
+    const touches = (rc, s) => [...rc.set].some((k) => dist(nodes[k].p, s.p) <= eqRadius(m, s) + 4);
+    const leaves = (rc) => systems.find((s) => [...rc.set].some((k) => { const j = joinIda(nodes[k]); return j >= 0 && isFinite(s.dj.D[j]); })) || systems[0];
+    for (const rc of retComps) {
+      for (const sys of systems) if (sys.mates.some((s) => touches(rc, s)) || [...rc.set].some((k) => portsOf(sys.source).some((q) => dist(nodes[k].p, nodes[q].p) <= JOIN))) { rc.owner = sys; break; }
+      if (!rc.owner && systems.length) {
+        // retorno que termina numa fonte que não alimenta ninguém nem está ligada por tubo (o aquecedor posto ao lado do boiler, como
+        // apoio): vale como volta para o sistema de onde o retorno sai
+        const idle = srcs.filter((s) => !systems.some((x) => x.mates.includes(s)) && touches(rc, s));
+        if (idle.length) { rc.owner = leaves(rc); for (const s of idle) if (!rc.owner.near.includes(s)) rc.owner.near.push(s); }
+      }
+      if (rc.owner) for (const k of rc.set) rc.owner.comp.add(k); else loose.push(rc);
+    }
+    // retorno que não chega a nenhuma fonte: o aviso vai para o sistema de onde ele sai (ou para o primeiro)
+    for (const rc of loose) {
+      const sys = leaves(rc);
+      if (sys && !sys.comp.size && !sys.ringNote) { sys.issues.push("O retorno precisa voltar até o " + EQ[sys.source.type].label.toLowerCase() + ": termine o tubo de retorno em cima dele."); sys.ringNote = "retorno solto"; }
+    }
+    for (const sys of systems) {
+      const src = sys.source, dj = sys.dj, comp = sys.comp, label = EQ[src.type].label.toLowerCase(), myRing = sys.ringEdges;
+      const nearSrc = (p) => sys.near.some((s) => dist(p, s.p) <= eqRadius(m, s) + 4) || portsOf(src).some((q) => dist(p, nodes[q].p) <= JOIN);
+      let short = null, loopSeed = null;
+      if (comp.size) {
         // distância de cada nó do retorno até o boiler/aquecedor, andando só pelo retorno
         const Dr = new Float64Array(nodes.length).fill(Infinity), pr = new Array(nodes.length).fill(null), dn = new Uint8Array(nodes.length);
         for (const k of comp) if (nearSrc(nodes[k].p)) Dr[k] = 0;
@@ -2307,7 +2484,7 @@ var AQUA = (function () {
           for (const k of comp) if (!dn[k] && Dr[k] < best) { best = Dr[k]; u = k; }
           if (u < 0) break;
           dn[u] = 1;
-          for (const ed of nodes[u].adj) { if (ed.role !== "ret") continue; const v = ed.u === u ? ed.v : ed.u, nd = Dr[u] + (ed.L || dist(ed.a, ed.b)); if (nd < Dr[v] - 1e-12) { Dr[v] = nd; pr[v] = ed; } }
+          for (const ed of nodes[u].adj) { if (!retEd(ed)) continue; const v = ed.u === u ? ed.v : ed.u, nd = Dr[u] + (ed.L || dist(ed.a, ed.b)); if (nd < Dr[v] - 1e-12) { Dr[v] = nd; pr[v] = ed; } }
         }
         // Interligações de verdade entre o retorno e a ida: um nó em comum, ou a PONTA de um tubo de retorno encostada na ida ou num
         // ponto de uso. Um vértice do meio do retorno que só passa perto da ida não é ligação (é comum desenhar o retorno ao lado da ida).
@@ -2318,7 +2495,7 @@ var AQUA = (function () {
             const n = nodes[k];
             if (nearSrc(n.p)) continue;
             const j = strict ? (hasIda(n) ? n.i : retEnd(n) ? joinIda(n) : -1) : joinIda(n);
-            if (j < 0 || j === srcNode || !isFinite(dj.D[j])) continue;
+            if (j < 0 || port.has(j) || !isFinite(dj.D[j])) continue;
             const loop = dj.D[j] + Dr[k], cur = byIda.get(j);
             if (!cur || loop < cur.loop) byIda.set(j, { j, k, loop });
           }
@@ -2327,38 +2504,63 @@ var AQUA = (function () {
         const strict = byIda.size > 0;
         if (!strict) collect(false);    // desenho antigo, ligado só por um vértice perto da ida: vale como antes
         const joins = [...byIda.values()].sort((x, y) => x.loop - y.loop);
-        if (!joins.length) { issues.push("O retorno precisa sair do tubo de ida: comece o retorno em cima da ducha (ou do último ponto de uso)."); res.ringNote = "retorno solto"; }
+        // o tê onde começa o retorno (para informar o tempo da volta): a ligação por onde a água volta; no desenho antigo, ligado
+        // só por vértices perto da ida, a mais distante
+        if (joins.length) loopSeed = { tee: strict ? joins[0] : joins[joins.length - 1], pr };
+        if (!joins.length) { sys.issues.push("O retorno precisa sair do tubo de ida: comece o retorno em cima da ducha (ou do último ponto de uso)."); sys.ringNote = "retorno solto"; }
         else if (strict && joins.length > 1) {
           // Mais de uma ligação entre a ida e o retorno: a água volta pela ligação mais perto do aquecimento (o caminho de ida e volta
           // mais curto) e o que fica depois dela, na ida e no retorno, não circula. É um erro de instalação, que a apresentação mostra.
-          const first = joins[0], pth = pathTo(dj, srcNode, first.j);
-          if (pth) for (const st of pth) ringEdges.add(st.ed.i);
+          const first = joins[0];
+          for (const st of pathOf(dj, first.j) || []) myRing.add(st.ed.i);
           for (let cur = first.k; pr[cur]; ) { const ed = pr[cur]; retLive.add(ed.i); cur = ed.u === cur ? ed.v : ed.u; }
           // o pedacinho do retorno já em cima do boiler/aquecedor faz parte da volta
-          for (const ed of edges) if (ed.role === "ret" && comp.has(ed.u) && comp.has(ed.v) && nearSrc(nodes[ed.u].p) && nearSrc(nodes[ed.v].p)) retLive.add(ed.i);
+          for (const ed of edges) if (retEd(ed) && comp.has(ed.u) && comp.has(ed.v) && nearSrc(nodes[ed.u].p) && nearSrc(nodes[ed.v].p)) retLive.add(ed.i);
           short = { count: joins.length, p: nodes[first.j].p.slice(), others: joins.slice(1).map((x) => nodes[x.j].p.slice()) };
         } else {
-          for (const x of joins) { const pth = pathTo(dj, srcNode, x.j); if (pth) for (const st of pth) ringEdges.add(st.ed.i); }
-          for (const ed of edges) if (ed.role === "ret" && comp.has(ed.u) && comp.has(ed.v)) retLive.add(ed.i);
+          for (const x of joins) for (const st of pathOf(dj, x.j) || []) myRing.add(st.ed.i);
+          for (const ed of edges) if (retEd(ed) && comp.has(ed.u) && comp.has(ed.v)) retLive.add(ed.i);
         }
       }
-      const onLoop = (pu) => { const n = nodeOf(pu); return n >= 0 && (comp.has(n) || nodes[n].adj.some((ed) => ringEdges.has(ed.i))); };
-      res.pump = pumps.find(onLoop) || pumps[0] || null;
-      if (ringEdges.size && !pumps.length) { issues.push("Falta a bomba de circulação: ponha a bomba em cima do tubo de retorno."); res.ringNote = "sem bomba"; }
-      res.ring = ringEdges.size > 0 && pumps.length > 0;
-      if (res.ring && short) {
-        res.short = short;
-        issues.push("Retorno ligado à ida em " + short.count + " pontos: a circulação volta pela ligação mais perto do " + EQ[src.type].label.toLowerCase() + " e o que fica depois dela, na ida e no retorno, não circula e esfria.");
+      for (const ed of edges) if (retEd(ed) && comp.has(ed.u) && comp.has(ed.v)) edgeSys.set(ed.i, sys.i);
+      const onLoop = (pu) => { const n = nodeOf(pu); return n >= 0 && (comp.has(n) || nodes[n].adj.some((ed) => myRing.has(ed.i))); };
+      const mine = cPumps.filter(onLoop), hasPump = single ? cPumps.length > 0 : mine.length > 0;
+      sys.pump = mine[0] || (single ? cPumps[0] : null) || null;
+      if (comp.size || myRing.size) {
+        if (myRing.size && !hasPump) { sys.issues.push("Falta a bomba de circulação: ponha a bomba em cima do tubo de retorno."); sys.ringNote = "sem bomba"; }
+        sys.ring = myRing.size > 0 && hasPump;
+      } else if (single && cPumps.length && !edges.some(retEd)) {
+        sys.issues.push("Tem bomba de circulação, mas falta o tubo de retorno: desenhe o retorno (Tubos › Retorno) da ducha até o " + label + ".");
       }
-    } else if (pumps.length && src && !ret.length) {
-      issues.push("Tem bomba de circulação, mas falta o tubo de retorno: desenhe o retorno (Tubos › Retorno) da ducha até o " + EQ[src.type].label.toLowerCase() + ".");
-      res.pump = pumps[0];
+      if (sys.ring && loopSeed) {
+        // Tempo de percurso da água com a bomba ligada (só informa, não entra na simulação): volume do tubo ÷ vazão da bomba.
+        // Do boiler/aquecedor pela ida até o tê onde começa o retorno; dali, pelo retorno, até a bomba; e a volta inteira.
+        const q = Math.max(0.1, +(sys.pump && sys.pump.q) || EQ.bomba.def.q);
+        let L = 0, V = 0;
+        const at = new Map(portsOf(src).map((k) => [k, { L: 0, V: 0, on: "ida" }]));
+        for (const st of pathOf(dj, loopSeed.tee.j) || []) { L += lenOf(st.ed); V += volOf(st.ed); at.set(st.to, { L, V, on: "ida" }); }
+        const tee = { L, V, t: V / q * 60, p: nodes[loopSeed.tee.j].p.slice() };
+        let cur = loopSeed.tee.k;
+        if (!at.has(cur)) at.set(cur, { L, V, on: "ret" });
+        for (; loopSeed.pr[cur]; ) { const ed = loopSeed.pr[cur]; cur = ed.u === cur ? ed.v : ed.u; L += lenOf(ed); V += volOf(ed); if (!at.has(cur)) at.set(cur, { L, V, on: "ret" }); }
+        const np = sys.pump ? nodeOf(sys.pump) : -1, pu = np >= 0 ? at.get(np) : null;
+        if (V > 0) sys.loop = { q, tee, pump: pu ? { L: pu.L, V: pu.V, t: pu.V / q * 60, on: pu.on } : null, total: { L, V, t: V / q * 60 } };
+      }
+      if (sys.ring && short) {
+        sys.short = short;
+        sys.issues.push("Retorno ligado à ida em " + short.count + " pontos: a circulação volta pela ligação mais perto do " + label + " e o que fica depois dela, na ida e no retorno, não circula e esfria.");
+      }
+      if (sys.ring) for (const i of myRing) ringEdges.add(i);
+      const tOn = sys.pump ? +sys.pump.tOn : 40;
+      sys.Tring = (sys.tOut + Math.min(tOn, sys.tOut)) / 2;
+      // aquecedor em paralelo com o boiler precisa da bombinha no circuito entre os dois
+      if (sys.plant && sys.plant.kind === "paralelo" && !sys.plant.pump) sys.issues.push("Falta a bomba no circuito entre o boiler e o aquecedor: ponha uma bomba de circulação em cima de um dos dois tubos.");
     }
-    // tubos de ida fechando um anel: provavelmente o retorno foi desenhado como ida
-    if (!res.ring) {
+    // tubos de ida fechando um anel: provavelmente o retorno foi desenhado como ida (as ligações entre fontes não contam)
+    if (!systems.some((s) => s.ring)) {
       // o que encosta no boiler/aquecedor conta como um nó só
       const rep = (k) => { const n = nodes[k]; for (const sq of srcs) if (dist(n.p, sq.p) <= eqRadius(m, sq) + 4) return "s" + sq.id; return k; };
-      const idaEdges = edges.filter((ed) => ed.role === "ida" && !ed.pipe.ban), seen = new Set(), adj = new Map();
+      const idaEdges = edges.filter((ed) => svcEd(ed) && !ed.pipe.ban), seen = new Set(), adj = new Map();
       for (const ed of idaEdges) { const u = rep(ed.u), v = rep(ed.v); if (u === v) continue; if (!adj.has(u)) adj.set(u, []); if (!adj.has(v)) adj.set(v, []); adj.get(u).push([v, ed.i]); adj.get(v).push([u, ed.i]); }
       for (const k0 of adj.keys()) {
         if (seen.has(k0)) continue;
@@ -2369,37 +2571,53 @@ var AQUA = (function () {
         if (es.size >= nN) { issues.push("Os tubos de ida fecham um anel. Se um deles é o retorno, escolha-o em Editar e troque para Retorno."); break; }
       }
     }
-    // cada ponto de uso
+    // de qual sistema é cada trecho de ida (o da fonte mais perto) e cada ligação entre fontes
+    for (const ed of edges) {
+      if (linkOf.has(ed.i)) { const lk = linkOf.get(ed.i), s = systems.find((x) => x.mates.includes(lk.a)); if (s) edgeSys.set(ed.i, s.i); continue; }
+      if (!svcEd(ed)) continue;
+      let best = null, bd = Infinity;
+      for (const s of systems) { const d = Math.min(s.dj.D[ed.u], s.dj.D[ed.v]); if (d < bd) { bd = d; best = s; } }
+      if (best) edgeSys.set(ed.i, best.i);
+    }
+    // cada ponto de uso, pela fonte que o alimenta
+    const main = systems[0] || null;
     for (const u of uses) {
-      const pt = { eq: u, ok: false, issue: "", pieces: [], L: 0, V: 0, Vdead: 0 };
-      const un = nodeOf(u);
-      if (!src) pt.issue = "sem boiler/aquecedor ligado";
+      const pt = { eq: u, ok: false, issue: "", pieces: [], L: 0, V: 0, Vdead: 0, sys: -1 };
+      const un = nodeOf(u), fed = feedOf.get(u.id), sys = fed ? systems.find((s) => s.source === fed.s) : null;
+      if (!main) pt.issue = "sem boiler/aquecedor ligado";
       else if (un < 0) pt.issue = eqName(u) + " longe dos tubos (ponha em cima da ponta do tubo)";
+      else if (!sys) pt.issue = eqName(u) + " não está ligada ao " + EQ[main.source.type].label.toLowerCase() + " pelo tubo de ida";
       else {
-        const pth = pathTo(dj, srcNode, un);
-        if (!pth) pt.issue = eqName(u) + " não está ligada ao " + EQ[src.type].label.toLowerCase() + " pelo tubo de ida";
-        else {
-          pt.ok = true;
-          for (const st of pth) {
-            const a = nodes[st.from].p, b = nodes[st.to].p, pp = st.ed.pipe, L = dist(a, b) * m.mpp;
-            const pc = { a, b, L, mat: pp.mat, d: pp.d, ins: !!pp.ins, ring: res.ring && ringEdges.has(st.ed.i), pipe: pp.id, ed: st.ed.i };
-            pt.pieces.push(pc);
-            const di = dims(pp.mat, pp.d).di / 1000, vol = Math.PI * di * di / 4 * L * 1000;
-            pt.L += L; pt.V += vol; if (!pc.ring) pt.Vdead += vol;
-          }
-          // trecho morto: depois do último pedaço do anel
-          let lastRing = -1;
-          pt.pieces.forEach((pc, k) => { if (pc.ring) lastRing = k; });
-          pt.pieces.forEach((pc, k) => { if (k < lastRing) pc.ring = true; });
-          pt.Vdead = pt.pieces.reduce((acc, pc) => acc + (pc.ring ? 0 : Math.PI * Math.pow(dims(pc.mat, pc.d).di / 1000, 2) / 4 * pc.L * 1000), 0);
+        pt.ok = true; pt.sys = sys.i;
+        for (const st of pathOf(sys.dj, un)) {
+          const a = nodes[st.from].p, b = nodes[st.to].p, pp = st.ed.pipe, L = dist(a, b) * m.mpp;
+          const pc = { a, b, L, mat: pp.mat, d: pp.d, ins: !!pp.ins, ring: sys.ring && sys.ringEdges.has(st.ed.i), pipe: pp.id, ed: st.ed.i };
+          pt.pieces.push(pc);
+          const di = dims(pp.mat, pp.d).di / 1000, vol = Math.PI * di * di / 4 * L * 1000;
+          pt.L += L; pt.V += vol; if (!pc.ring) pt.Vdead += vol;
         }
+        // trecho morto: depois do último pedaço do anel
+        let lastRing = -1;
+        pt.pieces.forEach((pc, k) => { if (pc.ring) lastRing = k; });
+        pt.pieces.forEach((pc, k) => { if (k < lastRing) pc.ring = true; });
+        pt.Vdead = pt.pieces.reduce((acc, pc) => acc + (pc.ring ? 0 : Math.PI * Math.pow(dims(pc.mat, pc.d).di / 1000, 2) / 4 * pc.L * 1000), 0);
       }
       res.points.push(pt);
     }
+    // o resultado "de cima" é o do sistema principal (o que alimenta mais pontos): com uma fonte só, é tudo como sempre foi
+    for (const sys of systems) { for (const s of sys.issues) if (!issues.includes(s)) issues.push(s); delete sys.dj; delete sys.comp; delete sys.near; }
+    res.systems = systems;
+    res.source = main ? main.source : null;
+    res.boiler = (main && main.boiler) || srcs.find(isBoiler) || null;
+    if (main) Object.assign(res, { pump: main.pump, ring: main.ring, ringNote: main.ringNote, loop: main.loop, short: main.short, plant: main.plant, tOut: main.tOut, Tring: main.Tring });
+    if (!res.loop) delete res.loop;
+    if (!res.short) delete res.short;
     res.ringPipes = new Set(edges.filter((ed) => ringEdges.has(ed.i)).map((ed) => ed.pipe.id));
     res.edges = edges;
+    res.edgeSys = edgeSys;
+    res.links = links;
     res.ringEdgeSet = ringEdges;
-    res.retLiveSet = res.ring ? retLive : new Set();
+    res.retLiveSet = retLive;
     return res;
   }
 
@@ -2486,17 +2704,22 @@ var AQUA = (function () {
    * Simulação de um ponto de uso num cenário.
    * scen: { circ: com circulação, press: com pressurização }
    */
+  /** O sistema (fonte, bomba, anel…) que alimenta um ponto de uso. Com uma fonte só, é a própria análise. */
+  function sysOf(an, pointIdx) {
+    const pt = an.points && an.points[pointIdx], l = an.systems || [];
+    return (pt && l[pt.sys]) || l[0] || an;
+  }
   function makeSim(model, an, pointIdx, scen) {
     const m = norm(model), par = m.par, pt = an.points[pointIdx];
     if (!pt || !pt.ok) return null;
-    const src = an.source, Tsrc = +src.t || 50, Ta = +par.tAmb;
-    const circ = !!(scen.circ && an.ring), P = scen.press ? +par.pPress : (+par.floors) * (+par.mcaFloor);
+    const sys = sysOf(an, pointIdx), src = sys.source, Tsrc = +sys.tOut || +src.t || 50, Ta = +par.tAmb;
+    const circ = !!(scen.circ && sys.ring), P = scen.press ? +par.pPress : (+par.floors) * (+par.mcaFloor);
     const flow = solveFlow(pt.pieces, +pt.eq.q, +par.pRef, P);
     const S = makeSlots(pt.pieces), N = S.N;
-    const tOn = an.pump ? +an.pump.tOn : 40, Tring = (Tsrc + Math.min(tOn, Tsrc)) / 2;
+    const tOn = sys.pump ? +sys.pump.tOn : 40, Tring = (Tsrc + Math.min(tOn, Tsrc)) / 2;
     const Cw = RHOC_W * S.dV, gStill = ginFor(S, 0), gFlow = ginFor(S, flow.q);
     const sim = {
-      N, S, flow, P, circ, Tsrc, Ta, Tring, tHotLimit: +par.tHot, heaterDelay: src.type === "aquecedor" && !circ ? +src.delay || 0 : 0,
+      N, S, flow, P, circ, Tsrc, Ta, Tring, sys, tHotLimit: +par.tHot, heaterDelay: src.type === "aquecedor" && !circ ? +src.delay || 0 : 0,
       Tw: new Float64Array(N), Tm: new Float64Array(N), t: 0, out: Ta, wasted: 0, dt: flow.q > 0 ? S.dV * 1000 / flow.q : Infinity, acc: 0, hours: 0,
       /** Tubo cheio de água quente (logo depois de um banho) e parado por `hours` horas. */
       reset(hours) {
@@ -2521,6 +2744,9 @@ var AQUA = (function () {
       /** Um passo do chuveiro aberto: a água anda uma fatia. */
       step() {
         if (!(this.dt < Infinity)) return false;
+        // Enquanto o aquecedor acende (heaterDelay), passa por ele água fria. Com o tubo já quente (trocando de ducha), isso aparece
+        // como um pedaço azul saindo do aquecedor no meio da água quente. FICA ASSIM DE PROPÓSITO: o usuário explica ao cliente
+        // por que ele entra ali ("é um bom momento"). Não "corrigir".
         const Tin = this.t < this.heaterDelay ? Ta : Tsrc;
         this.out = this.Tw[N - 1];
         for (let s = N - 1; s > 0; s--) this.Tw[s] = this.Tw[s - 1];
@@ -2562,11 +2788,16 @@ var AQUA = (function () {
   function makeField(model, an) {
     const m = norm(model), Ta = +m.par.tAmb, Tsrc = an.source ? +an.source.t || 50 : 50;
     const E = [], byEdge = new Map(), ringSet = an.ringEdgeSet || new Set();
+    // cada trecho é do sistema da fonte que o alimenta: parte da temperatura dela e, com circulação, fica na do anel dela
+    const sysAt = (i) => { const k = an.edgeSys ? an.edgeSys.get(i) : undefined; return an.systems && k != null ? an.systems[k] : null; };
+    const TsOf = (i) => { const s = sysAt(i); return s ? +s.tOut || Tsrc : Tsrc; }, sysIdx = (i) => { const s = sysAt(i); return s ? s.i : -1; };
+    const linkSet = new Set();
+    for (const lk of an.links || []) for (const st of lk.steps) linkSet.add(st.ed.i);
     for (const ed of an.edges || []) {
       if (ed.role !== "ida") continue;
       const pp = ed.pipe, t = pieceTherm({ mat: pp.mat, d: pp.d, ins: !!pp.ins }), K = clamp(Math.round((ed.L || 0) / 0.02), 2, 600);
       const e = { i: ed.i, a: ed.a, b: ed.b, d: pp.d, mat: pp.mat, K, Tw: new Float64Array(K).fill(Ta), Tm: new Float64Array(K).fill(Ta),
-        Cw: t.Cw, Cm: t.Cm, Gi: 1 / (1 / (H_STILL * Math.PI * t.di) + t.Rw1), Go: 1 / t.Rout, ring: ringSet.has(ed.i) };
+        Cw: t.Cw, Cm: t.Cm, Gi: 1 / (1 / (H_STILL * Math.PI * t.di) + t.Rw1), Go: 1 / t.Rout, ring: ringSet.has(ed.i), Ts: TsOf(ed.i), sys: sysIdx(ed.i), link: linkSet.has(ed.i) };
       E.push(e); byEdge.set(ed.i, e);
     }
     // Retorno, trecho a trecho, com uma temperatura só em cada um (nele a água ou circula inteira ou fica parada): "live" é o trecho
@@ -2576,8 +2807,11 @@ var AQUA = (function () {
       if (ed.role !== "ret") continue;
       const pp = ed.pipe, t = pieceTherm({ mat: pp.mat, d: pp.d, ins: !!pp.ins });
       Rt.push({ i: ed.i, a: ed.a, b: ed.b, d: pp.d, mat: pp.mat, pipe: pp.id, Tw: Ta, Tm: Ta,
-        Cw: t.Cw, Cm: t.Cm, Gi: 1 / (1 / (H_STILL * Math.PI * t.di) + t.Rw1), Go: 1 / t.Rout, live: liveSet.has(ed.i) });
+        Cw: t.Cw, Cm: t.Cm, Gi: 1 / (1 / (H_STILL * Math.PI * t.di) + t.Rw1), Go: 1 / t.Rout, live: liveSet.has(ed.i), Ts: TsOf(ed.i), sys: sysIdx(ed.i), link: linkSet.has(ed.i) });
     }
+    // com um sistema só vale a temperatura pedida; com vários, cada anel fica na do sistema dele
+    const several = (an.systems || []).length > 1;
+    const ringT = (e, T) => { const s = several && an.systems[e.sys]; return s && s.Tring ? s.Tring : T; };
     const coolPair = (e, Tw, Tm, sec) => {
       const w = [Tw], mm = [Tm];
       for (let left = sec; left > 1e-9; left -= 30) exchange(w, mm, 0, e.Cw, e.Cm, e.Gi, e.Go, Ta, Math.min(30, left));
@@ -2589,23 +2823,23 @@ var AQUA = (function () {
       reset(hours) {
         const memo = new Map();
         for (const e of E) {
-          const key = e.mat + e.d + ":" + e.Cw + ":" + e.Go;
-          if (!memo.has(key)) memo.set(key, coolPair(e, Tsrc, Tsrc, (hours || 0) * 3600));
+          const key = e.mat + e.d + ":" + e.Cw + ":" + e.Go + ":" + e.Ts;
+          if (!memo.has(key)) memo.set(key, coolPair(e, e.Ts, e.Ts, (hours || 0) * 3600));
           const [w, mm] = memo.get(key);
           e.Tw.fill(w); e.Tm.fill(mm);
         }
         for (const e of Rt) {
-          const key = e.mat + e.d + ":" + e.Cw + ":" + e.Go;
-          if (!memo.has(key)) memo.set(key, coolPair(e, Tsrc, Tsrc, (hours || 0) * 3600));
+          const key = e.mat + e.d + ":" + e.Cw + ":" + e.Go + ":" + e.Ts;
+          if (!memo.has(key)) memo.set(key, coolPair(e, e.Ts, e.Ts, (hours || 0) * 3600));
           const [w, mm] = memo.get(key);
           e.Tw = w; e.Tm = mm;
         }
         return F;
       },
-      /** Com circulação: o anel fica na temperatura da bomba. */
+      /** Com circulação: o anel de cada sistema fica na temperatura da bomba dele. */
       hold(Tring) {
-        for (const e of E) if (e.ring) { e.Tw.fill(Tring); e.Tm.fill(Tring); }
-        for (const e of Rt) if (e.live) { e.Tw = Tring; e.Tm = Tring; }
+        for (const e of E) if (e.ring) { const T = ringT(e, Tring); e.Tw.fill(T); e.Tm.fill(T); }
+        for (const e of Rt) if (e.live) { const T = ringT(e, Tring); e.Tw = T; e.Tm = T; }
       },
       /** Água parada esfriando por `sec` segundos (o anel não esfria com a circulação ligada). */
       cool(sec, circ) {
@@ -2879,7 +3113,9 @@ var AQUA = (function () {
     an.points.forEach((pt, idx) => {
       const r = { name: eqName(pt.eq), eq: pt.eq, ok: pt.ok, issue: pt.issue, L: pt.L, V: pt.V, Vdead: pt.Vdead, scen: {} };
       if (pt.ok) {
-        for (const circ of an.ring ? [false, true] : [false]) for (const press of hasPress ? [false, true] : [false]) {
+        const sys = sysOf(an, idx);
+        r.sys = pt.sys;
+        for (const circ of sys.ring ? [false, true] : [false]) for (const press of hasPress ? [false, true] : [false]) {
           const sim = makeSim(m, an, idx, { circ, press }).reset(+par.hours);
           const th = sim.timeToHot(600);
           r.scen[(circ ? "c" : "s") + (press ? "P" : "p")] = { q: sim.flow.q, P: sim.P, hf: sim.flow.hf, t: th.t, wasted: th.wasted, out0: sim.out };
@@ -2894,9 +3130,11 @@ var AQUA = (function () {
           const di = dims(pc.mat, pc.d).di / 1000;
           r.vel.push({ d: pc.d, mat: pc.mat, v: base.q / 1000 / (Math.PI * di * di / 4), vP: r.scen.sP ? r.scen.sP.q / 1000 / (Math.PI * di * di / 4) : null });
         }
-        if (an.boiler && an.source === an.boiler && base.q > 0) {
-          const qMin = base.q * 60, Tb = +an.boiler.t, Tc = +par.tAmb;
-          r.boilerMin = Tb > T_MIX && T_MIX > Tc ? boilerSize(+an.boiler.vol).vol * (Tb - Tc) / (T_MIX - Tc) / qMin : null;
+        // quanto o boiler rende: só quando ele está sozinho (com aquecedor a gás antes ou em paralelo, a água é reposta quente)
+        const gas = sys.plant && (sys.plant.kind === "antes" || sys.plant.kind === "paralelo");
+        if (sys.boiler && sys.source === sys.boiler && !gas && base.q > 0) {
+          const qMin = base.q * 60, Tb = +sys.boiler.t, Tc = +par.tAmb;
+          r.boilerMin = Tb > T_MIX && T_MIX > Tc ? boilerSize(+sys.boiler.vol).vol * (Tb - Tc) / (T_MIX - Tc) / qMin : null;
         }
       }
       out.points.push(r);
@@ -2912,12 +3150,258 @@ var AQUA = (function () {
     return f < 0.65 ? mix(A, B, f / 0.65) : mix(B, C, (f - 0.65) / 0.35);
   }
 
+  // ------------------------------------------------------------------ ducha higiênica: água cruzando entre quente e fria
+  /*
+   * Demonstração pronta (não usa a planta): uma parede de banheiro com lavatório (torneira de fria), bacia com ducha
+   * higiênica de misturador (2 registros na parede + gatilho) e chuveiro com misturador. Com os dois registros da ducha
+   * higiênica abertos e o gatilho solto, o misturador liga o tubo de quente ao de fria: abrindo outro ponto, a água
+   * passa de um para o outro.
+   *
+   * A rede é resolvida pelas pressões nos nós: tubos por Fair-Whipple-Hsiao (h = a·q^1,75), aquecedor, registros e
+   * saídas com perda quadrática (h = b·q²). A temperatura anda em "pistões" de água dentro de cada trecho, no sentido
+   * da vazão, e se mistura nos nós. É para o cliente entender: os números dependem das perdas admitidas (CROSS_K).
+   */
+  const CROSS_DEF = { src: "aquecedor", pH: 12, pC: 12, Th: 50, Tc: 22, qDuc: 12, qTap: 6, qHig: 5, pRef: 10, tBath: 38, tMin: 33, tMax: 44 };
+  /** Perdas admitidas. heater: mca por (L/min)² — aquecedor a gás ≈ 8 mca a 20 L/min; boiler ≈ 0,8 mca a 20 L/min.
+   *  regHig: cada registro de ½" do misturador, todo aberto, passa 17 L/min com 10 mca. run: tubo até o banheiro (m, bitola). */
+  const CROSS_K = { heater: { aquecedor: 0.02, boiler: 0.002 }, regHig: 17, runHot: [8, 28], runCold: [6, 22], hose: 8 };
+  const CROSS_G = { zH: 2.45, zC: 0.3, x0: 0, xL: 1.25, xG: 2.95, xD: 4.55, dq: 0.17, zTap: 0.98, zG: 0.8, zR: 1.1, zDuc: 2.1, xHead: 5.12, zTeto: 2.7 };
+
+  function crossPar(p) {
+    const o = Object.assign({}, CROSS_DEF, p || {});
+    const num = (v, d, a, z) => clamp(isFinite(+v) && v !== null && v !== "" ? +v : d, a, z);
+    o.src = o.src === "boiler" ? "boiler" : "aquecedor";
+    o.pH = num(o.pH, 12, 1, 100); o.pC = num(o.pC, 12, 1, 100);
+    o.Tc = num(o.Tc, 22, 5, 35); o.Th = num(o.Th, 50, 36, 85);
+    o.qDuc = num(o.qDuc, 12, 2, 60); o.qTap = num(o.qTap, 6, 1, 30); o.qHig = num(o.qHig, 5, 1, 20);
+    o.pRef = num(o.pRef, 10, 1, 60); o.tBath = clamp(num(o.tBath, 38, 30, 45), o.Tc + 1, o.Th - 1);
+    o.tMin = num(o.tMin, 33, 20, 36); o.tMax = num(o.tMax, 44, 40, 60);
+    return o;
+  }
+  /** Posição a uma fração f (0 a 1) do comprimento de uma poligonal: { p, dir }. */
+  function pathAt(path, f) {
+    let L = 0;
+    for (let k = 1; k < path.length; k++) L += dist(path[k - 1], path[k]);
+    let d = clamp(f, 0, 1) * L;
+    for (let k = 1; k < path.length; k++) {
+      const s = dist(path[k - 1], path[k]);
+      if (d <= s || k === path.length - 1) { const t = s > 0 ? clamp(d / s, 0, 1) : 0, a = path[k - 1], b = path[k]; return { p: [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t], dir: s > 0 ? [(b[0] - a[0]) / s, (b[1] - a[1]) / s] : [1, 0], seg: k }; }
+      d -= s;
+    }
+    return { p: path[0].slice(), dir: [1, 0], seg: 1 };
+  }
+  /** Pedaço de uma poligonal entre as frações f0 e f1 do comprimento. */
+  function pathSlice(path, f0, f1) {
+    const a = pathAt(path, f0), b = pathAt(path, f1), out = [a.p];
+    for (let k = a.seg; k < b.seg; k++) out.push(path[k]);
+    out.push(b.p);
+    return out;
+  }
+  function makeCross(par0) {
+    const G = CROSS_G, FLOOR = 2e-6;
+    const X = {
+      g: G, par: crossPar(par0), t: 0,
+      ctl: { gq: false, gf: false, trig: false, duc: false, tap: false },
+      nodes: ["A", "B", "C", "D", "E", "M", "Y"],          // pressões a achar; SH, SC e ATM são fixas
+      edges: [], byId: {}, nodeT: {}, flow: null, out: { duc: null, tap: null, hig: null }, steady: null, shower: { bH: 0, bC: 0, oH: 1, oC: 1, ok: true },
+      build() {
+        const p = this.par, E = [], q2 = (lpm) => lpm / 60;
+        const edge = (id, u, v, path, d, kind, extra) => {
+          let L = 0;
+          for (let k = 1; k < path.length; k++) L += dist(path[k - 1], path[k]);
+          const di = typeof d === "number" && d < 13 ? d : dims("cpvc", d).di;
+          const e = Object.assign({ id, u, v, path, L, di, vol: Math.PI * di * di / 4 * L / 1000, a: 8.695e5 / Math.pow(di, 4.75) * L * 1.3, b: 0, open: true, q: 0, kind, plugs: [] }, extra || {});
+          E.push(e); this.byId[id] = e;
+          return e;
+        };
+        const run = (r) => 8.695e5 / Math.pow(dims("cpvc", r[1]).di, 4.75) * r[0] * 1.3;
+        const out = (lpm) => p.pRef / (q2(lpm) * q2(lpm));
+        const xq = G.xG - G.dq, xf = G.xG + G.dq, dq = G.xD - G.dq, df = G.xD + G.dq;
+        this.byId = {};
+        // quente: da fonte até o tê da ducha higiênica e daí até o chuveiro
+        edge("h1", "SH", "A", [[G.x0, G.zH], [xq, G.zH]], 22, "q", { a0: run(CROSS_K.runHot), heater: true });
+        edge("h2", "A", "B", [[xq, G.zH], [dq, G.zH]], 22, "q");
+        edge("hg", "A", "M", [[xq, G.zH], [xq, G.zG], [G.xG, G.zG]], 15, "q", { valve: "gq", b: out(CROSS_K.regHig) * p.pRef / 10 * (10 / p.pRef) });
+        edge("hd", "B", "Y", [[dq, G.zH], [dq, G.zR], [G.xD, G.zR]], 22, "q", { valve: "duc" });
+        // fria: da entrada até o lavatório, a ducha higiênica e o chuveiro
+        edge("c1", "SC", "C", [[G.x0, G.zC], [G.xL, G.zC]], 22, "f", { a0: run(CROSS_K.runCold) });
+        edge("c2", "C", "D", [[G.xL, G.zC], [xf, G.zC]], 22, "f");
+        edge("c3", "D", "E", [[xf, G.zC], [df, G.zC]], 22, "f");
+        edge("cl", "C", "ATM", [[G.xL, G.zC], [G.xL, G.zTap], [G.xL + 0.17, G.zTap]], 15, "f", { valve: "tap", b: out(p.qTap), outlet: "tap" });
+        edge("cg", "D", "M", [[xf, G.zC], [xf, G.zG], [G.xG, G.zG]], 15, "f", { valve: "gf" });
+        edge("cd", "E", "Y", [[df, G.zC], [df, G.zR], [G.xD, G.zR]], 22, "f", { valve: "duc" });
+        // saídas: mangueira com o gatilho e a subida até o chuveiro
+        edge("g", "M", "ATM", [[G.xG, G.zG], [G.xG, G.zG - 0.2], [G.xG - 0.2, G.zG - 0.34], [G.xG - 0.42, G.zG - 0.24], [G.xG - 0.42, G.zG - 0.06]], CROSS_K.hose, "m", { valve: "trig", b: out(p.qHig), outlet: "hig" });
+        edge("d", "Y", "ATM", [[G.xD, G.zR], [G.xD, G.zDuc], [G.xHead, G.zDuc]], 22, "m", { b: out(p.qDuc), outlet: "duc" });
+        const kReg = 10 / (q2(CROSS_K.regHig) * q2(CROSS_K.regHig));       // registro de ½" todo aberto
+        this.byId.hg.b = kReg; this.byId.cg.b = kReg;
+        this.byId.h1.b = CROSS_K.heater[p.src] * 3600;                       // (L/min)² → (L/s)²
+        for (const e of E) e.a += e.a0 || 0;
+        this.edges = E;
+        this.kDucReg = this.byId.d.b / (VALVE_K * VALVE_K);                 // registro do chuveiro todo aberto
+        this.comfort();
+        return this.reset();
+      },
+      head(n) { return n === "SH" ? this.par.pH : n === "SC" ? this.par.pC : 0; },
+      /** Vazões (L/s, positivo de u para v) para as aberturas dadas; não mexe no estado. */
+      network(ctl, shower) {
+        const N = this.nodes, n = N.length, ix = {}, sh = shower || this.shower;
+        N.forEach((k, i) => { ix[k] = i; });
+        const act = [];
+        for (const e of this.edges) {
+          if (e.valve && !ctl[e.valve]) continue;
+          act.push({ e, a: e.a, b: e.id === "hd" ? sh.bH : e.id === "cd" ? sh.bC : e.b, q: 0.05 });
+        }
+        const loss = (x, q) => x.a * Math.pow(q, 1.75) + x.b * q * q;
+        const H = new Float64Array(n);
+        for (let it = 0; it < 120; it++) {
+          const Gm = [], rhs = new Float64Array(n);
+          for (let i = 0; i < n; i++) { Gm.push(new Float64Array(n)); Gm[i][i] = 1e-9; }
+          for (const x of act) {
+            const qa = Math.max(Math.abs(x.q), 1e-7), g = qa / Math.max(loss(x, qa), 1e-18), u = ix[x.e.u], v = ix[x.e.v];
+            x.g = g;
+            if (u != null) { Gm[u][u] += g; if (v != null) Gm[u][v] -= g; else rhs[u] += g * this.head(x.e.v); }
+            if (v != null) { Gm[v][v] += g; if (u != null) Gm[v][u] -= g; else rhs[v] += g * this.head(x.e.u); }
+          }
+          // eliminação de Gauss com pivô
+          for (let c = 0; c < n; c++) {
+            let pv = c;
+            for (let r = c + 1; r < n; r++) if (Math.abs(Gm[r][c]) > Math.abs(Gm[pv][c])) pv = r;
+            if (pv !== c) { const t = Gm[c]; Gm[c] = Gm[pv]; Gm[pv] = t; const tb = rhs[c]; rhs[c] = rhs[pv]; rhs[pv] = tb; }
+            const d = Gm[c][c] || 1e-30;
+            for (let r = c + 1; r < n; r++) { const f = Gm[r][c] / d; if (!f) continue; for (let k = c; k < n; k++) Gm[r][k] -= f * Gm[c][k]; rhs[r] -= f * rhs[c]; }
+          }
+          for (let r = n - 1; r >= 0; r--) { let s = rhs[r]; for (let k = r + 1; k < n; k++) s -= Gm[r][k] * H[k]; H[r] = s / (Gm[r][r] || 1e-30); }
+          let dmax = 0;
+          for (const x of act) {
+            const hu = ix[x.e.u] != null ? H[ix[x.e.u]] : this.head(x.e.u), hv = ix[x.e.v] != null ? H[ix[x.e.v]] : this.head(x.e.v);
+            const qn = x.g * (hu - hv), q = 0.5 * (x.q + qn);
+            dmax = Math.max(dmax, Math.abs(qn - x.q)); x.q = q;
+          }
+          if (dmax < 1e-10) break;
+        }
+        const q = {}, heads = {};
+        N.forEach((k, i) => { heads[k] = H[i]; });
+        for (const e of this.edges) q[e.id] = 0;
+        for (const x of act) q[x.e.id] = Math.abs(x.q) < FLOOR ? 0 : x.q;
+        return { q, heads };
+      },
+      /** Temperaturas de regime (depois que a água nova chegou em todo lugar) para as vazões q. */
+      steadyOf(q) {
+        const p = this.par, T = { SH: p.Th, SC: p.Tc };
+        for (let it = 0; it < 24; it++) {
+          const sq = {}, st = {};
+          for (const e of this.edges) {
+            const f = q[e.id];
+            if (!f) continue;
+            const from = f > 0 ? e.u : e.v, to = f > 0 ? e.v : e.u;
+            if (T[from] == null) continue;
+            sq[to] = (sq[to] || 0) + Math.abs(f); st[to] = (st[to] || 0) + Math.abs(f) * T[from];
+          }
+          for (const k of this.nodes) if (sq[k] > 0) T[k] = st[k] / sq[k];
+        }
+        const o = (id) => (q[id] > 0 ? T[this.byId[id].u] : null);
+        return { duc: o("d"), tap: o("cl"), hig: o("g"), nodes: T };
+      },
+      /** Registros do chuveiro acertados para o banho a tBath com a ducha higiênica fechada (é como a pessoa deixou). */
+      comfort() {
+        const p = this.par, k0 = this.kDucReg, ctl = { gq: false, gf: false, trig: false, duc: true, tap: false };
+        const at = (s) => ({ bH: k0 * Math.pow(10, 6 * Math.max(0, -s)), bC: k0 * Math.pow(10, 6 * Math.max(0, s)) });
+        const temp = (s) => { const sh = at(s), r = this.network(ctl, sh); return this.steadyOf(r.q).duc; };
+        let lo = -1, hi = 1;                       // s = -1: quase só fria … s = +1: quase só quente
+        for (let k = 0; k < 44; k++) { const mid = (lo + hi) / 2, T = temp(mid); if (T == null || T < p.tBath) lo = mid; else hi = mid; }
+        const s = (lo + hi) / 2, sh = at(s);
+        const T = temp(s);
+        this.shower = { bH: sh.bH, bC: sh.bC, oH: Math.pow(k0 / sh.bH, 1 / 3), oC: Math.pow(k0 / sh.bC, 1 / 3), ok: T != null && Math.abs(T - p.tBath) < 0.3, T };
+        return this.shower;
+      },
+      /** Recalcula as vazões para as aberturas atuais. */
+      solve() {
+        const r = this.network(this.ctl), q = r.q, lpm = (v) => v * 60;
+        for (const e of this.edges) e.q = q[e.id];
+        const qh = q.hg, qc = q.cg, eps = 1e-5;
+        let dir = 0, amt = 0;
+        if (qh < -eps && qc > eps) { dir = 1; amt = Math.min(-qh, qc); }          // fria entrando no tubo de quente
+        else if (qc < -eps && qh > eps) { dir = -1; amt = Math.min(-qc, qh); }    // quente entrando no tubo de fria
+        this.steady = this.steadyOf(q);
+        this.flow = { q, heads: r.heads, cross: { dir, q: amt, lpm: lpm(amt) }, bridge: !!(this.ctl.gq && this.ctl.gf),
+          heater: lpm(q.h1), cold: lpm(q.c1), duc: lpm(Math.max(0, q.d)), tap: lpm(Math.max(0, q.cl)), hig: lpm(Math.max(0, q.g)) };
+        return this.flow;
+      },
+      /** Abre ou fecha: gq, gf (registros da ducha higiênica), trig (gatilho), duc (chuveiro), tap (torneira de fria). */
+      set(ctl) { Object.assign(this.ctl, ctl || {}); for (const k of Object.keys(this.ctl)) this.ctl[k] = !!this.ctl[k]; return this.solve(); },
+      /** Tubos como no começo: quente cheio de água quente, fria cheio de fria; o que está aberto continua aberto. */
+      reset() {
+        const p = this.par;
+        for (const e of this.edges) e.plugs = [{ v: e.vol, T: e.kind === "q" ? p.Th : p.Tc }];
+        this.nodeT = { SH: p.Th, SC: p.Tc, A: p.Th, B: p.Th, C: p.Tc, D: p.Tc, E: p.Tc, M: (p.Th + p.Tc) / 2, Y: p.Tc };
+        this.out = { duc: null, tap: null, hig: null }; this.t = 0;
+        this.solve();
+        return this;
+      },
+      /** Anda dt segundos: a água de cada trecho é empurrada pela que entra, com a temperatura do nó de onde vem. */
+      advance(dt) {
+        if (!(dt > 0)) return this;
+        const p = this.par;
+        let lim = Infinity;
+        for (const e of this.edges) if (e.q) lim = Math.min(lim, 0.45 * e.vol / Math.abs(e.q));
+        const n = clamp(Math.ceil(dt / lim), 1, 400), h = dt / n;
+        for (let s = 0; s < n; s++) {
+          const sq = {}, st = {};
+          for (const e of this.edges) {
+            if (!e.q) continue;
+            const to = e.q > 0 ? e.v : e.u, T = e.q > 0 ? e.plugs[e.plugs.length - 1].T : e.plugs[0].T, a = Math.abs(e.q);
+            sq[to] = (sq[to] || 0) + a; st[to] = (st[to] || 0) + a * T;
+          }
+          for (const k of this.nodes) if (sq[k] > 0) this.nodeT[k] = st[k] / sq[k];
+          this.nodeT.SH = p.Th; this.nodeT.SC = p.Tc;
+          for (const e of this.edges) {
+            if (!e.q) continue;
+            const fw = e.q > 0, Tin = this.nodeT[fw ? e.u : e.v], P = e.plugs;
+            let dv = Math.min(Math.abs(e.q) * h, e.vol);
+            // entra pela ponta de cima da vazão…
+            const first = fw ? P[0] : P[P.length - 1];
+            if (Math.abs(first.T - Tin) < 0.02) first.v += dv; else if (fw) P.unshift({ v: dv, T: Tin }); else P.push({ v: dv, T: Tin });
+            // …e sai o mesmo volume pela outra
+            let outT = 0, outV = 0;
+            while (dv > 1e-12 && P.length) {
+              const last = fw ? P[P.length - 1] : P[0], take = Math.min(last.v, dv);
+              last.v -= take; dv -= take; outT += take * last.T; outV += take;
+              if (last.v <= 1e-12 && P.length > 1) { if (fw) P.pop(); else P.shift(); } else if (last.v <= 1e-12) { last.v = 0; break; }
+            }
+            if (e.outlet && fw && outV > 0) this.out[e.outlet] = outT / outV;
+            if (P.length > 240) { const M = []; for (let k = 0; k < P.length; k += 2) { const a = P[k], b = P[k + 1]; M.push(b ? { v: a.v + b.v, T: (a.v * a.T + b.v * b.T) / Math.max(1e-12, a.v + b.v) } : a); } e.plugs = M; }
+          }
+        }
+        for (const e of this.edges) if (e.outlet && !(e.q > 0)) this.out[e.outlet] = null;
+        this.t += dt;
+        return this;
+      },
+      /** Temperatura (°C) a uma fração f do comprimento do trecho. */
+      tempAt(id, f) {
+        const e = this.byId[id];
+        let v = clamp(f, 0, 1) * e.vol;
+        for (const pl of e.plugs) { if (v <= pl.v) return pl.T; v -= pl.v; }
+        return e.plugs[e.plugs.length - 1].T;
+      },
+      setPar(patch) {
+        const ctl = Object.assign({}, this.ctl);
+        this.par = crossPar(Object.assign({}, this.par, patch || {}));
+        this.build();
+        this.ctl = ctl; this.solve();
+        return this;
+      },
+    };
+    return X.build();
+  }
+
   return {
     MM, MATS, EQ, EQ_ORDER, DEF_PAR, BOILERS, HEATERS, boilerSize, RED, ORANGE, BLUE, BLACK, GRAY,
     fmt, fmtTime, newId, dims, equiv, pipeW, empty, norm, isEmpty, newEq, eqName, nextNum, eqRadius, eqHalf, eqGeom,
     pipeLen, polyLenPt, dashed, geom, svg, cssRgb, moveAll, hit, snapPoints, nearPipe, removeItem, splitPipe, distToSeg, projOnSeg,
-    analyze, pieceTherm, coolTau, headLoss, solveFlow, makeSlots, makeSim, makeField, standingTemp, results, tempColor, T_MIX,
+    analyze, sysOf, pieceTherm, coolTau, headLoss, solveFlow, makeSlots, makeSim, makeField, standingTemp, results, tempColor, T_MIX,
     GREEN, DEF_BATH, bathCfg, nextBath, bathInfo, bathGeom, bathColor, flowRating, bathFeel, makeBath,
+    CROSS_DEF, CROSS_K, CROSS_G, crossPar, pathAt, pathSlice, makeCross,
   };
 })();
 
@@ -5870,9 +6354,9 @@ if (typeof module !== "undefined" && module.exports) module.exports = { createEn
 })();
 </script>
 <script type="module">
-const APP_VERSION = "3.40";
+const APP_VERSION = "3.43";
 const BRAND = {"id":"equiper","p":"eqp","w":"eqpi","db":"equiper-editor-pdf","short":"Equiper","company":"Equiper Engenharia","product":"Equiper Studio Pro","program":"Equiper Studio Pro","appIcon":"brand/app.png","logo":{"src":"brand/logo.jpg","w":150,"h":138},"iconTool":{"bat":"Icone_PDF_Equiper.bat","keep":true},"gift":false,"guest":false,"agua":true};
-const APP_BUILD = "2026-12-21 22:10";
+const APP_BUILD = "2026-12-22 11:33";
 const MUPDF_VERSION = "1.28.1";
 // ===== plan.js =====
 /*
@@ -6491,7 +6975,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = PLAN;
  *     par:   { pRef, floors, mcaFloor, pPress, tAmb, tHot, hours },
  *     st:    { labels, size } }
  *
- * Equipamentos: aquecedor { t, delay } · boilerV/boilerH { vol, t } · bomba { tOn } · ducha/lavatorio/pia/banheira { q }.
+ * Equipamentos: aquecedor { t, delay } · boilerV/boilerH { vol, t } · bomba { tOn, q (L/min, só para informar o tempo da volta) } · ducha/lavatorio/pia/banheira { q }.
  */
 var AQUA = (function () {
   "use strict";
@@ -6591,7 +7075,7 @@ var AQUA = (function () {
           ["rect", -body / 2, -r, body / 2, r, r * 0.45, { fill: WHITE, stroke: "C", sw: 0.9 }],
           ["text", 0, 0, "BL", 0.34, 8]] };
       } },
-    bomba: { name: "Bomba de circulação", label: "Bomba", cat: "pump", u: 6.5, box: [100, 100], color: BLACK, def: { tOn: 40 },
+    bomba: { name: "Bomba de circulação", label: "Bomba", cat: "pump", u: 6.5, box: [100, 100], color: BLACK, def: { tOn: 40, q: 5 },
       draw: [["circle", 0, 0, 44, { fill: WHITE, stroke: "C", sw: 6 }], ["path", "M-20 -26 L30 0 L-20 26 Z", { fill: "C" }]] },
     ducha: { name: "Ducha", label: "Ducha", cat: "use", u: 7, box: [100, 100], color: BLUE, def: { q: 12 },
       draw: [["circle", 0, -16, 24, { fill: WHITE, stroke: "C", sw: 7 }], ...drops([[-22, 22], [-8, 30], [8, 30], [22, 22], [0, 16], [0, 42], [-15, 40], [15, 40]])] },
@@ -7033,41 +7517,167 @@ var AQUA = (function () {
       while (cur !== from) { const ed = dj.prev[cur]; if (!ed) return null; const prv = ed.u === cur ? ed.v : ed.u; list.push({ ed, from: prv, to: cur }); cur = prv; }
       return list.reverse();
     };
-    // fonte: boiler (de preferência) ligado à rede de ida
-    const srcOrder = srcs.slice().sort((x, y) => (x.type === "aquecedor") - (y.type === "aquecedor"));
-    let src = null, srcNode = -1, dj = null, bestReach = -1;
-    for (const s of srcOrder) {
-      const n = nodeOf(s);
-      if (n < 0 || !nodes[n].adj.some((ed) => ed.role === "ida")) continue;
-      const d = dijkstra(n, "ida");
-      const reach = uses.filter((u) => { const un = nodeOf(u); return un >= 0 && isFinite(d.D[un]); }).length;
-      if (reach > bestReach) { src = s; srcNode = n; dj = d; bestReach = reach; }
+    // ------------------------------------------------------------- fontes, ligações entre elas e quem alimenta cada ponto
+    // Pode haver mais de uma fonte: cada uma com as suas duchas (sistemas separados), ou um aquecedor ligado a um boiler (em série,
+    // antes ou depois, ou em paralelo com uma bombinha). O próprio desenho diz qual é o caso.
+    const isBoiler = (s) => s.type !== "aquecedor";
+    // nós de cada fonte: as pontas de tubo em cima do símbolo dela (e o ponto onde ela foi presa ao tubo)
+    const port = new Map();
+    for (const n of nodes) {
+      let best = null, br = Infinity;
+      for (const s of srcs) { const R = eqRadius(m, s) + 4, d = dist(n.p, s.p); if (d <= R && d / R < br) { br = d / R; best = s; } }
+      if (best) port.set(n.i, best);
     }
-    if (srcs.length && ida.length && !src) issues.push("Ligue o tubo de ida ao " + EQ[srcOrder[0].type].label.toLowerCase() + " (comece o tubo em cima dele).");
-    res.source = src;
-    res.boiler = srcs.find((s) => s.type !== "aquecedor") || null;
-    // retorno: sai da ida (num nó R) e volta para o boiler/aquecedor; a bomba faz a água andar
-    const ringEdges = new Set(), retLive = new Set();
-    let short = null;
-    const hasIda = (n) => n.adj.some((ed) => ed.role === "ida");
-    if (src && ret.length) {
-      const nearSrc = (p) => srcs.some((s) => dist(p, s.p) <= eqRadius(m, s) + 4) || dist(p, nodes[srcNode].p) <= JOIN;
-      const joinIda = (n) => {
-        if (hasIda(n)) return n.i;
-        let best = -1, bd = JOIN;
-        for (const q of nodes) if (hasIda(q)) { const d = dist(q.p, n.p); if (d <= bd) { bd = d; best = q.i; } }
-        if (best >= 0) return best;
-        for (const u of uses) { const un = nodeOf(u); if (un >= 0 && dist(n.p, u.p) <= eqRadius(m, u) + 2) return un; }
-        return -1;
-      };
-      const comp = new Set(), stack = [];
-      for (const n of nodes) if (n.adj.some((ed) => ed.role === "ret") && nearSrc(n.p)) { comp.add(n.i); stack.push(n.i); }
-      while (stack.length) {
-        const u = stack.pop();
-        for (const ed of nodes[u].adj) if (ed.role === "ret") { const v = ed.u === u ? ed.v : ed.u; if (!comp.has(v)) { comp.add(v); stack.push(v); } }
+    for (const s of srcs) { const k = nodeOf(s); if (k >= 0 && !port.has(k)) port.set(k, s); }
+    const portsOf = (s) => { const l = []; for (const [k, v] of port) if (v === s) l.push(k); return l; };
+    const useAt = new Map();
+    for (const u of uses) { const k = nodeOf(u); if (k >= 0 && !port.has(k)) useAt.set(k, u); }
+    // Ligação direta entre duas fontes: um caminho de tubos (ida ou retorno) de uma até a outra, sem derivação e sem ponto de uso
+    // no meio. É o circuito entre o aquecedor e o boiler, não tubo de consumo.
+    const netEd = (ed) => !ed.pipe.ban;
+    const linkOf = new Map(), links = [];
+    for (const [k0, s0] of port) for (const e0 of nodes[k0].adj) {
+      if (!netEd(e0) || linkOf.has(e0.i)) continue;
+      const steps = [];
+      let cur = k0, ed = e0, end = null;
+      for (let g = 0; g <= edges.length; g++) {
+        const nx = ed.u === cur ? ed.v : ed.u;
+        steps.push({ ed, from: cur, to: nx }); cur = nx;
+        const s1 = port.get(cur);
+        if (s1) { if (s1 !== s0) end = s1; break; }
+        if (useAt.has(cur)) break;
+        const out = nodes[cur].adj.filter((x) => netEd(x) && x !== ed);
+        if (out.length !== 1) break;
+        ed = out[0];
       }
-      if (!comp.size) { issues.push("O retorno precisa voltar até o " + EQ[src.type].label.toLowerCase() + ": termine o tubo de retorno em cima dele."); res.ringNote = "retorno solto"; }
-      else {
+      if (!end) continue;
+      const lk = { a: s0, b: end, steps, pump: null };
+      for (const st of steps) linkOf.set(st.ed.i, lk);
+      links.push(lk);
+    }
+    for (const pu of pumps) { const k = nodeOf(pu); if (k >= 0) for (const lk of links) if (!lk.pump && lk.steps.some((st, i) => i < lk.steps.length - 1 && st.to === k)) lk.pump = pu; }
+    const linkPumps = new Set(links.map((lk) => lk.pump).filter(Boolean)), cPumps = pumps.filter((pu) => !linkPumps.has(pu));
+    // centrais: as fontes ligadas entre si
+    const pid = new Map(srcs.map((s, i) => [s, i]));
+    for (let ch = true; ch; ) { ch = false; for (const lk of links) { const a = pid.get(lk.a), b = pid.get(lk.b); if (a !== b) { const lo = Math.min(a, b); pid.set(lk.a, lo); pid.set(lk.b, lo); ch = true; } } }
+    // rede de consumo de cada fonte: tubos de ida que não são ligação entre fontes, sem atravessar outra fonte
+    const svcEd = (ed) => ed.role === "ida" && !linkOf.has(ed.i), retEd = (ed) => ed.role === "ret" && !linkOf.has(ed.i);
+    const service = (s) => {
+      const D = new Float64Array(nodes.length).fill(Infinity), prev = new Array(nodes.length).fill(null), done = new Uint8Array(nodes.length);
+      for (const k of portsOf(s)) D[k] = 0;
+      for (;;) {
+        let u = -1, best = Infinity;
+        for (let k = 0; k < nodes.length; k++) if (!done[k] && D[k] < best) { best = D[k]; u = k; }
+        if (u < 0) break;
+        done[u] = 1;
+        for (const ed of nodes[u].adj) {
+          if (!svcEd(ed)) continue;
+          const v = ed.u === u ? ed.v : ed.u, o = port.get(v);
+          if (o && o !== s) continue;
+          const nd = D[u] + (ed.L || dist(ed.a, ed.b));
+          if (nd < D[v] - 1e-12) { D[v] = nd; prev[v] = ed; }
+        }
+      }
+      return { D, prev };
+    };
+    const pathOf = (dj, to) => {
+      if (to < 0 || !isFinite(dj.D[to])) return null;
+      const list = [];
+      let cur = to;
+      for (let g = 0; dj.prev[cur] && g <= edges.length; g++) { const ed = dj.prev[cur], prv = ed.u === cur ? ed.v : ed.u; list.push({ ed, from: prv, to: cur }); cur = prv; }
+      return list.reverse();
+    };
+    // boiler de preferência (como antes), quando empata
+    const srcOrder = srcs.slice().sort((x, y) => (x.type === "aquecedor") - (y.type === "aquecedor"));
+    const cand = srcOrder.filter((s) => portsOf(s).some((k) => nodes[k].adj.some(svcEd))).map((s) => ({ s, dj: service(s), n: 0 }));
+    const feedOf = new Map();
+    for (const u of uses) {
+      const un = nodeOf(u);
+      if (un < 0) continue;
+      let best = null;
+      for (const c of cand) { const d = c.dj.D[un]; if (isFinite(d) && (!best || d < best.dj.D[un] - 1e-9)) best = c; }
+      if (best) { feedOf.set(u.id, best); best.n++; }
+    }
+    // sistemas: cada fonte que alimenta algum ponto; sem ponto ligado ainda, a primeira fonte com tubo de ida
+    let feeders = cand.filter((c) => c.n > 0).sort((x, y) => y.n - x.n);
+    if (!feeders.length && cand.length) feeders = [cand[0]];
+    if (srcs.length && ida.length && !feeders.length) issues.push("Ligue o tubo de ida ao " + EQ[srcOrder[0].type].label.toLowerCase() + " (comece o tubo em cima dele).");
+    const single = feeders.length <= 1;
+    const ringEdges = new Set(), retLive = new Set(), edgeSys = new Map();
+    const lenOf = (ed) => dist(ed.a, ed.b) * m.mpp, volOf = (ed) => { const di = dims(ed.pipe.mat, ed.pipe.d).di / 1000; return Math.PI * di * di / 4 * lenOf(ed) * 1000; };
+    const orient = (lk, from) => (lk.a === from ? lk.steps.slice() : lk.steps.slice().reverse().map((st) => ({ ed: st.ed, from: st.to, to: st.from })));
+    // componentes do retorno (sem as ligações entre fontes)
+    const retComps = [];
+    {
+      const seen = new Set();
+      for (const n of nodes) {
+        if (seen.has(n.i) || !n.adj.some(retEd)) continue;
+        const set = new Set([n.i]), st = [n.i];
+        seen.add(n.i);
+        while (st.length) { const u = st.pop(); for (const ed of nodes[u].adj) if (retEd(ed)) { const v = ed.u === u ? ed.v : ed.u; if (!set.has(v)) { set.add(v); seen.add(v); st.push(v); } } }
+        retComps.push({ set, owner: null });
+      }
+    }
+    const systems = feeders.map((c, idx) => {
+      const src = c.s, mates = srcs.filter((s) => pid.get(s) === pid.get(src));
+      const sys = { i: idx, source: src, dj: c.dj, mates, near: mates.slice(), pump: null, ring: false, ringNote: "", issues: [], loop: null, short: null, plant: null,
+        boiler: isBoiler(src) ? src : mates.find(isBoiler) || null, tOut: +src.t || 50, Tring: 0, ringEdges: new Set(), comp: new Set() };
+      if (mates.length > 1) {
+        const mine = links.filter((lk) => pid.get(lk.a) === pid.get(src)), heater = mates.find((s) => !isBoiler(s)) || null, boiler = mates.find(isBoiler) || null;
+        let kind = "varios", flows = [];
+        if (mates.length === 2 && heater && boiler) {
+          const other = src === boiler ? heater : boiler;
+          if (mine.length >= 2) {
+            // em paralelo: a água sai do boiler, passa pelo aquecedor e volta. Vai pelo tubo que tem a bomba (ou pelo de ida, se o outro
+            // é de retorno); volta pelo outro.
+            kind = "paralelo";
+            const go = mine.find((lk) => lk.pump) || mine.find((lk) => lk.steps[0].ed.role === "ida" && mine.some((o) => o !== lk && o.steps[0].ed.role === "ret")) || mine[0];
+            flows = mine.map((lk) => (lk === go ? { dir: "vai", steps: orient(lk, boiler) } : { dir: "volta", steps: orient(lk, heater) }));
+          } else if (feeders.some((f) => f.s === other)) kind = "serie";
+          else {
+            // em série: a fonte que alimenta os pontos fica depois; a outra, antes
+            kind = src === boiler ? "antes" : "depois";
+            flows = mine.map((lk) => ({ dir: "serie", steps: orient(lk, other) }));
+          }
+          if (kind === "depois") sys.tOut = Math.max(+heater.t || 0, +boiler.t || 0) || 50;
+        }
+        sys.plant = { kind, boiler, heater, flows, pump: (mine.find((lk) => lk.pump) || {}).pump || null };
+      }
+      return sys;
+    });
+    // retorno de cada sistema: sai da ida (num nó R) e volta para o boiler/aquecedor; a bomba faz a água andar
+    const loose = [];
+    const hasIda = (n) => n.adj.some(svcEd);
+    const joinIda = (n) => {
+      if (hasIda(n)) return n.i;
+      let best = -1, bd = JOIN;
+      for (const q of nodes) if (hasIda(q)) { const d = dist(q.p, n.p); if (d <= bd) { bd = d; best = q.i; } }
+      if (best >= 0) return best;
+      for (const u of uses) { const un = nodeOf(u); if (un >= 0 && dist(n.p, u.p) <= eqRadius(m, u) + 2) return un; }
+      return -1;
+    };
+    const touches = (rc, s) => [...rc.set].some((k) => dist(nodes[k].p, s.p) <= eqRadius(m, s) + 4);
+    const leaves = (rc) => systems.find((s) => [...rc.set].some((k) => { const j = joinIda(nodes[k]); return j >= 0 && isFinite(s.dj.D[j]); })) || systems[0];
+    for (const rc of retComps) {
+      for (const sys of systems) if (sys.mates.some((s) => touches(rc, s)) || [...rc.set].some((k) => portsOf(sys.source).some((q) => dist(nodes[k].p, nodes[q].p) <= JOIN))) { rc.owner = sys; break; }
+      if (!rc.owner && systems.length) {
+        // retorno que termina numa fonte que não alimenta ninguém nem está ligada por tubo (o aquecedor posto ao lado do boiler, como
+        // apoio): vale como volta para o sistema de onde o retorno sai
+        const idle = srcs.filter((s) => !systems.some((x) => x.mates.includes(s)) && touches(rc, s));
+        if (idle.length) { rc.owner = leaves(rc); for (const s of idle) if (!rc.owner.near.includes(s)) rc.owner.near.push(s); }
+      }
+      if (rc.owner) for (const k of rc.set) rc.owner.comp.add(k); else loose.push(rc);
+    }
+    // retorno que não chega a nenhuma fonte: o aviso vai para o sistema de onde ele sai (ou para o primeiro)
+    for (const rc of loose) {
+      const sys = leaves(rc);
+      if (sys && !sys.comp.size && !sys.ringNote) { sys.issues.push("O retorno precisa voltar até o " + EQ[sys.source.type].label.toLowerCase() + ": termine o tubo de retorno em cima dele."); sys.ringNote = "retorno solto"; }
+    }
+    for (const sys of systems) {
+      const src = sys.source, dj = sys.dj, comp = sys.comp, label = EQ[src.type].label.toLowerCase(), myRing = sys.ringEdges;
+      const nearSrc = (p) => sys.near.some((s) => dist(p, s.p) <= eqRadius(m, s) + 4) || portsOf(src).some((q) => dist(p, nodes[q].p) <= JOIN);
+      let short = null, loopSeed = null;
+      if (comp.size) {
         // distância de cada nó do retorno até o boiler/aquecedor, andando só pelo retorno
         const Dr = new Float64Array(nodes.length).fill(Infinity), pr = new Array(nodes.length).fill(null), dn = new Uint8Array(nodes.length);
         for (const k of comp) if (nearSrc(nodes[k].p)) Dr[k] = 0;
@@ -7076,7 +7686,7 @@ var AQUA = (function () {
           for (const k of comp) if (!dn[k] && Dr[k] < best) { best = Dr[k]; u = k; }
           if (u < 0) break;
           dn[u] = 1;
-          for (const ed of nodes[u].adj) { if (ed.role !== "ret") continue; const v = ed.u === u ? ed.v : ed.u, nd = Dr[u] + (ed.L || dist(ed.a, ed.b)); if (nd < Dr[v] - 1e-12) { Dr[v] = nd; pr[v] = ed; } }
+          for (const ed of nodes[u].adj) { if (!retEd(ed)) continue; const v = ed.u === u ? ed.v : ed.u, nd = Dr[u] + (ed.L || dist(ed.a, ed.b)); if (nd < Dr[v] - 1e-12) { Dr[v] = nd; pr[v] = ed; } }
         }
         // Interligações de verdade entre o retorno e a ida: um nó em comum, ou a PONTA de um tubo de retorno encostada na ida ou num
         // ponto de uso. Um vértice do meio do retorno que só passa perto da ida não é ligação (é comum desenhar o retorno ao lado da ida).
@@ -7087,7 +7697,7 @@ var AQUA = (function () {
             const n = nodes[k];
             if (nearSrc(n.p)) continue;
             const j = strict ? (hasIda(n) ? n.i : retEnd(n) ? joinIda(n) : -1) : joinIda(n);
-            if (j < 0 || j === srcNode || !isFinite(dj.D[j])) continue;
+            if (j < 0 || port.has(j) || !isFinite(dj.D[j])) continue;
             const loop = dj.D[j] + Dr[k], cur = byIda.get(j);
             if (!cur || loop < cur.loop) byIda.set(j, { j, k, loop });
           }
@@ -7096,38 +7706,63 @@ var AQUA = (function () {
         const strict = byIda.size > 0;
         if (!strict) collect(false);    // desenho antigo, ligado só por um vértice perto da ida: vale como antes
         const joins = [...byIda.values()].sort((x, y) => x.loop - y.loop);
-        if (!joins.length) { issues.push("O retorno precisa sair do tubo de ida: comece o retorno em cima da ducha (ou do último ponto de uso)."); res.ringNote = "retorno solto"; }
+        // o tê onde começa o retorno (para informar o tempo da volta): a ligação por onde a água volta; no desenho antigo, ligado
+        // só por vértices perto da ida, a mais distante
+        if (joins.length) loopSeed = { tee: strict ? joins[0] : joins[joins.length - 1], pr };
+        if (!joins.length) { sys.issues.push("O retorno precisa sair do tubo de ida: comece o retorno em cima da ducha (ou do último ponto de uso)."); sys.ringNote = "retorno solto"; }
         else if (strict && joins.length > 1) {
           // Mais de uma ligação entre a ida e o retorno: a água volta pela ligação mais perto do aquecimento (o caminho de ida e volta
           // mais curto) e o que fica depois dela, na ida e no retorno, não circula. É um erro de instalação, que a apresentação mostra.
-          const first = joins[0], pth = pathTo(dj, srcNode, first.j);
-          if (pth) for (const st of pth) ringEdges.add(st.ed.i);
+          const first = joins[0];
+          for (const st of pathOf(dj, first.j) || []) myRing.add(st.ed.i);
           for (let cur = first.k; pr[cur]; ) { const ed = pr[cur]; retLive.add(ed.i); cur = ed.u === cur ? ed.v : ed.u; }
           // o pedacinho do retorno já em cima do boiler/aquecedor faz parte da volta
-          for (const ed of edges) if (ed.role === "ret" && comp.has(ed.u) && comp.has(ed.v) && nearSrc(nodes[ed.u].p) && nearSrc(nodes[ed.v].p)) retLive.add(ed.i);
+          for (const ed of edges) if (retEd(ed) && comp.has(ed.u) && comp.has(ed.v) && nearSrc(nodes[ed.u].p) && nearSrc(nodes[ed.v].p)) retLive.add(ed.i);
           short = { count: joins.length, p: nodes[first.j].p.slice(), others: joins.slice(1).map((x) => nodes[x.j].p.slice()) };
         } else {
-          for (const x of joins) { const pth = pathTo(dj, srcNode, x.j); if (pth) for (const st of pth) ringEdges.add(st.ed.i); }
-          for (const ed of edges) if (ed.role === "ret" && comp.has(ed.u) && comp.has(ed.v)) retLive.add(ed.i);
+          for (const x of joins) for (const st of pathOf(dj, x.j) || []) myRing.add(st.ed.i);
+          for (const ed of edges) if (retEd(ed) && comp.has(ed.u) && comp.has(ed.v)) retLive.add(ed.i);
         }
       }
-      const onLoop = (pu) => { const n = nodeOf(pu); return n >= 0 && (comp.has(n) || nodes[n].adj.some((ed) => ringEdges.has(ed.i))); };
-      res.pump = pumps.find(onLoop) || pumps[0] || null;
-      if (ringEdges.size && !pumps.length) { issues.push("Falta a bomba de circulação: ponha a bomba em cima do tubo de retorno."); res.ringNote = "sem bomba"; }
-      res.ring = ringEdges.size > 0 && pumps.length > 0;
-      if (res.ring && short) {
-        res.short = short;
-        issues.push("Retorno ligado à ida em " + short.count + " pontos: a circulação volta pela ligação mais perto do " + EQ[src.type].label.toLowerCase() + " e o que fica depois dela, na ida e no retorno, não circula e esfria.");
+      for (const ed of edges) if (retEd(ed) && comp.has(ed.u) && comp.has(ed.v)) edgeSys.set(ed.i, sys.i);
+      const onLoop = (pu) => { const n = nodeOf(pu); return n >= 0 && (comp.has(n) || nodes[n].adj.some((ed) => myRing.has(ed.i))); };
+      const mine = cPumps.filter(onLoop), hasPump = single ? cPumps.length > 0 : mine.length > 0;
+      sys.pump = mine[0] || (single ? cPumps[0] : null) || null;
+      if (comp.size || myRing.size) {
+        if (myRing.size && !hasPump) { sys.issues.push("Falta a bomba de circulação: ponha a bomba em cima do tubo de retorno."); sys.ringNote = "sem bomba"; }
+        sys.ring = myRing.size > 0 && hasPump;
+      } else if (single && cPumps.length && !edges.some(retEd)) {
+        sys.issues.push("Tem bomba de circulação, mas falta o tubo de retorno: desenhe o retorno (Tubos › Retorno) da ducha até o " + label + ".");
       }
-    } else if (pumps.length && src && !ret.length) {
-      issues.push("Tem bomba de circulação, mas falta o tubo de retorno: desenhe o retorno (Tubos › Retorno) da ducha até o " + EQ[src.type].label.toLowerCase() + ".");
-      res.pump = pumps[0];
+      if (sys.ring && loopSeed) {
+        // Tempo de percurso da água com a bomba ligada (só informa, não entra na simulação): volume do tubo ÷ vazão da bomba.
+        // Do boiler/aquecedor pela ida até o tê onde começa o retorno; dali, pelo retorno, até a bomba; e a volta inteira.
+        const q = Math.max(0.1, +(sys.pump && sys.pump.q) || EQ.bomba.def.q);
+        let L = 0, V = 0;
+        const at = new Map(portsOf(src).map((k) => [k, { L: 0, V: 0, on: "ida" }]));
+        for (const st of pathOf(dj, loopSeed.tee.j) || []) { L += lenOf(st.ed); V += volOf(st.ed); at.set(st.to, { L, V, on: "ida" }); }
+        const tee = { L, V, t: V / q * 60, p: nodes[loopSeed.tee.j].p.slice() };
+        let cur = loopSeed.tee.k;
+        if (!at.has(cur)) at.set(cur, { L, V, on: "ret" });
+        for (; loopSeed.pr[cur]; ) { const ed = loopSeed.pr[cur]; cur = ed.u === cur ? ed.v : ed.u; L += lenOf(ed); V += volOf(ed); if (!at.has(cur)) at.set(cur, { L, V, on: "ret" }); }
+        const np = sys.pump ? nodeOf(sys.pump) : -1, pu = np >= 0 ? at.get(np) : null;
+        if (V > 0) sys.loop = { q, tee, pump: pu ? { L: pu.L, V: pu.V, t: pu.V / q * 60, on: pu.on } : null, total: { L, V, t: V / q * 60 } };
+      }
+      if (sys.ring && short) {
+        sys.short = short;
+        sys.issues.push("Retorno ligado à ida em " + short.count + " pontos: a circulação volta pela ligação mais perto do " + label + " e o que fica depois dela, na ida e no retorno, não circula e esfria.");
+      }
+      if (sys.ring) for (const i of myRing) ringEdges.add(i);
+      const tOn = sys.pump ? +sys.pump.tOn : 40;
+      sys.Tring = (sys.tOut + Math.min(tOn, sys.tOut)) / 2;
+      // aquecedor em paralelo com o boiler precisa da bombinha no circuito entre os dois
+      if (sys.plant && sys.plant.kind === "paralelo" && !sys.plant.pump) sys.issues.push("Falta a bomba no circuito entre o boiler e o aquecedor: ponha uma bomba de circulação em cima de um dos dois tubos.");
     }
-    // tubos de ida fechando um anel: provavelmente o retorno foi desenhado como ida
-    if (!res.ring) {
+    // tubos de ida fechando um anel: provavelmente o retorno foi desenhado como ida (as ligações entre fontes não contam)
+    if (!systems.some((s) => s.ring)) {
       // o que encosta no boiler/aquecedor conta como um nó só
       const rep = (k) => { const n = nodes[k]; for (const sq of srcs) if (dist(n.p, sq.p) <= eqRadius(m, sq) + 4) return "s" + sq.id; return k; };
-      const idaEdges = edges.filter((ed) => ed.role === "ida" && !ed.pipe.ban), seen = new Set(), adj = new Map();
+      const idaEdges = edges.filter((ed) => svcEd(ed) && !ed.pipe.ban), seen = new Set(), adj = new Map();
       for (const ed of idaEdges) { const u = rep(ed.u), v = rep(ed.v); if (u === v) continue; if (!adj.has(u)) adj.set(u, []); if (!adj.has(v)) adj.set(v, []); adj.get(u).push([v, ed.i]); adj.get(v).push([u, ed.i]); }
       for (const k0 of adj.keys()) {
         if (seen.has(k0)) continue;
@@ -7138,37 +7773,53 @@ var AQUA = (function () {
         if (es.size >= nN) { issues.push("Os tubos de ida fecham um anel. Se um deles é o retorno, escolha-o em Editar e troque para Retorno."); break; }
       }
     }
-    // cada ponto de uso
+    // de qual sistema é cada trecho de ida (o da fonte mais perto) e cada ligação entre fontes
+    for (const ed of edges) {
+      if (linkOf.has(ed.i)) { const lk = linkOf.get(ed.i), s = systems.find((x) => x.mates.includes(lk.a)); if (s) edgeSys.set(ed.i, s.i); continue; }
+      if (!svcEd(ed)) continue;
+      let best = null, bd = Infinity;
+      for (const s of systems) { const d = Math.min(s.dj.D[ed.u], s.dj.D[ed.v]); if (d < bd) { bd = d; best = s; } }
+      if (best) edgeSys.set(ed.i, best.i);
+    }
+    // cada ponto de uso, pela fonte que o alimenta
+    const main = systems[0] || null;
     for (const u of uses) {
-      const pt = { eq: u, ok: false, issue: "", pieces: [], L: 0, V: 0, Vdead: 0 };
-      const un = nodeOf(u);
-      if (!src) pt.issue = "sem boiler/aquecedor ligado";
+      const pt = { eq: u, ok: false, issue: "", pieces: [], L: 0, V: 0, Vdead: 0, sys: -1 };
+      const un = nodeOf(u), fed = feedOf.get(u.id), sys = fed ? systems.find((s) => s.source === fed.s) : null;
+      if (!main) pt.issue = "sem boiler/aquecedor ligado";
       else if (un < 0) pt.issue = eqName(u) + " longe dos tubos (ponha em cima da ponta do tubo)";
+      else if (!sys) pt.issue = eqName(u) + " não está ligada ao " + EQ[main.source.type].label.toLowerCase() + " pelo tubo de ida";
       else {
-        const pth = pathTo(dj, srcNode, un);
-        if (!pth) pt.issue = eqName(u) + " não está ligada ao " + EQ[src.type].label.toLowerCase() + " pelo tubo de ida";
-        else {
-          pt.ok = true;
-          for (const st of pth) {
-            const a = nodes[st.from].p, b = nodes[st.to].p, pp = st.ed.pipe, L = dist(a, b) * m.mpp;
-            const pc = { a, b, L, mat: pp.mat, d: pp.d, ins: !!pp.ins, ring: res.ring && ringEdges.has(st.ed.i), pipe: pp.id, ed: st.ed.i };
-            pt.pieces.push(pc);
-            const di = dims(pp.mat, pp.d).di / 1000, vol = Math.PI * di * di / 4 * L * 1000;
-            pt.L += L; pt.V += vol; if (!pc.ring) pt.Vdead += vol;
-          }
-          // trecho morto: depois do último pedaço do anel
-          let lastRing = -1;
-          pt.pieces.forEach((pc, k) => { if (pc.ring) lastRing = k; });
-          pt.pieces.forEach((pc, k) => { if (k < lastRing) pc.ring = true; });
-          pt.Vdead = pt.pieces.reduce((acc, pc) => acc + (pc.ring ? 0 : Math.PI * Math.pow(dims(pc.mat, pc.d).di / 1000, 2) / 4 * pc.L * 1000), 0);
+        pt.ok = true; pt.sys = sys.i;
+        for (const st of pathOf(sys.dj, un)) {
+          const a = nodes[st.from].p, b = nodes[st.to].p, pp = st.ed.pipe, L = dist(a, b) * m.mpp;
+          const pc = { a, b, L, mat: pp.mat, d: pp.d, ins: !!pp.ins, ring: sys.ring && sys.ringEdges.has(st.ed.i), pipe: pp.id, ed: st.ed.i };
+          pt.pieces.push(pc);
+          const di = dims(pp.mat, pp.d).di / 1000, vol = Math.PI * di * di / 4 * L * 1000;
+          pt.L += L; pt.V += vol; if (!pc.ring) pt.Vdead += vol;
         }
+        // trecho morto: depois do último pedaço do anel
+        let lastRing = -1;
+        pt.pieces.forEach((pc, k) => { if (pc.ring) lastRing = k; });
+        pt.pieces.forEach((pc, k) => { if (k < lastRing) pc.ring = true; });
+        pt.Vdead = pt.pieces.reduce((acc, pc) => acc + (pc.ring ? 0 : Math.PI * Math.pow(dims(pc.mat, pc.d).di / 1000, 2) / 4 * pc.L * 1000), 0);
       }
       res.points.push(pt);
     }
+    // o resultado "de cima" é o do sistema principal (o que alimenta mais pontos): com uma fonte só, é tudo como sempre foi
+    for (const sys of systems) { for (const s of sys.issues) if (!issues.includes(s)) issues.push(s); delete sys.dj; delete sys.comp; delete sys.near; }
+    res.systems = systems;
+    res.source = main ? main.source : null;
+    res.boiler = (main && main.boiler) || srcs.find(isBoiler) || null;
+    if (main) Object.assign(res, { pump: main.pump, ring: main.ring, ringNote: main.ringNote, loop: main.loop, short: main.short, plant: main.plant, tOut: main.tOut, Tring: main.Tring });
+    if (!res.loop) delete res.loop;
+    if (!res.short) delete res.short;
     res.ringPipes = new Set(edges.filter((ed) => ringEdges.has(ed.i)).map((ed) => ed.pipe.id));
     res.edges = edges;
+    res.edgeSys = edgeSys;
+    res.links = links;
     res.ringEdgeSet = ringEdges;
-    res.retLiveSet = res.ring ? retLive : new Set();
+    res.retLiveSet = retLive;
     return res;
   }
 
@@ -7255,17 +7906,22 @@ var AQUA = (function () {
    * Simulação de um ponto de uso num cenário.
    * scen: { circ: com circulação, press: com pressurização }
    */
+  /** O sistema (fonte, bomba, anel…) que alimenta um ponto de uso. Com uma fonte só, é a própria análise. */
+  function sysOf(an, pointIdx) {
+    const pt = an.points && an.points[pointIdx], l = an.systems || [];
+    return (pt && l[pt.sys]) || l[0] || an;
+  }
   function makeSim(model, an, pointIdx, scen) {
     const m = norm(model), par = m.par, pt = an.points[pointIdx];
     if (!pt || !pt.ok) return null;
-    const src = an.source, Tsrc = +src.t || 50, Ta = +par.tAmb;
-    const circ = !!(scen.circ && an.ring), P = scen.press ? +par.pPress : (+par.floors) * (+par.mcaFloor);
+    const sys = sysOf(an, pointIdx), src = sys.source, Tsrc = +sys.tOut || +src.t || 50, Ta = +par.tAmb;
+    const circ = !!(scen.circ && sys.ring), P = scen.press ? +par.pPress : (+par.floors) * (+par.mcaFloor);
     const flow = solveFlow(pt.pieces, +pt.eq.q, +par.pRef, P);
     const S = makeSlots(pt.pieces), N = S.N;
-    const tOn = an.pump ? +an.pump.tOn : 40, Tring = (Tsrc + Math.min(tOn, Tsrc)) / 2;
+    const tOn = sys.pump ? +sys.pump.tOn : 40, Tring = (Tsrc + Math.min(tOn, Tsrc)) / 2;
     const Cw = RHOC_W * S.dV, gStill = ginFor(S, 0), gFlow = ginFor(S, flow.q);
     const sim = {
-      N, S, flow, P, circ, Tsrc, Ta, Tring, tHotLimit: +par.tHot, heaterDelay: src.type === "aquecedor" && !circ ? +src.delay || 0 : 0,
+      N, S, flow, P, circ, Tsrc, Ta, Tring, sys, tHotLimit: +par.tHot, heaterDelay: src.type === "aquecedor" && !circ ? +src.delay || 0 : 0,
       Tw: new Float64Array(N), Tm: new Float64Array(N), t: 0, out: Ta, wasted: 0, dt: flow.q > 0 ? S.dV * 1000 / flow.q : Infinity, acc: 0, hours: 0,
       /** Tubo cheio de água quente (logo depois de um banho) e parado por `hours` horas. */
       reset(hours) {
@@ -7290,6 +7946,9 @@ var AQUA = (function () {
       /** Um passo do chuveiro aberto: a água anda uma fatia. */
       step() {
         if (!(this.dt < Infinity)) return false;
+        // Enquanto o aquecedor acende (heaterDelay), passa por ele água fria. Com o tubo já quente (trocando de ducha), isso aparece
+        // como um pedaço azul saindo do aquecedor no meio da água quente. FICA ASSIM DE PROPÓSITO: o usuário explica ao cliente
+        // por que ele entra ali ("é um bom momento"). Não "corrigir".
         const Tin = this.t < this.heaterDelay ? Ta : Tsrc;
         this.out = this.Tw[N - 1];
         for (let s = N - 1; s > 0; s--) this.Tw[s] = this.Tw[s - 1];
@@ -7331,11 +7990,16 @@ var AQUA = (function () {
   function makeField(model, an) {
     const m = norm(model), Ta = +m.par.tAmb, Tsrc = an.source ? +an.source.t || 50 : 50;
     const E = [], byEdge = new Map(), ringSet = an.ringEdgeSet || new Set();
+    // cada trecho é do sistema da fonte que o alimenta: parte da temperatura dela e, com circulação, fica na do anel dela
+    const sysAt = (i) => { const k = an.edgeSys ? an.edgeSys.get(i) : undefined; return an.systems && k != null ? an.systems[k] : null; };
+    const TsOf = (i) => { const s = sysAt(i); return s ? +s.tOut || Tsrc : Tsrc; }, sysIdx = (i) => { const s = sysAt(i); return s ? s.i : -1; };
+    const linkSet = new Set();
+    for (const lk of an.links || []) for (const st of lk.steps) linkSet.add(st.ed.i);
     for (const ed of an.edges || []) {
       if (ed.role !== "ida") continue;
       const pp = ed.pipe, t = pieceTherm({ mat: pp.mat, d: pp.d, ins: !!pp.ins }), K = clamp(Math.round((ed.L || 0) / 0.02), 2, 600);
       const e = { i: ed.i, a: ed.a, b: ed.b, d: pp.d, mat: pp.mat, K, Tw: new Float64Array(K).fill(Ta), Tm: new Float64Array(K).fill(Ta),
-        Cw: t.Cw, Cm: t.Cm, Gi: 1 / (1 / (H_STILL * Math.PI * t.di) + t.Rw1), Go: 1 / t.Rout, ring: ringSet.has(ed.i) };
+        Cw: t.Cw, Cm: t.Cm, Gi: 1 / (1 / (H_STILL * Math.PI * t.di) + t.Rw1), Go: 1 / t.Rout, ring: ringSet.has(ed.i), Ts: TsOf(ed.i), sys: sysIdx(ed.i), link: linkSet.has(ed.i) };
       E.push(e); byEdge.set(ed.i, e);
     }
     // Retorno, trecho a trecho, com uma temperatura só em cada um (nele a água ou circula inteira ou fica parada): "live" é o trecho
@@ -7345,8 +8009,11 @@ var AQUA = (function () {
       if (ed.role !== "ret") continue;
       const pp = ed.pipe, t = pieceTherm({ mat: pp.mat, d: pp.d, ins: !!pp.ins });
       Rt.push({ i: ed.i, a: ed.a, b: ed.b, d: pp.d, mat: pp.mat, pipe: pp.id, Tw: Ta, Tm: Ta,
-        Cw: t.Cw, Cm: t.Cm, Gi: 1 / (1 / (H_STILL * Math.PI * t.di) + t.Rw1), Go: 1 / t.Rout, live: liveSet.has(ed.i) });
+        Cw: t.Cw, Cm: t.Cm, Gi: 1 / (1 / (H_STILL * Math.PI * t.di) + t.Rw1), Go: 1 / t.Rout, live: liveSet.has(ed.i), Ts: TsOf(ed.i), sys: sysIdx(ed.i), link: linkSet.has(ed.i) });
     }
+    // com um sistema só vale a temperatura pedida; com vários, cada anel fica na do sistema dele
+    const several = (an.systems || []).length > 1;
+    const ringT = (e, T) => { const s = several && an.systems[e.sys]; return s && s.Tring ? s.Tring : T; };
     const coolPair = (e, Tw, Tm, sec) => {
       const w = [Tw], mm = [Tm];
       for (let left = sec; left > 1e-9; left -= 30) exchange(w, mm, 0, e.Cw, e.Cm, e.Gi, e.Go, Ta, Math.min(30, left));
@@ -7358,23 +8025,23 @@ var AQUA = (function () {
       reset(hours) {
         const memo = new Map();
         for (const e of E) {
-          const key = e.mat + e.d + ":" + e.Cw + ":" + e.Go;
-          if (!memo.has(key)) memo.set(key, coolPair(e, Tsrc, Tsrc, (hours || 0) * 3600));
+          const key = e.mat + e.d + ":" + e.Cw + ":" + e.Go + ":" + e.Ts;
+          if (!memo.has(key)) memo.set(key, coolPair(e, e.Ts, e.Ts, (hours || 0) * 3600));
           const [w, mm] = memo.get(key);
           e.Tw.fill(w); e.Tm.fill(mm);
         }
         for (const e of Rt) {
-          const key = e.mat + e.d + ":" + e.Cw + ":" + e.Go;
-          if (!memo.has(key)) memo.set(key, coolPair(e, Tsrc, Tsrc, (hours || 0) * 3600));
+          const key = e.mat + e.d + ":" + e.Cw + ":" + e.Go + ":" + e.Ts;
+          if (!memo.has(key)) memo.set(key, coolPair(e, e.Ts, e.Ts, (hours || 0) * 3600));
           const [w, mm] = memo.get(key);
           e.Tw = w; e.Tm = mm;
         }
         return F;
       },
-      /** Com circulação: o anel fica na temperatura da bomba. */
+      /** Com circulação: o anel de cada sistema fica na temperatura da bomba dele. */
       hold(Tring) {
-        for (const e of E) if (e.ring) { e.Tw.fill(Tring); e.Tm.fill(Tring); }
-        for (const e of Rt) if (e.live) { e.Tw = Tring; e.Tm = Tring; }
+        for (const e of E) if (e.ring) { const T = ringT(e, Tring); e.Tw.fill(T); e.Tm.fill(T); }
+        for (const e of Rt) if (e.live) { const T = ringT(e, Tring); e.Tw = T; e.Tm = T; }
       },
       /** Água parada esfriando por `sec` segundos (o anel não esfria com a circulação ligada). */
       cool(sec, circ) {
@@ -7648,7 +8315,9 @@ var AQUA = (function () {
     an.points.forEach((pt, idx) => {
       const r = { name: eqName(pt.eq), eq: pt.eq, ok: pt.ok, issue: pt.issue, L: pt.L, V: pt.V, Vdead: pt.Vdead, scen: {} };
       if (pt.ok) {
-        for (const circ of an.ring ? [false, true] : [false]) for (const press of hasPress ? [false, true] : [false]) {
+        const sys = sysOf(an, idx);
+        r.sys = pt.sys;
+        for (const circ of sys.ring ? [false, true] : [false]) for (const press of hasPress ? [false, true] : [false]) {
           const sim = makeSim(m, an, idx, { circ, press }).reset(+par.hours);
           const th = sim.timeToHot(600);
           r.scen[(circ ? "c" : "s") + (press ? "P" : "p")] = { q: sim.flow.q, P: sim.P, hf: sim.flow.hf, t: th.t, wasted: th.wasted, out0: sim.out };
@@ -7663,9 +8332,11 @@ var AQUA = (function () {
           const di = dims(pc.mat, pc.d).di / 1000;
           r.vel.push({ d: pc.d, mat: pc.mat, v: base.q / 1000 / (Math.PI * di * di / 4), vP: r.scen.sP ? r.scen.sP.q / 1000 / (Math.PI * di * di / 4) : null });
         }
-        if (an.boiler && an.source === an.boiler && base.q > 0) {
-          const qMin = base.q * 60, Tb = +an.boiler.t, Tc = +par.tAmb;
-          r.boilerMin = Tb > T_MIX && T_MIX > Tc ? boilerSize(+an.boiler.vol).vol * (Tb - Tc) / (T_MIX - Tc) / qMin : null;
+        // quanto o boiler rende: só quando ele está sozinho (com aquecedor a gás antes ou em paralelo, a água é reposta quente)
+        const gas = sys.plant && (sys.plant.kind === "antes" || sys.plant.kind === "paralelo");
+        if (sys.boiler && sys.source === sys.boiler && !gas && base.q > 0) {
+          const qMin = base.q * 60, Tb = +sys.boiler.t, Tc = +par.tAmb;
+          r.boilerMin = Tb > T_MIX && T_MIX > Tc ? boilerSize(+sys.boiler.vol).vol * (Tb - Tc) / (T_MIX - Tc) / qMin : null;
         }
       }
       out.points.push(r);
@@ -7681,12 +8352,258 @@ var AQUA = (function () {
     return f < 0.65 ? mix(A, B, f / 0.65) : mix(B, C, (f - 0.65) / 0.35);
   }
 
+  // ------------------------------------------------------------------ ducha higiênica: água cruzando entre quente e fria
+  /*
+   * Demonstração pronta (não usa a planta): uma parede de banheiro com lavatório (torneira de fria), bacia com ducha
+   * higiênica de misturador (2 registros na parede + gatilho) e chuveiro com misturador. Com os dois registros da ducha
+   * higiênica abertos e o gatilho solto, o misturador liga o tubo de quente ao de fria: abrindo outro ponto, a água
+   * passa de um para o outro.
+   *
+   * A rede é resolvida pelas pressões nos nós: tubos por Fair-Whipple-Hsiao (h = a·q^1,75), aquecedor, registros e
+   * saídas com perda quadrática (h = b·q²). A temperatura anda em "pistões" de água dentro de cada trecho, no sentido
+   * da vazão, e se mistura nos nós. É para o cliente entender: os números dependem das perdas admitidas (CROSS_K).
+   */
+  const CROSS_DEF = { src: "aquecedor", pH: 12, pC: 12, Th: 50, Tc: 22, qDuc: 12, qTap: 6, qHig: 5, pRef: 10, tBath: 38, tMin: 33, tMax: 44 };
+  /** Perdas admitidas. heater: mca por (L/min)² — aquecedor a gás ≈ 8 mca a 20 L/min; boiler ≈ 0,8 mca a 20 L/min.
+   *  regHig: cada registro de ½" do misturador, todo aberto, passa 17 L/min com 10 mca. run: tubo até o banheiro (m, bitola). */
+  const CROSS_K = { heater: { aquecedor: 0.02, boiler: 0.002 }, regHig: 17, runHot: [8, 28], runCold: [6, 22], hose: 8 };
+  const CROSS_G = { zH: 2.45, zC: 0.3, x0: 0, xL: 1.25, xG: 2.95, xD: 4.55, dq: 0.17, zTap: 0.98, zG: 0.8, zR: 1.1, zDuc: 2.1, xHead: 5.12, zTeto: 2.7 };
+
+  function crossPar(p) {
+    const o = Object.assign({}, CROSS_DEF, p || {});
+    const num = (v, d, a, z) => clamp(isFinite(+v) && v !== null && v !== "" ? +v : d, a, z);
+    o.src = o.src === "boiler" ? "boiler" : "aquecedor";
+    o.pH = num(o.pH, 12, 1, 100); o.pC = num(o.pC, 12, 1, 100);
+    o.Tc = num(o.Tc, 22, 5, 35); o.Th = num(o.Th, 50, 36, 85);
+    o.qDuc = num(o.qDuc, 12, 2, 60); o.qTap = num(o.qTap, 6, 1, 30); o.qHig = num(o.qHig, 5, 1, 20);
+    o.pRef = num(o.pRef, 10, 1, 60); o.tBath = clamp(num(o.tBath, 38, 30, 45), o.Tc + 1, o.Th - 1);
+    o.tMin = num(o.tMin, 33, 20, 36); o.tMax = num(o.tMax, 44, 40, 60);
+    return o;
+  }
+  /** Posição a uma fração f (0 a 1) do comprimento de uma poligonal: { p, dir }. */
+  function pathAt(path, f) {
+    let L = 0;
+    for (let k = 1; k < path.length; k++) L += dist(path[k - 1], path[k]);
+    let d = clamp(f, 0, 1) * L;
+    for (let k = 1; k < path.length; k++) {
+      const s = dist(path[k - 1], path[k]);
+      if (d <= s || k === path.length - 1) { const t = s > 0 ? clamp(d / s, 0, 1) : 0, a = path[k - 1], b = path[k]; return { p: [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t], dir: s > 0 ? [(b[0] - a[0]) / s, (b[1] - a[1]) / s] : [1, 0], seg: k }; }
+      d -= s;
+    }
+    return { p: path[0].slice(), dir: [1, 0], seg: 1 };
+  }
+  /** Pedaço de uma poligonal entre as frações f0 e f1 do comprimento. */
+  function pathSlice(path, f0, f1) {
+    const a = pathAt(path, f0), b = pathAt(path, f1), out = [a.p];
+    for (let k = a.seg; k < b.seg; k++) out.push(path[k]);
+    out.push(b.p);
+    return out;
+  }
+  function makeCross(par0) {
+    const G = CROSS_G, FLOOR = 2e-6;
+    const X = {
+      g: G, par: crossPar(par0), t: 0,
+      ctl: { gq: false, gf: false, trig: false, duc: false, tap: false },
+      nodes: ["A", "B", "C", "D", "E", "M", "Y"],          // pressões a achar; SH, SC e ATM são fixas
+      edges: [], byId: {}, nodeT: {}, flow: null, out: { duc: null, tap: null, hig: null }, steady: null, shower: { bH: 0, bC: 0, oH: 1, oC: 1, ok: true },
+      build() {
+        const p = this.par, E = [], q2 = (lpm) => lpm / 60;
+        const edge = (id, u, v, path, d, kind, extra) => {
+          let L = 0;
+          for (let k = 1; k < path.length; k++) L += dist(path[k - 1], path[k]);
+          const di = typeof d === "number" && d < 13 ? d : dims("cpvc", d).di;
+          const e = Object.assign({ id, u, v, path, L, di, vol: Math.PI * di * di / 4 * L / 1000, a: 8.695e5 / Math.pow(di, 4.75) * L * 1.3, b: 0, open: true, q: 0, kind, plugs: [] }, extra || {});
+          E.push(e); this.byId[id] = e;
+          return e;
+        };
+        const run = (r) => 8.695e5 / Math.pow(dims("cpvc", r[1]).di, 4.75) * r[0] * 1.3;
+        const out = (lpm) => p.pRef / (q2(lpm) * q2(lpm));
+        const xq = G.xG - G.dq, xf = G.xG + G.dq, dq = G.xD - G.dq, df = G.xD + G.dq;
+        this.byId = {};
+        // quente: da fonte até o tê da ducha higiênica e daí até o chuveiro
+        edge("h1", "SH", "A", [[G.x0, G.zH], [xq, G.zH]], 22, "q", { a0: run(CROSS_K.runHot), heater: true });
+        edge("h2", "A", "B", [[xq, G.zH], [dq, G.zH]], 22, "q");
+        edge("hg", "A", "M", [[xq, G.zH], [xq, G.zG], [G.xG, G.zG]], 15, "q", { valve: "gq", b: out(CROSS_K.regHig) * p.pRef / 10 * (10 / p.pRef) });
+        edge("hd", "B", "Y", [[dq, G.zH], [dq, G.zR], [G.xD, G.zR]], 22, "q", { valve: "duc" });
+        // fria: da entrada até o lavatório, a ducha higiênica e o chuveiro
+        edge("c1", "SC", "C", [[G.x0, G.zC], [G.xL, G.zC]], 22, "f", { a0: run(CROSS_K.runCold) });
+        edge("c2", "C", "D", [[G.xL, G.zC], [xf, G.zC]], 22, "f");
+        edge("c3", "D", "E", [[xf, G.zC], [df, G.zC]], 22, "f");
+        edge("cl", "C", "ATM", [[G.xL, G.zC], [G.xL, G.zTap], [G.xL + 0.17, G.zTap]], 15, "f", { valve: "tap", b: out(p.qTap), outlet: "tap" });
+        edge("cg", "D", "M", [[xf, G.zC], [xf, G.zG], [G.xG, G.zG]], 15, "f", { valve: "gf" });
+        edge("cd", "E", "Y", [[df, G.zC], [df, G.zR], [G.xD, G.zR]], 22, "f", { valve: "duc" });
+        // saídas: mangueira com o gatilho e a subida até o chuveiro
+        edge("g", "M", "ATM", [[G.xG, G.zG], [G.xG, G.zG - 0.2], [G.xG - 0.2, G.zG - 0.34], [G.xG - 0.42, G.zG - 0.24], [G.xG - 0.42, G.zG - 0.06]], CROSS_K.hose, "m", { valve: "trig", b: out(p.qHig), outlet: "hig" });
+        edge("d", "Y", "ATM", [[G.xD, G.zR], [G.xD, G.zDuc], [G.xHead, G.zDuc]], 22, "m", { b: out(p.qDuc), outlet: "duc" });
+        const kReg = 10 / (q2(CROSS_K.regHig) * q2(CROSS_K.regHig));       // registro de ½" todo aberto
+        this.byId.hg.b = kReg; this.byId.cg.b = kReg;
+        this.byId.h1.b = CROSS_K.heater[p.src] * 3600;                       // (L/min)² → (L/s)²
+        for (const e of E) e.a += e.a0 || 0;
+        this.edges = E;
+        this.kDucReg = this.byId.d.b / (VALVE_K * VALVE_K);                 // registro do chuveiro todo aberto
+        this.comfort();
+        return this.reset();
+      },
+      head(n) { return n === "SH" ? this.par.pH : n === "SC" ? this.par.pC : 0; },
+      /** Vazões (L/s, positivo de u para v) para as aberturas dadas; não mexe no estado. */
+      network(ctl, shower) {
+        const N = this.nodes, n = N.length, ix = {}, sh = shower || this.shower;
+        N.forEach((k, i) => { ix[k] = i; });
+        const act = [];
+        for (const e of this.edges) {
+          if (e.valve && !ctl[e.valve]) continue;
+          act.push({ e, a: e.a, b: e.id === "hd" ? sh.bH : e.id === "cd" ? sh.bC : e.b, q: 0.05 });
+        }
+        const loss = (x, q) => x.a * Math.pow(q, 1.75) + x.b * q * q;
+        const H = new Float64Array(n);
+        for (let it = 0; it < 120; it++) {
+          const Gm = [], rhs = new Float64Array(n);
+          for (let i = 0; i < n; i++) { Gm.push(new Float64Array(n)); Gm[i][i] = 1e-9; }
+          for (const x of act) {
+            const qa = Math.max(Math.abs(x.q), 1e-7), g = qa / Math.max(loss(x, qa), 1e-18), u = ix[x.e.u], v = ix[x.e.v];
+            x.g = g;
+            if (u != null) { Gm[u][u] += g; if (v != null) Gm[u][v] -= g; else rhs[u] += g * this.head(x.e.v); }
+            if (v != null) { Gm[v][v] += g; if (u != null) Gm[v][u] -= g; else rhs[v] += g * this.head(x.e.u); }
+          }
+          // eliminação de Gauss com pivô
+          for (let c = 0; c < n; c++) {
+            let pv = c;
+            for (let r = c + 1; r < n; r++) if (Math.abs(Gm[r][c]) > Math.abs(Gm[pv][c])) pv = r;
+            if (pv !== c) { const t = Gm[c]; Gm[c] = Gm[pv]; Gm[pv] = t; const tb = rhs[c]; rhs[c] = rhs[pv]; rhs[pv] = tb; }
+            const d = Gm[c][c] || 1e-30;
+            for (let r = c + 1; r < n; r++) { const f = Gm[r][c] / d; if (!f) continue; for (let k = c; k < n; k++) Gm[r][k] -= f * Gm[c][k]; rhs[r] -= f * rhs[c]; }
+          }
+          for (let r = n - 1; r >= 0; r--) { let s = rhs[r]; for (let k = r + 1; k < n; k++) s -= Gm[r][k] * H[k]; H[r] = s / (Gm[r][r] || 1e-30); }
+          let dmax = 0;
+          for (const x of act) {
+            const hu = ix[x.e.u] != null ? H[ix[x.e.u]] : this.head(x.e.u), hv = ix[x.e.v] != null ? H[ix[x.e.v]] : this.head(x.e.v);
+            const qn = x.g * (hu - hv), q = 0.5 * (x.q + qn);
+            dmax = Math.max(dmax, Math.abs(qn - x.q)); x.q = q;
+          }
+          if (dmax < 1e-10) break;
+        }
+        const q = {}, heads = {};
+        N.forEach((k, i) => { heads[k] = H[i]; });
+        for (const e of this.edges) q[e.id] = 0;
+        for (const x of act) q[x.e.id] = Math.abs(x.q) < FLOOR ? 0 : x.q;
+        return { q, heads };
+      },
+      /** Temperaturas de regime (depois que a água nova chegou em todo lugar) para as vazões q. */
+      steadyOf(q) {
+        const p = this.par, T = { SH: p.Th, SC: p.Tc };
+        for (let it = 0; it < 24; it++) {
+          const sq = {}, st = {};
+          for (const e of this.edges) {
+            const f = q[e.id];
+            if (!f) continue;
+            const from = f > 0 ? e.u : e.v, to = f > 0 ? e.v : e.u;
+            if (T[from] == null) continue;
+            sq[to] = (sq[to] || 0) + Math.abs(f); st[to] = (st[to] || 0) + Math.abs(f) * T[from];
+          }
+          for (const k of this.nodes) if (sq[k] > 0) T[k] = st[k] / sq[k];
+        }
+        const o = (id) => (q[id] > 0 ? T[this.byId[id].u] : null);
+        return { duc: o("d"), tap: o("cl"), hig: o("g"), nodes: T };
+      },
+      /** Registros do chuveiro acertados para o banho a tBath com a ducha higiênica fechada (é como a pessoa deixou). */
+      comfort() {
+        const p = this.par, k0 = this.kDucReg, ctl = { gq: false, gf: false, trig: false, duc: true, tap: false };
+        const at = (s) => ({ bH: k0 * Math.pow(10, 6 * Math.max(0, -s)), bC: k0 * Math.pow(10, 6 * Math.max(0, s)) });
+        const temp = (s) => { const sh = at(s), r = this.network(ctl, sh); return this.steadyOf(r.q).duc; };
+        let lo = -1, hi = 1;                       // s = -1: quase só fria … s = +1: quase só quente
+        for (let k = 0; k < 44; k++) { const mid = (lo + hi) / 2, T = temp(mid); if (T == null || T < p.tBath) lo = mid; else hi = mid; }
+        const s = (lo + hi) / 2, sh = at(s);
+        const T = temp(s);
+        this.shower = { bH: sh.bH, bC: sh.bC, oH: Math.pow(k0 / sh.bH, 1 / 3), oC: Math.pow(k0 / sh.bC, 1 / 3), ok: T != null && Math.abs(T - p.tBath) < 0.3, T };
+        return this.shower;
+      },
+      /** Recalcula as vazões para as aberturas atuais. */
+      solve() {
+        const r = this.network(this.ctl), q = r.q, lpm = (v) => v * 60;
+        for (const e of this.edges) e.q = q[e.id];
+        const qh = q.hg, qc = q.cg, eps = 1e-5;
+        let dir = 0, amt = 0;
+        if (qh < -eps && qc > eps) { dir = 1; amt = Math.min(-qh, qc); }          // fria entrando no tubo de quente
+        else if (qc < -eps && qh > eps) { dir = -1; amt = Math.min(-qc, qh); }    // quente entrando no tubo de fria
+        this.steady = this.steadyOf(q);
+        this.flow = { q, heads: r.heads, cross: { dir, q: amt, lpm: lpm(amt) }, bridge: !!(this.ctl.gq && this.ctl.gf),
+          heater: lpm(q.h1), cold: lpm(q.c1), duc: lpm(Math.max(0, q.d)), tap: lpm(Math.max(0, q.cl)), hig: lpm(Math.max(0, q.g)) };
+        return this.flow;
+      },
+      /** Abre ou fecha: gq, gf (registros da ducha higiênica), trig (gatilho), duc (chuveiro), tap (torneira de fria). */
+      set(ctl) { Object.assign(this.ctl, ctl || {}); for (const k of Object.keys(this.ctl)) this.ctl[k] = !!this.ctl[k]; return this.solve(); },
+      /** Tubos como no começo: quente cheio de água quente, fria cheio de fria; o que está aberto continua aberto. */
+      reset() {
+        const p = this.par;
+        for (const e of this.edges) e.plugs = [{ v: e.vol, T: e.kind === "q" ? p.Th : p.Tc }];
+        this.nodeT = { SH: p.Th, SC: p.Tc, A: p.Th, B: p.Th, C: p.Tc, D: p.Tc, E: p.Tc, M: (p.Th + p.Tc) / 2, Y: p.Tc };
+        this.out = { duc: null, tap: null, hig: null }; this.t = 0;
+        this.solve();
+        return this;
+      },
+      /** Anda dt segundos: a água de cada trecho é empurrada pela que entra, com a temperatura do nó de onde vem. */
+      advance(dt) {
+        if (!(dt > 0)) return this;
+        const p = this.par;
+        let lim = Infinity;
+        for (const e of this.edges) if (e.q) lim = Math.min(lim, 0.45 * e.vol / Math.abs(e.q));
+        const n = clamp(Math.ceil(dt / lim), 1, 400), h = dt / n;
+        for (let s = 0; s < n; s++) {
+          const sq = {}, st = {};
+          for (const e of this.edges) {
+            if (!e.q) continue;
+            const to = e.q > 0 ? e.v : e.u, T = e.q > 0 ? e.plugs[e.plugs.length - 1].T : e.plugs[0].T, a = Math.abs(e.q);
+            sq[to] = (sq[to] || 0) + a; st[to] = (st[to] || 0) + a * T;
+          }
+          for (const k of this.nodes) if (sq[k] > 0) this.nodeT[k] = st[k] / sq[k];
+          this.nodeT.SH = p.Th; this.nodeT.SC = p.Tc;
+          for (const e of this.edges) {
+            if (!e.q) continue;
+            const fw = e.q > 0, Tin = this.nodeT[fw ? e.u : e.v], P = e.plugs;
+            let dv = Math.min(Math.abs(e.q) * h, e.vol);
+            // entra pela ponta de cima da vazão…
+            const first = fw ? P[0] : P[P.length - 1];
+            if (Math.abs(first.T - Tin) < 0.02) first.v += dv; else if (fw) P.unshift({ v: dv, T: Tin }); else P.push({ v: dv, T: Tin });
+            // …e sai o mesmo volume pela outra
+            let outT = 0, outV = 0;
+            while (dv > 1e-12 && P.length) {
+              const last = fw ? P[P.length - 1] : P[0], take = Math.min(last.v, dv);
+              last.v -= take; dv -= take; outT += take * last.T; outV += take;
+              if (last.v <= 1e-12 && P.length > 1) { if (fw) P.pop(); else P.shift(); } else if (last.v <= 1e-12) { last.v = 0; break; }
+            }
+            if (e.outlet && fw && outV > 0) this.out[e.outlet] = outT / outV;
+            if (P.length > 240) { const M = []; for (let k = 0; k < P.length; k += 2) { const a = P[k], b = P[k + 1]; M.push(b ? { v: a.v + b.v, T: (a.v * a.T + b.v * b.T) / Math.max(1e-12, a.v + b.v) } : a); } e.plugs = M; }
+          }
+        }
+        for (const e of this.edges) if (e.outlet && !(e.q > 0)) this.out[e.outlet] = null;
+        this.t += dt;
+        return this;
+      },
+      /** Temperatura (°C) a uma fração f do comprimento do trecho. */
+      tempAt(id, f) {
+        const e = this.byId[id];
+        let v = clamp(f, 0, 1) * e.vol;
+        for (const pl of e.plugs) { if (v <= pl.v) return pl.T; v -= pl.v; }
+        return e.plugs[e.plugs.length - 1].T;
+      },
+      setPar(patch) {
+        const ctl = Object.assign({}, this.ctl);
+        this.par = crossPar(Object.assign({}, this.par, patch || {}));
+        this.build();
+        this.ctl = ctl; this.solve();
+        return this;
+      },
+    };
+    return X.build();
+  }
+
   return {
     MM, MATS, EQ, EQ_ORDER, DEF_PAR, BOILERS, HEATERS, boilerSize, RED, ORANGE, BLUE, BLACK, GRAY,
     fmt, fmtTime, newId, dims, equiv, pipeW, empty, norm, isEmpty, newEq, eqName, nextNum, eqRadius, eqHalf, eqGeom,
     pipeLen, polyLenPt, dashed, geom, svg, cssRgb, moveAll, hit, snapPoints, nearPipe, removeItem, splitPipe, distToSeg, projOnSeg,
-    analyze, pieceTherm, coolTau, headLoss, solveFlow, makeSlots, makeSim, makeField, standingTemp, results, tempColor, T_MIX,
+    analyze, sysOf, pieceTherm, coolTau, headLoss, solveFlow, makeSlots, makeSim, makeField, standingTemp, results, tempColor, T_MIX,
     GREEN, DEF_BATH, bathCfg, nextBath, bathInfo, bathGeom, bathColor, flowRating, bathFeel, makeBath,
+    CROSS_DEF, CROSS_K, CROSS_G, crossPar, pathAt, pathSlice, makeCross,
   };
 })();
 
@@ -16439,6 +17356,7 @@ function aqEqFields(i, e) {
     rows.push(aqKv("Tempo para acender", aqNum(e.delay, 0, 60, 1, "s", "Tempo para o aquecedor acender", set("delay", "tempo do aquecedor")), "sem boiler e sem circulação"));
   } else if (e.type === "bomba") {
     rows.push(aqKv("Religa abaixo de", aqNum(e.tOn, 25, 70, 1, "°C", "Temperatura em que a bomba religa", set("tOn", "temperatura da bomba")), "temperatura do retorno"));
+    rows.push(aqKv("Vazão da bomba", aqNum(e.q, 0.5, 60, 0.5, "L/min", "Vazão de trabalho da bomba de circulação", set("q", "vazão da bomba")), "só informa o tempo da volta, na apresentação"));
   } else {
     rows.push(aqKv("Número", aqNum(e.n || 1, 1, 99, 1, "", "Número de " + def.label, (v) => aqSetNum(i, e.id, v)), "se já existir, os dois trocam"));
     rows.push(aqKv("Vazão", aqNum(e.q, 1, 80, 0.5, "L/min", "Vazão de " + def.label, set("q", "vazão de " + def.label.toLowerCase()))));
@@ -16560,6 +17478,7 @@ function aqPanel() {
     if (r) nodes.push(aqSummary(i, r));
   }
   if (Doc.open) nodes.push(aqBathSec(i, o));
+  nodes.push(aqCrossSec());
   if (o) nodes.push(P_.sec("Aparência", [
     P_.check("Etiquetas (bitola, comprimento, equipamentos)", o.m.st.labels !== false, (v) => { const m = JSON.parse(JSON.stringify(o.m)); m.st.labels = v; aqCommit(i, m, "etiquetas da água quente"); }),
     P_.sizeMm(Math.round((o.m.st.size || 1) * 100) / 10, { min: 5, max: 30, label: "Símbolos", onChange: (v) => { const m = JSON.parse(JSON.stringify(o.m)); m.st.size = v / 10; aqCommit(i, m, "tamanho dos símbolos"); } }),
@@ -16708,6 +17627,13 @@ function aqBathSec(i, o) {
   rows.push(el("div", { class: "row" }, [P_.btn(Aq.ban ? "Clique no registro e siga até a ducha…" : "Traçar o trajeto de um banheiro", "plus", aqBanStart, "grow" + (Aq.ban ? " on" : ""))]));
   return P_.sec("Simulação 2 · Banheiro", rows, "ajuste da temperatura");
 }
+/** Demonstração pronta (não usa a planta): ducha higiênica com os registros abertos. */
+function aqCrossSec() {
+  return P_.sec("Simulação 3 · Ducha higiênica", [
+    P_.btn("Ducha higiênica: quente e fria se misturando", "play", () => aqCrossOpen(), "full"),
+    P_.hint("Mostra a água fria passando para o tubo de quente, e a quente para o de fria, quando os registros da ducha higiênica ficam abertos com o gatilho solto. <b>Não precisa desenhar nada.</b>"),
+  ], "demonstração pronta");
+}
 /** Muda o número de um banheiro; se outro já tem esse número, os dois trocam. */
 function aqSetBathNum(i, id, n) {
   n = Math.max(1, Math.round(+n || 1));
@@ -16731,7 +17657,7 @@ function aqSummary(i, r) {
     rows.push(el("div", { class: "aq-sumrow" }, [el("span", { text: p.name }), el("b", { text: AQUA.fmtTime(sp.t) + (cp ? " → " + AQUA.fmtTime(cp.t) : "") })]));
   }
   if (r.points.some((p) => p.ok)) rows.push(el("div", { class: "row" }, [P_.btn("Dados e resultado", "", () => aqSetTab("data"), "grow"), P_.btn("Apresentar", "", () => aqPresent(i), "primary grow")]));
-  return P_.sec("Simulação 1 · Espera pela água quente", rows, r.an.ring ? "sem → com circulação" : "do aquecedor até a ducha");
+  return P_.sec("Simulação 1 · Espera pela água quente", rows, (r.an.systems || []).some((s) => s.ring) || r.an.ring ? "sem → com circulação" : "do aquecedor até a ducha");
 }
 
 function aqDataPanel(i, o) {
@@ -16753,7 +17679,7 @@ function aqDataPanel(i, o) {
     aqKv("“Quente” a partir de", aqNum(par.tHot, 25, 60, 1, "°C", "Temperatura de água quente", setPar("tHot", "temperatura de água quente"))),
     aqKv("Tubo parado há", aqNum(par.hours, 0, 48, 0.5, "horas", "Tempo com o tubo parado", setPar("hours", "tempo parado"))),
   ]));
-  if (!o) { nodes.push(P_.sec(null, [P_.hint("Desenhe o circuito na aba <b>Desenhar</b> para ver o resultado.")]), aqBathSec(i, o)); return nodes; }
+  if (!o) { nodes.push(P_.sec(null, [P_.hint("Desenhe o circuito na aba <b>Desenhar</b> para ver o resultado.")]), aqBathSec(i, o), aqCrossSec()); return nodes; }
   const eqs = m.eq.slice().sort((a, b) => AQUA.EQ_ORDER.indexOf(a.type) - AQUA.EQ_ORDER.indexOf(b.type));
   if (eqs.length) nodes.push(P_.sec("Equipamentos na planta", eqs.map((e) => el("div", { class: "aq-eq" }, [
     el("div", { class: "aq-eqh" }, [el("span", { class: "aq-eqi", html: aqEqIcon(e.type, e) }), el("b", { text: AQUA.eqName(e, true) })]),
@@ -16761,7 +17687,7 @@ function aqDataPanel(i, o) {
   ]))));
   const bathSec = aqBathSec(i, o);
   const r = aqResults(i);
-  if (!r) return nodes.concat([bathSec]);
+  if (!r) return nodes.concat([bathSec, aqCrossSec()]);
   const res = [];
   for (const s of r.issues) res.push(el("div", { class: "aq-issue", text: s }));
   const k = aqTestIdx(r), cur = r.points[k];
@@ -16774,13 +17700,30 @@ function aqDataPanel(i, o) {
   nodes.push(P_.sec("Simulação 1 · Espera pela água quente", res, "do aquecedor até a ducha"));
   if (cur && cur.ok) nodes.push(P_.sec(null, [P_.btn(r.points.length > 1 ? "Apresentar ao cliente · " + cur.name : "Apresentar ao cliente", "", () => { Aq.point = cur.eq.id; aqPresent(i); }, "primary full"),
     P_.hint("A apresentação não muda o PDF. Para apresentar de novo depois de salvar e reabrir, salve com <b>Manter textos e marcações editáveis</b>.")]));
-  nodes.push(bathSec);
+  nodes.push(bathSec, aqCrossSec());
   return nodes;
 }
 /** Por que a circulação não roda (curto, para o quadro e a apresentação). */
-function aqRingWhy(an) {
-  const t = an.issues.find((x) => /retorno|bomba|anel/i.test(x));
+function aqRingWhy(an, all) {
+  const re = /retorno|bomba de circulação|anel/i;
+  const t = (an.issues || []).find((x) => re.test(x)) || (all && all !== an ? all.issues.find((x) => /anel/i.test(x)) : null);
   return t || "Desenhe o tubo de retorno (Tubos › Retorno) da ducha até o boiler e ponha a bomba em cima dele.";
+}
+/**
+ * Aquecedor ligado ao boiler: como o desenho ficou (em série, antes ou depois, ou em paralelo) e, em duas frases, como funciona.
+ * Sem dimensionamento: é para o cliente entender. Devolve null quando a fonte está sozinha.
+ */
+function aqPlantTxt(sys) {
+  const pl = sys && sys.plant;
+  if (!pl) return null;
+  const T = {
+    antes: ["Aquecedor a gás em série, antes do boiler", "A água fria passa primeiro pelo aquecedor e já entra quente no boiler. Quem alimenta os pontos de uso é o boiler."],
+    depois: ["Aquecedor a gás em série, depois do boiler", "A água sai do boiler e passa pelo aquecedor, que completa a temperatura quando precisa, antes de seguir para os pontos de uso."],
+    paralelo: ["Aquecedor a gás em paralelo com o boiler (apoio a gás)", "Uma bomba pequena faz a água do boiler passar pelo aquecedor e voltar mais quente; a resistência elétrica fica desligada. Quem alimenta os pontos de uso é o boiler."],
+    serie: ["Boiler e aquecedor ligados em série", "Os dois alimentam pontos de uso: cada ponto recebe a água da fonte que está mais perto dele."],
+    varios: ["Várias fontes ligadas entre si", "Cada ponto de uso recebe a água da fonte que está mais perto dele."],
+  }[pl.kind];
+  return T ? { kind: pl.kind, title: T[0], text: T[1], short: { antes: "aquecedor a gás em série, antes", depois: "boiler em série, antes", paralelo: "aquecedor a gás em paralelo", serie: "em série", varios: "várias fontes" }[pl.kind] } : null;
 }
 function aqEqIcon(type, extra) {
   const m = aqEqAlone(type, extra);
@@ -16793,10 +17736,13 @@ function aqResultCard(m, r, p) {
   const head = el("tr", null, [el("th"), el("th", { text: "Sem pressurização" }), hasP ? el("th", { text: "Com pressurização" }) : null]);
   const rows = [el("tr", null, [el("th", { class: "r", text: "Sem circulação" }), cell(s.sp, false), hasP ? cell(s.sP, false) : null])];
   if (hasC) rows.push(el("tr", null, [el("th", { class: "r", text: "Com circulação" }), cell(s.cp, true), hasP ? cell(s.cP, true) : null]));
-  else rows.push(el("tr", null, [el("th", { class: "r", text: "Com circulação" }), el("td", { class: "na", colspan: hasP ? 2 : 1, text: aqRingWhy(r.an) })]));
+  const sy = (r.an.systems || [])[p.sys] || r.an, plant = aqPlantTxt(sy);
+  if (!hasC) rows.push(el("tr", null, [el("th", { class: "r", text: "Com circulação" }), el("td", { class: "na", colspan: hasP ? 2 : 1, text: aqRingWhy(sy, r.an) })]));
   const line = (a, b) => el("div", { class: "aq-tot" }, [el("span", { text: a }), el("b", { text: b })]);
   const q = (x) => AQUA.fmt(x.q * 60, 1);
   const out = [el("div", { class: "aq-ptitle" }, [el("span", { class: "aq-eqi", html: aqEqIcon(p.eq.type) }), el("b", { text: p.name })]), el("table", { class: "aq-mtx" }, [head, ...rows])];
+  // de onde vem a água deste ponto: aparece quando há mais de uma fonte ou um aquecedor ligado ao boiler
+  if (sy.source && ((r.an.systems || []).length > 1 || plant)) out.push(line("Alimentada por", AQUA.eqName(sy.source) + (plant ? " · " + plant.short : "")));
   out.push(line("Vazão" + (hasP ? " sem / com pressurização" : ""), q(s.sp) + (hasP ? " / " + q(s.sP) : "") + " L/min"));
   out.push(line("Pressão na saída", AQUA.fmt(s.sp.P - s.sp.hf, 1) + (hasP ? " / " + AQUA.fmt(s.sP.P - s.sP.hf, 1) : "") + " mca"));
   out.push(line("Velocidade da água", p.vel.map((v) => v.d + ": " + AQUA.fmt(v.v, 2)).join(" · ") + " m/s"));
@@ -16804,6 +17750,7 @@ function aqResultCard(m, r, p) {
   if (s.sp.wasted != null) out.push(line("Água fria no ralo por banho, sem circulação", AQUA.fmt(s.sp.wasted, 1) + " L"));
   if (p.boilerMin) out.push(line("Boiler cheio dá", "~" + Math.round(p.boilerMin) + " min de banho a 40 °C"));
   if (p.vel.some((v) => v.v > 3)) out.push(el("div", { class: "aq-issue", text: "Velocidade acima de 3 m/s (NBR 5626): aumente a bitola." }));
+  if (plant) out.push(el("div", { class: "aq-plant" }, [el("b", { text: plant.title }), el("span", { text: plant.text })]));
   return el("div", { class: "aq-card" }, out);
 }
 
@@ -16920,9 +17867,12 @@ function aqPresOnResize() { clearTimeout(aqPresResizeT); aqPresResizeT = setTime
  * Simulação do ponto escolhido, começando da água que está nos tubos (P.field). Usada ao trocar de ducha,
  * de circulação ou de pressurização: nada disso esfria a água; o chuveiro fica fechado e o cronômetro zera.
  */
+/** O sistema (fonte, bomba, anel) que alimenta o ponto em teste: com mais de uma fonte, cada ducha tem o seu. */
+function aqPresSys() { return AQUA.sysOf(AqPres.an, AqPres.point); }
 function aqPresLoad() {
   const P = AqPres;
   if (P.sim && P.sim.fieldLink) P.field.store(P.sim);
+  if (P.circ && !aqPresSys().ring) P.circ = false;   // a ducha escolhida é de uma fonte sem circulação
   const sim = AQUA.makeSim(P.m, P.an, P.point, { circ: P.circ, press: P.press });
   if (sim.circ) P.field.hold(sim.Tring);
   P.field.link(sim, P.an.points[P.point]);
@@ -16937,7 +17887,7 @@ function aqPresLoad() {
 function aqPresTimes() {
   const P = AqPres;
   P.times = {};
-  for (const c of P.an.ring ? [false, true] : [false]) {
+  for (const c of aqPresSys().ring ? [false, true] : [false]) {
     const s = AQUA.makeSim(P.m, P.an, P.point, { circ: c, press: P.press }).reset(P.hours);
     P.times[c ? "c" : "s"] = s.timeToHot(600);
   }
@@ -17018,18 +17968,20 @@ function aqPresDraw(time) {
   const col = (T) => AQUA.cssRgb(AQUA.tempColor(T, Tc, Th));
   const wOf = (d, mat) => Math.max(AQUA.pipeW({ d, mat }) * 1.8, 2.6 / S);
   const onPath = new Set(an.points[P.point].pieces.map((pc) => pc.pipe));
-  const circOn = P.circ && an.ring;
+  const sysNow = aqPresSys(), circOn = P.circ && sysNow.ring, systems = an.systems || [];
+  const ringOn = (e) => { const s = systems[e.sys]; return !!(P.circ && s && s.ring); }, TringOf = (e) => { const s = systems[e.sys]; return s && s.Tring ? s.Tring : sim.Tring; };
   // 1) retorno, trecho a trecho. Com a circulação ligada, o trecho por onde a água volta fica na temperatura do anel e os traços
   //    andam; o que não circula (retorno solto, ou o que fica depois da ligação mais perto quando o retorno liga na ida em mais de
   //    um ponto) mostra a água parada, que esfria. Sem circulação, o retorno todo fica cinza.
   const along = new Map();
   for (const e of P.field.ret) {
-    const w = wOf(e.d, e.mat), at = along.get(e.pipe) || 0, live = circOn && e.live;
+    const w = wOf(e.d, e.mat), at = along.get(e.pipe) || 0, on = ringOn(e), live = on && e.live;
     along.set(e.pipe, at + Math.hypot(e.b[0] - e.a[0], e.b[1] - e.a[1]));
+    if (e.link) continue;   // tubo entre o boiler e o aquecedor: desenhado mais abaixo
     ctx.beginPath(); ctx.moveTo(e.a[0], e.a[1]); ctx.lineTo(e.b[0], e.b[1]);
     ctx.setLineDash([]); ctx.strokeStyle = "#fff"; ctx.lineWidth = w + 2.2; ctx.stroke();
     ctx.setLineDash([5, 3]); ctx.lineDashOffset = at - (live ? time * 9 : 0);
-    ctx.strokeStyle = !circOn ? "rgb(150,156,164)" : col(live ? sim.Tring - 2 : e.Tw); ctx.lineWidth = w; ctx.stroke();
+    ctx.strokeStyle = !on ? "rgb(150,156,164)" : col(live ? TringOf(e) - 2 : e.Tw); ctx.lineWidth = w; ctx.stroke();
     ctx.setLineDash([]); ctx.lineDashOffset = 0;
   }
   // tubos de ida fora do caminho: a água que está em cada um (a de outra ducha continua quente até esfriar)
@@ -17071,6 +18023,50 @@ function aqPresDraw(time) {
       ctx.beginPath(); ctx.moveTo(x - ux * a - uy * a, y - uy * a + ux * a); ctx.lineTo(x, y); ctx.lineTo(x - ux * a + uy * a, y - uy * a - ux * a); ctx.stroke();
     }
   }
+  // 3b) aquecedor ligado ao boiler: os tubos entre os dois, com a água andando no sentido em que ela anda
+  //     em série, só quando a ducha desse sistema está aberta; em paralelo, a bombinha fica circulando
+  const drawing = P.phase !== "closed" && P.playing && sim.dt < Infinity;
+  const plantOn = (s) => !!(s.plant && s.plant.flows.length && (s.plant.kind === "paralelo" ? !!s.plant.pump : drawing && s === sysNow));
+  for (const s of systems) {
+    const pl = s.plant;
+    if (!pl || !pl.flows.length) continue;
+    const on = plantOn(s), Tb = pl.boiler ? +pl.boiler.t : 50, Thh = pl.heater ? +pl.heater.t : 50;
+    for (const fl of pl.flows) {
+      // de onde a água vem: em série antes, do aquecedor; em série depois e na ida do paralelo, do boiler; na volta do paralelo, do aquecedor
+      const T = pl.kind === "antes" || fl.dir === "volta" ? Math.max(Thh, pl.kind === "paralelo" ? Tb : 0) : Tb;
+      const pts = [];
+      let w = 0, ret = false;
+      for (const st of fl.steps) {
+        const ed = st.ed, a = st.from === ed.u ? ed.a : ed.b, b = st.from === ed.u ? ed.b : ed.a;
+        if (!pts.length) pts.push(a);
+        pts.push(b);
+        w = Math.max(w, wOf(ed.pipe.d, ed.pipe.mat)); ret = ret || ed.role === "ret";
+        // a água que passou fica no tubo (e esfria com o resto, no Esfriar)
+        const fe = P.field.byEdge.get(ed.i) || P.field.ret.find((x) => x.i === ed.i);
+        if (on && fe) { if (fe.Tw.fill) { fe.Tw.fill(T); fe.Tm.fill(T); } else { fe.Tw = T; fe.Tm = T; } }
+      }
+      const fe0 = P.field.byEdge.get(fl.steps[0].ed.i) || P.field.ret.find((x) => x.i === fl.steps[0].ed.i);
+      const Tnow = on ? T : fe0 ? (fe0.Tw.length ? fe0.Tw[0] : fe0.Tw) : Ta;
+      ctx.beginPath(); pts.forEach((q, k) => k ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1]));
+      ctx.setLineDash([]); ctx.strokeStyle = "#fff"; ctx.lineWidth = w + 2.2; ctx.stroke();
+      if (ret) ctx.setLineDash([5, 3]);
+      ctx.strokeStyle = col(Tnow); ctx.lineWidth = w; ctx.stroke();
+      ctx.setLineDash([]);
+      if (!on) continue;
+      // setinhas no sentido da água
+      const step = 14, speed = 22, a = 1.4;
+      let total = 0;
+      const segs = [];
+      for (let k = 1; k < pts.length; k++) { const L = Math.hypot(pts[k][0] - pts[k - 1][0], pts[k][1] - pts[k - 1][1]); if (L > 1e-6) { segs.push({ p: pts[k - 1], q: pts[k], L, at: total }); total += L; } }
+      ctx.strokeStyle = "rgba(255,255,255,.95)"; ctx.lineWidth = 0.9;
+      let j = 0;
+      for (let d = (time * speed) % step; d < total; d += step) {
+        while (j < segs.length - 1 && segs[j].at + segs[j].L < d) j++;
+        const sg = segs[j], t = d - sg.at, ux = (sg.q[0] - sg.p[0]) / sg.L, uy = (sg.q[1] - sg.p[1]) / sg.L, x = sg.p[0] + ux * t, y = sg.p[1] + uy * t;
+        ctx.beginPath(); ctx.moveTo(x - ux * a - uy * a, y - uy * a + ux * a); ctx.lineTo(x, y); ctx.lineTo(x - ux * a + uy * a, y - uy * a - ux * a); ctx.stroke();
+      }
+    }
+  }
   // 4) equipamentos por cima
   const eg = P.eqGeom;
   for (const it of eg.items) {
@@ -17088,16 +18084,17 @@ function aqPresDraw(time) {
     ctx.fillStyle = AQUA.cssRgb(t.color || [0, 0, 0]); ctx.fillText(t.s, 0, 0);
     ctx.restore();
   }
-  // bomba parada fica cinza
-  if (an.pump && !circOn) {
-    const e = an.pump, h = AQUA.eqHalf(m, e);
+  // bomba parada fica cinza (a de circulação de cada sistema)
+  for (const s of systems.length ? systems : [an]) {
+    if (!s.pump || (P.circ && s.ring)) continue;
+    const e = s.pump, h = AQUA.eqHalf(m, e);
     ctx.fillStyle = "rgba(255,255,255,.55)"; ctx.beginPath(); ctx.arc(e.p[0], e.p[1], Math.max(h[0], h[1]), 0, Math.PI * 2); ctx.fill();
   }
   // 5) etiquetas
   const fs = 11 / S;
   const pill = (x, y, txt, bg, anchor) => {
     ctx.font = `700 ${fs}px Arial, Helvetica, sans-serif`;
-    const w = ctx.measureText(txt).width + fs * 1.2, h = fs * 1.7, x0 = anchor === "r" ? x - w : x;
+    const w = ctx.measureText(txt).width + fs * 1.2, h = fs * 1.7, x0 = anchor === "r" ? x - w : anchor === "c" ? x - w / 2 : x;
     ctx.fillStyle = bg; ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x0, y - h / 2, w, h, h / 2); else ctx.rect(x0, y - h / 2, w, h); ctx.fill();
     ctx.fillStyle = "#fff"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(txt, x0 + w / 2, y + fs * 0.05); ctx.textBaseline = "alphabetic";
   };
@@ -17105,7 +18102,14 @@ function aqPresDraw(time) {
   const hot = Tout >= +m.par.tHot;
   pill(pe.p[0] + ph[0] + 4 / S, pe.p[1], AQUA.eqName(pe) + " · " + Math.round(Tout) + " °C", hot ? "#d71a1f" : "#2f7fe0");
   // retorno ligado à ida em mais de um ponto: a circulação volta pela ligação mais perto do aquecimento (o resto não circula)
-  if (circOn && an.short) pill(an.short.p[0] + 5 / S, an.short.p[1] + 22 / S, "a circulação volta por aqui", "#b45f06");
+  for (const s of systems.length ? systems : [an]) if (P.circ && s.ring && s.short) pill(s.short.p[0] + 5 / S, s.short.p[1] + 22 / S, "a circulação volta por aqui", "#b45f06");
+  // aquecedor ligado ao boiler: avisa quando o aquecedor está trabalhando
+  for (const s of systems) {
+    const pl = s.plant;
+    if (!pl || !pl.heater || !plantOn(s)) continue;
+    const hh = AQUA.eqHalf(m, pl.heater), boost = pl.kind !== "depois" || +pl.heater.t >= +pl.boiler.t;
+    pill(pl.heater.p[0], pl.heater.p[1] - hh[1] - 9 / S, boost ? "aquecedor ligado" : "aquecedor em espera", boost ? "#d71a1f" : "#6b7280", "c");
+  }
   P.frontAt = null;
   if (P.phase === "open" && P.hotAt == null) {
     // a frente da água quente que chega primeiro na ducha: a última fatia quente antes da água fria que ainda está no fim do tubo.
@@ -17145,9 +18149,11 @@ function aqPresUi() {
   hours.addEventListener("input", () => { if (!P.coolAnim) aqPresSetHours(+hours.value); });
   const hoursLbl = el("span", { class: "aqp-hl" });
   const speed = el("div", { class: "aqp-speed" }, [1, 2, 5].map((s) => el("button", { "data-s": s, text: s + "×", onclick: () => { P.speed = s; aqPresUiState(); } })));
-  const bar = el("div", { class: "aqp-bar" }, [play, cool, segC, segP, el("div", { class: "aqp-sl" }, [hoursLbl, hours]), speed]);
+  // junto do botão "Com circulação": quanto tempo a água leva para dar a volta (só informa)
+  const loop = el("div", { class: "aqp-loop", hidden: true });
+  const bar = el("div", { class: "aqp-bar" }, [play, cool, el("div", { class: "aqp-circ" }, [segC, loop]), segP, el("div", { class: "aqp-sl" }, [hoursLbl, hours]), speed]);
   document.body.append(top, card, bar);
-  P.ui = { roots: { top, card, bar }, play, cool, pick, segC, segP, hours, hoursLbl, speed, card: body };
+  P.ui = { roots: { top, card, bar }, play, cool, pick, segC, loop, segP, hours, hoursLbl, speed, card: body };
 }
 function aqPresPlay() {
   const P = AqPres;
@@ -17157,6 +18163,33 @@ function aqPresPlay() {
   if (P.phase === "closed") { P.phase = "open"; P.playing = true; P.hotAt = null; P.after = 0; P.fresh = false; }
   else P.playing = !P.playing;
   aqPresUiState();
+}
+/** "1 min 12 s", "38 s" */
+function aqDurTxt(sec) {
+  const s = Math.max(0, Math.round(sec));
+  if (s < 90) return s + " s";
+  const mi = Math.floor(s / 60), r = s % 60;
+  return mi + " min" + (r ? " " + r + " s" : "");
+}
+/**
+ * Com a circulação ligada, mostra junto do botão o tempo que a água leva, com a bomba andando, do boiler/aquecedor até o tê onde
+ * começa o retorno e até a bomba (volume do tubo ÷ vazão da bomba). É só informação: não entra na simulação.
+ */
+function aqPresLoopInfo() {
+  const P = AqPres, u = P.ui, sy = aqPresSys(), lp = sy.loop, box = u && u.loop;
+  if (!box) return;
+  // sem anel não há o que informar; com anel, a linha guarda o lugar (a barra não muda de altura ao ligar a circulação)
+  box.hidden = !(sy.ring && lp);
+  box.textContent = "";
+  if (box.hidden) return;
+  box.style.visibility = P.circ ? "" : "hidden";
+  const src = sy.source ? AQUA.EQ[sy.source.type].label.toLowerCase() : "aquecimento", lit = (v) => AQUA.fmt(v, v < 10 ? 1 : 0) + " L";
+  const parts = [el("span", null, [document.createTextNode("tê do retorno em "), el("b", { text: aqDurTxt(lp.tee.t) })])];
+  if (lp.pump) parts.push(el("span", null, [document.createTextNode("bomba em "), el("b", { text: aqDurTxt(lp.pump.t) })]));
+  parts.push(el("small", { text: "(a " + AQUA.fmt(lp.q, lp.q % 1 ? 1 : 0) + " L/min)" }));
+  box.append(...parts);
+  box.title = `Tempo de percurso da água com a bomba ligada (volume do tubo ÷ vazão da bomba): ${lit(lp.tee.V)} do ${src} até o tê onde começa o retorno` +
+    (lp.pump ? `; ${lit(lp.pump.V)} até a bomba${lp.pump.on === "ret" ? ", pelo retorno" : ""}` : "") + `. A volta inteira tem ${lit(lp.total.V)} (${aqDurTxt(lp.total.t)}). É só informação: não muda a simulação. A vazão se ajusta na bomba, em Desenhar › Editar.`;
 }
 function aqPresUiState() {
   const P = AqPres, u = P.ui;
@@ -17171,10 +18204,11 @@ function aqPresUiState() {
   if (u.pick) for (const b of u.pick.querySelectorAll("button")) { const on = +b.dataset.k === P.point; b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on)); }
   const segBtn = (on, label, fn, dis, title) => el("button", { class: on ? "on" : "", "aria-pressed": String(on), disabled: dis || false, title: title || "", onclick: fn, text: label });
   u.segC.textContent = "";
-  const noRing = !P.an.ring;
-  const cBtn = segBtn(P.circ, "Com circulação", () => { if (noRing) { aqPresNote(aqRingWhy(P.an)); return; } if (P.coolAnim) return; P.circ = true; aqPresLoad(); }, false, noRing ? aqRingWhy(P.an) : "");
+  const sy = aqPresSys(), noRing = !sy.ring;
+  const cBtn = segBtn(P.circ, "Com circulação", () => { if (noRing) { aqPresNote(aqRingWhy(sy, P.an)); return; } if (P.coolAnim) return; P.circ = true; aqPresLoad(); }, false, noRing ? aqRingWhy(sy, P.an) : "");
   if (noRing) cBtn.classList.add("off");
   u.segC.append(segBtn(!P.circ, "Sem circulação", () => { if (P.coolAnim) return; P.circ = false; aqPresLoad(); }), cBtn);
+  aqPresLoopInfo();
   u.segP.textContent = "";
   u.segP.hidden = !(+P.m.par.pPress > 0);
   u.segP.append(segBtn(!P.press, "Sem pressurização", () => { if (P.coolAnim) return; P.press = false; aqPresLoad(); }), segBtn(P.press, "Com pressurização", () => { if (P.coolAnim) return; P.press = true; aqPresLoad(); }));
@@ -17231,7 +18265,9 @@ function aqPresCard() {
     if (s && s.wasted != null && cc.wasted != null) rows.push(`<span>Economia por banho</span><b>${AQUA.fmt(Math.max(0, s.wasted - cc.wasted), 1)} L</b>`);
   }
   rows.push("</div>");
-  if (P.an.short) rows.push(`<div class="aqp-short"><b>Retorno ligado à ida em ${P.an.short.count} pontos.</b> A circulação volta pela ligação mais perto do aquecimento; o que fica depois dela não circula e esfria.</div>`);
+  const sy = aqPresSys(), plant = aqPlantTxt(sy);
+  if (plant) rows.push(`<div class="aqp-plant"><b>${escapeHtml(plant.title)}</b>${escapeHtml(plant.text)}</div>`);
+  if (sy.short) rows.push(`<div class="aqp-short"><b>Retorno ligado à ida em ${sy.short.count} pontos.</b> A circulação volta pela ligação mais perto do aquecimento; o que fica depois dela não circula e esfria.</div>`);
   rows.push(`<div class="aqp-leg"><i></i><span>fria · ${Math.round(+m.par.tAmb)} °C</span><span>quente · ${Math.round(+m.par.tHot)} °C ou mais</span></div>`);
   c.innerHTML = rows.join("");
 }
@@ -17610,6 +18646,508 @@ function aqBanDraw() {
   } else if (on && !P.out && feel && feel.k === "boa") {
     text("♪", px + 0.2 * u, yf - 1.78 * u - Math.sin(time * 3) * 3, { size: 17, bold: true, color: "#1e8a4c", halo: false });
   }
+}
+
+
+// ===== 74_aguaquente_cruza.js =====
+/*
+ * Água quente · demonstração pronta da ducha higiênica: uma parede de banheiro (esquema) com o lavatório, a bacia
+ * com a ducha higiênica de misturador e o chuveiro. Com os dois registros do misturador abertos e o gatilho solto,
+ * o tubo de quente fica ligado ao de fria: abrindo o chuveiro, a água fria entra no tubo de quente; abrindo a
+ * torneira de fria, a água quente entra no tubo de fria. A água aparece andando, com a cor da temperatura.
+ * Não usa a planta (nada é desenhado nem gravado no PDF). O modelo fica em aqua.js (makeCross).
+ */
+
+const AqCrz = { on: false };
+if (/[?&]teste\b/.test(location.search)) window.__aqCrz = AqCrz;
+let AqCrzPar = null;      // dados da demonstração: valem enquanto o programa está aberto
+
+/** Dados de partida: os da Água quente desta folha (pressão, água fria, aquecimento), quando existem. */
+function aqCrossStartPar() {
+  const par = {};
+  try {
+    const o = Doc.open ? aqObj(View.page) : null, p = o ? o.m.par : AqCfg.par;
+    if (p) {
+      const P = (+p.floors) * (+p.mcaFloor);
+      if (P > 0) par.pH = par.pC = P;
+      if (+p.tAmb > 0) par.Tc = +p.tAmb;
+      if (+p.pRef > 0) par.pRef = +p.pRef;
+      if (+p.tMin > 0) par.tMin = +p.tMin;
+      if (+p.tMax > 0) par.tMax = +p.tMax;
+    }
+    if (o) {
+      const src = o.m.eq.find((e) => e.type === "aquecedor") || o.m.eq.find((e) => e.type === "boilerV" || e.type === "boilerH");
+      if (src) { par.src = src.type === "aquecedor" ? "aquecedor" : "boiler"; if (+src.t > 0) par.Th = +src.t; }
+      const duc = o.m.eq.find((e) => e.type === "ducha");
+      if (duc && +duc.q > 0) par.qDuc = +duc.q;
+    }
+  } catch (_) { /* sem desenho nesta folha: valores de partida do modelo */ }
+  return AQUA.crossPar(par);
+}
+
+function aqCrossOpen() {
+  if (AqCrz.on || AqBan.on || AqPres.on) return;
+  if (typeof aqFinish === "function") aqFinish();
+  ovClear("tool"); ovClear("hover");
+  if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  if (!AqCrzPar) AqCrzPar = aqCrossStartPar();
+  const sim = AQUA.makeCross(AqCrzPar);
+  Object.assign(AqCrz, { on: true, sim, raf: 0, last: 0, time: 0, clock: 0, speed: 1, medOpen: false, pre: "", person: { x: null, out: true, why: "", settled: false, wait: 0, warm: false }, view: null, ui: null, hits: [] });
+  aqCrzUi();
+  window.addEventListener("keydown", aqCrzKey, true);
+  window.addEventListener("resize", aqCrzFit);
+  aqCrzFit();
+  AqCrz.raf = requestAnimationFrame(aqCrzFrame);
+}
+function aqCrzClose() {
+  const B = AqCrz;
+  if (!B.on) return;
+  B.on = false;
+  cancelAnimationFrame(B.raf);
+  window.removeEventListener("keydown", aqCrzKey, true);
+  window.removeEventListener("resize", aqCrzFit);
+  for (const n of Object.values(B.ui.roots)) n.remove();
+  B.ui = null;
+  if (Tool && Tool.id === "agua") renderPanel();
+}
+function aqCrzKey(e) {
+  if (!AqCrz.on) return;
+  if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); aqCrzClose(); return; }
+  e.stopPropagation();   // os atalhos do editor ficam parados enquanto a demonstração está aberta
+}
+
+// ------------------------------------------------------------------ o que se abre e fecha
+
+const AQX_CTL = {
+  gq: { name: "Registro de quente", on: "aberto", off: "fechado", cls: "q" },
+  gf: { name: "Registro de fria", on: "aberto", off: "fechado", cls: "f" },
+  trig: { name: "Gatilho", on: "apertado", off: "solto", cls: "" },
+  duc: { name: "Chuveiro", on: "aberto", off: "fechado", cls: "" },
+  tap: { name: "Torneira de fria", on: "aberta", off: "fechada", cls: "f" },
+};
+function aqCrzPersonReset() { Object.assign(AqCrz.person, { settled: false, wait: 0, warm: false, out: true, why: "" }); }
+function aqCrzSet(patch, keepPre) {
+  const B = AqCrz, was = B.sim.ctl.duc;
+  B.sim.set(patch);
+  if (B.sim.ctl.duc && !was) aqCrzPersonReset();
+  if (!keepPre) B.pre = "";
+  aqCrzBar(); aqCrzPresets();
+}
+function aqCrzToggle(k) { aqCrzSet({ [k]: !AqCrz.sim.ctl[k] }); }
+/** As duas situações para mostrar ao cliente, já montadas, e o conserto. */
+function aqCrzPreset(k) {
+  const B = AqCrz, sim = B.sim;
+  if (k === "fq") {
+    // o banho já está acontecendo, do jeito que a pessoa ajustou; aí alguém deixa os registros abertos
+    sim.set({ gq: false, gf: false, trig: false, duc: true, tap: false }); sim.reset(); sim.advance(40);
+    Object.assign(B.person, { settled: true, warm: true, wait: 0, out: false, why: "", x: null });
+    sim.set({ gq: true, gf: true });
+  } else if (k === "qf") {
+    sim.set({ gq: false, gf: false, trig: false, duc: false, tap: false }); sim.reset();
+    sim.set({ gq: true, gf: true, tap: true });
+  } else if (k === "ok") {
+    sim.set({ gq: false, gf: false, trig: false });
+  } else {
+    sim.set({ gq: false, gf: false, trig: false, duc: false, tap: false }); sim.reset();
+    aqCrzPersonReset();
+  }
+  B.pre = k === "zero" ? "" : k;
+  aqCrzBar(); aqCrzPresets();
+}
+function aqCrzParSet(patch) {
+  const B = AqCrz;
+  B.sim.setPar(patch);
+  AqCrzPar = Object.assign({}, B.sim.par);
+  if (B.sim.ctl.duc) aqCrzPersonReset();
+  aqCrzCard(); aqCrzBar(); aqCrzFit();
+}
+
+// ------------------------------------------------------------------ tela: barra de cima, quadro e botões
+
+function aqCrzUi() {
+  const B = AqCrz, brand = (typeof BRAND !== "undefined" && BRAND.short) || "Equiper";
+  const cv = el("canvas", { class: "aqb-cv aqx-cv" });
+  const root = el("div", { class: "aqb aqx" }, [cv]);
+  const top = el("div", { class: "aqp-top" }, [
+    el("b", { class: "aqp-brand", text: brand }), el("span", { class: "aqp-title", text: "Ducha higiênica: quente e fria se misturando" }),
+    el("span", { class: "aqp-sub", text: "demonstração pronta · não usa a planta" }), el("span", { class: "sp" }),
+    el("button", { class: "aqp-exit", onclick: aqCrzClose }, [el("span", { text: "Fechar a demonstração" }), el("kbd", { text: "Esc" })]),
+  ]);
+  const card = el("div", { class: "aqp-card aqb-card aqx-card" }), bar = el("div", { class: "aqp-bar aqx-bar" });
+  document.body.append(root, top, card, bar);
+  B.ui = { roots: { root, top, card, bar }, cv, card, bar, live: {}, pre: null };
+  cv.addEventListener("pointerdown", (e) => { const h = aqCrzHit(e); if (h) { e.preventDefault(); h.fn(); } });
+  cv.addEventListener("pointermove", (e) => { const h = aqCrzHit(e); cv.style.cursor = h ? "pointer" : ""; cv.title = h ? h.title : ""; });
+  aqCrzCard(); aqCrzBar();
+}
+function aqCrzHit(e) {
+  const B = AqCrz, r = B.ui.cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+  for (const h of B.hits) if (Math.abs(x - h.x) <= h.w && Math.abs(y - h.y) <= h.h) return h;
+  return null;
+}
+function aqCrzCard() {
+  const B = AqCrz, sim = B.sim, p = sim.par, card = B.ui.card;
+  const live = B.ui.live = {};
+  const mk = (k, tag, cls) => (live[k] = el(tag, { class: cls || "" }));
+  const pre = B.ui.pre = el("div", { class: "aqx-pre", role: "group", "aria-label": "Situações para mostrar" });
+  const num = (v, min, max, step, unit, label, key) => aqNum(v, min, max, step, unit, label, (x) => aqCrzParSet({ [key]: x }));
+  const segSrc = P_.seg([{ v: "aquecedor", label: "Aquecedor a gás", title: "O aquecedor de passagem segura mais a água: entra mais água fria no tubo de quente" }, { v: "boiler", label: "Boiler" }], p.src, (v) => aqCrzParSet({ src: v }));
+  const med = el("details", { class: "aqb-med" }, [
+    el("summary", { text: "Pressões e temperaturas" }),
+    el("div", { class: "aqx-src" }, [segSrc]),
+    aqKv("Pressão da água quente", num(p.pH, 1, 100, 1, "mca", "Pressão da água quente", "pH"), "na entrada do aquecimento"),
+    aqKv("Pressão da água fria", num(p.pC, 1, 100, 1, "mca", "Pressão da água fria", "pC"), "na entrada do banheiro"),
+    aqKv("Água quente", num(p.Th, 36, 85, 1, "°C", "Temperatura da água quente", "Th")),
+    aqKv("Água fria", num(p.Tc, 5, 35, 1, "°C", "Temperatura da água fria", "Tc")),
+    aqKv("Banho ajustado para", num(p.tBath, 30, 45, 1, "°C", "Temperatura do banho", "tBath"), "com os registros fechados"),
+    aqKv("Vazão do chuveiro", num(p.qDuc, 2, 60, 0.5, "L/min", "Vazão do chuveiro", "qDuc"), "com " + AQUA.fmt(p.pRef, 0) + " mca"),
+    el("div", { class: "aqx-note", text: "Com pressões iguais, a água só passa de um tubo para o outro enquanto um ponto está aberto. Com pressões diferentes, passa o tempo todo." }),
+  ]);
+  med.open = !!B.medOpen;
+  med.addEventListener("toggle", () => { B.medOpen = med.open; });
+  card.textContent = "";
+  card.append(
+    el("div", { class: "aqp-l", text: "Mostrar ao cliente" }), pre,
+    mk("st", "div", "aqx-st"),
+    el("div", { class: "aqp-r" }, [el("span", { text: "Pelo misturador" }), mk("cross", "b")]),
+    el("div", { class: "aqp-r" }, [el("span", { text: "Chuveiro" }), mk("duc", "b")]),
+    mk("ducs", "div", "aqp-s aqx-sub"),
+    el("div", { class: "aqp-r" }, [el("span", { text: "Torneira de fria" }), mk("tap", "b")]),
+    el("div", { class: "aqp-r" }, [el("span", { text: p.src === "boiler" ? "Saindo do boiler" : "Passando pelo aquecedor" }), mk("src", "b")]),
+    el("div", { class: "aqp-leg" }, [el("i"), el("span", { text: "fria · " + AQUA.fmt(p.Tc, 0) + " °C" }), el("span", { text: "quente · " + AQUA.fmt(p.Th, 0) + " °C" })]),
+    med,
+  );
+  aqCrzPresets();
+}
+function aqCrzPresets() {
+  const B = AqCrz, box = B.ui && B.ui.pre;
+  if (!box) return;
+  const b = (k, n, label, title) => el("button", { class: "aqx-pb" + (B.pre === k ? " on" : "") + " " + k, "aria-pressed": String(B.pre === k), title, onclick: () => aqCrzPreset(k) }, [n ? el("i", { text: n }) : null, el("span", { text: label })]);
+  box.textContent = "";
+  box.append(
+    b("fq", "1", "Fria passando para a quente", "O banho está a " + AQUA.fmt(B.sim.par.tBath, 0) + " °C; os registros da ducha higiênica ficam abertos com o gatilho solto"),
+    b("qf", "2", "Quente passando para a fria", "Os registros da ducha higiênica ficam abertos e alguém abre a torneira de fria do lavatório"),
+    b("ok", "", "Fechar os registros da ducha higiênica", "O jeito certo: depois de usar, fechar os dois registros na parede"),
+  );
+}
+function aqCrzBar() {
+  const B = AqCrz, c = B.sim.ctl, bar = B.ui.bar;
+  const tg = (k) => { const d = AQX_CTL[k], on = c[k]; return el("button", { class: "aqx-tg " + d.cls + (on ? " on" : ""), "aria-pressed": String(on), "data-k": k, title: (on ? "Fechar: " : "Abrir: ") + d.name.toLowerCase(), onclick: () => aqCrzToggle(k) }, [el("span", { text: d.name }), el("b", { text: on ? d.on : d.off })]); };
+  const grp = (label, kids) => el("div", { class: "aqx-grp" }, [el("small", { text: label }), el("div", { class: "aqx-row" }, kids)]);
+  const speed = el("div", { class: "aqp-speed aqb-speed", role: "group", "aria-label": "Velocidade do tempo" }, AQB_SPEEDS.map((v) => el("button", { class: B.speed === v.s ? "on" : "", "aria-pressed": String(B.speed === v.s), title: v.t, text: v.l, onclick: () => { B.speed = v.s; aqCrzBar(); } })));
+  const again = el("button", { class: "aqb-again", title: "Fecha tudo e volta os tubos para o começo: quente no de quente, fria no de fria", onclick: () => aqCrzPreset("zero") }, [ic("refresh", 17), el("span", { text: "Recomeçar" })]);
+  bar.textContent = "";
+  bar.append(grp("Ducha higiênica (misturador na parede)", [tg("gq"), tg("gf"), tg("trig")]), grp("No mesmo banheiro", [tg("duc"), tg("tap")]), grp("Tempo", [speed, again]));
+}
+/** Explicação do que está acontecendo agora: { k, title, text }. */
+function aqCrzState() {
+  const sim = AqCrz.sim, c = sim.ctl, F = sim.flow, cr = F.cross, p = sim.par, fmt = AQUA.fmt, st = sim.steady;
+  const src = p.src === "boiler" ? "boiler" : "aquecedor", anyOut = c.duc || c.tap || c.trig;
+  const always = !anyOut ? " As pressões são diferentes: a água passa o tempo todo, mesmo com tudo fechado." : "";
+  if (cr.dir === 1) return { k: "fq", title: "Água fria entrando no tubo de água quente",
+    text: `${fmt(cr.lpm, 1)} L/min de água fria passam pelo misturador da ducha higiênica para o tubo de quente, sem passar pelo ${src}.` + (c.duc && st.duc != null ? ` O banho, ajustado para ${fmt(p.tBath, 0)} °C, vai para ${fmt(st.duc, 1)} °C.` : "") + always };
+  if (cr.dir === -1) return { k: "qf", title: "Água quente entrando no tubo de água fria",
+    text: `${fmt(cr.lpm, 1)} L/min de água quente passam pelo misturador da ducha higiênica para o tubo de fria.` + (c.tap && st.tap != null ? ` Da torneira de fria vai sair água a ${fmt(st.tap, 1)} °C.` : "") + always };
+  if (F.bridge && c.trig) return { k: "uso", title: "Ducha higiênica em uso", text: "Com o gatilho apertado, a quente e a fria chegam ao misturador e saem juntas pela ducha. Nada passa de um tubo para o outro." };
+  if (F.bridge) return { k: "lig", title: "Quente e fria ligadas pelo misturador", text: "Registros abertos e gatilho solto: o misturador liga o tubo de quente ao de fria. Abra o chuveiro ou a torneira de fria para ver a água passar de um para o outro." };
+  if (c.gq || c.gf) return { k: "ok", title: "Quente e fria separadas", text: "Um dos registros está fechado: a água não tem como passar de um tubo para o outro." };
+  return { k: "ok", title: "Quente e fria separadas", text: "Com os registros da ducha higiênica fechados, cada água fica no seu tubo." };
+}
+/** Números do quadro (só troca o texto quando ele muda). */
+function aqCrzLive() {
+  const B = AqCrz, L = B.ui.live, sim = B.sim, F = sim.flow, c = sim.ctl, p = sim.par, fmt = AQUA.fmt, cr = F.cross;
+  const set = (n, html, cls) => { if (n.__h !== html) { n.__h = html; n.innerHTML = html; } if (cls != null && n.__c !== cls) { n.__c = cls; n.className = cls; } };
+  const chip = (T) => `<i class="aqb-chip" style="background:${AQUA.cssRgb(AQUA.tempColor(T, p.Tc, p.Th))}"></i>`;
+  const s = aqCrzState();
+  set(L.st, `<b>${esc(s.title)}</b><span>${esc(s.text)}</span>`, "aqx-st " + s.k);
+  set(L.cross, cr.dir === 1 ? fmt(cr.lpm, 1) + " L/min · fria → quente" : cr.dir === -1 ? fmt(cr.lpm, 1) + " L/min · quente → fria" : c.trig && F.hig > 0 ? fmt(F.hig, 1) + " L/min pela ducha" : "nada passa", "aqx-v " + (cr.dir === 1 ? "fq" : cr.dir === -1 ? "qf" : ""));
+  const Td = sim.out.duc, Tt = sim.out.tap;
+  set(L.duc, c.duc ? (Td != null ? chip(Td) + fmt(Td, 1) + " °C" : "abrindo…") : "fechado");
+  set(L.ducs, c.duc ? `${fmt(F.duc, 1)} L/min · ajustado para ${fmt(p.tBath, 0)} °C` : "");
+  set(L.tap, c.tap ? (Tt != null ? chip(Tt) + fmt(Tt, 1) + " °C" : "abrindo…") : "fechada");
+  set(L.src, Math.abs(F.heater) < 0.005 ? "parado" : F.heater < 0 ? fmt(-F.heater, 1) + " L/min voltando" : fmt(F.heater, 1) + " L/min");
+}
+
+// ------------------------------------------------------------------ enquadramento e animação
+
+function aqCrzFit() {
+  const B = AqCrz;
+  if (!B.on || !B.ui) return;
+  const cv = B.ui.cv, dpr = window.devicePixelRatio || 1, W = window.innerWidth, H = window.innerHeight;
+  cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+  const card = B.ui.card.getBoundingClientRect(), bar = B.ui.bar.getBoundingClientRect();
+  const area = { l: 22, t: 54 + 14, r: card.left - 20, b: bar.top - 14 };
+  const g = B.sim.g, x0 = -1.12, x1 = g.xHead + 0.9, z0 = -0.36, z1 = g.zTeto + 0.16;
+  const aw = Math.max(240, area.r - area.l), ah = Math.max(180, area.b - area.t);
+  const S = Math.min(aw / (x1 - x0), ah / (z1 - z0), 230);
+  const ox = area.l + (aw - (x1 - x0) * S) / 2 - x0 * S, oy = area.t + (ah + (z1 - z0) * S) / 2 + z0 * S;
+  B.view = { S, dpr, W, H, x0, x1, z0, z1, area, X: (x) => ox + x * S, Y: (z) => oy - z * S };
+}
+function aqCrzFrame(ts) {
+  const B = AqCrz;
+  if (!B.on) return;
+  const dt = B.last ? Math.min(0.1, (ts - B.last) / 1000) : 0;
+  B.last = ts; B.time += dt;
+  B.clock += dt * B.speed;
+  B.sim.advance(dt * B.speed);
+  aqCrzPerson(dt, dt * B.speed);
+  aqCrzDraw();
+  aqCrzLive();
+  B.raf = requestAnimationFrame(aqCrzFrame);
+}
+/**
+ * A pessoa entra no banho quando a água chega boa. Se depois a água esfria (ou esquenta) uns 2 °C, ela reclama;
+ * abaixo de tMin ou acima de tMax, sai de baixo do chuveiro.
+ */
+function aqCrzPerson(dt, sdt) {
+  const B = AqCrz, sim = B.sim, P = B.person, p = sim.par, on = sim.ctl.duc && sim.flow.duc > 0.2, T = sim.out.duc;
+  if (!on || T == null) { P.out = true; P.why = ""; }
+  else {
+    if (!P.settled) {
+      P.wait += sdt;
+      if (T >= p.tBath - 1) { P.settled = true; P.warm = true; }
+      else if (P.wait > 12) P.settled = true;            // a água boa não veio: ela entra assim mesmo e reclama
+    }
+    if (!P.settled) { P.out = true; P.why = ""; }
+    else if (T < p.tMin) { P.out = true; P.why = "fria"; }
+    else if (T > p.tMax) { P.out = true; P.why = "quente"; }
+    else {
+      P.out = false;
+      P.why = T <= p.tBath - 2 ? (P.warm ? "esfriou" : "morna") : T >= p.tBath + 2 ? "esquentou" : "";
+      if (!P.why) P.warm = true;
+    }
+  }
+  const under = sim.g.xHead, target = P.out ? under + 0.55 : under;
+  if (P.x == null) P.x = target;
+  const step = 1.8 * dt;
+  P.x = Math.abs(target - P.x) <= step ? target : P.x + Math.sign(target - P.x) * step;
+}
+
+// ------------------------------------------------------------------ desenho
+
+function aqCrzDraw() {
+  const B = AqCrz, V = B.view, sim = B.sim, G = sim.g, p = sim.par, c = sim.ctl, F = sim.flow, q = F.q, ctx = B.ui.cv.getContext("2d");
+  if (!V) return;
+  const { S, X, Y } = V, time = B.time, clock = B.clock, fmt = AQUA.fmt;
+  const rgb = (T) => AQUA.tempColor(T, p.Tc, p.Th), css = (T) => AQUA.cssRgb(rgb(T));
+  const FONT = "Arial, Helvetica, sans-serif";
+  const hits = B.hits = [];
+  ctx.setTransform(V.dpr, 0, 0, V.dpr, 0, 0);
+  ctx.clearRect(0, 0, V.W, V.H);
+  ctx.lineCap = "round"; ctx.lineJoin = "round";
+  const pw = clamp(S * 0.045, 5, 9);
+  const wOf = (e) => (e.di < 10 ? pw * 0.55 : e.di < 14 ? pw * 0.8 : pw);
+  const path = (pts) => { ctx.beginPath(); pts.forEach((k, j) => (j ? ctx.lineTo(X(k[0]), Y(k[1])) : ctx.moveTo(X(k[0]), Y(k[1])))); };
+  const line = (pts, color, w) => { path(pts); ctx.strokeStyle = color; ctx.lineWidth = w; ctx.stroke(); };
+  const text = (s, x, y, o) => {
+    o = o || {};
+    ctx.font = `${o.bold ? 700 : 500} ${o.size || 11.5}px ${FONT}`; ctx.textAlign = o.align || "left"; ctx.textBaseline = o.base || "middle";
+    if (o.halo !== false) { ctx.lineWidth = 3.5; ctx.strokeStyle = "rgba(255,255,255,.92)"; ctx.strokeText(s, x, y); }
+    ctx.fillStyle = o.color || "#5d6673"; ctx.fillText(s, x, y);
+    ctx.textBaseline = "alphabetic";
+  };
+  const rrect = (x, y, w, h, r) => { ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x, y, w, h, r); else ctx.rect(x, y, w, h); };
+  const pill = (x, y, txt, col, anchor) => {
+    ctx.font = `700 12px ${FONT}`;
+    const w = ctx.measureText(txt).width + 16, h = 21, x0 = anchor === "r" ? x - w : anchor === "c" ? x - w / 2 : x;
+    ctx.fillStyle = AQUA.cssRgb(col); rrect(x0, y - h / 2, w, h, h / 2); ctx.fill();
+    ctx.fillStyle = 0.299 * col[0] + 0.587 * col[1] + 0.114 * col[2] > 0.62 ? "#222" : "#fff";
+    ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(txt, x0 + w / 2, y + 0.5); ctx.textBaseline = "alphabetic";
+    return w;
+  };
+  /** Setinhas andando numa poligonal (em metros), no sentido dos pontos. */
+  const chev = (pts, lps, di, w) => {
+    const segs = [];
+    let total = 0;
+    for (let k = 1; k < pts.length; k++) { const a = [X(pts[k - 1][0]), Y(pts[k - 1][1])], b = [X(pts[k][0]), Y(pts[k][1])], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L > 0.5) { segs.push({ a, b, L, at: total }); total += L; } }
+    if (total < 14) return;
+    const vel = clamp(lps / 1000 / (Math.PI * di * di / 4e6) * S, 24, 300), step = 26, a = w * 0.36;
+    ctx.strokeStyle = "rgba(255,255,255,.95)"; ctx.lineWidth = 1.6;
+    for (let d = (clock * vel) % step; d < total; d += step) {
+      let j = 0;
+      while (j < segs.length - 1 && segs[j].at + segs[j].L < d) j++;
+      const sg = segs[j], t = clamp((d - sg.at) / sg.L, 0, 1), ux = (sg.b[0] - sg.a[0]) / sg.L, uy = (sg.b[1] - sg.a[1]) / sg.L, x = sg.a[0] + (sg.b[0] - sg.a[0]) * t, y = sg.a[1] + (sg.b[1] - sg.a[1]) * t;
+      ctx.beginPath(); ctx.moveTo(x - ux * a - uy * a, y - uy * a + ux * a); ctx.lineTo(x, y); ctx.lineTo(x - ux * a + uy * a, y - uy * a - ux * a); ctx.stroke();
+    }
+  };
+
+  // 1) o banheiro: parede, forro e piso
+  const xl = X(V.x0 + 0.08), xr = X(V.x1 - 0.05), yf = Y(0), yc = Y(G.zTeto);
+  ctx.fillStyle = "#eef1f5"; ctx.fillRect(xl, Y(V.z1 - 0.04), xr - xl, yc - Y(V.z1 - 0.04));
+  ctx.fillStyle = "#f8f9fb"; ctx.fillRect(xl, yc, xr - xl, yf - yc);
+  ctx.strokeStyle = "#aab2bd"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(xl, yc); ctx.lineTo(xr, yc); ctx.stroke();
+  ctx.fillStyle = "#8d96a3"; ctx.fillRect(xl, yf, xr - xl, 7);
+
+  // 2) as peças (de frente, só para situar): lavatório, bacia e o piso do box
+  const piece = "#e4e8ee", edge = "#bcc3cd";
+  const shape = (fn) => { ctx.fillStyle = piece; ctx.strokeStyle = edge; ctx.lineWidth = 1.5; fn(); ctx.fill(); ctx.stroke(); };
+  // lavatório: cuba e coluna
+  shape(() => rrect(X(G.xL - 0.06), Y(0.74), 0.2 * S, 0.74 * S, 4));
+  shape(() => { ctx.beginPath(); ctx.moveTo(X(G.xL - 0.34), Y(0.9)); ctx.lineTo(X(G.xL + 0.5), Y(0.9)); ctx.lineTo(X(G.xL + 0.4), Y(0.7)); ctx.lineTo(X(G.xL - 0.24), Y(0.7)); ctx.closePath(); });
+  // bacia: caixa acoplada e vaso
+  const bx = G.xG - 0.98;
+  shape(() => rrect(X(bx - 0.2), Y(0.86), 0.4 * S, 0.42 * S, 5));
+  shape(() => { ctx.beginPath(); ctx.moveTo(X(bx - 0.21), Y(0.44)); ctx.lineTo(X(bx + 0.21), Y(0.44)); ctx.quadraticCurveTo(X(bx + 0.2), Y(0.1), X(bx + 0.1), Y(0)); ctx.lineTo(X(bx - 0.1), Y(0)); ctx.quadraticCurveTo(X(bx - 0.2), Y(0.1), X(bx - 0.21), Y(0.44)); ctx.closePath(); });
+  // box do chuveiro: uma divisória de vidro
+  ctx.strokeStyle = "#cfd6de"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(X(G.xD - 0.42), Y(0)); ctx.lineTo(X(G.xD - 0.42), Y(1.95)); ctx.stroke();
+  const cap = (s, x) => text(s, X(x), yf + 21, { align: "center", bold: true, size: 12, color: "#5d6673", halo: false });
+  cap("Lavatório", G.xL + 0.08); cap("Bacia com ducha higiênica", G.xG - 0.45); cap("Chuveiro", G.xD + 0.3);
+
+  // 3) de onde vem a água: a fria e o aquecimento (aquecedor a gás ou boiler)
+  const same = Math.abs(p.pH - p.pC) < 0.05, hx = -0.62, boiler = p.src === "boiler";
+  const zb = boiler ? 1.1 : 1.42, zt = boiler ? 2.05 : 2.02, hw = boiler ? 0.27 : 0.21, xe = V.x0 + 0.08, zAl = 0.64;
+  const qh = q.h1, qc = q.c1;
+  const Th0 = qh < 0 ? sim.tempAt("h1", 0) : p.Th, Tc0 = qc < 0 ? sim.tempAt("c1", 0) : p.Tc, Tin = qh < 0 ? Th0 : p.Tc;
+  const deco = [
+    { pts: [[hx, zt], [hx, G.zH], [G.x0, G.zH]], T: Th0, q: qh },
+    { pts: same ? [[hx, G.zC], [hx, zb]] : [[xe, zAl], [hx, zAl], [hx, zb]], T: Tin, q: qh },
+    { pts: [[same ? hx : xe, G.zC], [G.x0, G.zC]], T: Tc0, q: qc },
+  ];
+  if (same) deco.push({ pts: [[xe, G.zC], [hx, G.zC]], T: qc + qh < 0 ? Tc0 : p.Tc, q: qc + qh });
+  for (const d of deco) line(d.pts, "#fff", pw + 3);
+  for (const d of deco) line(d.pts, css(d.T), pw);
+  for (const d of deco) if (Math.abs(d.q) > 1e-5) chev(d.q > 0 ? d.pts : d.pts.slice().reverse(), Math.abs(d.q), 18, pw);
+  // o aparelho
+  ctx.fillStyle = "#fff"; ctx.strokeStyle = "#222"; ctx.lineWidth = 2.5;
+  rrect(X(hx - hw), Y(zt), 2 * hw * S, (zt - zb) * S, boiler ? hw * S * 0.55 : 6); ctx.fill(); ctx.stroke();
+  if (boiler) text("BL", X(hx), Y((zt + zb) / 2), { align: "center", bold: true, size: 15, color: "#222", halo: false });
+  else { const fx = X(hx), fy = Y((zt + zb) / 2) + 4, u = clamp(S * 0.06, 6, 10); ctx.fillStyle = "#d71a1f"; ctx.beginPath(); ctx.moveTo(fx, fy - 1.5 * u); ctx.bezierCurveTo(fx + 1.3 * u, fy - 0.2 * u, fx + 0.9 * u, fy + 1.1 * u, fx, fy + 1.1 * u); ctx.bezierCurveTo(fx - 0.9 * u, fy + 1.1 * u, fx - 1.1 * u, fy + 0.1 * u, fx - 0.35 * u, fy - 0.45 * u); ctx.bezierCurveTo(fx - 0.2 * u, fy - 0.1 * u, fx + 0.15 * u, fy - 0.5 * u, fx, fy - 1.5 * u); ctx.fill(); }
+  text(boiler ? "Boiler" : "Aquecedor a gás", X(hx + hw) + 9, Y((zt + zb) / 2), { bold: true, size: 12, color: "#222" });
+  text("água quente · " + fmt(p.Th, 0) + " °C · " + fmt(p.pH, p.pH % 1 ? 1 : 0) + " mca", X(G.x0 + 0.06), Y(G.zH) - pw - 9, { bold: true, color: css(p.Th) });
+  text("água fria · " + fmt(p.Tc, 0) + " °C · " + fmt(p.pC, p.pC % 1 ? 1 : 0) + " mca", X(hx) + pw + 8, Y(G.zC) - pw - 9, { bold: true, color: css(p.Tc) });
+  if (!same) text("alimentação do " + (boiler ? "boiler" : "aquecedor"), X(hx) + pw + 8, Y(zAl) + 1, { size: 11, bold: true, color: "#7a8492" });
+
+  // 4) os tubos, cada pedaço com a cor da água que está dentro
+  for (const e of sim.edges) line(e.path, "#fff", wOf(e) + 3);
+  for (const e of sim.edges) {
+    const w = wOf(e);
+    let acc = 0;
+    for (const pl of e.plugs) {
+      const f0 = acc / e.vol, f1 = (acc + pl.v) / e.vol;
+      acc += pl.v;
+      if (f1 - f0 < 1e-6) continue;
+      line(AQUA.pathSlice(e.path, f0, Math.min(1, f1)), css(pl.T), w);
+    }
+  }
+  for (const e of sim.edges) if (e.q) chev(e.q > 0 ? e.path : e.path.slice().reverse(), Math.abs(e.q), e.di, wOf(e));
+
+  // 5) avisos de temperatura nos tubos principais: água quente no tubo de fria, água morna no de quente
+  for (const id of ["h1", "h2", "c1", "c2", "c3"]) {
+    const e = sim.byId[id], T = sim.tempAt(id, 0.5), hot = e.kind === "q", base = hot ? p.Th : p.Tc;
+    if (Math.abs(T - base) < 1.5) continue;
+    const m = AQUA.pathAt(e.path, 0.5).p;
+    pill(X(m[0]), Y(m[1]) + pw + 15, Math.round(T) + " °C no tubo de " + (hot ? "quente" : "fria"), rgb(T), "c");
+  }
+
+  // 6) registros
+  const R = clamp(S * 0.075, 10, 15);
+  const valve = (x, z, letter, open, col, hit) => {
+    const px = X(x), py = Y(z);
+    ctx.fillStyle = "#fff"; ctx.strokeStyle = "#d5d9df"; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(px, py, R, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    if (open > 0.005) { ctx.strokeStyle = col; ctx.beginPath(); ctx.arc(px, py, R, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * clamp(open, 0.08, 1)); ctx.stroke(); }
+    else { ctx.strokeStyle = "#8d96a3"; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(px - R * 0.72, py + R * 0.72); ctx.lineTo(px + R * 0.72, py - R * 0.72); ctx.stroke(); }
+    text(letter, px, py + 0.5, { align: "center", bold: true, size: 12, color: open > 0.005 ? col : "#98a1ad", halo: open <= 0.005 });
+    if (hit) hits.push(Object.assign({ x: px, y: py, w: R + 6, h: R + 6 }, hit));
+  };
+  const colH = css(p.Th), colC = css(p.Tc), xq = G.xG - G.dq, xf = G.xG + G.dq;
+  // misturador da ducha higiênica: os dois registros e o corpo que liga um ao outro
+  const cr = F.cross, link = F.bridge && !c.trig;
+  if (link) {
+    const pad = R + 9, pulse = cr.dir ? 0.55 + 0.45 * Math.sin(time * 6) : 1;
+    ctx.strokeStyle = cr.dir === 1 ? `rgba(31,95,174,${pulse})` : cr.dir === -1 ? `rgba(215,26,31,${pulse})` : "#b45f06"; ctx.lineWidth = 2.5; ctx.setLineDash([6, 5]);
+    rrect(X(xq) - pad, Y(G.zG) - pad, X(xf) - X(xq) + 2 * pad, 2 * pad, pad); ctx.stroke(); ctx.setLineDash([]);
+  }
+  ctx.fillStyle = "#222"; ctx.beginPath(); ctx.arc(X(G.xG), Y(G.zG), pw * 0.62, 0, Math.PI * 2); ctx.fill();
+  valve(xq, G.zG, "Q", c.gq ? 1 : 0, colH, { title: (c.gq ? "Fechar" : "Abrir") + " o registro de quente da ducha higiênica", fn: () => aqCrzToggle("gq") });
+  valve(xf, G.zG, "F", c.gf ? 1 : 0, colC, { title: (c.gf ? "Fechar" : "Abrir") + " o registro de fria da ducha higiênica", fn: () => aqCrzToggle("gf") });
+  const lx = X(xf) + R + 14;
+  text("Misturador da ducha higiênica", lx, Y(G.zG) - 17, { bold: true, color: "#222", size: 12 });
+  text(c.gq && c.gf ? "os dois registros abertos" : !c.gq && !c.gf ? "registros fechados" : c.gq ? "só o de quente aberto" : "só o de fria aberto", lx, Y(G.zG), { color: c.gq && c.gf ? "#b45f06" : "#1e8a4c", bold: true, size: 11.5 });
+  if (cr.dir) pill(lx, Y(G.zG) + 21, (cr.dir === 1 ? "fria → quente · " : "quente → fria · ") + fmt(cr.lpm, 1) + " L/min", cr.dir === 1 ? [0.12, 0.37, 0.68] : [0.84, 0.1, 0.12], "l");
+  else if (link) pill(lx, Y(G.zG) + 21, "quente e fria ligadas", [0.71, 0.37, 0.02], "l");
+  // registros do chuveiro (ficam como a pessoa ajustou o banho)
+  const xdq = G.xD - G.dq, xdf = G.xD + G.dq, shHit = { title: (c.duc ? "Fechar" : "Abrir") + " o chuveiro", fn: () => aqCrzToggle("duc") };
+  ctx.fillStyle = "#222"; ctx.beginPath(); ctx.arc(X(G.xD), Y(G.zR), pw * 0.62, 0, Math.PI * 2); ctx.fill();
+  valve(xdq, G.zR, "Q", c.duc ? sim.shower.oH : 0, colH, shHit);
+  valve(xdf, G.zR, "F", c.duc ? sim.shower.oC : 0, colC, shHit);
+
+  // 7) gatilho da ducha higiênica (na ponta da mangueira): cabo em pé, bico em cima virado para a bacia
+  const hose = sim.byId.g, tip = hose.path[hose.path.length - 1], tx = X(tip[0]), ty = Y(tip[1]), tilt = -0.3;
+  ctx.save(); ctx.translate(tx, ty); ctx.rotate(tilt);
+  ctx.fillStyle = "#59626e"; rrect(-0.026 * S, -0.15 * S, 0.052 * S, 0.17 * S, 0.02 * S); ctx.fill();
+  rrect(-0.075 * S, -0.2 * S, 0.1 * S, 0.06 * S, 0.02 * S); ctx.fill();
+  ctx.fillStyle = c.trig ? "#d71a1f" : "#98a1ad"; rrect(0.03 * S, -0.12 * S, (c.trig ? 0.02 : 0.04) * S, 0.085 * S, 0.01 * S); ctx.fill();
+  ctx.restore();
+  const hpx = tx + (-0.075 * Math.cos(tilt) + 0.17 * Math.sin(tilt)) * S, hpy = ty + (-0.075 * Math.sin(tilt) - 0.17 * Math.cos(tilt)) * S;
+  hits.push({ x: tx - 0.03 * S, y: ty - 0.09 * S, w: 0.11 * S, h: 0.14 * S, title: c.trig ? "Soltar o gatilho" : "Apertar o gatilho", fn: () => aqCrzToggle("trig") });
+  if (q.g > 0) {
+    const Tg = sim.out.hig != null ? sim.out.hig : p.Tc, col = rgb(Tg);
+    ctx.strokeStyle = `rgba(${Math.round(col[0] * 255)},${Math.round(col[1] * 255)},${Math.round(col[2] * 255)},.88)`; ctx.lineWidth = 1.7;
+    ctx.setLineDash([6, 5]); ctx.lineDashOffset = -clock * 150;
+    for (let k = -1; k <= 1; k++) { ctx.beginPath(); ctx.moveTo(hpx, hpy); ctx.quadraticCurveTo(hpx - (0.2 - k * 0.03) * S, hpy - (0.05 + k * 0.03) * S, X(bx + 0.06 + k * 0.07), Y(0.45)); ctx.stroke(); }
+    ctx.setLineDash([]); ctx.lineDashOffset = 0;
+  }
+  text(c.trig ? "gatilho apertado" + (q.g > 0 && sim.out.hig != null ? " · " + fmt(sim.out.hig, 1) + " °C" : "") : "gatilho solto", X(xq) - R - 10, Y(G.zG + 0.34), { align: "right", bold: true, size: 11.5, color: c.trig ? "#d71a1f" : "#5d6673" });
+
+  // 8) torneira de fria do lavatório
+  const tap = sim.byId.cl, tp = tap.path[tap.path.length - 1], tpx = X(tp[0]), tpy = Y(tp[1]);
+  ctx.strokeStyle = "#59626e"; ctx.lineWidth = pw * 0.9; ctx.beginPath(); ctx.moveTo(tpx - 2, tpy); ctx.lineTo(tpx + 0.05 * S, tpy); ctx.lineTo(tpx + 0.05 * S, tpy + 0.05 * S); ctx.stroke();
+  ctx.fillStyle = c.tap ? css(p.Tc) : "#98a1ad"; rrect(tpx - 0.07 * S, tpy - 0.085 * S, 0.1 * S, 0.035 * S, 3); ctx.fill();
+  hits.push({ x: tpx, y: tpy - 0.01 * S, w: 0.13 * S, h: 0.12 * S, title: (c.tap ? "Fechar" : "Abrir") + " a torneira de fria", fn: () => aqCrzToggle("tap") });
+  if (q.cl > 0) {
+    const Tt = sim.out.tap != null ? sim.out.tap : p.Tc;
+    ctx.strokeStyle = css(Tt); ctx.lineWidth = clamp(pw * 0.5, 2.5, 4); ctx.setLineDash([8, 5]); ctx.lineDashOffset = -clock * 170;
+    ctx.beginPath(); ctx.moveTo(tpx + 0.05 * S, tpy + 0.06 * S); ctx.lineTo(tpx + 0.05 * S, Y(0.76)); ctx.stroke(); ctx.setLineDash([]); ctx.lineDashOffset = 0;
+    pill(tpx + 0.02 * S, tpy - 0.2 * S, "torneira de fria · " + fmt(Tt, 1) + " °C", rgb(Tt), "c");
+  } else pill(tpx + 0.02 * S, tpy - 0.2 * S, "torneira de fria · fechada", [0.36, 0.4, 0.45], "c");
+
+  // 9) chuveiro, a pessoa e o jato
+  const hp = [G.xHead, G.zDuc], hl = 0.1, w0 = 0.04, w1 = 0.13;
+  path([[hp[0] - w0, hp[1]], [hp[0] - w1, hp[1] - hl], [hp[0] + w1, hp[1] - hl], [hp[0] + w0, hp[1]]]); ctx.closePath(); ctx.fillStyle = "#59626e"; ctx.fill();
+  hits.push(Object.assign({ x: X(hp[0]), y: Y(hp[1] - hl / 2), w: 0.18 * S, h: 0.12 * S }, shHit));
+  const P = B.person, on = c.duc && F.duc > 0.2, Td = sim.out.duc, u = S;
+  if (c.duc) {
+    const complain = on && !!P.why, cold = P.why === "fria" || P.why === "esfriou" || P.why === "morna", hotOut = P.why === "quente";
+    const px = X(P.x == null ? G.xHead : P.x) + (complain && cold ? Math.sin(time * 38) * 1.6 : 0);
+    const bodyCol = complain ? (cold ? "#9dbcec" : "#f1a59c") : "#b3bac4";
+    ctx.fillStyle = bodyCol;
+    ctx.beginPath(); ctx.arc(px, yf - 1.6 * u, 0.105 * u, 0, Math.PI * 2); ctx.fill();
+    rrect(px - 0.17 * u, yf - 1.46 * u, 0.34 * u, 0.64 * u, 0.08 * u); ctx.fill();
+    if (hotOut) {
+      const wave = Math.sin(time * 9) * 0.03;
+      ctx.strokeStyle = bodyCol; ctx.lineWidth = 0.07 * u;
+      for (const sd of [-1, 1]) { ctx.beginPath(); ctx.moveTo(px + sd * 0.2 * u, yf - 1.4 * u); ctx.lineTo(px + sd * (0.33 + sd * wave) * u, yf - 1.93 * u); ctx.stroke(); }
+    } else {
+      rrect(px - 0.255 * u, yf - 1.44 * u, 0.07 * u, 0.56 * u, 0.035 * u); ctx.fill();
+      rrect(px + 0.185 * u, yf - 1.44 * u, 0.07 * u, 0.56 * u, 0.035 * u); ctx.fill();
+    }
+    rrect(px - 0.15 * u, yf - 0.86 * u, 0.135 * u, 0.86 * u, 0.05 * u); ctx.fill();
+    rrect(px + 0.015 * u, yf - 0.86 * u, 0.135 * u, 0.86 * u, 0.05 * u); ctx.fill();
+    if (complain) {
+      const msg = { fria: "Tá fria!", esfriou: "Esfriou!", morna: "Não esquenta!", quente: "Tá quente demais!", esquentou: "Esquentou!" }[P.why];
+      ctx.font = `700 14px ${FONT}`;
+      const w = ctx.measureText(msg).width + 22, h = 30;
+      const bx0 = Math.min(px + 0.2 * u, V.area.r - w), by = yf - (hotOut ? 2.04 : 1.62) * u - h / 2, tx0 = bx0 + 12;
+      ctx.fillStyle = "#fff"; ctx.strokeStyle = cold ? "#2f7fe0" : "#d71a1f"; ctx.lineWidth = 2;
+      rrect(bx0, by, w, h, 10); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(tx0, by + h - 9); ctx.lineTo(px + 0.11 * u, yf - 1.62 * u + 4); ctx.lineTo(tx0, by + h - 1); ctx.stroke();
+      ctx.fillStyle = cold ? "#1f5fae" : "#b3151b"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(msg, bx0 + w / 2, by + h / 2 + 0.5); ctx.textBaseline = "alphabetic";
+    }
+  }
+  if (on) {
+    const lpm = F.duc, n = clamp(Math.round(lpm * 0.75), 2, 26), spread = clamp(4 + lpm * 0.45, 5, 20) * Math.PI / 180, col = rgb(Td != null ? Td : p.Tc);
+    ctx.strokeStyle = `rgba(${Math.round(col[0] * 255)},${Math.round(col[1] * 255)},${Math.round(col[2] * 255)},.82)`;
+    ctx.lineWidth = clamp(1.2 + lpm * 0.035, 1.4, 2.8);
+    ctx.setLineDash([7, 6]); ctx.lineDashOffset = -clock * clamp(60 + lpm * 6, 80, 260);
+    for (let k = 0; k < n; k++) {
+      const uu = n > 1 ? k / (n - 1) * 2 - 1 : 0, a = uu * spread, sx = hp[0] + uu * w1 * 0.9, sz = hp[1] - hl;
+      ctx.beginPath(); ctx.moveTo(X(sx), Y(sz)); ctx.lineTo(X(sx + Math.tan(a) * sz), Y(0)); ctx.stroke();
+    }
+    ctx.setLineDash([]); ctx.lineDashOffset = 0;
+  }
+  const hxp = X(hp[0]), hyp = Y(hp[1]);
+  if (on && Td != null) pill(hxp, hyp - 20, "chuveiro · " + fmt(Td, 1) + " °C", rgb(Td), "c");
+  else pill(hxp, hyp - 20, c.duc ? "chuveiro · abrindo" : "chuveiro · fechado", [0.36, 0.4, 0.45], "c");
 }
 
 
@@ -18869,6 +20407,16 @@ function installHelp() {
 //            only: "agua" (só onde existe a Água quente) | "interna" (só na versão interna da Equiper) | "equiper" (as duas da Equiper) }
 // Escreva para quem usa o programa: o que dá para fazer agora, sem nomes de arquivo ou de função.
 const REVS = [
+  { v: "3.43", d: "22/12/2026", items: [
+    { t: "Ducha higiênica: água cruzando", s: "Na Água quente, Simulação 3: uma demonstração pronta, sem precisar desenhar. Com os dois registros da ducha higiênica abertos e o gatilho solto, a água fria passa para o tubo de quente (com o chuveiro aberto) e a quente passa para o tubo de fria (com a torneira de fria aberta). A água aparece andando nos tubos, com a cor da temperatura.", only: "agua" },
+  ] },
+  { v: "3.42", d: "22/12/2026", items: [
+    { t: "Aquecedor ligado ao boiler", s: "Na Água quente, o próprio desenho diz como o aquecedor a gás trabalha com o boiler: um tubo do aquecedor ao boiler é em série, antes; um tubo do boiler ao aquecedor, com as duchas saindo do aquecedor, é em série, depois; dois tubos entre os dois, com uma bomba pequena num deles, é em paralelo (apoio a gás). A apresentação mostra a água andando em cada caso.", only: "agua" },
+    { t: "Mais de uma fonte na planta", s: "Com dois aquecimentos na mesma planta (por exemplo, um boiler e um aquecedor), cada ducha é calculada e apresentada com a fonte que a alimenta. Antes só valia a última fonte colocada.", only: "agua" },
+  ] },
+  { v: "3.41", d: "22/12/2026", items: [
+    { t: "Tempo da volta da circulação", s: "Na apresentação da Água quente, junto do botão Com circulação: o tempo que a água leva, com a bomba ligada, até o tê onde começa o retorno e até a bomba. É só informação; a vazão da bomba se ajusta na bomba.", only: "agua" },
+  ] },
   { v: "3.40", d: "21/12/2026", items: [
     { t: "Retorno ligado em dois pontos", s: "Na Água quente, quando o retorno liga na ida em mais de um ponto, a circulação volta pela ligação mais perto do aquecimento. A apresentação mostra o erro: ao esfriar, a ida e o retorno depois dessa ligação esfriam.", only: "agua" },
   ] },
@@ -19175,6 +20723,10 @@ if (BRAND.agua === false) { const k = HELP_TOPICS.findIndex((t) => t.id === "agu
 HELP_MORE.aguaquente = [
   "<b>Equipamentos:</b> aquecedor a gás no formato Rinnai, em tamanho real (normal 35 × 17 cm ou grande 40/43 L, 47 × 27,6 cm), boiler vertical e horizontal com as medidas da linha Solis (200, 300, 400, 500, 600, 800 e 1000 L) e bomba de circulação; pontos de uso: ducha, lavatório, pia e banheira, que entram numerados por tipo (Ducha 1, Ducha 2…; em Editar dá para trocar o número). Escolha o modelo ou o volume no painel antes de clicar. Logo depois de colocar, aparecem os botões <b>↺ ↻</b> em cima do equipamento para girar 90° (o número no meio deixa digitar o ângulo); <kbd>R</kbd> e <kbd>Shift</kbd>+<kbd>R</kbd> também giram, e o próximo vem no mesmo giro. Um ponto de uso liga no tubo quando fica em cima da ponta (ou do meio) do tubo de ida; a bomba fica em cima do tubo de retorno.",
   "<b>Tubos:</b> ida (vermelho) e retorno (laranja tracejado), em CPVC (15, 22, 28, 35, 42 e 54) ou PPR PN 20 / PN 25 (20, 25, 32, 40, 50 e 63). Cada trecho guarda a sua bitola: mude a bitola no painel antes do próximo clique e o trecho seguinte começa ali (ex.: 28 até o lavatório e 22 até a ducha). Os cliques encaixam no boiler, nos pontos de uso, nas pontas e no meio dos tubos (um ramal começa em T). Digite o comprimento e <kbd>Enter</kbd> para dar a medida; <kbd>Shift</kbd> trava em 0°/45°/90°. Termine o tubo com <kbd>Enter</kbd>, com o <b>botão direito do mouse</b> ou com duplo clique; <kbd>Backspace</kbd> volta um ponto.",
+  "<b>Simulação 3 · Ducha higiênica (demonstração pronta):</b> no fim do painel da Água quente, nas duas abas. Não usa a planta e não grava nada no PDF. Mostra uma parede de banheiro com lavatório, bacia com ducha higiênica de misturador e chuveiro. Com os <b>dois registros</b> do misturador abertos e o <b>gatilho solto</b>, o tubo de quente fica ligado ao de fria: <b>1 · Fria passando para a quente</b> (o banho está na temperatura ajustada e esfria, porque parte da água chega pelo misturador sem passar pelo aquecedor) e <b>2 · Quente passando para a fria</b> (com a torneira de fria aberta, sai água morna e o tubo de fria fica com água quente dentro). <b>Fechar os registros</b> mostra o conserto: basta um dos dois fechado. Os botões de baixo (ou um clique no próprio desenho) abrem e fecham cada registro, o gatilho, o chuveiro e a torneira. Em <b>Pressões e temperaturas</b> dá para trocar aquecedor a gás por boiler e pôr pressões diferentes na quente e na fria — aí a água passa o tempo todo, mesmo com tudo fechado. Os números servem para o cliente entender; dependem das perdas admitidas no aquecedor e nos registros.",
+  "<b>Mais de uma fonte:</b> a planta pode ter mais de um aquecimento (um boiler para uns banheiros e um aquecedor para outros, por exemplo). Cada ponto de uso é calculado com a fonte de onde vem o tubo dele; em Dados e resultado, a linha <b>Alimentada por</b> diz qual é, e na apresentação cada ducha é testada com a sua fonte.",
+  "<b>Aquecedor ligado ao boiler:</b> é o desenho que diz como os dois trabalham, sem nenhuma configuração. <b>Em série, antes:</b> um tubo do aquecedor até o boiler, e as duchas saindo do boiler — a água já entra quente no boiler. <b>Em série, depois:</b> um tubo do boiler até o aquecedor, e as duchas saindo do aquecedor — o aquecedor completa a temperatura. <b>Em paralelo (apoio a gás):</b> dois tubos entre o boiler e o aquecedor, um de ida e um de retorno, com uma <b>bomba de circulação</b> em cima de um deles, e as duchas saindo do boiler — a bomba faz a água do boiler passar pelo aquecedor e voltar. Na apresentação a água aparece andando: em série, enquanto a ducha está aberta; em paralelo, o tempo todo. É só para mostrar como funciona: não há dimensionamento do boiler nem do aquecedor.",
+  "<b>Tempo da volta:</b> na apresentação, com <b>Com circulação</b> ligado, aparece junto do botão o tempo que a água leva, com a bomba andando, até o tê onde começa o retorno e até a bomba (volume do tubo ÷ vazão da bomba). É só informação, não muda a simulação. A vazão vem do campo <b>Vazão da bomba</b>, que aparece ao clicar na bomba em Editar (5 L/min se você não mudar).",
   "<b>Retorno ligado à ida em mais de um ponto:</b> é um erro de instalação — a circulação volta pela ligação mais perto do aquecimento e o que fica depois dela, na ida e no retorno, não circula. O editor avisa em Dados e resultado e a apresentação mostra: com a circulação ligada, ao clicar em <b>Esfriar a água no tubo</b> só o trecho até a primeira ligação continua quente; o resto esfria, e a ducha de depois volta a esperar pela água quente.",
   "<b>Escala:</b> é uma só para o PDF, a mesma do Medir: lida da folha (“ESC.: 1/50”), escolhida ou calibrada; se não achar escala, o painel avisa. Para conferir, use <b>Calibrar com uma medida</b>: clique no começo e no fim de uma cota (ou de uma porta) e digite o comprimento real. Calibrando aqui ou no Medir, tudo acompanha: os comprimentos e os tempos, o aquecedor e os boilers (que ficam em tamanho real) e as medidas do Medir. A calibração fica guardada no circuito e volta ao reabrir o PDF.",
   "<b>Editar:</b> clique num tubo para trocar ida/retorno, material, bitola e isolamento; clique num equipamento para mudar os dados. Arraste um equipamento ou o canto de um tubo: os tubos ligados acompanham. <kbd>Delete</kbd> exclui.",
@@ -19567,7 +21119,7 @@ bus.on("doc:open", () => {
 bus.on("doc:close", () => { setTool("select"); recentsRender(); });
 
 // gancho para os testes automáticos (só com ?teste no endereço)
-if (/[?&]teste\b/.test(location.search)) window.EQP = { BRAND, helpDialog, openFile, openHandle, Cfg, cfgDialog, Areas, areasState, Layers, layersApply, Rev, EQ, openPdfBytes, surveyXlsxBytes, surveyReportHtml, surveyTables, areasText, saveZip, zipReadPdfs, Win, Launch, Tabs, Doc, View, get PV() { return PV; }, setTool, Engine, Erase, Search, Words, Sel: () => Sel, selObj, saveAs, buildOutput, historyStep, eraseApply, eraseToggleWords, Thumbs, Lib, get Tool() { return Tool; } };
+if (/[?&]teste\b/.test(location.search)) window.EQP = { BRAND, helpDialog, openFile, openHandle, Cfg, cfgDialog, Areas, areasState, Layers, layersApply, Rev, EQ, openPdfBytes, surveyXlsxBytes, surveyReportHtml, surveyTables, areasText, saveZip, zipReadPdfs, Win, Launch, Tabs, Doc, View, get PV() { return PV; }, setTool, Engine, Erase, Search, Words, Sel: () => Sel, selObj, saveAs, buildOutput, historyStep, eraseApply, eraseToggleWords, Thumbs, Lib, get Tool() { return Tool; }, get AQUA() { return typeof AQUA === "undefined" ? null : AQUA; } };
 
 boot();
 

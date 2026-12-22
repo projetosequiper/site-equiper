@@ -459,5 +459,211 @@ section("retorno ligado à ida em mais de um ponto (3.40)");
   ok(!asb.ring && !asb.short && asb.issues.some((s) => /Falta a bomba/.test(s)) && !asb.issues.some((s) => /Retorno ligado/.test(s)), "sem bomba: o aviso é o da bomba", asb.issues);
 }
 
+section("tempo da volta da circulação (3.41, só informa)");
+{
+  const near = (a, b, tol) => Math.abs(a - b) <= (tol || 0.01);
+  const m = exemplo(); delete m.eq.find((e) => e.type === "bomba").q;   // circuito salvo antes de a bomba ter vazão
+  const an = A.analyze(m), lp = an.loop, du = an.points.find((p) => p.eq.id === "du");
+  ok(lp && lp.q === 5, "bomba sem vazão informada (circuito antigo): vale 5 L/min", lp && lp.q);
+  ok(near(lp.tee.L, du.L) && near(lp.tee.V, du.V) && near(lp.tee.t, du.V / 5 * 60, 0.05), "até o tê do retorno: o volume da ida até onde o retorno começa ÷ vazão da bomba", lp.tee);
+  ok(lp.pump && lp.pump.on === "ret" && lp.pump.V > lp.tee.V && lp.pump.t > lp.tee.t && lp.total.V >= lp.pump.V, "até a bomba: soma o retorno do tê até ela", lp);
+  // retorno 22 mm de CPVC: do tê (852,610) até a bomba (1016,240) pelo desenho
+  const pts = [[852, 610], [892, 622], [892, 312], [1016, 312], [1016, 240]], Lr = pts.slice(1).reduce((s, p, k) => s + Math.hypot(p[0] - pts[k][0], p[1] - pts[k][1]), 0) * MPP;
+  ok(near(lp.pump.L - lp.tee.L, Lr, 0.02), "o comprimento até a bomba confere com o desenho", [lp.pump.L - lp.tee.L, Lr]);
+  const m2 = exemplo(); m2.eq.find((e) => e.type === "bomba").q = 10;
+  const lp2 = A.analyze(m2).loop;
+  ok(lp2.q === 10 && near(lp2.tee.t, lp.tee.t / 2, 0.01) && near(lp2.pump.t, lp.pump.t / 2, 0.01), "o dobro da vazão dá a metade do tempo", [lp.tee.t, lp2.tee.t]);
+  const r1 = A.results(exemplo()), r2 = A.results(m2), cmp = (r) => JSON.stringify(r.points.map((p) => p.scen));
+  ok(cmp(r1) === cmp(r2), "a vazão da bomba só informa: os tempos das duchas não mudam");
+  const sr = exemplo({ ret: false }), sb = exemplo({ pump: false });
+  ok(!A.analyze(sr).loop && !A.analyze(sb).loop, "sem retorno ou sem bomba não há o que informar");
+  // com duas ligações, o tê é o da ligação por onde a água volta (a mais perto)
+  const d = exemplo(); d.pipes.push({ id: "r2", role: "ret", mat: "cpvc", d: 22, pts: [[872, 420], [892, 420]] });
+  const ld = A.analyze(d).loop, lv = A.analyze(d).points.find((p) => p.eq.id === "lv");
+  ok(ld && near(ld.tee.V, lv.V) && ld.tee.t < lp.tee.t && ld.pump && ld.pump.on === "ret", "duas ligações: o tê é o da ligação mais perto", ld);
+}
+
+section("várias fontes e aquecedor ligado ao boiler (3.42)");
+{
+  const eq = (m, t, p, id, x) => m.eq.push(Object.assign(A.newEq(t, p), { id }, x || {}));
+  const pipe = (m, id, role, pts, d) => m.pipes.push({ id, role, mat: "cpvc", d: d || 22, pts });
+  const pt = (an, id) => an.points.find((p) => p.eq.id === id), tubos = (p) => [...new Set(p.pieces.map((x) => x.pipe))].join(",");
+  // 1) duas fontes separadas, cada uma com a sua ducha (antes só a última fonte valia)
+  let m = A.empty(MPP);
+  eq(m, "boilerV", [200, 200], "b1"); eq(m, "ducha", [200, 500], "d1"); pipe(m, "i1", "ida", [[200, 200], [200, 500]]);
+  eq(m, "aquecedor", [600, 200], "h2", { t: 45 }); eq(m, "ducha", [600, 400], "d2"); pipe(m, "i2", "ida", [[600, 200], [600, 400]]);
+  let an = A.analyze(m), r = A.results(m);
+  ok(an.systems.length === 2 && an.issues.length === 0 && pt(an, "d1").ok && pt(an, "d2").ok, "duas fontes separadas: as duas duchas funcionam", an.issues);
+  ok(A.sysOf(an, an.points.indexOf(pt(an, "d1"))).source.id === "b1" && A.sysOf(an, an.points.indexOf(pt(an, "d2"))).source.id === "h2", "cada ducha é alimentada pela sua fonte");
+  const s1 = A.makeSim(m, an, an.points.indexOf(pt(an, "d1")), {}), s2 = A.makeSim(m, an, an.points.indexOf(pt(an, "d2")), {});
+  ok(s1.Tsrc === 60 && s1.heaterDelay === 0 && s2.Tsrc === 45 && s2.heaterDelay > 0, "cada simulação usa a temperatura e o tempo de acender da sua fonte", [s1.Tsrc, s2.Tsrc, s2.heaterDelay]);
+  ok(r.points.every((p) => p.ok && p.scen.sp.t > 0) && r.points.find((p) => p.eq.id === "d1").boilerMin > 0 && !r.points.find((p) => p.eq.id === "d2").boilerMin, "resultados dos dois pontos; o rendimento do boiler só no ponto dele");
+  // circulação só no sistema do boiler: o outro continua sem
+  pipe(m, "r1", "ret", [[200, 500], [240, 500], [240, 215], [210, 205]]); eq(m, "bomba", [240, 350], "bc");
+  an = A.analyze(m); r = A.results(m);
+  ok(an.systems.find((s) => s.source.id === "b1").ring && !an.systems.find((s) => s.source.id === "h2").ring, "a circulação de um sistema não vale para o outro");
+  ok(r.points.find((p) => p.eq.id === "d1").scen.cp && !r.points.find((p) => p.eq.id === "d2").scen.cp, "tempo com circulação só para a ducha que tem retorno");
+  const F = A.makeField(m, an).reset(0);
+  ok(F.edges.find((e) => an.edges[e.i].pipe.id === "i1").Ts === 60 && F.edges.find((e) => an.edges[e.i].pipe.id === "i2").Ts === 45, "a água de cada tubo parte da temperatura da fonte dele");
+  // 2) aquecedor em série ANTES do boiler
+  m = A.empty(MPP);
+  eq(m, "aquecedor", [100, 200], "h"); eq(m, "boilerV", [300, 200], "b"); eq(m, "ducha", [300, 500], "d1"); eq(m, "ducha", [450, 500], "d2");
+  pipe(m, "lk", "ida", [[100, 200], [300, 200]]); pipe(m, "i1", "ida", [[300, 200], [300, 500]]); pipe(m, "i2", "ida", [[300, 400], [450, 400], [450, 500]]);
+  an = A.analyze(m);
+  let pl = an.systems[0].plant;
+  ok(an.systems.length === 1 && an.source.id === "b" && pl && pl.kind === "antes" && an.issues.length === 0, "aquecedor → boiler → duchas: em série, antes do boiler", [pl && pl.kind, an.issues]);
+  ok(tubos(pt(an, "d1")) === "i1" && tubos(pt(an, "d2")) === "i1,i2" && A.makeSim(m, an, 0, {}).heaterDelay === 0, "as duchas saem do boiler (o tubo entre os dois não entra na espera)");
+  const st = pl.flows[0].steps[0], from = st.from === st.ed.u ? st.ed.a : st.ed.b;
+  ok(pl.flows.length === 1 && pl.flows[0].dir === "serie" && Math.hypot(from[0] - 100, from[1] - 200) < 1, "a água anda do aquecedor para o boiler", from);
+  ok(!A.results(m).points[0].boilerMin, "com aquecedor a gás antes, não se mostra quanto o boiler rende");
+  // 3) aquecedor em série DEPOIS do boiler
+  m = A.empty(MPP);
+  eq(m, "boilerV", [100, 200], "b", { t: 60 }); eq(m, "aquecedor", [300, 200], "h", { t: 45 }); eq(m, "ducha", [300, 500], "d1");
+  pipe(m, "lk", "ida", [[100, 200], [300, 200]]); pipe(m, "i1", "ida", [[300, 200], [300, 500]]);
+  an = A.analyze(m); pl = an.systems[0].plant;
+  ok(an.source.id === "h" && pl.kind === "depois" && an.systems[0].tOut === 60 && tubos(pt(an, "d1")) === "i1", "boiler → aquecedor → ducha: em série, depois do boiler", [pl.kind, an.systems[0].tOut]);
+  const st3 = pl.flows[0].steps[0], from3 = st3.from === st3.ed.u ? st3.ed.a : st3.ed.b;
+  ok(Math.hypot(from3[0] - 100, from3[1] - 200) < 1, "a água anda do boiler para o aquecedor", from3);
+  // um tubo só, com o aquecedor posto em cima dele
+  m = A.empty(MPP);
+  eq(m, "boilerV", [100, 200], "b"); eq(m, "aquecedor", [300, 200], "h"); eq(m, "ducha", [500, 400], "d1");
+  pipe(m, "i1", "ida", [[100, 200], [500, 200], [500, 400]]);
+  an = A.analyze(m);
+  ok(an.source.id === "h" && an.systems[0].plant.kind === "depois" && pt(an, "d1").ok, "um tubo só passando pelo aquecedor: também é em série, depois");
+  // 4) em paralelo: do boiler ao aquecedor e de volta, com a bombinha
+  const par = (roleVolta, pump) => {
+    const x = A.empty(MPP);
+    eq(x, "boilerV", [300, 200], "b"); eq(x, "aquecedor", [100, 200], "h"); eq(x, "ducha", [300, 500], "d1");
+    pipe(x, "vai", "ida", [[300, 190], [200, 150], [100, 190]]); pipe(x, "volta", roleVolta, [[100, 210], [200, 250], [300, 210]]);
+    if (pump) eq(x, "bomba", pump, "bp");
+    pipe(x, "i1", "ida", [[300, 200], [300, 500]]);
+    return x;
+  };
+  m = par("ret", [200, 150]); an = A.analyze(m); pl = an.systems[0].plant;
+  ok(an.source.id === "b" && pl.kind === "paralelo" && pl.pump && pl.pump.id === "bp" && an.issues.length === 0, "ida e volta entre o boiler e o aquecedor, com bomba: em paralelo", [pl.kind, an.issues]);
+  ok(!an.ring && !an.pump && tubos(pt(an, "d1")) === "i1", "o circuito do apoio não é confundido com a circulação das duchas", [an.ring, an.pump && an.pump.id]);
+  const dir = (id) => pl.flows.find((f) => f.steps[0].ed.pipe.id === id), ini = (f) => { const s0 = f.steps[0]; return s0.from === s0.ed.u ? s0.ed.a : s0.ed.b; };
+  ok(dir("vai").dir === "vai" && Math.abs(ini(dir("vai"))[0] - 300) < 1 && dir("volta").dir === "volta" && Math.abs(ini(dir("volta"))[0] - 100) < 1, "sentido: sai do boiler pelo tubo da bomba, volta pelo outro");
+  an = A.analyze(par("ida", [200, 250])); pl = an.systems[0].plant;
+  ok(pl.kind === "paralelo" && !an.issues.some((s) => /anel/.test(s)) && pl.flows.find((f) => f.steps[0].ed.pipe.id === "volta").dir === "vai", "os dois tubos desenhados como ida: paralelo do mesmo jeito, e quem manda no sentido é a bomba", an.issues);
+  an = A.analyze(par("ret", null));
+  ok(an.systems[0].plant.kind === "paralelo" && an.issues.some((s) => /Falta a bomba no circuito entre o boiler e o aquecedor/.test(s)), "paralelo sem bomba: avisa", an.issues);
+  // paralelo + circulação das duchas, cada uma com a sua bomba
+  m = par("ret", [200, 150]); pipe(m, "r1", "ret", [[300, 500], [340, 500], [340, 215], [310, 205]]); eq(m, "bomba", [340, 350], "bc");
+  an = A.analyze(m);
+  ok(an.ring && an.pump.id === "bc" && an.systems[0].plant.kind === "paralelo" && an.systems[0].plant.pump.id === "bp" && A.results(m).points[0].scen.cp.t < 1, "apoio em paralelo e circulação das duchas convivem, cada um com a sua bomba", [an.ring, an.pump && an.pump.id]);
+  // aquecedor só posto ao lado do boiler, sem tubo entre os dois: continua como antes (não é central)
+  an = A.analyze(exemplo());
+  ok(an.systems.length === 1 && !an.systems[0].plant && an.source.id === "bl", "aquecedor ao lado do boiler sem tubo: nada muda");
+}
+
+section("trocar de ducha com o tubo quente: os segundos de acender do aquecedor aparecem como água fria (fica de propósito)");
+{
+  // uma fonte só (aquecedor a gás, 4 s para acender), duas duchas no mesmo tronco
+  const mk = (delay) => {
+    const m = A.empty(MPP);
+    m.eq.push(Object.assign(A.newEq("aquecedor", [200, 200]), { id: "aq", delay }));
+    m.eq.push(Object.assign(A.newEq("ducha", [500, 400]), { id: "d1" }));
+    m.eq.push(Object.assign(A.newEq("ducha", [800, 400]), { id: "d2" }));
+    m.pipes.push({ id: "p1", role: "ida", mat: "cpvc", d: 28, pts: [[200, 200], [500, 200], [800, 200]] });
+    m.pipes.push({ id: "p2", role: "ida", mat: "cpvc", d: 22, pts: [[500, 200], [500, 400]] });
+    m.pipes.push({ id: "p3", role: "ida", mat: "cpvc", d: 22, pts: [[800, 200], [800, 400]] });
+    return m;
+  };
+  const m = mk(4), an = A.analyze(m), F = A.makeField(m, an);
+  const i1 = an.points.findIndex((p) => p.eq.id === "d1"), i2 = an.points.findIndex((p) => p.eq.id === "d2");
+  F.reset(2);
+  let s = A.makeSim(m, an, i1, {}); F.link(s, an.points[i1]); F.load(s);
+  ok(s.heaterDelay === 4 && s.Tw[0] < 26, "tubo parado há 2 h: frio, e o aquecedor leva 4 s para acender", [s.heaterDelay, s.Tw[0]]);
+  s.advance(60); F.store(s);
+  ok(s.out > 45, "ducha 1 testada: o tronco ficou quente", s.out);
+  s = A.makeSim(m, an, i2, {}); F.link(s, an.points[i2]); F.load(s);
+  const hot0 = s.Tw[0];
+  s.advance(8);
+  const n = Math.min(s.N, Math.round(8 / s.dt));
+  let min = Infinity;
+  for (let k = 0; k < n; k++) min = Math.min(min, s.Tw[k]);
+  // o usuário viu esse pedaço azul, perguntou, e decidiu deixar: ele explica ao cliente por que a água fria entra ali
+  // 8 s depois de abrir: do aquecedor para a frente vêm 4 s de água quente (já aceso), os 4 s de água fria e a água quente de antes
+  const n4 = Math.round(4 / s.dt), mid = Math.round(6 / s.dt), old = Math.min(s.N - 1, Math.round(8 / s.dt) + 4);
+  ok(hot0 > 45 && min < 26 && s.Tw[0] > 45 && s.Tw[mid] < 26 && s.Tw[old] > 45 && n4 > 5, "abrindo a ducha 2 logo depois: sai do aquecedor um pedaço de água fria (os 4 s de acender), com água quente antes e depois", [hot0, min, s.Tw[0], s.Tw[mid], s.Tw[old]]);
+  // partindo do frio, o tempo de acender soma na espera
+  const t4 = A.results(mk(4)).points[0].scen.sp.t, t0 = A.results(mk(0)).points[0].scen.sp.t;
+  ok(Math.abs(t4 - t0 - 4) < 0.6, "tubo frio: o tempo de acender continua somando na espera", [t0, t4]);
+}
+
+section("ducha higiênica: água cruzando entre quente e fria (3.43)");
+{
+  const near = (a, b, tol) => a != null && Math.abs(a - b) <= tol;
+  const balance = (s) => { const q = s.flow.q, b = {}; for (const e of s.edges) { b[e.u] = (b[e.u] || 0) - q[e.id]; b[e.v] = (b[e.v] || 0) + q[e.id]; } return Math.max(...s.nodes.map((n) => Math.abs(b[n]))); };
+  let s = A.makeCross();
+  ok(s.par.src === "aquecedor" && s.par.pH === 12 && s.par.pC === 12 && s.edges.length === 12 && s.shower.ok, "monta a parede pronta com os valores de partida", s.par);
+  ok(Object.values(s.flow.q).every((v) => v === 0) && s.flow.cross.dir === 0 && !s.flow.bridge, "tudo fechado: nenhuma água anda");
+  // chuveiro aberto com os registros da ducha higiênica fechados: banho como a pessoa ajustou
+  s.set({ duc: true });
+  ok(near(s.steady.duc, 38, 0.3) && s.flow.cross.dir === 0 && s.flow.duc > 8 && balance(s) < 1e-6, "chuveiro com a ducha higiênica fechada: banho a 38 °C, nada cruza", [s.steady.duc, s.flow.duc]);
+  const qHeater = s.flow.heater;
+  // registros abertos e gatilho solto: a fria entra no tubo de quente
+  s.set({ gq: true, gf: true });
+  ok(s.flow.bridge && s.flow.cross.dir === 1 && s.flow.cross.lpm > 1 && s.steady.duc < 36.5 && s.steady.nodes.B < s.par.Th - 3 && s.flow.heater < qHeater && balance(s) < 1e-6,
+    "registros abertos: a fria passa para o tubo de quente, o chuveiro esfria e passa menos água pelo aquecedor", [s.flow.cross, s.steady.duc, s.steady.nodes.B]);
+  ok(s.flow.q.hg < 0 && s.flow.q.cg > 0, "a água sobe pelo ramal de fria e volta pelo ramal de quente do misturador");
+  // basta fechar um dos dois registros
+  s.set({ gq: false });
+  ok(s.flow.cross.dir === 0 && near(s.steady.duc, 38, 0.3), "um registro fechado já separa os tubos", s.steady.duc);
+  s.set({ gq: true, gf: false });
+  ok(s.flow.cross.dir === 0 && near(s.steady.duc, 38, 0.3), "o outro registro fechado também");
+  // torneira de fria: a quente entra no tubo de fria
+  s.set({ gq: true, gf: true, duc: false, tap: true });
+  ok(s.flow.cross.dir === -1 && s.flow.cross.lpm > 0.5 && s.steady.tap > s.par.Tc + 2 && s.flow.q.c2 < 0 && s.flow.heater > 0.5 && balance(s) < 1e-6,
+    "torneira de fria com os registros abertos: a quente passa para o tubo de fria e sai morna na torneira", [s.flow.cross, s.steady.tap]);
+  s.set({ gq: false, gf: false });
+  ok(s.flow.cross.dir === 0 && near(s.steady.tap, s.par.Tc, 0.01) && s.flow.heater === 0, "com os registros fechados a torneira de fria só dá água fria");
+  // usando a ducha higiênica (gatilho apertado) nada cruza: as duas chegam e saem misturadas
+  s.set({ gq: true, gf: true, trig: true, tap: false });
+  ok(s.flow.cross.dir === 0 && s.flow.hig > 2 && s.steady.hig > s.par.Tc + 3 && s.steady.hig < s.par.Th - 3, "gatilho apertado: sai água misturada e nada cruza", [s.flow.hig, s.steady.hig]);
+  // gatilho solto e nada aberto: os tubos ficam ligados, mas com pressões iguais a água não anda
+  s.set({ trig: false });
+  ok(s.flow.bridge && s.flow.cross.dir === 0 && Object.values(s.flow.q).every((v) => v === 0), "gatilho solto e mais nada aberto, pressões iguais: ligado, mas parado");
+  // boiler segura menos a água que o aquecedor a gás: entra menos fria no tubo de quente
+  const b = A.makeCross({ src: "boiler" }); b.set({ duc: true, gq: true, gf: true });
+  s.set({ duc: true });
+  ok(b.flow.cross.dir === 1 && b.flow.cross.lpm < s.flow.cross.lpm && b.steady.duc > s.steady.duc, "com boiler entra menos fria do que com aquecedor a gás", [b.flow.cross.lpm, s.flow.cross.lpm]);
+  // pressões diferentes: passa o tempo todo, mesmo com tudo fechado
+  let d = A.makeCross({ pH: 20, pC: 10 }); d.set({ gq: true, gf: true });
+  ok(d.flow.cross.dir === -1 && d.flow.cross.lpm > 3 && d.flow.cold < 0, "quente com mais pressão: passa para a fria o tempo todo, com tudo fechado", d.flow.cross);
+  d = A.makeCross({ pH: 10, pC: 20 }); d.set({ gq: true, gf: true });
+  ok(d.flow.cross.dir === 1 && d.flow.cross.lpm > 3 && d.flow.heater < 0, "fria com mais pressão: passa para a quente o tempo todo", d.flow.cross);
+  d.set({ gf: false });
+  ok(d.flow.cross.dir === 0 && Object.values(d.flow.q).every((v) => v === 0), "com um registro fechado, nem a diferença de pressão faz passar");
+  // a água anda nos tubos: a mudança leva um tempo para chegar ao chuveiro
+  s = A.makeCross(); s.set({ duc: true }); s.advance(40);
+  ok(near(s.out.duc, 38, 0.3), "banho em regime a 38 °C", s.out.duc);
+  s.set({ gq: true, gf: true });
+  let t = 0, felt = null;
+  for (let k = 0; k < 900; k++) { s.advance(1 / 30); t += 1 / 30; if (felt == null && s.out.duc < 37.5) felt = t; }
+  ok(felt > 4 && felt < 30 && near(s.out.duc, s.steady.duc, 0.2), "a água fria leva alguns segundos para chegar ao chuveiro e depois fica no regime", [felt, s.out.duc, s.steady.duc]);
+  ok(near(s.tempAt("hg", 0.5), s.par.Tc, 0.5) && near(s.tempAt("h1", 0.5), s.par.Th, 0.5) && s.tempAt("h2", 0.5) < s.par.Th - 3, "o ramal de quente do misturador fica cheio de água fria; depois do tê, o tubo de quente leva água morna");
+  let err = 0; for (const e of s.edges) err += Math.abs(e.plugs.reduce((a, p) => a + p.v, 0) - e.vol);
+  ok(err < 1e-9, "o volume de água de cada trecho não muda", err);
+  // passo grande ou pequeno dá no mesmo
+  const s2 = A.makeCross(); s2.set({ duc: true }); s2.advance(40); s2.set({ gq: true, gf: true }); s2.advance(30);
+  ok(near(s2.out.duc, s.out.duc, 0.2), "um passo grande chega no mesmo resultado", [s2.out.duc, s.out.duc]);
+  // quente → fria: o tubo de fria entre a ducha higiênica e o lavatório fica com água quente
+  s = A.makeCross(); s.set({ gq: true, gf: true, tap: true });
+  for (let k = 0; k < 1800; k++) s.advance(1 / 30);
+  ok(near(s.tempAt("c2", 0.5), s.par.Th, 0.5) && near(s.tempAt("c1", 0.5), s.par.Tc, 0.01) && near(s.out.tap, s.steady.tap, 0.2) && s.out.tap > s.par.Tc + 2, "água quente dentro do tubo de fria, entre a ducha higiênica e o lavatório", [s.tempAt("c2", 0.5), s.out.tap]);
+  // recomeçar e trocar um dado
+  s.reset();
+  ok(near(s.tempAt("c2", 0.5), s.par.Tc, 0.01) && s.t === 0 && s.ctl.tap && s.flow.cross.dir === -1, "Recomeçar: tubos como no começo, o que estava aberto continua aberto");
+  s.setPar({ src: "boiler", Th: 60 });
+  ok(s.par.src === "boiler" && s.par.Th === 60 && s.ctl.tap && s.ctl.gq && near(s.tempAt("h1", 0.5), 60, 0.01), "trocar um dado refaz a rede e mantém o que estava aberto");
+  ok(A.crossPar({ pH: "x", Th: 20, tBath: 80 }).pH === 12 && A.crossPar({ Th: 20 }).Th === 36 && A.crossPar({ tBath: 80, Th: 40 }).tBath === 39, "dados fora da faixa voltam para a faixa");
+  // pedaços de uma poligonal (para pintar cada trecho com a sua temperatura)
+  const pa = [[0, 0], [2, 0], [2, 2]];
+  const mid = A.pathAt(pa, 0.75), sl = A.pathSlice(pa, 0.25, 0.75);
+  ok(near(mid.p[0], 2, 1e-9) && near(mid.p[1], 1, 1e-9) && mid.dir[1] === 1 && sl.length === 3 && near(sl[0][0], 1, 1e-9) && sl[1][0] === 2 && sl[1][1] === 0 && near(sl[2][1], 1, 1e-9), "posição e pedaço ao longo de um trecho", [mid, sl]);
+}
+
 console.log(`\n${pass} ok, ${failN} falhas`);
 process.exit(failN ? 1 : 0);

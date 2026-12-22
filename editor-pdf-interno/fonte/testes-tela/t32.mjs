@@ -24,7 +24,7 @@ try {
   await p.click("#revs .rev-row >> nth=0"); await p.waitForTimeout(300);
   const revAll = await p.textContent(".help"), tabOn = await p.textContent(".help-tabs button.on");
   await p.keyboard.press("Escape"); await p.waitForTimeout(200);
-  ok(tabOn === "Revisões" && /Reduzir o tamanho do PDF/.test(revAll) && /esta versão/.test(revAll) && /3\.24/.test(revAll), "clicar numa revisão abre a lista completa em Ajuda › Revisões", tabOn);
+  ok(tabOn === "Revisões" && /Reduzir o tamanho do PDF/.test(revAll) && (!revs.ver || /esta versão/.test(revAll)) && /3\.24/.test(revAll), "clicar numa revisão abre a lista completa em Ajuda › Revisões", tabOn);
   ok(agua ? /Simulação do banheiro/.test(revAll) : !/Água quente|banheiro|ducha|boiler/i.test(revAll), agua ? "lista completa com as revisões da Água quente" : "lista completa sem a Água quente");
   ok(B.id === "equiper" ? /Novo nome: Equiper Studio Pro/.test(revAll) && /Ícone novo/.test(revAll) : B.id === "amigos" ? /Novo nome: Equiper Studio/.test(revAll) && /Ícone novo/.test(revAll) && !/Studio Pro/.test(revAll) : !/Novo nome|Ícone novo|Duas versões da Equiper/.test(revAll), "itens só da Equiper ficam só nas versões da Equiper");
   // carimbo: o ícone do programa fica à direita de Programa e Empresa (não ocupa mais uma faixa inteira)

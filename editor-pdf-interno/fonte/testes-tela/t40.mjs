@@ -41,6 +41,18 @@ try {
   await p.click("#panel button >> text=Apresentar ao cliente · Ducha 2"); await p.waitForTimeout(900);
   await p.click(".aqp-bar .seg button >> text=Com circulação"); await p.waitForTimeout(500);
   ok(/Retorno ligado à ida em 2 pontos/.test(await p.textContent(".aqp-card")), "o quadro da apresentação explica o erro", (await p.textContent(".aqp-card")).slice(-200));
+  // 3.41: junto do "Com circulação", o tempo da volta (só informa)
+  const loop = async () => ({ vis: await p.isVisible(".aqp-loop"), txt: (await p.textContent(".aqp-loop")).replace(/\s+/g, " "), title: await p.getAttribute(".aqp-loop", "title"), near: await p.evaluate(() => { const a = document.querySelector(".aqp-loop").getBoundingClientRect(), b = [...document.querySelectorAll(".aqp-bar .seg button")].find((x) => x.textContent === "Com circulação").getBoundingClientRect(); return a.top >= b.bottom - 2 && a.top - b.bottom < 20 && Math.abs((a.left + a.right) / 2 - (b.left + b.right) / 2) < 160; }) });
+  let lp = await loop();
+  ok(lp.vis && /tê do retorno em \d+ s/.test(lp.txt) && /bomba em \d+ s/.test(lp.txt) && /\(a 5 L\/min\)/.test(lp.txt), "com circulação: informa o tempo até o tê do retorno e até a bomba", lp.txt);
+  ok(lp.near && /volume do tubo ÷ vazão da bomba/.test(lp.title || "") && /até a bomba, pelo retorno/.test(lp.title || ""), "a informação fica junto do botão Com circulação e explica a conta", lp);
+  const tTee = +lp.txt.match(/tê do retorno em (\d+) s/)[1], tPump = +lp.txt.match(/bomba em (\d+) s/)[1];
+  ok(tTee > 0 && tPump > tTee, "o tempo até a bomba é maior que até o tê", [tTee, tPump]);
+  const before = await p.textContent(".aqp-card");
+  await p.click(".aqp-bar .seg button >> text=Sem circulação"); await p.waitForTimeout(400);
+  ok(!(await p.isVisible(".aqp-loop")), "sem circulação a informação some");
+  await p.click(".aqp-bar .seg button >> text=Com circulação"); await p.waitForTimeout(400);
+  ok((await p.isVisible(".aqp-loop")) && (await p.textContent(".aqp-card")) === before, "voltar para Com circulação: a informação volta e o quadro é o mesmo");
   let f = await field();
   ok(f.circ && f.short && f.short.count === 2 && f.ida.some((e) => e.ring) && f.ida.some((e) => !e.ring) && f.ret.some((e) => e.live) && f.ret.some((e) => !e.live), "com circulação: parte da ida e do retorno fica fora do anel", f);
   // Esfriar: em 5 s a água parada esfria; o anel (até a primeira ligação) continua quente
@@ -56,6 +68,23 @@ try {
   await p.screenshot({ path: S + "t40_frio.png" });
   await p.click(".aqp-pick button >> text=Ducha 1"); await p.waitForTimeout(400);
   ok(/já sai quente/.test(await p.textContent(".aqp-card")), "a Ducha 1 (na primeira ligação) tem água quente na hora");
+  await p.keyboard.press("Escape"); await p.waitForTimeout(400);
+  // a vazão da bomba se ajusta na bomba (Editar): só muda o tempo informado
+  await p.click("#panel .seg button >> text=Desenhar"); await p.waitForTimeout(200);
+  await p.click("#panel button.plan-mode >> text=Editar"); await p.waitForTimeout(200);
+  await click(1016, 240); await p.waitForTimeout(300);
+  const qIn = p.locator("#panel input[aria-label='Vazão de trabalho da bomba de circulação']");
+  ok((await qIn.count()) === 1 && (await qIn.inputValue()).replace(",", ".") === "5", "a bomba tem o campo Vazão da bomba, com 5 L/min", await qIn.count());
+  await qIn.fill("10"); await qIn.press("Enter"); await idle(p); await p.waitForTimeout(300);
+  const q = (await objects(p, 0)).find((o) => o.kind === "aq").props.m.eq.find((e) => e.type === "bomba").q;
+  ok(q === 10, "vazão da bomba gravada no circuito", q);
+  await p.click("#panel .seg button >> text=Dados e resultado"); await p.waitForTimeout(400);
+  await p.click("#panel button >> text=/Apresentar ao cliente/"); await p.waitForTimeout(900);
+  await p.click(".aqp-bar .seg button >> text=Com circulação"); await p.waitForTimeout(500);
+  lp = await loop();
+  const tTee2 = +lp.txt.match(/tê do retorno em (\d+) s/)[1];
+  ok(/\(a 10 L\/min\)/.test(lp.txt) && Math.abs(tTee2 - tTee / 2) <= 1, "com 10 L/min o tempo informado cai pela metade", [tTee, tTee2, lp.txt]);
+  await p.screenshot({ path: S + "t40_volta.png" });
   await p.keyboard.press("Escape"); await p.waitForTimeout(400);
 } catch (e) { ok(false, "erro: " + e.message); console.log(e.stack); }
 const bad = errs.filter((e) => !/favicon|DevTools|Download the React/.test(e));

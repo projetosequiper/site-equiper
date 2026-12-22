@@ -10,7 +10,7 @@ const SRC = path.join(ROOT, "src");
 const STATIC = path.join(ROOT, "static");
 const MUPDF = path.join(ROOT, "node_modules", "mupdf");
 
-const VERSION = "3.40";
+const VERSION = "3.43";
 // carimbo da montagem (horário de Brasília): é por ele que o programa sabe que há versão nova
 const BUILD = new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 16).replace("T", " ");
 const MUPDF_VERSION = JSON.parse(fs.readFileSync(path.join(MUPDF, "package.json"), "utf8")).version;
@@ -35,7 +35,7 @@ const css = read(path.join(SRC, "styles.css")) + (B.css ? "\n/* marca: " + B.id 
 const engine = read(path.join(SRC, "plan.js")) + "\n" + read(path.join(SRC, "aqua.js")) + "\n" + read(path.join(SRC, "engine.js")) + "\n" + read(path.join(SRC, "worker.js"));
 const appDir = path.join(SRC, "app");
 // sem a Água quente (versão para amigos e parceiros): o código dela nem entra na página
-const semAgua = B.agua === false, AGUA_FILES = ["71_aguaquente.js", "72_aguaquente_apres.js", "73_aguaquente_banho.js"];
+const semAgua = B.agua === false, AGUA_FILES = ["71_aguaquente.js", "72_aguaquente_apres.js", "73_aguaquente_banho.js", "74_aguaquente_cruza.js"];
 const app = "// ===== plan.js =====\n" + read(path.join(SRC, "plan.js")) + "\n\n" + (semAgua ? "" : "// ===== aqua.js =====\n" + read(path.join(SRC, "aqua.js")) + "\n\n") + fs.readdirSync(appDir).filter((f) => f.endsWith(".js") && !(semAgua && AGUA_FILES.includes(f))).sort()
   .map((f) => `// ===== ${f} =====\n` + read(path.join(appDir, f))).join("\n\n");
 let html = read(path.join(SRC, "index.template.html"));
