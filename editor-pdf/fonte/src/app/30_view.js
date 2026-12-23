@@ -92,7 +92,7 @@ function activate(st) {
   st.objsEl = el("div", { class: "objs" });
   st.ov = svgEl("svg", { class: "ov", viewBox: `0 0 ${p.w} ${p.h}`, preserveAspectRatio: "none" });
   st.g = {};
-  for (const name of ["tsel", "hits", "marks", "pick", "hover", "tool"]) { st.g[name] = svgEl("g"); st.ov.append(st.g[name]); }
+  for (const name of ["tsel", "hits", "marks", "pick", "hover", "meet", "tool"]) { st.g[name] = svgEl("g"); st.ov.append(st.g[name]); }
   st.sel = el("div", { class: "sel" });
   st.el.append(st.base, st.objsEl, st.ov, st.sel);
   st.baseRev = -1; st.detail = null;

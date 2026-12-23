@@ -1237,6 +1237,18 @@ function createEngine(mupdf, options) {
     });
   }
 
+  /** Vários traços à mão de uma vez, numa única etapa do histórico (riscos de uma reunião): [{ page, spec }]. */
+  function addPens(list, name) {
+    need();
+    list = (list || []).filter((x) => x && x.spec && x.spec.pts && x.spec.pts.length && x.page >= 0 && x.page < pdf.countPages());
+    if (!list.length) return { n: 0, pages: [] };
+    const pages = [...new Set(list.map((x) => x.page))];
+    return op(name || "Inserir desenhos", pages, () => {
+      for (const x of list) { const pg = P(x.page); placePen(pg, pg.createAnnotation("Stamp"), cleanPenProps(x.spec)); }
+      return { n: list.length, pages };
+    });
+  }
+
   function shiftQuads(quads, dx, dy) { return quads.map((q) => q.map((v, j) => v + (j % 2 === 0 ? dx : dy))); }
 
   /**
@@ -2836,7 +2848,7 @@ function createEngine(mupdf, options) {
     open, unlock, close, info, undo, redo, journal: journalState,
     renderRegion, renderObject,
     words, lines, searchPages, textInAreas, findSimilar, segsNear, similarBegin, similarStep, similarEnd, pageAngles,
-    objects, addObject, updateObject, deleteObjects, duplicateObject, countOurs, countPlaced,
+    objects, addObject, addPens, updateObject, deleteObjects, duplicateObject, countOurs, countPlaced,
     erase, replaceText, replaceAll, shiftContent,
     pageOp, merge, extract, exportDoc,
     shrinkInfo, shrinkStart, shrinkStep, shrinkTake, shrinkCancel,

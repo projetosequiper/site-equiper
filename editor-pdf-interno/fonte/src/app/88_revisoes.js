@@ -7,6 +7,10 @@
 //            only: "agua" (só onde existe a Água quente) | "interna" (só na versão interna da Equiper) | "equiper" (as duas da Equiper) }
 // Escreva para quem usa o programa: o que dá para fazer agora, sem nomes de arquivo ou de função.
 const REVS = [
+  { v: "3.45", d: "23/12/2026", items: [
+    { t: "Reunião: desenhar junto", s: "O botão Reunião, na barra de cima, abre uma sessão e dá um link. Quem recebe o link abre no navegador (computador, tablet ou celular), vê a folha que você está mostrando, acompanhando o seu zoom, e risca ou aponta nela ao vivo, cada um com o seu nome e a sua cor. No fim, os riscos podem ser gravados no PDF, na camada Reunião, ou descartados.", only: "interna" },
+    { t: "Configurações cabem na tela", s: "A janela de Configurações voltou a caber inteira em telas de notebook (1366 × 768), sem rolar." },
+  ] },
   { v: "3.44", d: "23/12/2026", items: [
     { t: "Ícone do programa instalado", s: "O ícone do programa instalado no computador passa a acompanhar o da tela inicial. Como o navegador pede confirmação para trocar o ícone de um programa já instalado, pode ser preciso aceitar a atualização no menu de três pontinhos da janela do programa." },
     { t: "Lista de recentes protegida", s: "O programa pede ao navegador para guardar de forma permanente a lista de arquivos recentes, os carimbos e as preferências. E um arquivo só sai da lista quando não existe mais; deixar de dar a permissão de leitura não tira." },

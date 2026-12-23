@@ -160,8 +160,8 @@ function cfgDialog() {
       el("label", { class: "lbl", text: "Tema" }),
       seg("theme", [{ v: "auto", label: "Igual ao Windows" }, { v: "light", label: "Claro" }, { v: "dark", label: "Escuro" }], (v) => { prefs.set("theme", v === "auto" ? null : v); themeApply(); }),
       el("h3", { text: "Outros" }),
-      check("recents", "Lembrar os arquivos abertos recentemente", "Desligar apaga a lista da tela inicial."),
-      Keep.state == null ? null : el("small", { class: "hint cfg-keep", "data-keep": String(Keep.state), text: Keep.state ? "A lista, os carimbos e as preferências estão guardados de forma permanente neste navegador: atualizar o programa não apaga." : "O navegador ainda não confirmou a guarda permanente desses dados. Com o programa instalado ele costuma confirmar." }),
+      // o estado da guarda permanente (storageKeep) vai na mesma linha: a janela tem de caber inteira em 1366 × 768 (teste t28)
+      check("recents", "Lembrar os arquivos abertos recentemente", Keep.state === true ? "Desligar apaga a lista. Ela está guardada de forma permanente." : Keep.state === false ? "Desligar apaga a lista. Guarda permanente ainda não confirmada." : "Desligar apaga a lista da tela inicial."),
       check("updateCheck", "Avisar quando houver versão nova", "Desligado, só procura quando você clica no botão de versão."),
     ]);
     body.append(
@@ -303,6 +303,7 @@ async function boot() {
   if (prefs.get("sideOff", false)) { document.body.classList.add("side-off"); $("sideOpen").hidden = false; }
 
   $("openBtn").addEventListener("click", pickAndOpen);
+  if (typeof meetInit === "function") meetInit();
   $("homeOpen").addEventListener("click", pickAndOpen);
   $("saveBtn").addEventListener("click", save);
   $("saveMenuBtn").addEventListener("click", saveMenu);
@@ -365,6 +366,6 @@ bus.on("doc:open", () => {
 bus.on("doc:close", () => { setTool("select"); recentsRender(); });
 
 // gancho para os testes automáticos (só com ?teste no endereço)
-if (/[?&]teste\b/.test(location.search)) window.EQP = { BRAND, helpDialog, openFile, openHandle, Cfg, cfgDialog, Areas, areasState, Layers, layersApply, Rev, EQ, openPdfBytes, surveyXlsxBytes, surveyReportHtml, surveyTables, areasText, saveZip, zipReadPdfs, Win, Launch, Tabs, Doc, View, get PV() { return PV; }, setTool, Engine, Erase, Search, Words, Sel: () => Sel, selObj, saveAs, buildOutput, historyStep, eraseApply, eraseToggleWords, Thumbs, Lib, Keep, storageKeep, get Tool() { return Tool; }, get AQUA() { return typeof AQUA === "undefined" ? null : AQUA; } };
+if (/[?&]teste\b/.test(location.search)) window.EQP = { BRAND, helpDialog, openFile, openHandle, Cfg, cfgDialog, Areas, areasState, Layers, layersApply, Rev, EQ, openPdfBytes, surveyXlsxBytes, surveyReportHtml, surveyTables, areasText, saveZip, zipReadPdfs, Win, Launch, Tabs, Doc, View, get PV() { return PV; }, setTool, Engine, Erase, Search, Words, Sel: () => Sel, selObj, saveAs, buildOutput, historyStep, eraseApply, eraseToggleWords, Thumbs, Lib, Keep, storageKeep, setZoom, goToPage, objAdd, get Tool() { return Tool; }, get AQUA() { return typeof AQUA === "undefined" ? null : AQUA; } };
 
 boot();

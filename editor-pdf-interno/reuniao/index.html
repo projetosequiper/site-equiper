@@ -1,0 +1,790 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#000000">
+<title>Reunião · Equiper Studio Pro</title>
+<link rel="icon" href="../icons/favicon.ico" sizes="any">
+<style>
+@font-face { font-family: "Figtree"; src: url("../fonts/figtree-latin.woff2") format("woff2"); font-weight: 300 900; font-display: swap; }
+@font-face { font-family: "Barlow SC"; src: url("../fonts/barlow-sc-600.woff2") format("woff2"); font-weight: 600; font-display: swap; }
+:root { --red: #d6191f; --ink: #111; --desk: #dfe3e8; --line: #cfd4db; --ui: "Figtree", "Segoe UI", system-ui, -apple-system, sans-serif; --tech: "Barlow SC", "Bahnschrift", "Arial Narrow", sans-serif; }
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body { display: flex; flex-direction: column; background: var(--desk); color: var(--ink); font: 500 15px/1.4 var(--ui); overscroll-behavior: none; -webkit-tap-highlight-color: transparent; }
+[hidden] { display: none !important; }
+.g-sp { flex: 1; }
+
+.g-top { flex: none; display: flex; align-items: center; gap: 10px; height: 50px; padding: 0 14px; padding-left: max(14px, env(safe-area-inset-left)); background: #000; color: #fff; border-bottom: 3px solid var(--red); }
+.g-mark { border-radius: 6px; }
+.g-id { min-width: 0; display: flex; flex-direction: column; line-height: 1.15; }
+.g-id b { font-size: 14.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.g-id small { font: 600 12px var(--tech); letter-spacing: .03em; color: #b9bec6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.g-state { flex: none; display: inline-flex; align-items: center; gap: 7px; font: 600 12.5px var(--tech); letter-spacing: .04em; color: #d8dbe0; }
+.g-state::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: #8a9099; }
+.g-state[data-s="live"]::before { background: #2fbf6c; box-shadow: 0 0 0 4px rgba(47, 191, 108, .25); }
+.g-state[data-s="wait"]::before { background: #e2a13a; }
+.g-state[data-s="off"]::before { background: var(--red); }
+
+.g-stage { position: relative; flex: 1; min-height: 0; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; }
+.g-stage.pen { cursor: crosshair; }
+.g-stage.ptr { cursor: default; }
+.g-sheet { position: absolute; background: #fff; box-shadow: 0 2px 14px rgba(20, 30, 45, .22); transition: left .28s ease, top .28s ease, width .28s ease, height .28s ease; }
+.g-sheet.snap { transition: none; }
+.g-sheet img, .g-sheet svg { position: absolute; display: block; -webkit-user-drag: none; pointer-events: none; }
+#gImg, #gOv { left: 0; top: 0; width: 100%; height: 100%; }
+#gOv path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+#gOv text { font-family: var(--ui); font-weight: 700; paint-order: stroke; stroke: #fff; stroke-linejoin: round; }
+.g-hint { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); margin: 0; max-width: min(86vw, 440px); padding: 14px 18px; border-radius: 12px; background: #fff; box-shadow: 0 6px 24px rgba(20, 30, 45, .18); text-align: center; font-weight: 600; }
+
+.g-bar { flex: none; display: flex; align-items: center; gap: 10px; padding: 8px 12px; padding-bottom: max(8px, env(safe-area-inset-bottom)); background: #fff; border-top: 1px solid var(--line); }
+.g-tools { display: flex; gap: 6px; }
+.g-tool { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 66px; height: 52px; padding: 0 8px; border: 1.5px solid var(--line); border-radius: 12px; background: #fff; color: #3a4049; font: 600 12px var(--ui); cursor: pointer; }
+.g-tool svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.g-tool[aria-pressed="true"] { border-color: var(--ink); background: var(--ink); color: #fff; }
+.g-tool:disabled { opacity: .4; cursor: default; }
+.g-follow { display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px; border: 1.5px solid var(--line); border-radius: 20px; background: #fff; color: #3a4049; font: 600 13px var(--ui); cursor: pointer; }
+.g-follow i { width: 9px; height: 9px; border-radius: 50%; background: #8a9099; }
+.g-follow[aria-pressed="true"] i { background: #2fbf6c; }
+.g-me { display: flex; align-items: center; gap: 7px; max-width: 30vw; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.g-me i { flex: none; width: 13px; height: 13px; border-radius: 50%; }
+
+.g-card { position: fixed; z-index: 5; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(92vw, 400px); padding: 26px 26px 22px; background: #fff; border-top: 4px solid var(--red); border-radius: 4px 4px 14px 14px; box-shadow: 0 18px 60px rgba(10, 20, 35, .3); }
+.g-card h1 { margin: 0 0 8px; font: 700 21px/1.2 var(--ui); overflow-wrap: anywhere; }
+.g-card p { margin: 0 0 14px; color: #3a4049; }
+.g-card label { display: block; margin: 4px 0 6px; font: 600 12.5px var(--tech); letter-spacing: .04em; color: #5b626c; }
+.g-card input { width: 100%; height: 46px; padding: 0 12px; border: 1.5px solid var(--line); border-radius: 10px; font: 600 16px var(--ui); color: var(--ink); }
+.g-card input:focus { outline: 2px solid var(--ink); outline-offset: 1px; }
+.g-card button { width: 100%; height: 48px; margin-top: 12px; border: 0; border-radius: 10px; background: var(--red); color: #fff; font: 700 16px var(--ui); cursor: pointer; }
+.g-card button:hover { background: #b9141a; }
+.g-card .g-fine { margin: 14px 0 0; font-size: 12.5px; color: #6b727c; }
+.g-card .g-promo { margin: 16px 0 0; padding-top: 14px; border-top: 1px solid var(--line); font-size: 13.5px; }
+.g-card a { color: var(--red); font-weight: 700; }
+button:focus-visible, a:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+@media (max-width: 560px) {
+  .g-tool { min-width: 54px; }
+  .g-follow { padding: 0 12px; }
+  .g-me { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .g-sheet { transition: none; } }
+
+</style>
+</head>
+<body>
+<header class="g-top">
+  <img class="g-mark" src="../brand/mark.png" width="26" height="26" alt="">
+  <div class="g-id"><b id="gFile">Reunião</b><small id="gHost">Equiper Studio Pro</small></div>
+  <span class="g-sp"></span>
+  <span class="g-state" id="gState" data-s="connecting">conectando</span>
+</header>
+<main class="g-stage" id="gStage">
+  <div class="g-sheet" id="gSheet" hidden>
+    <img id="gImg" alt="Folha que o apresentador está mostrando" draggable="false">
+    <img id="gDet" alt="" draggable="false" hidden>
+    <svg id="gOv" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none"></svg>
+  </div>
+  <p class="g-hint" id="gHint" hidden></p>
+</main>
+<footer class="g-bar" id="gBar" hidden>
+  <div class="g-tools" role="group" aria-label="Ferramentas">
+    <button class="g-tool" id="gPen" aria-pressed="true" title="Riscar na folha"><svg viewBox="0 0 24 24"><path d="M4 20l1-4.2L16.6 4.2a2 2 0 0 1 2.8 0l.4.4a2 2 0 0 1 0 2.8L8.2 19z"/><path d="M14.5 6.3l3.2 3.2"/></svg><span>Riscar</span></button>
+    <button class="g-tool" id="gPtr" aria-pressed="false" title="Só apontar, sem riscar"><svg viewBox="0 0 24 24"><path d="M5 4l5.2 15 2.3-6.2 6.2-2.3z"/></svg><span>Apontar</span></button>
+    <button class="g-tool" id="gUndo" title="Tirar o meu último risco"><svg viewBox="0 0 24 24"><path d="M8 7L4 11l4 4"/><path d="M4 11h10a5 5 0 0 1 0 10h-2"/></svg><span>Desfazer</span></button>
+  </div>
+  <span class="g-sp"></span>
+  <button class="g-follow" id="gFollow" aria-pressed="true" title="Acompanhar o zoom e a posição do apresentador, ou ver a folha inteira"><i></i><span>Seguindo o apresentador</span></button>
+  <span class="g-me" id="gMe"></span>
+</footer>
+
+<section class="g-card" id="gJoin" hidden>
+  <h1 id="gJoinTitle">Reunião</h1>
+  <p id="gJoinText">Você foi convidado a desenhar na folha que o apresentador está mostrando.</p>
+  <form id="gForm">
+    <label for="gName">Seu nome</label>
+    <input id="gName" type="text" maxlength="24" autocomplete="name" placeholder="Como os outros vão ver você" required>
+    <button type="submit">Entrar na reunião</button>
+  </form>
+  <p class="g-fine">Não precisa instalar nada nem fazer cadastro. Seu nome e seus riscos aparecem para quem está na reunião.</p>
+</section>
+<section class="g-card" id="gEnd" hidden>
+  <h1 id="gEndTitle">A reunião foi encerrada</h1>
+  <p id="gEndText">Obrigado por participar.</p>
+  <p class="g-promo" id="gPromo" hidden>Esta reunião foi feita com o <b id="gPromoName">editor</b>, o editor de PDF da Equiper Engenharia. <a id="gPromoLink" href="#" rel="noopener">Conhecer o editor</a></p>
+</section>
+<script>
+/*
+ * Editor de PDF · Equiper — reunião: núcleo comum ao editor (apresentador) e à página do convidado.
+ *
+ * O apresentador abre uma sessão e manda o link; os convidados abrem a página leve (reuniao/), veem a folha que ele está
+ * mostrando e desenham nela. Tudo passa por um serviço de tempo real (Firebase Realtime Database, pela API REST: gravações por
+ * fetch e leitura por EventSource — sem biblioteca). Para testes e para demonstrar num computador só existe o canal "local"
+ * (BroadcastChannel entre abas do mesmo navegador).
+ *
+ * Não acessa o PDF nem a tela: só dados. Usado pelo editor, pela página do convidado e pelos testes (node).
+ *
+ * Árvore de uma sessão (no serviço, em /r/<código>):
+ *   meta    { v, title (nome do arquivo), brand (nome do programa), host (nome do apresentador), draw (convidados podem desenhar),
+ *             t0, hb (batida do apresentador), end (1 = encerrada) }
+ *   view    { p (folha, de 0), n (nº de folhas), w, h (folha, em pt), r: [x0, y0, x1, y1] (parte visível, pt), q (sequência) }
+ *   img     { p, rev, w, h (pixels), d: dataURL }               folha inteira
+ *   det     { p, rev, r: [x0, y0, x1, y1] (pt), d: dataURL }    detalhe da parte visível, quando o apresentador amplia
+ *   users/<uid>              { name, color, t (batida), ptr: "p:x,y" | null, out: 1 (tirado pelo apresentador) }
+ *   strokes/p<folha>/<sid>   { u (uid), n (nome), c (cor), w (espessura, pt), k: { c000: "x,y x,y …", c001: … }, e: 1 (terminado) }
+ *
+ * Coordenadas sempre em pontos da folha (origem no canto de cima à esquerda): o risco fica preso à folha, não à tela.
+ */
+const MEET = (() => {
+  "use strict";
+  const VERSION = 1;
+  const ALPHA = "abcdefghjkmnpqrstuvwxyz23456789";          // sem 0, 1, o, i, l: dá para ditar
+  const COLORS = ["#1f6fd6", "#1e8a4c", "#b45f06", "#8e44ad", "#c2185b", "#00838f", "#e65100", "#5d4037", "#3949ab", "#558b2f"];
+  const LIMITS = { name: 24, pts: 6000, chunk: 40, wMin: 0.2, wMax: 60, strokesPage: 1500 };
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+
+  /** Código aleatório de n letras (20 por padrão: é o que protege a sessão, junto com as regras do serviço). */
+  function code(n) {
+    n = n || 20;
+    const buf = new Uint8Array(n);
+    const c = typeof crypto !== "undefined" && crypto.getRandomValues ? crypto : null;
+    if (c) c.getRandomValues(buf); else for (let i = 0; i < n; i++) buf[i] = Math.floor(Math.random() * 256);
+    let s = "";
+    for (let i = 0; i < n; i++) s += ALPHA[buf[i] % ALPHA.length];
+    return s;
+  }
+  const isCode = (s) => typeof s === "string" && /^[a-z0-9]{20,40}$/.test(s);
+  const cleanName = (s) => String(s == null ? "" : s).replace(/[\u0000-\u001f<>]/g, " ").replace(/\s+/g, " ").trim().slice(0, LIMITS.name);
+  const isColor = (s) => typeof s === "string" && /^#[0-9a-f]{6}$/i.test(s);
+  /** Primeira cor ainda não usada (as dos convidados; a do apresentador é a dele). */
+  function colorFor(used) {
+    const set = new Set((used || []).map((c) => String(c).toLowerCase()));
+    for (const c of COLORS) if (!set.has(c)) return c;
+    return COLORS[(used || []).length % COLORS.length];
+  }
+
+  // ------------------------------------------------------------------ traços
+
+  const r1 = (v) => Math.round(v * 10) / 10;
+  /** Pontos → texto "x,y x,y" (uma casa decimal: 0,035 mm no papel). */
+  function encPts(pts) { return pts.map((p) => r1(p[0]) + "," + r1(p[1])).join(" "); }
+  /** Texto → pontos; ignora o que não for número. */
+  function decPts(s) {
+    const out = [];
+    if (typeof s !== "string") return out;
+    for (const part of s.split(" ")) {
+      const k = part.indexOf(",");
+      if (k < 1) continue;
+      const x = +part.slice(0, k), y = +part.slice(k + 1);
+      if (isFinite(x) && isFinite(y)) out.push([x, y]);
+      if (out.length >= LIMITS.pts) break;
+    }
+    return out;
+  }
+  const chunkKey = (n) => "c" + String(n).padStart(3, "0");
+  /** Nó de um traço (como veio do serviço) → { id, u, n, c, w, pts, e } ou null se não presta. */
+  function strokeFrom(id, s) {
+    if (!s || typeof s !== "object") return null;
+    let k = s.k, text = "";
+    if (Array.isArray(k)) text = k.filter((x) => typeof x === "string").join(" ");
+    else if (k && typeof k === "object") text = Object.keys(k).sort().map((key) => k[key]).filter((x) => typeof x === "string").join(" ");
+    const pts = decPts(text);
+    if (!pts.length) return null;
+    return { id: String(id), u: String(s.u || ""), n: cleanName(s.n), c: isColor(s.c) ? s.c.toLowerCase() : "#1f6fd6", w: clamp(+s.w || 1.5, LIMITS.wMin, LIMITS.wMax), pts, e: s.e ? 1 : 0 };
+  }
+  /** Traços de uma folha, na ordem em que foram criados. */
+  function strokesOf(tree, page) {
+    const node = tree && tree.strokes && tree.strokes["p" + page];
+    if (!node || typeof node !== "object") return [];
+    const out = [];
+    for (const id of Object.keys(node)) { const s = strokeFrom(id, node[id]); if (s) out.push(s); if (out.length >= LIMITS.strokesPage) break; }
+    return out;
+  }
+  /** Folhas que têm traço. */
+  function strokePages(tree) {
+    const st = tree && tree.strokes;
+    if (!st || typeof st !== "object") return [];
+    return Object.keys(st).filter((k) => /^p\d+$/.test(k) && st[k] && typeof st[k] === "object").map((k) => +k.slice(1)).sort((a, b) => a - b);
+  }
+  /** Tira pontos que não mudam o desenho (Ramer–Douglas–Peucker), para o traço ficar leve no PDF. */
+  function simplify(pts, tol) {
+    if (pts.length < 3) return pts.slice();
+    const keep = new Uint8Array(pts.length), stack = [[0, pts.length - 1]];
+    keep[0] = keep[pts.length - 1] = 1;
+    while (stack.length) {
+      const [a, b] = stack.pop();
+      const ax = pts[a][0], ay = pts[a][1], dx = pts[b][0] - ax, dy = pts[b][1] - ay, len = Math.hypot(dx, dy);
+      let far = -1, dmax = tol;
+      for (let i = a + 1; i < b; i++) {
+        const px = pts[i][0] - ax, py = pts[i][1] - ay;
+        const d = len > 1e-9 ? Math.abs(px * dy - py * dx) / len : Math.hypot(px, py);
+        if (d > dmax) { dmax = d; far = i; }
+      }
+      if (far > 0) { keep[far] = 1; stack.push([a, far], [far, b]); }
+    }
+    return pts.filter((_, i) => keep[i]);
+  }
+  /** Caminho SVG de um traço (um ponto só vira uma bolinha). */
+  function pathD(pts) {
+    if (!pts.length) return "";
+    if (pts.length === 1) return `M${r1(pts[0][0])} ${r1(pts[0][1])}l0.01 0`;
+    let d = `M${r1(pts[0][0])} ${r1(pts[0][1])}`;
+    for (let i = 1; i < pts.length; i++) d += `L${r1(pts[i][0])} ${r1(pts[i][1])}`;
+    return d;
+  }
+  const encPtr = (page, x, y) => page + ":" + r1(x) + "," + r1(y);
+  function decPtr(s) {
+    if (typeof s !== "string") return null;
+    const m = /^(\d+):(-?[\d.]+),(-?[\d.]+)$/.exec(s);
+    return m ? { p: +m[1], x: +m[2], y: +m[3] } : null;
+  }
+  /** Cor "#rrggbb" → [r, g, b] de 0 a 1 (como o editor guarda). */
+  function rgb01(hex) { const v = parseInt(hex.slice(1), 16); return [(v >> 16 & 255) / 255, (v >> 8 & 255) / 255, (v & 255) / 255]; }
+
+  // ------------------------------------------------------------------ cópia local dos dados
+
+  const parts = (path) => String(path || "").split("/").filter(Boolean);
+  function treeGet(tree, path) {
+    let n = tree;
+    for (const k of parts(path)) { if (n == null || typeof n !== "object") return undefined; n = n[k]; }
+    return n;
+  }
+  /** Grava (ou apaga, com null) num caminho; devolve a raiz (pode ser nova, quando o caminho é a própria raiz). */
+  function treeSet(tree, path, data) {
+    const ks = parts(path);
+    if (!ks.length) return data == null ? {} : data;
+    if (tree == null || typeof tree !== "object") tree = {};
+    let n = tree;
+    for (let i = 0; i < ks.length - 1; i++) {
+      if (n[ks[i]] == null || typeof n[ks[i]] !== "object") { if (data == null) return tree; n[ks[i]] = {}; }
+      n = n[ks[i]];
+    }
+    if (data == null) delete n[ks[ks.length - 1]]; else n[ks[ks.length - 1]] = data;
+    return tree;
+  }
+  /** Aplica um evento do canal ({ type: "put" | "patch", path, data }) na cópia local; devolve a raiz. */
+  function treeApply(tree, ev) {
+    if (!ev || (ev.type !== "put" && ev.type !== "patch")) return tree;
+    if (ev.type === "put") return treeSet(tree, ev.path, ev.data);
+    if (ev.data && typeof ev.data === "object") for (const k of Object.keys(ev.data)) tree = treeSet(tree, (ev.path === "/" ? "" : ev.path) + "/" + k, ev.data[k]);
+    return tree;
+  }
+  /** Cópia local de uma sessão (ou de um pedaço dela), mantida pelos eventos do canal. */
+  function room() {
+    const R = {
+      tree: {}, subs: [], state: "connecting",
+      on(fn) { this.subs.push(fn); return () => { this.subs = this.subs.filter((f) => f !== fn); }; },
+      emit(path, ev) { for (const fn of this.subs.slice()) { try { fn(path, ev); } catch (e) { if (typeof console !== "undefined") console.error(e); } } },
+      /** Liga a cópia a um caminho do canal; `prefix` é onde esse caminho fica nesta cópia. */
+      attach(chan, path, prefix) {
+        prefix = prefix || "";
+        return chan.listen(path, (ev) => {
+          if (ev.type === "state") { this.state = ev.state; this.emit("", ev); return; }
+          const full = prefix + (ev.path === "/" ? "" : ev.path);
+          this.tree = treeApply(this.tree, { type: ev.type, path: full || "/", data: ev.data });
+          this.emit(full || "/", ev);
+        });
+      },
+      get(path) { return treeGet(this.tree, path); },
+    };
+    return R;
+  }
+
+  // ------------------------------------------------------------------ canal: Firebase Realtime Database pela API REST
+
+  /**
+   * Gravações: POST com x-http-method-override (requisição "simples": o navegador não manda a pergunta de permissão antes,
+   * que dobraria cada gravação). Leitura: EventSource (eventos put, patch, keep-alive, cancel, auth_revoked).
+   * As gravações de um mesmo caminho vão em fila, e só a mais nova que estiver esperando é enviada.
+   */
+  function fireChan(cfg) {
+    const base = String(cfg.url).replace(/\/+$/, "") + "/r/" + cfg.code;
+    const urlOf = (path, q) => base + (path === "/" ? "" : path) + ".json" + (q ? "?" + q : "");
+    const queue = new Map();
+    const C = {
+      kind: "firebase", code: cfg.code, sources: new Set(), closed: false, errors: 0, onError: cfg.onError || null,
+      async send(method, path, data) {
+        if (this.closed) return false;
+        const q = queue.get(path);
+        if (q) return new Promise((res) => { if (q.next) q.next.res(false); q.next = { method, data, res }; });
+        const slot = { next: null };
+        queue.set(path, slot);
+        let ok = await this.raw(method, path, data);
+        while (slot.next) { const n = slot.next; slot.next = null; ok = await this.raw(n.method, path, n.data); n.res(ok); }
+        queue.delete(path);
+        return ok;
+      },
+      async raw(method, path, data) {
+        for (let attempt = 0; attempt < 3 && !this.closed; attempt++) {
+          try {
+            const r = await fetch(urlOf(path, method === "GET" ? "" : "x-http-method-override=" + method), method === "GET" ? { method: "GET" } : { method: "POST", body: JSON.stringify(data === undefined ? null : data) });
+            if (r.ok) { this.errors = 0; return method === "GET" ? r.json() : true; }
+            if (r.status === 401 || r.status === 403) { if (this.onError) this.onError("denied", r.status); return method === "GET" ? undefined : false; }
+          } catch (e) { /* sem rede: tenta de novo */ }
+          await new Promise((res) => setTimeout(res, 300 * (attempt + 1)));
+        }
+        this.errors++;
+        if (this.onError) this.onError("network", this.errors);
+        return method === "GET" ? undefined : false;
+      },
+      put(path, data) { return this.send("PUT", path, data); },
+      patch(path, data) { return this.send("PATCH", path, data); },
+      del(path) { return this.send("DELETE", path, null); },
+      get(path) { return this.raw("GET", path); },
+      listen(path, cb) {
+        let es = null, stop = false, timer = 0, tries = 0;
+        const open = () => {
+          if (stop || this.closed) return;
+          es = new EventSource(urlOf(path));
+          this.sources.add(es);
+          es.addEventListener("open", () => { tries = 0; cb({ type: "state", state: "open" }); });
+          const data = (type) => (e) => { let m; try { m = JSON.parse(e.data); } catch (err) { return; } if (m && typeof m.path === "string") cb({ type, path: m.path, data: m.data }); };
+          es.addEventListener("put", data("put"));
+          es.addEventListener("patch", data("patch"));
+          es.addEventListener("cancel", () => cb({ type: "state", state: "denied" }));
+          es.addEventListener("auth_revoked", () => cb({ type: "state", state: "denied" }));
+          es.addEventListener("error", () => {
+            cb({ type: "state", state: "retry" });
+            if (es.readyState === 2) {          // fechou de vez: abre de novo, com espera crescente
+              this.sources.delete(es);
+              timer = setTimeout(open, Math.min(8000, 500 * Math.pow(2, tries++)));
+            }
+          });
+        };
+        open();
+        return { close: () => { stop = true; clearTimeout(timer); if (es) { es.close(); this.sources.delete(es); } } };
+      },
+      close() { this.closed = true; for (const es of this.sources) es.close(); this.sources.clear(); },
+    };
+    return C;
+  }
+
+  // ------------------------------------------------------------------ canal local (abas do mesmo navegador): testes e demonstração
+
+  function localChan(cfg) {
+    const bc = new BroadcastChannel("eqp-meet-" + cfg.code);
+    const C = {
+      kind: "local", code: cfg.code, tree: {}, subs: [], closed: false, ready: null,
+      apply(op, mine) {
+        this.tree = treeApply(this.tree, op);
+        for (const s of this.subs.slice()) {
+          const rel = relPath(s.path, op.path);
+          if (rel != null) s.cb({ type: op.type, path: rel, data: op.data });
+          else if (isUnder(op.path, s.path)) s.cb({ type: "put", path: "/", data: treeGet(this.tree, s.path) === undefined ? null : clone(treeGet(this.tree, s.path)) });
+        }
+        if (mine) bc.postMessage({ t: "op", op });
+      },
+      write(type, path, data) { if (this.closed) return Promise.resolve(false); this.apply({ type, path, data: clone(data) }, true); return Promise.resolve(true); },
+      put(path, data) { return this.write("put", path, data); },
+      patch(path, data) { return this.write("patch", path, data); },
+      del(path) { return this.write("put", path, null); },
+      async get(path) { await this.ready; const v = treeGet(this.tree, path); return v === undefined ? null : clone(v); },
+      listen(path, cb) {
+        const s = { path, cb };
+        this.ready.then(() => {
+          if (this.closed) return;
+          this.subs.push(s);
+          cb({ type: "state", state: "open" });
+          const v = treeGet(this.tree, path);
+          cb({ type: "put", path: "/", data: v === undefined ? null : clone(v) });
+        });
+        return { close: () => { this.subs = this.subs.filter((x) => x !== s); } };
+      },
+      close() { this.closed = true; this.subs = []; bc.close(); },
+    };
+    // quem chega pergunta o estado a quem já está na sessão
+    C.ready = new Promise((res) => {
+      let done = false;
+      const fin = () => { if (!done) { done = true; res(); } };
+      bc.onmessage = (e) => {
+        const m = e.data || {};
+        if (m.t === "op") C.apply(m.op, false);
+        else if (m.t === "hello" && Object.keys(C.tree).length) bc.postMessage({ t: "state", tree: C.tree });
+        else if (m.t === "state" && !done) { C.tree = m.tree || {}; fin(); }
+      };
+      bc.postMessage({ t: "hello" });
+      setTimeout(fin, 180);
+    });
+    return C;
+  }
+  const clone = (v) => (v == null || typeof v !== "object" ? v : JSON.parse(JSON.stringify(v)));
+  /** Caminho de `full` relativo a `base` ("/" se igual); null se `full` não está dentro de `base`. */
+  function relPath(base, full) {
+    const b = parts(base), f = parts(full);
+    if (f.length < b.length) return null;
+    for (let i = 0; i < b.length; i++) if (b[i] !== f[i]) return null;
+    return "/" + f.slice(b.length).join("/");
+  }
+  /** A gravação em `full` engole `base` (gravou num nó acima do que é ouvido)? */
+  function isUnder(full, base) {
+    const b = parts(base), f = parts(full);
+    if (f.length >= b.length) return false;
+    for (let i = 0; i < f.length; i++) if (b[i] !== f[i]) return false;
+    return true;
+  }
+
+  /** Canal conforme a configuração: { kind: "firebase", url, code } ou { kind: "local", code }. */
+  function channel(cfg) { return cfg.kind === "local" ? localChan(cfg) : fireChan(cfg); }
+
+  // ------------------------------------------------------------------ vista
+
+  /**
+   * Escala e deslocamento para mostrar o retângulo `r` (pt da folha) dentro de uma área vw × vh (pixels), com folga `pad`.
+   * Devolve { s (px por pt), ox, oy } tal que tela = ponto * s + o.
+   */
+  function fitRect(r, vw, vh, pad) {
+    pad = pad || 0;
+    const w = Math.max(1, r[2] - r[0]), h = Math.max(1, r[3] - r[1]);
+    const s = Math.max(0.01, Math.min((vw - 2 * pad) / w, (vh - 2 * pad) / h));
+    return { s, ox: (vw - w * s) / 2 - r[0] * s, oy: (vh - h * s) / 2 - r[1] * s };
+  }
+  /** Lista que veio do serviço: o Firebase pode devolver uma lista como objeto de chaves "0", "1", … */
+  function toArr(v) {
+    if (Array.isArray(v)) return v;
+    if (!v || typeof v !== "object") return null;
+    const ks = Object.keys(v);
+    if (!ks.length || !ks.every((k) => /^\d+$/.test(k))) return null;
+    const out = [];
+    for (const k of ks) out[+k] = v[k];
+    return out.length === ks.length ? out : null;
+  }
+  /** Retângulo válido dentro da folha (ou a folha inteira, se o que veio não presta). */
+  function cleanRect(r, w, h) {
+    r = toArr(r);
+    if (!r || r.length !== 4 || !r.every((v) => v != null && isFinite(+v))) return [0, 0, w, h];
+    const x0 = clamp(+r[0], 0, w), y0 = clamp(+r[1], 0, h), x1 = clamp(+r[2], 0, w), y1 = clamp(+r[3], 0, h);
+    return x1 - x0 < 1 || y1 - y0 < 1 ? [0, 0, w, h] : [x0, y0, x1, y1];
+  }
+
+  return {
+    VERSION, COLORS, LIMITS, code, isCode, cleanName, isColor, colorFor,
+    encPts, decPts, chunkKey, strokeFrom, strokesOf, strokePages, simplify, pathD, encPtr, decPtr, rgb01,
+    treeGet, treeSet, treeApply, room, relPath, isUnder, channel, fireChan, localChan, fitRect, cleanRect, toArr,
+  };
+})();
+
+if (typeof module !== "undefined" && module.exports) module.exports = MEET;
+
+</script>
+<script>
+/*
+ * Reunião — página do convidado. Abre pelo link que o apresentador manda (…/reuniao/?s=<código>): mostra a folha que ele
+ * está mostrando, acompanha o zoom e a posição dele, e deixa riscar e apontar. Leve de propósito: sem o motor de PDF.
+ * O núcleo comum (canal, traços) está em src/meet.js, colado nesta mesma página pela montagem.
+ */
+(() => {
+  "use strict";
+  const CFG = {"db":"https://equiper-studio-reuniao-default-rtdb.firebaseio.com","product":"Equiper Studio Pro","promo":"https://www.equiper.com.br/editor-pdf/","promoName":"Equiper Studio","version":"3.45"};
+  const $ = (id) => document.getElementById(id);
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const q = new URLSearchParams(location.search), code = q.get("s") || "";
+  const store = (k, v) => { try { if (v === undefined) return sessionStorage.getItem(k); sessionStorage.setItem(k, v); } catch (e) { /* sem armazenamento: segue */ } return null; };
+
+  /** De onde vem o serviço: o desta versão do programa; nos testes, o canal local ou um servidor na própria máquina. */
+  function chanCfg() {
+    if (q.get("canal") === "local") return { kind: "local" };
+    const over = q.get("db");
+    if (over && /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(over)) return { kind: "firebase", url: over };
+    return CFG.db ? { kind: "firebase", url: CFG.db } : null;
+  }
+
+  const G = {
+    chan: null, room: MEET.room(), uid: "", name: "", color: "", joined: false, ended: false, got: false,
+    tool: "pen", follow: true, fit: null, view: null, imgFor: -1, detFor: "",
+    local: {}, order: [], cur: null, n: 0, flushT: 0,
+    ptrSeen: {}, ptrSent: 0, ptrOff: 0, myPtr: null, hbAt: 0, hbVal: null, raf: 0, timers: [],
+  };
+  if (q.has("teste")) window.__guest = G;
+
+  const stage = $("gStage"), sheet = $("gSheet"), ov = $("gOv");
+
+  // ------------------------------------------------------------------ começo
+
+  function start() {
+    const cfg = chanCfg();
+    if (!MEET.isCode(code) || !cfg) { finish("Link incompleto", "Peça ao apresentador para mandar o link de novo."); return; }
+    G.uid = store("eqp.meet.uid." + code) || MEET.code(10);
+    store("eqp.meet.uid." + code, G.uid);
+    G.chan = MEET.channel(Object.assign({ code, onError: (kind) => { if (kind === "denied" && G.got) finish(); } }, cfg));
+    G.room.on(onData);
+    G.room.attach(G.chan, "/", "");
+    try { $("gName").value = localStorage.getItem("eqp.meet.name") || ""; } catch (e) { /* idem */ }
+    $("gForm").addEventListener("submit", (e) => { e.preventDefault(); join($("gName").value); });
+    $("gPen").addEventListener("click", () => setTool("pen"));
+    $("gPtr").addEventListener("click", () => setTool("ptr"));
+    $("gUndo").addEventListener("click", undo);
+    $("gFollow").addEventListener("click", () => { G.follow = !G.follow; ui(); layout(); });
+    stage.addEventListener("pointerdown", down);
+    stage.addEventListener("pointermove", move);
+    stage.addEventListener("pointerup", up);
+    stage.addEventListener("pointercancel", up);
+    stage.addEventListener("pointerleave", () => { if (G.tool === "ptr") ptrClearSoon(400); });
+    stage.addEventListener("contextmenu", (e) => e.preventDefault());
+    window.addEventListener("resize", () => { layout(true); ui(); });
+    window.addEventListener("pagehide", () => { if (G.joined && !G.ended && G.cur) flush(true); });
+    G.timers = [setInterval(beat, 10000), setInterval(tick, 1000)];
+    state("connecting");
+  }
+
+  function join(name) {
+    name = MEET.cleanName(name);
+    if (!name || G.ended) return;
+    try { localStorage.setItem("eqp.meet.name", name); } catch (e) { /* idem */ }
+    const users = G.room.get("/users") || {};
+    G.name = name;
+    G.color = MEET.colorFor(Object.keys(users).filter((id) => id !== G.uid && users[id] && !users[id].out).map((id) => users[id].color));
+    G.joined = true;
+    G.chan.put("/users/" + G.uid, { name, color: G.color, t: Date.now() });
+    $("gJoin").hidden = true;
+    ui(); layout(true);
+  }
+
+  // ------------------------------------------------------------------ dados que chegam
+
+  function onData(path, ev) {
+    if (G.ended) return;
+    if (ev && ev.type === "state") {
+      if (ev.state === "denied") { finish(); return; }
+      state(ev.state === "open" ? (G.got ? "live" : "connecting") : "retry");
+      return;
+    }
+    const meta = G.room.get("/meta");
+    if (path === "/" || path === "") {
+      // primeira leitura (ou a sessão inteira mudou)
+      if (!meta || typeof meta !== "object") { finish(G.got ? null : "Esta reunião não existe mais", G.got ? null : "Ela já foi encerrada, ou o link está incompleto."); return; }
+      G.got = true;
+      const me = G.room.get("/users/" + G.uid);
+      if (me && me.out) { finish("Você saiu da reunião", "O apresentador encerrou a sua participação."); return; }
+      if (!G.joined && me && me.name) { G.name = MEET.cleanName(me.name); G.color = MEET.isColor(me.color) ? me.color : MEET.colorFor([]); G.joined = true; }
+      $("gJoin").hidden = G.joined;
+      if (!G.joined) setTimeout(() => $("gName").focus(), 80);
+      G.hbAt = performance.now(); G.hbVal = meta.hb;
+    }
+    if (!meta || typeof meta !== "object" || meta.end) { if (G.got) finish(); return; }
+    if (meta.hb !== G.hbVal) { G.hbVal = meta.hb; G.hbAt = performance.now(); }
+    const me = G.room.get("/users/" + G.uid);
+    if (G.joined && me && me.out) { finish("Você saiu da reunião", "O apresentador encerrou a sua participação."); return; }
+    if (path.startsWith("/users")) {
+      const ks = path.split("/").filter(Boolean);
+      if (ks.length >= 2 && (ks[2] === "ptr" || (ks.length === 2 && ev.data && typeof ev.data === "object" && "ptr" in ev.data))) G.ptrSeen[ks[1]] = performance.now();
+    }
+    if (path === "/strokes" && ev.data == null) { G.local = {}; G.order = []; G.cur = null; }
+    head(meta);
+    if (path === "/" || path === "" || path.startsWith("/view") || path.startsWith("/img") || path.startsWith("/det")) layout(path === "/" || path === "");
+    ui();
+    paintSoon();
+    state("live");
+  }
+
+  function head(meta) {
+    const title = MEET.cleanName(String(meta.title || "").replace(/\.pdf$/i, "")) || "Reunião", host = MEET.cleanName(meta.host);
+    $("gFile").textContent = title;
+    $("gHost").textContent = (host ? "com " + host + " · " : "") + (MEET.cleanName(meta.brand) || CFG.product || "");
+    $("gJoinTitle").textContent = title;
+    $("gJoinText").textContent = (host || "O apresentador") + " convidou você a desenhar na folha que está mostrando.";
+    document.title = "Reunião · " + title;
+  }
+
+  // ------------------------------------------------------------------ a folha na tela
+
+  function curView() {
+    const v = G.room.get("/view");
+    if (!v || typeof v !== "object" || v.pause || !(+v.w > 0) || !(+v.h > 0)) return null;
+    return { p: v.p | 0, w: +v.w, h: +v.h, r: MEET.cleanRect(v.r, +v.w, +v.h), n: v.n | 0 };
+  }
+  function hint(text) { const h = $("gHint"); h.hidden = !text; if (text) h.textContent = text; }
+  /** Posição e tamanho da folha na tela: a parte que o apresentador vê (seguindo) ou a folha inteira. */
+  function layout(snap) {
+    const v = G.view = curView(), raw = G.room.get("/view");
+    if (!v) { sheet.hidden = true; hint(G.got ? (raw && raw.pause ? "O apresentador está em outro arquivo. A folha volta quando ele voltar." : "Esperando o apresentador mostrar uma folha…") : ""); return; }
+    const img = G.room.get("/img"), el = $("gImg"), key = v.p + ":" + (img ? img.rev : "-");
+    if (!img || typeof img.d !== "string" || (img.p | 0) !== v.p) { sheet.hidden = true; hint("Carregando a folha " + (v.p + 1) + (v.n ? " de " + v.n : "") + "…"); return; }
+    if (G.imgFor !== key) { G.imgFor = key; el.src = /^data:image\/(webp|jpeg|png);base64,/.test(img.d) ? img.d : ""; snap = true; }
+    hint("");
+    const sw = stage.clientWidth, sh = stage.clientHeight;
+    const f = G.fit = MEET.fitRect(G.follow ? v.r : [0, 0, v.w, v.h], sw, sh, 10);
+    sheet.classList.toggle("snap", !!snap || sheet.hidden);
+    sheet.hidden = false;
+    sheet.style.left = f.ox + "px"; sheet.style.top = f.oy + "px"; sheet.style.width = v.w * f.s + "px"; sheet.style.height = v.h * f.s + "px";
+    ov.setAttribute("viewBox", `0 0 ${v.w} ${v.h}`);
+    // detalhe (mais nítido) da parte que o apresentador ampliou
+    const det = G.room.get("/det"), de = $("gDet");
+    const ok = det && typeof det.d === "string" && (det.p | 0) === v.p && det.rev === img.rev && !!MEET.toArr(det.r) && /^data:image\/(webp|jpeg|png);base64,/.test(det.d);
+    if (ok) {
+      const r = MEET.cleanRect(det.r, v.w, v.h), dk = v.p + ":" + det.rev + ":" + r.join(",");
+      if (G.detFor !== dk) { G.detFor = dk; de.src = det.d; }
+      de.style.left = r[0] / v.w * 100 + "%"; de.style.top = r[1] / v.h * 100 + "%"; de.style.width = (r[2] - r[0]) / v.w * 100 + "%"; de.style.height = (r[3] - r[1]) / v.h * 100 + "%";
+    }
+    de.hidden = !ok;
+    paintSoon();
+  }
+  function paintSoon() { if (!G.raf) G.raf = requestAnimationFrame(() => { G.raf = 0; paint(); }); }
+  /** Riscos e apontadores da folha atual. */
+  function paint() {
+    const v = G.view;
+    if (!v || !G.fit) { ov.innerHTML = ""; return; }
+    const S = G.fit.s, now = performance.now(), users = G.room.get("/users") || {};
+    let html = "";
+    const seen = new Set();
+    for (const s of MEET.strokesOf(G.room.tree, v.p)) {
+      seen.add(s.id);
+      const mine = G.local[s.id];
+      if (mine && !mine.done) continue;                    // o meu, ainda indo: vale o que está aqui
+      if (mine) delete G.local[s.id];
+      html += `<path d="${MEET.pathD(s.pts)}" stroke="${s.c}" stroke-width="${s.w}"/>`;
+    }
+    for (const id of Object.keys(G.local)) { const s = G.local[id]; if (s.page === v.p) html += `<path d="${MEET.pathD(s.pts)}" stroke="${s.c}" stroke-width="${s.w}"/>`; }
+    const dot = (x, y, color, name) => {
+      const r = 6 / S;
+      return `<circle cx="${x}" cy="${y}" r="${r * 1.9}" fill="${color}" opacity=".22"/><circle cx="${x}" cy="${y}" r="${r}" fill="${color}" stroke="#fff" stroke-width="${1.5 / S}"/>`
+        + (name ? `<text x="${x + r * 1.7}" y="${y - r * 1.2}" font-size="${12.5 / S}" stroke-width="${3 / S}" fill="${color}">${esc(name)}</text>` : "");
+    };
+    for (const id of Object.keys(users)) {
+      const u = users[id];
+      if (id === G.uid || !u || u.out || now - (G.ptrSeen[id] || 0) > 3500) continue;
+      const p = MEET.decPtr(u.ptr);
+      if (p && p.p === v.p) html += dot(p.x, p.y, MEET.isColor(u.color) ? u.color : "#1f6fd6", MEET.cleanName(u.name));
+    }
+    if (G.myPtr && G.myPtr.p === v.p) html += dot(G.myPtr.x, G.myPtr.y, G.color, "");
+    ov.innerHTML = html;
+  }
+
+  // ------------------------------------------------------------------ riscar e apontar
+
+  const canDraw = () => G.joined && !G.ended && !!G.view && !!G.fit && !sheet.hidden;
+  const drawOn = () => { const m = G.room.get("/meta"); return !m || m.draw !== false; };
+  function pt(e) {
+    const r = sheet.getBoundingClientRect(), v = G.view;
+    return [clamp((e.clientX - r.left) / r.width * v.w, 0, v.w), clamp((e.clientY - r.top) / r.height * v.h, 0, v.h)];
+  }
+  function down(e) {
+    if (!canDraw() || (e.pointerType === "mouse" && e.button !== 0)) return;
+    e.preventDefault();
+    if (G.tool === "ptr") { ptrSend(e, true); return; }
+    if (!drawOn() || G.cur) return;
+    try { stage.setPointerCapture(e.pointerId); } catch (err) { /* segue */ }
+    const p = pt(e), id = G.uid + "_" + Date.now().toString(36) + (G.n++).toString(36);
+    const s = G.cur = { id, page: G.view.p, pts: [p], sent: 0, chunks: 0, w: Math.round(clamp(3 / G.fit.s, MEET.LIMITS.wMin, 40) * 100) / 100, c: G.color, done: false, pid: e.pointerId, lastPx: [e.clientX, e.clientY] };
+    G.local[id] = s; G.order.push(id);
+    G.flushT = setInterval(() => flush(false), 90);
+    paintSoon();
+  }
+  function move(e) {
+    if (G.tool === "ptr") { if (canDraw() && (e.pointerType === "mouse" || e.buttons)) ptrSend(e); return; }
+    const s = G.cur;
+    if (!s || e.pointerId !== s.pid) return;
+    const list = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
+    for (const c of list.length ? list : [e]) {
+      if (Math.hypot(c.clientX - s.lastPx[0], c.clientY - s.lastPx[1]) < 1.2 || s.pts.length >= MEET.LIMITS.pts) continue;
+      s.lastPx = [c.clientX, c.clientY];
+      s.pts.push(pt(c));
+    }
+    paintSoon();
+  }
+  function up(e) {
+    if (G.tool === "ptr") { ptrClearSoon(1500); return; }
+    const s = G.cur;
+    if (!s || (e && e.pointerId !== s.pid)) return;
+    flush(true);
+  }
+  /** Manda os pontos novos do risco em andamento; no fim, marca como terminado. */
+  function flush(final) {
+    const s = G.cur;
+    if (!s) return;
+    const fresh = s.pts.slice(s.sent), base = "/strokes/p" + s.page + "/" + s.id;
+    let last = null;
+    if (fresh.length) {
+      const text = MEET.encPts(fresh), key = MEET.chunkKey(s.chunks++);
+      s.sent = s.pts.length;
+      last = s.chunks === 1 ? G.chan.put(base, { u: G.uid, n: G.name, c: s.c, w: s.w, k: { [key]: text } }) : G.chan.put(base + "/k/" + key, text);
+    }
+    if (!final) return;
+    clearInterval(G.flushT);
+    G.cur = null;
+    Promise.resolve(last).then(() => G.chan.patch(base, { e: 1 })).then(() => { s.done = true; paintSoon(); });
+  }
+  function undo() {
+    if (!canDraw()) return;
+    if (G.cur) flush(true);
+    let id = G.order.pop(), page = id && G.local[id] ? G.local[id].page : null;
+    if (!id || page == null) {
+      // depois de recarregar a página: o meu risco mais novo que está no serviço
+      const mine = [];
+      for (const p of MEET.strokePages(G.room.tree)) for (const s of MEET.strokesOf(G.room.tree, p)) if (s.u === G.uid) mine.push({ id: s.id, page: p });
+      const pick = id ? mine.find((m) => m.id === id) : mine.sort((a, b) => (a.id < b.id ? -1 : 1)).pop();
+      if (!pick) return;
+      id = pick.id; page = pick.page;
+    }
+    delete G.local[id];
+    G.chan.del("/strokes/p" + page + "/" + id);
+    G.room.tree = MEET.treeSet(G.room.tree, "/strokes/p" + page + "/" + id, null);
+    paintSoon();
+  }
+  function ptrSend(e, force) {
+    const p = pt(e), now = performance.now();
+    G.myPtr = { p: G.view.p, x: p[0], y: p[1] };
+    clearTimeout(G.ptrOff);
+    G.ptrOff = setTimeout(ptrClear, 3000);
+    paintSoon();
+    if (!force && now - G.ptrSent < 90) return;
+    G.ptrSent = now;
+    G.chan.patch("/users/" + G.uid, { ptr: MEET.encPtr(G.view.p, p[0], p[1]) });
+  }
+  function ptrClearSoon(ms) { clearTimeout(G.ptrOff); G.ptrOff = setTimeout(ptrClear, ms); }
+  function ptrClear() { if (!G.myPtr) return; G.myPtr = null; if (G.joined && !G.ended) G.chan.patch("/users/" + G.uid, { ptr: null }); paintSoon(); }
+  function setTool(t) { if (G.cur) flush(true); if (t !== "ptr") ptrClear(); G.tool = t; ui(); }
+
+  // ------------------------------------------------------------------ barra, estado e fim
+
+  function ui() {
+    const on = drawOn();
+    $("gBar").hidden = !G.joined || G.ended;
+    if (!on && G.tool === "pen") G.tool = "ptr";
+    $("gPen").disabled = !on;
+    $("gPen").title = on ? "Riscar na folha" : "O apresentador travou o desenho";
+    $("gPen").setAttribute("aria-pressed", String(G.tool === "pen"));
+    $("gPtr").setAttribute("aria-pressed", String(G.tool === "ptr"));
+    $("gUndo").disabled = !on;
+    $("gFollow").setAttribute("aria-pressed", String(G.follow));
+    $("gFollow").querySelector("span").textContent = G.follow ? (window.innerWidth < 560 ? "Seguindo" : "Seguindo o apresentador") : "Folha inteira";
+    stage.classList.toggle("pen", G.tool === "pen" && on);
+    stage.classList.toggle("ptr", G.tool === "ptr");
+    const me = $("gMe");
+    if (me.dataset.k !== G.name + G.color) { me.dataset.k = G.name + G.color; me.innerHTML = G.joined ? `<i style="background:${G.color}"></i>${esc(G.name)}` : ""; }
+  }
+  const STATE = { connecting: ["wait", "conectando"], live: ["live", "ao vivo"], retry: ["wait", "reconectando"], host: ["wait", "apresentador sem conexão"], off: ["off", "encerrada"] };
+  function state(k) {
+    if (G.ended) k = "off";
+    else if (k === "live" && G.got && performance.now() - G.hbAt > 40000) k = "host";
+    const s = STATE[k] || STATE.connecting, n = $("gState");
+    n.dataset.s = s[0]; n.textContent = s[1];
+  }
+  function beat() { if (G.joined && !G.ended) G.chan.patch("/users/" + G.uid, { t: Date.now() }); }
+  function tick() {
+    if (G.ended || !G.got) return;
+    if ($("gState").dataset.s !== "wait" || performance.now() - G.hbAt > 40000) state("live");
+    paintSoon();          // some o apontador de quem parou
+  }
+  /** Fim para este convidado: a reunião acabou, ele foi tirado, ou o link não vale. */
+  function finish(title, text) {
+    if (G.ended) return;
+    G.ended = true;
+    for (const t of G.timers) clearInterval(t);
+    clearInterval(G.flushT);
+    if (G.chan) G.chan.close();
+    sheet.hidden = true; hint("");
+    $("gBar").hidden = true; $("gJoin").hidden = true;
+    $("gEndTitle").textContent = title || "A reunião foi encerrada";
+    $("gEndText").textContent = text || "Obrigado por participar.";
+    if (CFG.promo && !title) { $("gPromoLink").href = CFG.promo; $("gPromoName").textContent = CFG.promoName || CFG.product || "editor"; $("gPromo").hidden = false; }
+    $("gEnd").hidden = false;
+    state("off");
+  }
+
+  start();
+})();
+
+</script>
+</body>
+</html>

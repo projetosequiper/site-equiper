@@ -11,7 +11,7 @@ const SRC = path.join(ROOT, "src");
 const STATIC = path.join(ROOT, "static");
 const MUPDF = path.join(ROOT, "node_modules", "mupdf");
 
-const VERSION = "3.44";
+const VERSION = "3.45";
 // carimbo da montagem (horário de Brasília): é por ele que o programa sabe que há versão nova
 const BUILD = new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 16).replace("T", " ");
 const MUPDF_VERSION = JSON.parse(fs.readFileSync(path.join(MUPDF, "package.json"), "utf8")).version;
@@ -37,7 +37,10 @@ const engine = read(path.join(SRC, "plan.js")) + "\n" + read(path.join(SRC, "aqu
 const appDir = path.join(SRC, "app");
 // sem a Água quente (versão para amigos e parceiros): o código dela nem entra na página
 const semAgua = B.agua === false, AGUA_FILES = ["71_aguaquente.js", "72_aguaquente_apres.js", "73_aguaquente_banho.js", "74_aguaquente_cruza.js"];
-const app = "// ===== plan.js =====\n" + read(path.join(SRC, "plan.js")) + "\n\n" + (semAgua ? "" : "// ===== aqua.js =====\n" + read(path.join(SRC, "aqua.js")) + "\n\n") + fs.readdirSync(appDir).filter((f) => f.endsWith(".js") && !(semAgua && AGUA_FILES.includes(f))).sort()
+// reunião (convidados desenham na folha): só nas marcas com `meet`; nas outras o código nem entra na página
+const comReuniao = !!B.meet, MEET_FILES = ["79_reuniao.js"];
+const app = "// ===== plan.js =====\n" + read(path.join(SRC, "plan.js")) + "\n\n" + (semAgua ? "" : "// ===== aqua.js =====\n" + read(path.join(SRC, "aqua.js")) + "\n\n") + (comReuniao ? "// ===== meet.js =====\n" + read(path.join(SRC, "meet.js")) + "\n\n" : "")
+  + fs.readdirSync(appDir).filter((f) => f.endsWith(".js") && !(semAgua && AGUA_FILES.includes(f)) && !(!comReuniao && MEET_FILES.includes(f))).sort()
   .map((f) => `// ===== ${f} =====\n` + read(path.join(appDir, f))).join("\n\n");
 let html = read(path.join(SRC, "index.template.html"));
 const put = (mark, value) => {
@@ -50,7 +53,7 @@ put("/*__APP__*/", safeScript(app));
 put("__VERSION__", VERSION);
 put("__BUILD__", BUILD);
 put("__MUPDF_VERSION__", MUPDF_VERSION);
-const brandJs = { id: B.id, p: B.p, w: B.w || B.p, db: B.db, short: B.short, company: B.company, product: B.product || "Editor de PDF · " + B.short, program: B.product || "Editor de PDF", appIcon: B.appIcon || "brand/mark.png", logo: B.logo, iconTool: B.iconTool, gift: B.gift, guest: !!B.guest, agua: B.agua !== false };
+const brandJs = { id: B.id, p: B.p, w: B.w || B.p, db: B.db, short: B.short, company: B.company, product: B.product || "Editor de PDF · " + B.short, program: B.product || "Editor de PDF", appIcon: B.appIcon || "brand/mark.png", logo: B.logo, iconTool: B.iconTool, gift: B.gift, guest: !!B.guest, agua: B.agua !== false, meet: B.meet ? { db: B.meet.db || "" } : null };
 const DESC = B.guest ? `Editor de PDF cedido pela ${B.company} a amigos e parceiros. Os arquivos são processados neste computador.`
   : `Editor de PDF de uso interno da ${B.company}. Os arquivos são processados neste computador.`;
 put("__BRAND_JSON__", JSON.stringify(brandJs));
@@ -120,6 +123,19 @@ const shellOld = '  "brand/mark.png",\n  "brand/logo.jpg",\n';
 if (!sw.includes(shellOld)) throw new Error("lista de arquivos do service worker mudou");
 sw = sw.replace(shellOld, B.shell.map((f) => `  "${f}",\n`).join("")).replace("Editor de PDF · Equiper", "Editor de PDF · " + B.short);
 fs.writeFileSync(path.join(DIST, "sw.js"), sw);
+
+// página leve do convidado da reunião (reuniao/index.html): o núcleo meet.js + a página, num arquivo só, sem o motor de PDF
+if (comReuniao) {
+  const RDIR = path.join(SRC, "reuniao");
+  let g = read(path.join(RDIR, "index.template.html"));
+  const gput = (mark, value) => { if (!g.includes(mark)) throw new Error("marcador ausente na página da reunião: " + mark); g = g.split(mark).join(value); };
+  gput("/*__CSS__*/", read(path.join(RDIR, "guest.css")));
+  gput("/*__MEET__*/", safeScript(read(path.join(SRC, "meet.js"))));
+  gput("/*__GUEST__*/", safeScript(read(path.join(RDIR, "guest.js")).split("/*__CFG__*/{}").join(JSON.stringify({ db: B.meet.db || "", product: B.product || "Editor de PDF", promo: B.meet.promo || "", promoName: B.meet.promoName || "", version: VERSION }))));
+  gput("__PRODUCT__", B.product || "Editor de PDF");
+  fs.mkdirSync(path.join(DIST, "reuniao"), { recursive: true });
+  fs.writeFileSync(path.join(DIST, "reuniao", "index.html"), g);
+}
 
 // 3) motor de PDF (MuPDF, compilado para WebAssembly)
 for (const f of ["mupdf.js", "mupdf-wasm.js", "mupdf-wasm.wasm"]) fs.copyFileSync(path.join(MUPDF, "dist", f), path.join(DIST, f));
