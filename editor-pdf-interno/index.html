@@ -1075,6 +1075,13 @@ body.aq-pres .pg-n { display: none; }
 .shrink-res { font-size: 17px; }
 .shrink-res.ok b:last-of-type { color: #1e8a4c; }
 .shrink-res.no b:last-of-type { color: var(--red); }
+
+/* Salvar › Salvar com senha */
+.pw-box .lbl { display: block; margin-top: 10px; }
+.pw-box .field { width: 100%; }
+.pw-show { display: flex; align-items: center; gap: 8px; margin-top: 10px; cursor: pointer; }
+.pw-err { color: var(--red); min-height: 1.3em; margin: 8px 0 0; font-weight: 600; }
+.pw-err:empty { min-height: 0; margin: 0; }
 </style>
 </head>
 <body class="no-doc">
@@ -1170,7 +1177,7 @@ body.aq-pres .pg-n { display: none; }
           <div class="tb-cell tb-icon"><img src="brand/app.png" alt="Equiper" width="84" height="84"></div>
           <div class="tb-cell tb-name"><small>Empresa</small><b>Equiper Engenharia</b></div>
           <div class="tb-cell tb-first"><small>Uso</small><b>Interno</b></div>
-          <div class="tb-cell"><small>Versão</small><b>3.45</b></div>
+          <div class="tb-cell"><small>Versão</small><b>3.46</b></div>
           <div class="tb-cell"><small>Folha</small><b>01/01</b></div>
         </div>
       </div>
@@ -5349,8 +5356,12 @@ function createEngine(mupdf, options) {
     return [...map.values()];
   }
 
+  /** Senha aceita no Salvar com senha: caracteres visíveis do teclado sem acento, menos a vírgula. */
+  const PASSWORD_OK = /^[\x21-\x2B\x2D-\x7E]{4,64}$/;
+
   /**
-   * Gera o PDF final. flatten: incorpora os objetos do editor; cleanMeta: limpa autor, título etc.
+   * Gera o PDF final. flatten: incorpora os objetos do editor; cleanMeta: limpa autor, título etc.;
+   * password: protege o arquivo com essa senha (sem ela, o arquivo sai sem senha, mesmo que o original tivesse).
    * Trabalha numa cópia, então o documento aberto (e o histórico) não mudam.
    */
   function exportDoc(a) {
@@ -5369,10 +5380,18 @@ function createEngine(mupdf, options) {
         try { copy.getTrailer().get("Root").delete("Metadata"); } catch (e) { /* segue */ }
       }
       try { copy.subsetFonts(); } catch (e) { /* segue sem reduzir as fontes */ }
-      const buf = copy.saveToBuffer("garbage=deduplicate,compress");
+      let opts = "garbage=deduplicate,compress";
+      if (a.password != null) {
+        // Salvar com senha: AES de 256 bits; a mesma senha abre e libera tudo. As opções do MuPDF são separadas por vírgula,
+        // por isso a senha não pode ter vírgula (nem espaço ou acento, para ser digitada igual em qualquer leitor de PDF).
+        const pw = String(a.password);
+        if (!PASSWORD_OK.test(pw)) fail("Senha não aceita: use de 4 a 64 letras sem acento, números ou símbolos, sem espaço e sem vírgula.");
+        opts += ",encrypt=aes-256,user-password=" + pw + ",owner-password=" + pw;
+      }
+      const buf = copy.saveToBuffer(opts);
       const bytes = buf.asUint8Array().slice();
       buf.destroy();
-      return { bytes, baked, dropped, pages: copy.countPages() };
+      return { bytes, baked, dropped, pages: copy.countPages(), locked: a.password != null };
     } finally { copy.destroy(); }
   }
 
@@ -6404,9 +6423,9 @@ if (typeof module !== "undefined" && module.exports) module.exports = { createEn
 })();
 </script>
 <script type="module">
-const APP_VERSION = "3.45";
+const APP_VERSION = "3.46";
 const BRAND = {"id":"equiper","p":"eqp","w":"eqpi","db":"equiper-editor-pdf","short":"Equiper","company":"Equiper Engenharia","product":"Equiper Studio Pro","program":"Equiper Studio Pro","appIcon":"brand/app.png","logo":{"src":"brand/logo.jpg","w":150,"h":138},"iconTool":{"bat":"Icone_PDF_Equiper.bat","keep":true},"gift":false,"guest":false,"agua":true,"meet":{"db":"https://equiper-studio-reuniao-default-rtdb.firebaseio.com"}};
-const APP_BUILD = "2026-12-23 20:16";
+const APP_BUILD = "2026-12-23 20:33";
 const MUPDF_VERSION = "1.28.1";
 // ===== plan.js =====
 /*
@@ -9087,6 +9106,7 @@ const bus = {
 
 const ICONS = {
   open: '<path d="M3 7.5a2 2 0 0 1 2-2h3.6a2 2 0 0 1 1.5.7l.8 1a2 2 0 0 0 1.5.7H19a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+  lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
   shrink: '<path d="M6 3h8l4 4v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v4h4"/><path d="M12 10v7M9 14.5l3 3 3-3"/>',
   zip: '<path d="M6 3h8l4 4v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v4h4"/><path d="M10 9h1.5M11.5 11H13M10 13h1.5M11.5 15H13M10 17h3"/>',
   save: '<path d="M12 4v11"/><path d="m7.5 10.5 4.5 4.5 4.5-4.5"/><path d="M5 20h14"/>',
@@ -16895,13 +16915,13 @@ const baseName = () => Doc.name.replace(/\.pdf$/i, "");
 /** Nome sugerido no Salvar como: o nome do arquivo + o texto de Configurações (padrão "_editado"). */
 function editedName() { const b = baseName(), suf = cfgSuffix(); return (!suf || new RegExp(reEsc(suf) + "$", "i").test(b) ? b : b + suf) + ".pdf"; }
 
-async function buildOutput() {
+async function buildOutput(extra) {
   commitEditor();
   const drop = await layersForSave();
   if (drop === null) return null;
   busy("Preparando o PDF…", null);
   try {
-    return await Engine.call("exportDoc", { flatten: !SaveOpt.keepEditable, cleanMeta: SaveOpt.cleanMeta, dropLayers: drop });
+    return await Engine.call("exportDoc", Object.assign({ flatten: !SaveOpt.keepEditable, cleanMeta: SaveOpt.cleanMeta, dropLayers: drop }, extra || {}));
   } finally { busyDone(); }
 }
 
@@ -17123,6 +17143,55 @@ async function saveReduced() {
 }
 const fmtMb = (n) => String(Math.round(n * 10) / 10).replace(".", ",");
 
+// ------------------------------------------------------------------ salvar com senha
+
+const protectedName = () => baseName().replace(/_protegido$/i, "") + "_protegido.pdf";
+/** O que está errado na senha digitada (ou "" se serve). As regras são as do motor (exportDoc). */
+function passwordProblem(a, b) {
+  if (!a) return "Digite a senha.";
+  if (a.length < 4) return "A senha precisa de pelo menos 4 caracteres.";
+  if (a.length > 64) return "A senha pode ter no máximo 64 caracteres.";
+  if (!/^[\x21-\x2B\x2D-\x7E]+$/.test(a)) return "Use letras sem acento, números e símbolos, sem espaço e sem vírgula.";
+  if (a !== b) return "As duas senhas não estão iguais.";
+  return "";
+}
+
+/**
+ * Salvar › Salvar com senha: gera uma cópia que só abre com a senha. O arquivo aberto no editor continua como está,
+ * e o Ctrl+S não passa a gravar nessa cópia (senão a próxima gravação sairia sem senha por cima dela).
+ */
+async function saveProtected() {
+  if (!Doc.open) return false;
+  const mk = () => el("input", { class: "field", type: "password", autocomplete: "new-password", spellcheck: "false" });
+  const p1 = mk(), p2 = mk();
+  const show = el("input", { type: "checkbox", onchange: () => { p1.type = p2.type = show.checked ? "text" : "password"; } });
+  const err = el("p", { class: "pw-err", role: "alert" });
+  const body = el("div", { class: "pw-box" }, [
+    el("p", { text: "O editor salva uma cópia que só abre com a senha. Vale em qualquer leitor de PDF." }),
+    el("label", { class: "lbl", text: "Senha" }), p1,
+    el("label", { class: "lbl", text: "Repita a senha" }), p2,
+    el("label", { class: "pw-show" }, [show, el("span", { text: "Mostrar a senha" })]),
+    err,
+    el("p", { class: "hint", text: "Guarde a senha: sem ela não dá para abrir o arquivo, e o editor não consegue recuperá-la." }),
+  ]);
+  let pw = null;
+  for (;;) {
+    const v = await dialog({ title: "Salvar com senha", cls: "pw-dialog", body, actions: [{ label: "Cancelar", value: null }, { label: "Salvar com senha", value: () => [p1.value, p2.value], kind: "primary" }] });
+    if (!v) return false;
+    const msg = passwordProblem(v[0], v[1]);
+    if (!msg) { pw = v[0]; break; }
+    err.textContent = msg;
+  }
+  const out = await run(() => buildOutput({ password: pw }));
+  if (!out) return false;
+  const h = await saveBytesAs(out.bytes, protectedName());
+  if (!h) return false;
+  Doc.savedChangeId = Doc.changeId; updateChrome();
+  logAction(`Salvo ${h.name} com senha`);
+  toast(`Salvo com senha: ${h.name}`);
+  return true;
+}
+
 async function saveOverOriginal() {
   if (!Doc.open || !Doc.handle) return false;
   const ok = await confirmDialog("Salvar por cima do original?", `“${Doc.name}” será trocado pela versão editada. O que foi apagado não poderá ser recuperado a partir deste arquivo.`, "Salvar por cima", true);
@@ -17148,6 +17217,7 @@ function saveMenu() {
     { label: "Salvar por cima do original", icon: "save", disabled: !Doc.handle, onClick: saveOverOriginal },
     { label: Tabs.list.length > 1 ? "Salvar em .zip (esta aba ou todas)…" : "Salvar em .zip…", icon: "zip", onClick: saveZip },
     { label: "Reduzir o tamanho do PDF…", icon: "shrink", onClick: saveReduced },
+    { label: "Salvar com senha…", icon: "lock", onClick: saveProtected },
     { sep: true },
     { check: { label: "Manter textos e marcações editáveis", sub: "Ficam como anotações do PDF; este editor reabre e altera depois.", checked: SaveOpt.keepEditable, onChange: (v) => { SaveOpt.keepEditable = v; prefs.set("keepEditable", v); } } },
     { check: { label: "Limpar autor, título e outros dados", sub: "Tira as informações do arquivo que não aparecem na folha.", checked: SaveOpt.cleanMeta, onChange: (v) => { SaveOpt.cleanMeta = v; prefs.set("cleanMeta", v); } } },
@@ -21250,6 +21320,9 @@ function installHelp() {
 //            only: "agua" (só onde existe a Água quente) | "interna" (só na versão interna da Equiper) | "equiper" (as duas da Equiper) }
 // Escreva para quem usa o programa: o que dá para fazer agora, sem nomes de arquivo ou de função.
 const REVS = [
+  { v: "3.46", d: "23/12/2026", items: [
+    { t: "Salvar com senha", s: "Na seta ao lado de Salvar, Salvar com senha gera uma cópia do PDF que só abre com a senha que você escolher. Para tirar a senha de um PDF continua como era: abra com a senha e salve, a cópia sai sem senha." },
+  ] },
   { v: "3.45", d: "23/12/2026", items: [
     { t: "Reunião: desenhar junto", s: "O botão Reunião, na barra de cima, abre uma sessão e dá um link. Quem recebe o link abre no navegador (computador, tablet ou celular), vê a folha que você está mostrando, acompanhando o seu zoom, e risca ou aponta nela ao vivo, cada um com o seu nome e a sua cor. No fim, os riscos podem ser gravados no PDF, na camada Reunião, ou descartados.", only: "interna" },
     { t: "Configurações cabem na tela", s: "A janela de Configurações voltou a caber inteira em telas de notebook (1366 × 768), sem rolar." },
@@ -21516,6 +21589,7 @@ HELP_MORE.abrir = [
   "<b>Salvar como…</b> cria uma cópia com <b>_editado</b> no nome. Depois disso, <kbd>Ctrl</kbd>+<kbd>S</kbd> grava de novo na mesma cópia.",
   "Na seta ao lado de Salvar dá para <b>salvar por cima do original</b> e escolher se textos e marcações ficam editáveis.",
   "<b>Reduzir o tamanho do PDF</b> (na seta ao lado de Salvar): diga o tamanho máximo — 10 MB é o limite para assinar no Gov.br — e o editor gera um arquivo novo, que continua sendo um PDF normal. Primeiro ele recompacta sem alterar nada; se não couber, diminui a resolução das fotos e imagens aos poucos (300, 220, 150 dpi…), só até caber, e mostra o tamanho antes e depois para você decidir se salva. Textos e desenhos em linha ficam iguais; digitalizações em preto e branco também. Se o peso estiver nos desenhos, ele avisa: aí o caminho é dividir em partes em Extrair folhas. Reduza <b>antes</b> de assinar: mexer num PDF assinado invalida a assinatura.",
+  "<b>Senha:</b> em <b>Salvar com senha</b>, na seta ao lado de Salvar, o editor gera uma cópia que só abre com a senha que você digitar (nome com <b>_protegido</b>). Guarde a senha: sem ela o arquivo não abre. Para <b>tirar</b> a senha de um PDF, abra-o no editor, digite a senha e salve: a cópia sai sem senha.",
   "<b>Arquivos .zip:</b> abrir pelo botão Abrir (ou arrastar para a janela) um .zip abre cada PDF de dentro numa aba. O editor não se cadastra no Windows para abrir .zip: o duplo clique num .zip continua com o Windows. Em <b>Salvar em .zip</b>, na seta ao lado de Salvar, o editor pergunta se vai só o arquivo da aba atual ou todas as abas; o PDF que foi alterado leva <b>_editado</b> no nome dentro do zip.",
   "Os arquivos são abertos e alterados neste computador. Nada é enviado para a internet.",
   ...(BRAND.iconTool ? [BRAND.iconTool.keep ?   "Com o editor instalado e definido como padrão para PDF, os arquivos podem aparecer com uma folha em branco no Windows. Para mostrar o ícone da " + BRAND.short + ", <a href=\"ferramentas/" + BRAND.iconTool.bat + "\" download>baixe este ajuste</a> e abra-o com dois cliques. Não precisa de administrador. O ajuste fica ligado: quando o Edge ou o Chrome atualiza o programa e tira o ícone, ele volta sozinho em até 10 minutos (ou ao entrar no Windows). Para voltar na hora, ligue em <b>Configurações › Outros</b> a opção “Manter o ícone da " + BRAND.short + " nos PDFs ao atualizar”: o clique em Atualizar já chama o ajuste." :   "Com o editor instalado e definido como padrão para PDF, os arquivos podem aparecer com uma folha em branco no Windows. Para mostrar o ícone da " + BRAND.short + ", <a href=\"ferramentas/" + BRAND.iconTool.bat + "\" download>baixe este ajuste</a> e abra-o com dois cliques. Não precisa de administrador."] : []),

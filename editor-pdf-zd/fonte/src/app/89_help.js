@@ -48,6 +48,9 @@ const HELP_TOPICS = [
   { id: "revisar", cat: "rev", ic: "cloud", pic: "review", title: "Revisar o desenho", sub: "Desenho à mão, nuvem, seta, retângulo, nota.",
     steps: ["Escolha a ferramenta na barra da esquerda (Desenhar, Nuvem, Seta…).", "Arraste na folha. No <b>Desenhar</b>, escolha o pincel e a cor no painel.", "Para mover ou mudar a cor depois, use <b>Selecionar</b>."],
     tip: "Errou? No alto do painel, <b>Voltar</b> desfaz o último traço e <b>Limpar tudo</b> apaga o que aquela ferramenta fez nesta folha (com <b>Pôr de volta</b>). Vale também no Croqui, nos Carimbos e no Medir e contar.", more: () => HELP_MORE.revisar },
+  { id: "reuniao", cat: "rev", ic: "users", pic: "review", title: "Reunião: desenhar junto", sub: "Os convidados riscam e apontam na folha que você está mostrando.",
+    steps: ["Com o PDF aberto, clique em <b>Reunião</b> (as duas pessoas, na barra de cima) e em <b>Abrir a sessão</b>.", "Copie o <b>link</b> e mande aos convidados. Eles abrem no navegador, digitam o nome e já veem a sua folha.", "Cada um risca ou aponta com a sua cor. No fim, <b>Encerrar…</b> pergunta se grava os riscos no PDF ou descarta."],
+    tip: "Serve com qualquer reunião (Teams, Meet, Zoom) ou por telefone: o desenho não passa pela chamada, passa pelo link.", more: () => HELP_MORE.reuniao },
   { id: "carimbos", cat: "rev", ic: "stamp", pic: "stamp", title: "Carimbos, marcas e assinaturas", sub: "✓ ✕ ★, APROVADO, assinatura, equipamentos em escala.",
     steps: ["Abra <b>Carimbos</b>.", "Escolha uma marca, um carimbo ou a sua assinatura.", "Clique na folha quantas vezes quiser. <kbd>Esc</kbd> para."],
     tip: "Para <b>girar</b>: antes de colocar, use ↺ ↻ em “Girar ao colocar” (ou <kbd>R</kbd>); depois de colocado, selecione e arraste a bolinha de cima. O número no canto de cada carimbo mostra quantos já estão no PDF.", more: () => HELP_MORE.carimbos },
@@ -143,6 +146,7 @@ HELP_MORE.abrir = [
   "<b>Salvar como…</b> cria uma cópia com <b>_editado</b> no nome. Depois disso, <kbd>Ctrl</kbd>+<kbd>S</kbd> grava de novo na mesma cópia.",
   "Na seta ao lado de Salvar dá para <b>salvar por cima do original</b> e escolher se textos e marcações ficam editáveis.",
   "<b>Reduzir o tamanho do PDF</b> (na seta ao lado de Salvar): diga o tamanho máximo — 10 MB é o limite para assinar no Gov.br — e o editor gera um arquivo novo, que continua sendo um PDF normal. Primeiro ele recompacta sem alterar nada; se não couber, diminui a resolução das fotos e imagens aos poucos (300, 220, 150 dpi…), só até caber, e mostra o tamanho antes e depois para você decidir se salva. Textos e desenhos em linha ficam iguais; digitalizações em preto e branco também. Se o peso estiver nos desenhos, ele avisa: aí o caminho é dividir em partes em Extrair folhas. Reduza <b>antes</b> de assinar: mexer num PDF assinado invalida a assinatura.",
+  "<b>Senha:</b> em <b>Salvar com senha</b>, na seta ao lado de Salvar, o editor gera uma cópia que só abre com a senha que você digitar (nome com <b>_protegido</b>). Guarde a senha: sem ela o arquivo não abre. Para <b>tirar</b> a senha de um PDF, abra-o no editor, digite a senha e salve: a cópia sai sem senha.",
   "<b>Arquivos .zip:</b> abrir pelo botão Abrir (ou arrastar para a janela) um .zip abre cada PDF de dentro numa aba. O editor não se cadastra no Windows para abrir .zip: o duplo clique num .zip continua com o Windows. Em <b>Salvar em .zip</b>, na seta ao lado de Salvar, o editor pergunta se vai só o arquivo da aba atual ou todas as abas; o PDF que foi alterado leva <b>_editado</b> no nome dentro do zip.",
   "Os arquivos são abertos e alterados neste computador. Nada é enviado para a internet.",
   ...(BRAND.iconTool ? [BRAND.iconTool.keep ?   "Com o editor instalado e definido como padrão para PDF, os arquivos podem aparecer com uma folha em branco no Windows. Para mostrar o ícone da " + BRAND.short + ", <a href=\"ferramentas/" + BRAND.iconTool.bat + "\" download>baixe este ajuste</a> e abra-o com dois cliques. Não precisa de administrador. O ajuste fica ligado: quando o Edge ou o Chrome atualiza o programa e tira o ícone, ele volta sozinho em até 10 minutos (ou ao entrar no Windows). Para voltar na hora, ligue em <b>Configurações › Outros</b> a opção “Manter o ícone da " + BRAND.short + " nos PDFs ao atualizar”: o clique em Atualizar já chama o ajuste." :   "Com o editor instalado e definido como padrão para PDF, os arquivos podem aparecer com uma folha em branco no Windows. Para mostrar o ícone da " + BRAND.short + ", <a href=\"ferramentas/" + BRAND.iconTool.bat + "\" download>baixe este ajuste</a> e abra-o com dois cliques. Não precisa de administrador."] : []),
@@ -199,6 +203,17 @@ HELP_MORE.folhas = [
   "<b>Espaço</b> abre um espaço na altura clicada ou remove a faixa arrastada; o que está abaixo acompanha.",
   "<b>Páginas</b> gira, exclui, duplica, muda a ordem (arraste as miniaturas), junta outro PDF e extrai folhas.",
   "A0 e A1 abrem leves: só a parte visível é desenhada em detalhe. Aproxime com <kbd>Ctrl</kbd> + rodinha até 6400%.",
+];
+// a Reunião só existe nas versões que têm o serviço (hoje, a interna)
+if (!BRAND.meet) { const k = HELP_TOPICS.findIndex((t) => t.id === "reuniao"); if (k >= 0) HELP_TOPICS.splice(k, 1); }
+HELP_MORE.reuniao = [
+  "<b>O que os convidados veem:</b> a folha que está na sua tela, acompanhando o seu zoom e a sua posição (ou a folha inteira, se preferirem). Quando você amplia, eles recebem aquela parte mais nítida. O que você desenha ou escreve na folha chega a eles em cerca de um segundo.",
+  "<b>O que eles fazem:</b> <b>Riscar</b> (à mão livre), <b>Apontar</b> (uma bolinha com o nome, sem riscar) e <b>Desfazer</b> o próprio risco. Funciona com mouse, dedo ou caneta, no computador, no tablet e no celular, sem instalar nada.",
+  "<b>O risco fica preso à folha, não à tela:</b> você pode dar zoom e rolar que ele continua no lugar.",
+  "<b>Painel da reunião:</b> o link e o botão Copiar; a lista de quem entrou; <b>Convidados podem desenhar</b> (desmarque para travar); o <b>×</b> ao lado do nome tira a pessoa; <b>Limpar riscos</b>; <b>Encerrar…</b>. O traço <b>–</b> recolhe o painel; o botão Reunião (verde, com o número de convidados) mostra de novo.",
+  "<b>Ao encerrar:</b> <b>Gravar no PDF</b> põe os riscos como desenhos à mão na camada <b>Reunião</b> (dá para esconder, mover ou apagar; um Desfazer tira todos). <b>Descartar</b> deixa o PDF como estava.",
+  "<b>Outro arquivo:</b> a reunião pertence à aba em que foi aberta. Indo para outra aba, ela fica em pausa e os convidados veem um aviso; fechando a aba, a reunião acaba.",
+  "<b>O que sai do computador:</b> só a <b>imagem</b> da folha que está na tela (e a posição da vista), enquanto a sessão estiver aberta. O PDF não sai. Quem tem o link vê a folha, então mande só para quem deve ver. Ao encerrar, tudo é apagado do serviço.",
 ];
 // a versão para amigos e parceiros não tem a Água quente
 if (BRAND.agua === false) { const k = HELP_TOPICS.findIndex((t) => t.id === "aguaquente"); if (k >= 0) HELP_TOPICS.splice(k, 1); }

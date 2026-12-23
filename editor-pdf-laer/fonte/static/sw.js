@@ -100,6 +100,7 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
   if (!url.pathname.startsWith(new URL(self.registration.scope).pathname)) return;
+  if (url.pathname.includes("/reuniao/")) return;      // página leve do convidado da reunião: sempre direto da rede
   if (isEngineFile(url)) { event.respondWith(fromEngineCache(req)); return; }
   const isPage = req.mode === "navigate" || url.pathname.endsWith("/") || url.pathname.endsWith("/index.html");
   event.respondWith(networkFirst(req, isPage));

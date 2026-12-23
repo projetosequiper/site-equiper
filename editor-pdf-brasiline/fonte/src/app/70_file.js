@@ -205,13 +205,13 @@ const baseName = () => Doc.name.replace(/\.pdf$/i, "");
 /** Nome sugerido no Salvar como: o nome do arquivo + o texto de Configurações (padrão "_editado"). */
 function editedName() { const b = baseName(), suf = cfgSuffix(); return (!suf || new RegExp(reEsc(suf) + "$", "i").test(b) ? b : b + suf) + ".pdf"; }
 
-async function buildOutput() {
+async function buildOutput(extra) {
   commitEditor();
   const drop = await layersForSave();
   if (drop === null) return null;
   busy("Preparando o PDF…", null);
   try {
-    return await Engine.call("exportDoc", { flatten: !SaveOpt.keepEditable, cleanMeta: SaveOpt.cleanMeta, dropLayers: drop });
+    return await Engine.call("exportDoc", Object.assign({ flatten: !SaveOpt.keepEditable, cleanMeta: SaveOpt.cleanMeta, dropLayers: drop }, extra || {}));
   } finally { busyDone(); }
 }
 
@@ -433,6 +433,55 @@ async function saveReduced() {
 }
 const fmtMb = (n) => String(Math.round(n * 10) / 10).replace(".", ",");
 
+// ------------------------------------------------------------------ salvar com senha
+
+const protectedName = () => baseName().replace(/_protegido$/i, "") + "_protegido.pdf";
+/** O que está errado na senha digitada (ou "" se serve). As regras são as do motor (exportDoc). */
+function passwordProblem(a, b) {
+  if (!a) return "Digite a senha.";
+  if (a.length < 4) return "A senha precisa de pelo menos 4 caracteres.";
+  if (a.length > 64) return "A senha pode ter no máximo 64 caracteres.";
+  if (!/^[\x21-\x2B\x2D-\x7E]+$/.test(a)) return "Use letras sem acento, números e símbolos, sem espaço e sem vírgula.";
+  if (a !== b) return "As duas senhas não estão iguais.";
+  return "";
+}
+
+/**
+ * Salvar › Salvar com senha: gera uma cópia que só abre com a senha. O arquivo aberto no editor continua como está,
+ * e o Ctrl+S não passa a gravar nessa cópia (senão a próxima gravação sairia sem senha por cima dela).
+ */
+async function saveProtected() {
+  if (!Doc.open) return false;
+  const mk = () => el("input", { class: "field", type: "password", autocomplete: "new-password", spellcheck: "false" });
+  const p1 = mk(), p2 = mk();
+  const show = el("input", { type: "checkbox", onchange: () => { p1.type = p2.type = show.checked ? "text" : "password"; } });
+  const err = el("p", { class: "pw-err", role: "alert" });
+  const body = el("div", { class: "pw-box" }, [
+    el("p", { text: "O editor salva uma cópia que só abre com a senha. Vale em qualquer leitor de PDF." }),
+    el("label", { class: "lbl", text: "Senha" }), p1,
+    el("label", { class: "lbl", text: "Repita a senha" }), p2,
+    el("label", { class: "pw-show" }, [show, el("span", { text: "Mostrar a senha" })]),
+    err,
+    el("p", { class: "hint", text: "Guarde a senha: sem ela não dá para abrir o arquivo, e o editor não consegue recuperá-la." }),
+  ]);
+  let pw = null;
+  for (;;) {
+    const v = await dialog({ title: "Salvar com senha", cls: "pw-dialog", body, actions: [{ label: "Cancelar", value: null }, { label: "Salvar com senha", value: () => [p1.value, p2.value], kind: "primary" }] });
+    if (!v) return false;
+    const msg = passwordProblem(v[0], v[1]);
+    if (!msg) { pw = v[0]; break; }
+    err.textContent = msg;
+  }
+  const out = await run(() => buildOutput({ password: pw }));
+  if (!out) return false;
+  const h = await saveBytesAs(out.bytes, protectedName());
+  if (!h) return false;
+  Doc.savedChangeId = Doc.changeId; updateChrome();
+  logAction(`Salvo ${h.name} com senha`);
+  toast(`Salvo com senha: ${h.name}`);
+  return true;
+}
+
 async function saveOverOriginal() {
   if (!Doc.open || !Doc.handle) return false;
   const ok = await confirmDialog("Salvar por cima do original?", `“${Doc.name}” será trocado pela versão editada. O que foi apagado não poderá ser recuperado a partir deste arquivo.`, "Salvar por cima", true);
@@ -458,6 +507,7 @@ function saveMenu() {
     { label: "Salvar por cima do original", icon: "save", disabled: !Doc.handle, onClick: saveOverOriginal },
     { label: Tabs.list.length > 1 ? "Salvar em .zip (esta aba ou todas)…" : "Salvar em .zip…", icon: "zip", onClick: saveZip },
     { label: "Reduzir o tamanho do PDF…", icon: "shrink", onClick: saveReduced },
+    { label: "Salvar com senha…", icon: "lock", onClick: saveProtected },
     { sep: true },
     { check: { label: "Manter textos e marcações editáveis", sub: "Ficam como anotações do PDF; este editor reabre e altera depois.", checked: SaveOpt.keepEditable, onChange: (v) => { SaveOpt.keepEditable = v; prefs.set("keepEditable", v); } } },
     { check: { label: "Limpar autor, título e outros dados", sub: "Tira as informações do arquivo que não aparecem na folha.", checked: SaveOpt.cleanMeta, onChange: (v) => { SaveOpt.cleanMeta = v; prefs.set("cleanMeta", v); } } },

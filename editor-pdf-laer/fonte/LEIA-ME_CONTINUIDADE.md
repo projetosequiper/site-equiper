@@ -1,6 +1,6 @@
 # Editor de PDF · Equiper — documento de continuidade
 
-**Versões em uso (23/12/2026): as cinco na 3.44.**
+**Versões em uso (23/12/2026, noite): as cinco na 3.46 (publicada a pedido — "pode publicar"). A Reunião (só na interna, desde a 3.45) ainda não foi testada contra o Firebase de verdade: o primeiro teste é do usuário; ele disse que publicou as regras no Firebase antes de mandar o endereço.**
 - **Equiper, uso interno: 3.44 no ar (publicada em 23/12/2026; a 3.43, de 22/12, levou junto a 3.41 e a 3.42, que não chegaram a ser publicadas sozinhas) — chama-se Equiper Studio Pro** em `https://www.equiper.com.br/editor-pdf-interno/` (build `equiper`, pasta `dist/`). Tem tudo, inclusive a Água quente. É a que a equipe da Equiper instala.
 - **Equiper para amigos e parceiros:** build `amigos` (pasta `dist-amigos/`), sem a Água quente e sem "uso interno". Publicada em 20/12/2026 em `https://www.equiper.com.br/editor-pdf/`, o endereço que já tinha sido passado a outras pessoas (antes a equipe instalou a interna no endereço novo). Ao publicar, copie `dist-amigos/` por cima de `editor-pdf/` mantendo `ferramentas/`, `Ferramentas/` e `fonte/`.
 - **Braziline, Laer, ZD e a de amigos e parceiros (Equiper Studio): 3.44** (publicadas em 23/12/2026; antes estavam na 3.39, de 21/12/2026). Da 3.30 à 3.36 saiu só na Equiper. A 3.37 foi feita para todas (pedido de 21/12: a escala única "para todas as versões, internas, Laer, Braziline etc., mas cuidado que a interna continuará com mais ferramentas que as demais"): elas ficam **sem a Água quente** (`agua: false` em `brands.mjs`), que é só da interna da Equiper.
@@ -141,6 +141,8 @@ npm run build        # gera a pasta dist/ — é o conteúdo de editor-pdf/ no s
 | `t41` | 3.42 (só interna): duas fontes, cada uma com a sua ducha (Dados e resultado e apresentação); aquecedor em paralelo com o boiler (circuito com bomba circulando com a ducha fechada); em série antes (água parada com a ducha fechada, andando com ela aberta) e em série depois. Usa `areas/planta_aq_a…d.pdf` (cópias de `areas/planta_texto.pdf`) na pasta de testes. |
 | `t42` | 3.43 (só interna): demonstração pronta da ducha higiênica — entrada nas duas abas sem desenho; situação 1 (fria → quente: o banho cai de 38 °C e a pessoa reclama), Fechar os registros (volta), situação 2 (quente → fria: torneira de fria morna, água quente no tubo de fria), clique no registro no desenho, gatilho, boiler, pressões diferentes, Recomeçar, Esc; nada vai para o PDF. Usa `areas/planta_aq_a.pdf`. |
 | `t43` | 3.44: lista de recentes — continua depois de recarregar e depois do que o botão Atualizar faz; arquivo sem permissão de leitura NÃO sai da lista; arquivo apagado sai; botão Abrir só com o ícone (com nome para leitor de tela e abrindo o seletor); ícones do manifesto com o retrato do arquivo no nome e presentes na pasta. Rodar em todas as marcas. |
+| `t44` | 3.45 (só interna): Reunião — sem serviço configurado o botão só avisa; abrir a sessão (aviso do que sai do computador, painel, link); convidada no computador entra, risca (mesmo lugar e cor no apresentador), recarrega sem perder o lugar; convidado no celular aponta e risca com o dedo; apresentador amplia (convidados acompanham e recebem o detalhe), muda de folha, edita a folha (imagem refeita), vai a outra aba (pausa) e volta; Desfazer do convidado; travar o desenho; tirar convidado; Encerrar gravando (camada Reunião, um Desfazer tira tudo, serviço fica vazio); link errado; canal local com Descartar. **Sobe sozinho o servidor de teste que imita o Firebase (`test/fake-rtdb.mjs`, porta 9911).** |
+| `t45` | 3.46 (todas as versões): Salvar › Salvar com senha — a janela recusa senha vazia, curta, diferente na repetição, com espaço, vírgula ou acento, e guarda o que foi digitado; Mostrar a senha; Esc não salva; a cópia sai com `_protegido` no nome e o Ctrl+S não passa a gravar nela; reaberta, pede a senha (errada não abre, certa abre as folhas); aberta com a senha e salva pelo Salvar como, sai sem senha. |
 | `t39` | 3.38: texto das medidas preso à folha e proporcional à escala (confere o tamanho que de fato aparece, não só o atributo). Rodar em todas as marcas. |
 | `t38` | 3.37: Salvar › Reduzir o tamanho do PDF (12 MB de fotos cabem em 10 MB no 1º degrau; limite menor desce os degraus; PDF de desenho só recompacta). Precisa de `shr/laudo12.pdf` na pasta dos testes (gerado por `mk12.mjs` com 4 fotos JPEG de 4000×3000). Rodar em todas as marcas. |
 | `t27` | Comparar › alinhar à mão. **Desatualizado desde a 3.31** (o painel ganhou as listas de escala e o campo virou "Tamanho da antiga"); em 21/12 os seletores foram corrigidos, mas 2 conferências ainda falham porque o teste clica onde a planta antiga ficava antes de a tela de alinhar abrir com ela já centralizada. O Comparar não foi mexido; refazer o roteiro de cliques. |
@@ -386,6 +388,9 @@ Tudo foi desenvolvido e testado em Linux (Chromium, inclusive como programa inst
 | 3.43 | **Só na interna (publicada em 22/12/2026; as outras marcas ficam na 3.39):** Água quente — Simulação 3, demonstração pronta da ducha higiênica. Pedido (por voz): "fazer uma versão com água fria, colocando um misturador, por exemplo, de ducha higiênica... mostrar para o cliente o problema que dá quando ele deixa a ducha higiênica fechada no gatilho, e os registros abertos desse misturador na parede. Que a água quente pode passar para a água fria e a água fria pode passar para a água quente. E eu queria poder simular essas duas coisas". Perguntado onde ficaria, escolheu **Tela pronta** (esquema pronto da parede, sem desenhar nada) em vez de desenhar a água fria na planta. Disse também: "vai acabar virando uma plataforma de ensino esse app". Ver "Ducha higiênica: água cruzando (3.43)". |
 | — | **Decisão (22/12), nada a mudar:** na apresentação, com aquecedor a gás, testar a ducha 1 e passar para a ducha 2 faz sair do aquecedor "esse pedaço de linha azul que vem no meio da linha quente" — são os segundos de acender (`delay`, 4 s) passando como água fria (`makeSim.step`). O usuário achou que era erro; cheguei a tirar e ele mandou voltar: "pode deixar esse tubo azul desses 4 s e explico o porquê ele entra lá. É um bom momento." **Fica como está; não tirar.** Há um teste unitário que garante. |
 | 3.44 | **Todas as versões (publicada em 23/12/2026):** (1) "o ícone do editor de pdf do pc não é o mesmo da tela inicial. Precisa atualizar" — os arquivos publicados já eram o ícone novo desde a 3.38, mas com o MESMO nome; o navegador só troca o ícone de um programa já instalado quando o endereço do ícone muda no manifesto. Agora o `build.mjs` põe o retrato (hash) do arquivo no nome. (2) "não quero que suma a lista de arquivos abertos recentemente quando o programa é atualizado" — não consegui reproduzir a lista sumindo na atualização (ver "Recentes e dados guardados (3.44)"); entraram duas proteções. (3) "tire o texto abrir do abrir, deixe só o ícone" (barra de cima). |
+| 3.45 | **Só na interna (publicada em 23/12 à noite):** Reunião, desenhar junto. Pedido: "teria como fazer pelo editor uma ferramenta que o apresentador permita que quem esteja na reunião possa desenhar no mesmo arquivo que ele está apresentando em pdf? Seria muito legal isto, e tornaria esse editor bem famoso" (no Zoom todos desenham na tela; no Teams ele achava que não dava — dá, pelo Anotar, só compartilhando a tela inteira). Depois de perguntar sobre atraso, peso do arquivo e hospedagem: "pode executar então, gostei". Ver "Reunião: desenhar junto (3.45)". |
+| 3.45 | **Todas as versões (na interna foi na 3.45; nas outras quatro, junto com a 3.46):** conserto de um escorregão da 3.44 — a linha nova sobre a guarda permanente fez a janela de Configurações passar da altura de uma tela de 1366 × 768 (o `t28` acusa; eu não o tinha rodado antes de publicar a 3.44). O estado passou para a mesma linha da opção "Lembrar os arquivos abertos recentemente". **Rodar o `t28` sempre que mexer nas Configurações.** |
+| 3.46 | **Todas as versões (publicada em 23/12 à noite):** Salvar com senha. Pergunta: "tem como abrir um pdf com senha digitar a senha salvar ele sem precisar de senha? E tem como inserir uma senha num pdf?" — tirar a senha já existia (abrir com a senha e salvar); colocar não. Resposta ao "quer que eu inclua?": "sim em todas as versões". Ver "Salvar com senha (3.46)". |
 
 ---
 
@@ -439,6 +444,61 @@ Tudo foi desenvolvido e testado em Linux (Chromium, inclusive como programa inst
 - **Cada objeto tem a sua ficha `/AP`:** duplicar passou a criar uma ficha nova apontando para o mesmo desenho (antes a ficha era dividida, e girar ou mudar a cor de um mudava o outro). Trocar texto ou cor de um carimbo apaga a `/AP` antes de refazer.
 - **Tela:** bolinha `.grip.rot` acima da caixa (`gripsFor`, `rotateDrag` em 50_tools.js; Shift = 15 em 15°, encaixa perto de 0/90/180/270); botões ↺, ângulo (clique para digitar) e ↻ na barra flutuante (`rotNodes`); a barra sobe 34 px para não cobrir a bolinha; tecla `R` / `Shift+R` com a peça selecionada.
 - **Carimbos:** “Girar ao colocar” (`Lib.rot`, não fica guardado entre sessões) com prévia girada; `R` / `Shift+R` enquanto escolhe o lugar; arrastar define a caixa da peça já girada. `libPlace` põe `PlaceRot`, que `objAdd` aplica às peças `stamp`/`image`.
+
+### Salvar com senha (3.46)
+
+- Menu da seta do Salvar › **Salvar com senha…** (`saveProtected` em `src/app/70_file.js`): pede a senha duas vezes, gera a cópia pelo mesmo caminho do Salvar como (`buildOutput({ password })` → `exportDoc`) e sugere o nome com `_protegido`. **Não vira o destino do Ctrl+S** (senão a gravação seguinte sairia sem senha por cima da cópia protegida).
+- Motor (`exportDoc`, opção `password`): `encrypt=aes-256` com a mesma senha de abertura e de dono, todas as permissões liberadas. Conferido com `pdfinfo` e `qpdf` (AES-256, R = 6).
+- **Senha aceita:** 4 a 64 caracteres visíveis do teclado sem acento, **sem espaço e sem vírgula** (`PASSWORD_OK`). A vírgula não pode porque as opções de gravação do MuPDF são separadas por vírgula; acento e espaço ficaram de fora para a senha ser digitada igual em qualquer leitor.
+- Tirar a senha continua como era: abrir com a senha e salvar (o `exportDoc` sem `password` grava com `encrypt=none` quando o original pedia senha).
+- Não feito: senha no Salvar em .zip, no Reduzir o tamanho e no Extrair folhas; restrições sem senha de abertura (só impedir impressão ou cópia).
+
+### Reunião: desenhar junto (3.45)
+
+**23/12/2026, 10:24 — o usuário criou o projeto Firebase `equiper-studio-reuniao` e mandou o endereço do banco: `https://equiper-studio-reuniao-default-rtdb.firebaseio.com` (Realtime Database, us-central1). Já está em `brands/brands.mjs`. Ainda NÃO confirmado: se ele colou as regras abaixo, e o funcionamento contra o serviço real (daqui a rede não chega ao firebaseio.com).**
+
+Só na versão interna (`meet` em `brands/brands.mjs`). **Primeira etapa pronta e testada aqui dentro; ainda não rodou contra o Firebase de verdade** (daqui a rede não alcança o Firebase; o que roda nos testes é um servidor que o imita).
+
+**O que falta para funcionar entre dois computadores (depende do usuário):**
+1. Criar um projeto Firebase só para isto (sugestão: `equiper-studio-reuniao`), **separado** do "Projeto Equiper" (painel) e do `equiperservico` (app de serviços) — nenhum convidado deve chegar perto desses dados.
+2. Nele, criar o **Realtime Database** (pode começar em modo bloqueado) e colar as regras abaixo.
+3. Mandar o endereço do banco (termina em `firebaseio.com` ou `firebasedatabase.app`); ele entra em `brands/brands.mjs` → `equiper.meet.db`. Com `db` vazio, o botão Reunião só avisa que o serviço não foi configurado.
+4. Para eu testar daqui contra o serviço real, o usuário precisa liberar o domínio do banco nas capacidades de rede da conta (claude.ai › Configurações › Capacidades); senão o primeiro teste real é ele quem faz (dois navegadores).
+
+**Regras do Realtime Database (colar em Regras):**
+```json
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "r": {
+      "$code": {
+        ".read": "$code.length >= 20",
+        "meta": {
+          ".write": "$code.length >= 20",
+          ".validate": "newData.hasChildren(['v', 'host'])"
+        },
+        "$other": {
+          ".write": "$code.length >= 20 && root.child('r').child($code).child('meta').exists()"
+        }
+      }
+    }
+  }
+}
+```
+O que elas fazem: ninguém lista as sessões; quem tem o código (20 letras sorteadas, no link) lê e grava **dentro** daquela sessão; só se grava enquanto o cabeçalho (`meta`) existe; apagar a sessão inteira de uma vez é recusado (por isso o programa apaga por partes e o `meta` por último); um `meta` sem `v` e `host` é recusado (não nasce sessão fantasma). **Limite conhecido desta etapa:** não há login — um convidado mal-intencionado, com o link, consegue bagunçar a sessão (apagar riscos dos outros, trocar a imagem que os outros veem). Ele não toca no PDF nem na tela do apresentador. Travar o desenho e tirar convidado valem para quem usa a página normal. Próxima etapa prevista: entrada anônima do Firebase (Authentication) e regras por papel.
+
+**Como funciona**
+- `src/meet.js` (`MEET`): núcleo comum ao editor e à página do convidado — código da sessão, traços (pontos em **pt da folha**, uma casa decimal, em pedaços `k/c000…`), cópia local dos dados (`room()`), canal `firebase` (API REST: gravações por `fetch` com `x-http-method-override`, que não dispara a pergunta de permissão do navegador; leitura por `EventSource`; fila por caminho em que vale a gravação mais nova) e canal `local` (`BroadcastChannel`, abas do mesmo navegador: testes e demonstração).
+- Árvore de uma sessão em `/r/<código>`: `meta` (título, apresentador, `draw`, batida `hb`, `end`), `view` (folha, tamanho, parte visível, ou `pause`), `img` (folha inteira, ~2000 px, WebP), `det` (detalhe da parte visível com 15 % de folga, quando o apresentador amplia), `users/<uid>` (nome, cor, batida, apontador, `out`), `strokes/p<folha>/<sid>`.
+- `src/app/79_reuniao.js` (apresentador): `meetInit`, `meetAsk`/`meetStart`, publica vista (120 ms), imagem (quando muda a folha ou o `Doc.rev`) e detalhe (450 ms depois de parar); mostra riscos e apontadores no grupo `meet` da camada de cima de cada folha; painel `#meetPanel`; `meetEnd` → `meetKeep` (`Engine.call("addPens", …)`: todos os riscos numa etapa só do histórico, camada "Reunião") → `meetStop` (apaga do serviço). A sessão é da aba em que abriu (`Meet.tab`): noutra aba, pausa; aba fechada, acaba. Se o programa fechar com a sessão aberta, tenta apagar (`sendBeacon`) e, de qualquer jeito, apaga na próxima abertura (`prefs meetLast`).
+- `src/reuniao/` (convidado): `index.template.html` + `guest.css` + `guest.js`, montados com o `meet.js` num arquivo só em `dist/reuniao/index.html` (44 KB, sem o motor de PDF). Link: `…/editor-pdf-interno/reuniao/?s=<código>`. O service worker do editor ignora `/reuniao/`. A identidade do convidado fica no `sessionStorage` (recarregar não cria outro participante); o nome, no `localStorage`.
+- Só para testes: `?teste&meet=local` e `?teste&meetdb=http://localhost:9911` no editor; `canal=local` e `db=http://localhost:…` na página do convidado (o `db` só aceita `localhost`).
+- A espessura do risco é a que dá ~3 px na tela de quem riscou, guardada em pt da folha.
+
+**Ainda não feito (ideias combinadas com o usuário):** ata da reunião (folha com quem marcou o quê); convidado navegar/ampliar por conta própria; apagar só os riscos de uma pessoa; login anônimo e regras por papel; endereço curto para o link; levar para as outras marcas.
+
+**Testes:** `node test/meet.test.mjs` (núcleo, canal local e canal Firebase contra `test/fake-rtdb.mjs`) e tela `t44`.
 
 ### Ícone do programa instalado (3.44)
 

@@ -995,3 +995,10 @@ body.aq-pres .pg-n { display: none; }
 .shrink-res { font-size: 17px; }
 .shrink-res.ok b:last-of-type { color: #1e8a4c; }
 .shrink-res.no b:last-of-type { color: var(--red); }
+
+/* Salvar › Salvar com senha */
+.pw-box .lbl { display: block; margin-top: 10px; }
+.pw-box .field { width: 100%; }
+.pw-show { display: flex; align-items: center; gap: 8px; margin-top: 10px; cursor: pointer; }
+.pw-err { color: var(--red); min-height: 1.3em; margin: 8px 0 0; font-weight: 600; }
+.pw-err:empty { min-height: 0; margin: 0; }

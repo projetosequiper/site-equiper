@@ -1902,8 +1902,12 @@ function createEngine(mupdf, options) {
     return [...map.values()];
   }
 
+  /** Senha aceita no Salvar com senha: caracteres visíveis do teclado sem acento, menos a vírgula. */
+  const PASSWORD_OK = /^[\x21-\x2B\x2D-\x7E]{4,64}$/;
+
   /**
-   * Gera o PDF final. flatten: incorpora os objetos do editor; cleanMeta: limpa autor, título etc.
+   * Gera o PDF final. flatten: incorpora os objetos do editor; cleanMeta: limpa autor, título etc.;
+   * password: protege o arquivo com essa senha (sem ela, o arquivo sai sem senha, mesmo que o original tivesse).
    * Trabalha numa cópia, então o documento aberto (e o histórico) não mudam.
    */
   function exportDoc(a) {
@@ -1922,10 +1926,18 @@ function createEngine(mupdf, options) {
         try { copy.getTrailer().get("Root").delete("Metadata"); } catch (e) { /* segue */ }
       }
       try { copy.subsetFonts(); } catch (e) { /* segue sem reduzir as fontes */ }
-      const buf = copy.saveToBuffer("garbage=deduplicate,compress");
+      let opts = "garbage=deduplicate,compress";
+      if (a.password != null) {
+        // Salvar com senha: AES de 256 bits; a mesma senha abre e libera tudo. As opções do MuPDF são separadas por vírgula,
+        // por isso a senha não pode ter vírgula (nem espaço ou acento, para ser digitada igual em qualquer leitor de PDF).
+        const pw = String(a.password);
+        if (!PASSWORD_OK.test(pw)) fail("Senha não aceita: use de 4 a 64 letras sem acento, números ou símbolos, sem espaço e sem vírgula.");
+        opts += ",encrypt=aes-256,user-password=" + pw + ",owner-password=" + pw;
+      }
+      const buf = copy.saveToBuffer(opts);
       const bytes = buf.asUint8Array().slice();
       buf.destroy();
-      return { bytes, baked, dropped, pages: copy.countPages() };
+      return { bytes, baked, dropped, pages: copy.countPages(), locked: a.password != null };
     } finally { copy.destroy(); }
   }
 

@@ -56,6 +56,9 @@ try {
     return out; });
   ok(ic.man.length === 6 && ic.man.every((s2) => /^icons\/icon-(192|512|maskable-512)-[0-9a-f]{8}\.png$/.test(s2)) && ic.ok.every(Boolean) && ic.man.includes(ic.link) && ic.man.every((s2) => ic.sw.includes('"' + s2 + '"')) && !/icons\/icon-192\.png/.test(ic.sw),
     "ícones do manifesto com o retrato do arquivo no nome, presentes na pasta e iguais na página e no service worker", [ic.man, ic.link]);
+  // Reunião (3.45): só existe nas versões com o serviço (a interna); nas outras o botão nem aparece e o código não vai
+  const mt = await p.evaluate(() => ({ brand: !!EQP.BRAND.meet, hidden: document.getElementById("meetBtn").hidden, code: typeof window.__meet !== "undefined" }));
+  ok(mt.brand ? !mt.hidden && mt.code : mt.hidden && !mt.code, "botão Reunião só na versão que tem o serviço", mt);
 } catch (e) { ok(false, "erro: " + e.message); console.log(e.stack); }
 const bad = errs.filter((e) => !/favicon|DevTools|Download the React/.test(e));
 ok(bad.length === 0, "sem erros no console", bad.slice(0, 5));

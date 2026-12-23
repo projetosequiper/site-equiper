@@ -6,6 +6,9 @@ export const BRANDS = {
   // num computador que tenha as duas instaladas. Os dados (p, db) são os mesmos: assinaturas e preferências continuam.
   equiper: {
     id: "equiper", out: "dist", p: "eqp", w: "eqpi", db: "equiper-editor-pdf",
+    // Reunião (convidados desenham na folha): só nesta versão. `db` = endereço do Realtime Database do projeto Firebase das
+    // reuniões (vazio = ainda não configurado: o botão avisa e não abre sessão). `promo` = para onde a página do convidado convida.
+    meet: { db: "https://equiper-studio-reuniao-default-rtdb.firebaseio.com", promo: "https://www.equiper.com.br/editor-pdf/", promoName: "Equiper Studio" },
     short: "Equiper", company: "Equiper Engenharia", theme: "#000000", name: "Equiper Studio Pro", product: "Equiper Studio Pro",
     header: '<img class="mark" src="brand/mark.png" width="30" height="30" alt=""><span class="wordmark">equiper <span class="wm-sub">studio pro</span></span>',
     logo: { src: "brand/logo.jpg", w: 150, h: 138 }, appIcon: "brand/app.png",

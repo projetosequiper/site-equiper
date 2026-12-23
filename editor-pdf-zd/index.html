@@ -947,8 +947,43 @@ body.aq-pres .pg { box-shadow: none; }
 body.aq-pres .pg-n { display: none; }
 .aq-mtx td.na { font: 500 11.5px var(--ui); color: var(--text-3); text-align: left; padding: 6px 8px; line-height: 1.3; }
 .aqp-bar .seg button.off { opacity: .55; }
-/* Configurações › Outros: o que o navegador respondeu sobre guardar os dados de forma permanente */
-.cfg-keep { display: block; margin: 2px 0 10px 23px; }
+/* reunião: botão na barra, painel do apresentador e o que os convidados desenham por cima da folha */
+.meet-btn { position: relative; }
+.meet-btn.live { color: #fff; background: #1e8a4c; }
+.meet-btn.live:hover:not(:disabled) { background: #17713f; }
+.meet-btn .meet-n { position: absolute; right: 1px; top: 2px; min-width: 15px; height: 15px; padding: 0 4px; border-radius: 8px; background: #fff; color: #17713f; font: 700 10.5px/15px var(--ui); font-style: normal; text-align: center; }
+.meet-btn .meet-n:empty { display: none; }
+.meet-panel { position: fixed; z-index: 60; right: 14px; top: 62px; width: 312px; max-height: calc(100vh - 110px); overflow: auto; padding: 14px 16px 16px; background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 14px 40px rgba(0, 0, 0, .22); font: 500 13px/1.4 var(--ui); }
+.meet-panel .lbl { display: block; margin: 12px 0 5px; font-weight: 600; font-size: 12.5px; }
+.meet-head { display: flex; align-items: center; gap: 8px; font-size: 14.5px; }
+.meet-head .sp { flex: 1; }
+.meet-dot { width: 9px; height: 9px; border-radius: 50%; background: #1e8a4c; box-shadow: 0 0 0 4px color-mix(in srgb, #1e8a4c 22%, transparent); }
+.meet-dot.paused { background: #b45f06; box-shadow: 0 0 0 4px color-mix(in srgb, #b45f06 22%, transparent); }
+.meet-min { width: 28px; height: 28px; border: 0; border-radius: 8px; background: transparent; color: var(--text-2); font: 700 18px/1 var(--ui); cursor: pointer; }
+.meet-min:hover { background: var(--panel-2); }
+.meet-note { margin: 10px 0 0; padding: 8px 10px; border-left: 3px solid #b45f06; border-radius: 4px; background: color-mix(in srgb, #b45f06 9%, transparent); font-size: 12.5px; }
+.meet-link { display: flex; gap: 6px; }
+.meet-link .field { flex: 1; min-width: 0; font-size: 12px; }
+.meet-chk { display: flex; align-items: center; gap: 8px; margin-top: 12px; font-weight: 600; cursor: pointer; }
+.meet-chk input { width: 16px; height: 16px; accent-color: var(--red); }
+.meet-sub { display: flex; justify-content: space-between; margin: 14px 0 6px; color: var(--text-3); font-size: 12px; }
+.meet-users { display: grid; gap: 2px; }
+.meet-user { display: flex; align-items: center; gap: 8px; min-height: 30px; padding: 0 2px 0 4px; border-radius: 8px; }
+.meet-user:hover { background: var(--panel-2); }
+.meet-user i { flex: none; width: 11px; height: 11px; border-radius: 50%; }
+.meet-user span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.meet-user small { color: var(--text-3); font-size: 11.5px; }
+.meet-user.off span { color: var(--text-3); font-weight: 500; }
+.meet-kick { width: 26px; height: 26px; border: 0; border-radius: 7px; background: transparent; color: var(--text-3); font: 600 17px/1 var(--ui); cursor: pointer; }
+.meet-kick:hover { background: color-mix(in srgb, var(--red) 12%, transparent); color: var(--red); }
+.meet-empty { margin: 2px 0; color: var(--text-3); font-size: 12.5px; }
+.meet-actions { display: flex; gap: 8px; margin-top: 14px; }
+.meet-actions .btn { flex: 1; }
+.meet-ask p { margin: 0 0 10px; }
+.meet-ask .meet-warn { padding: 9px 11px; border-left: 3px solid #b45f06; border-radius: 4px; background: color-mix(in srgb, #b45f06 9%, transparent); }
+.meet-ask .field { width: 100%; }
+.ov .meet-st { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.ov .meet-ptr text { font-family: var(--ui); font-weight: 700; paint-order: stroke; stroke: #fff; stroke-linejoin: round; }
 /* demonstração pronta da ducha higiênica (quente e fria se misturando pelo misturador) */
 .aqx-card { width: 322px; }
 .aqx-pre { display: grid; gap: 6px; margin: 6px 0 12px; }
@@ -1041,6 +1076,13 @@ body.aq-pres .pg-n { display: none; }
 .shrink-res.ok b:last-of-type { color: #1e8a4c; }
 .shrink-res.no b:last-of-type { color: var(--red); }
 
+/* Salvar › Salvar com senha */
+.pw-box .lbl { display: block; margin-top: 10px; }
+.pw-box .field { width: 100%; }
+.pw-show { display: flex; align-items: center; gap: 8px; margin-top: 10px; cursor: pointer; }
+.pw-err { color: var(--red); min-height: 1.3em; margin: 8px 0 0; font-weight: 600; }
+.pw-err:empty { min-height: 0; margin: 0; }
+
 /* marca: zd */
 .brand:hover,.tb:hover:not(:disabled),.tab:hover{background:var(--ink-2)}
 .tb:active:not(:disabled),.tab.on,.tab-x:hover{background:var(--ink-3)}
@@ -1085,6 +1127,7 @@ body.aq-pres .pg-n { display: none; }
     <button id="loupeBtn" class="tb sq" title="Lupa (Z)" aria-pressed="false"><span data-ic="loupe"></span></button>
   </div>
   <button id="installBtn" class="tb install" hidden title="Instalar o editor neste computador"><span data-ic="install"></span><span class="tb-label">Instalar</span></button>
+  <button id="meetBtn" class="tb sq meet-btn" hidden aria-pressed="false" aria-label="Reunião" title="Reunião: os convidados desenham na folha que você está mostrando"><span data-ic="users"></span></button>
   <button id="themeBtn" class="tb sq" title="Tema claro ou escuro"><span data-ic="moon"></span></button>
   <button id="btnCalc" class="tb sq" title="Calculadora" aria-label="Calculadora"></button>
   <button id="cfgBtn" class="tb sq" title="Configurações"><span data-ic="gear"></span></button>
@@ -1147,7 +1190,7 @@ body.aq-pres .pg-n { display: none; }
           <div class="tb-cell tb-icon"><img src="brand/mark.png" alt="ZD Arquitetura" width="84" height="84"></div>
           <div class="tb-cell tb-name"><small>Empresa</small><b>ZD Arquitetura</b></div>
           <div class="tb-cell tb-first"><small>Uso</small><b>Interno</b></div>
-          <div class="tb-cell"><small>Versão</small><b>3.44</b></div>
+          <div class="tb-cell"><small>Versão</small><b>3.46</b></div>
           <div class="tb-cell"><small>Folha</small><b>01/01</b></div>
           <div class="tb-cell wide gift"><img src="brand/equiper.png" alt="" width="28" height="28"><span>Um presente da <b>Equiper Engenharia</b> para a ZD Arquitetura</span></div>
         </div>
@@ -4662,6 +4705,18 @@ function createEngine(mupdf, options) {
     });
   }
 
+  /** Vários traços à mão de uma vez, numa única etapa do histórico (riscos de uma reunião): [{ page, spec }]. */
+  function addPens(list, name) {
+    need();
+    list = (list || []).filter((x) => x && x.spec && x.spec.pts && x.spec.pts.length && x.page >= 0 && x.page < pdf.countPages());
+    if (!list.length) return { n: 0, pages: [] };
+    const pages = [...new Set(list.map((x) => x.page))];
+    return op(name || "Inserir desenhos", pages, () => {
+      for (const x of list) { const pg = P(x.page); placePen(pg, pg.createAnnotation("Stamp"), cleanPenProps(x.spec)); }
+      return { n: list.length, pages };
+    });
+  }
+
   function shiftQuads(quads, dx, dy) { return quads.map((q) => q.map((v, j) => v + (j % 2 === 0 ? dx : dy))); }
 
   /**
@@ -5315,8 +5370,12 @@ function createEngine(mupdf, options) {
     return [...map.values()];
   }
 
+  /** Senha aceita no Salvar com senha: caracteres visíveis do teclado sem acento, menos a vírgula. */
+  const PASSWORD_OK = /^[\x21-\x2B\x2D-\x7E]{4,64}$/;
+
   /**
-   * Gera o PDF final. flatten: incorpora os objetos do editor; cleanMeta: limpa autor, título etc.
+   * Gera o PDF final. flatten: incorpora os objetos do editor; cleanMeta: limpa autor, título etc.;
+   * password: protege o arquivo com essa senha (sem ela, o arquivo sai sem senha, mesmo que o original tivesse).
    * Trabalha numa cópia, então o documento aberto (e o histórico) não mudam.
    */
   function exportDoc(a) {
@@ -5335,10 +5394,18 @@ function createEngine(mupdf, options) {
         try { copy.getTrailer().get("Root").delete("Metadata"); } catch (e) { /* segue */ }
       }
       try { copy.subsetFonts(); } catch (e) { /* segue sem reduzir as fontes */ }
-      const buf = copy.saveToBuffer("garbage=deduplicate,compress");
+      let opts = "garbage=deduplicate,compress";
+      if (a.password != null) {
+        // Salvar com senha: AES de 256 bits; a mesma senha abre e libera tudo. As opções do MuPDF são separadas por vírgula,
+        // por isso a senha não pode ter vírgula (nem espaço ou acento, para ser digitada igual em qualquer leitor de PDF).
+        const pw = String(a.password);
+        if (!PASSWORD_OK.test(pw)) fail("Senha não aceita: use de 4 a 64 letras sem acento, números ou símbolos, sem espaço e sem vírgula.");
+        opts += ",encrypt=aes-256,user-password=" + pw + ",owner-password=" + pw;
+      }
+      const buf = copy.saveToBuffer(opts);
       const bytes = buf.asUint8Array().slice();
       buf.destroy();
-      return { bytes, baked, dropped, pages: copy.countPages() };
+      return { bytes, baked, dropped, pages: copy.countPages(), locked: a.password != null };
     } finally { copy.destroy(); }
   }
 
@@ -6261,7 +6328,7 @@ function createEngine(mupdf, options) {
     open, unlock, close, info, undo, redo, journal: journalState,
     renderRegion, renderObject,
     words, lines, searchPages, textInAreas, findSimilar, segsNear, similarBegin, similarStep, similarEnd, pageAngles,
-    objects, addObject, updateObject, deleteObjects, duplicateObject, countOurs, countPlaced,
+    objects, addObject, addPens, updateObject, deleteObjects, duplicateObject, countOurs, countPlaced,
     erase, replaceText, replaceAll, shiftContent,
     pageOp, merge, extract, exportDoc,
     shrinkInfo, shrinkStart, shrinkStep, shrinkTake, shrinkCancel,
@@ -6370,9 +6437,9 @@ if (typeof module !== "undefined" && module.exports) module.exports = { createEn
 })();
 </script>
 <script type="module">
-const APP_VERSION = "3.44";
-const BRAND = {"id":"zd","p":"zd","w":"zd","db":"zd-editor-pdf","short":"ZD Arquitetura","company":"ZD Arquitetura","product":"Editor de PDF · ZD Arquitetura","program":"Editor de PDF","appIcon":"brand/mark.png","logo":{"src":"brand/logo.png","w":549,"h":120},"iconTool":null,"gift":true,"guest":false,"agua":false};
-const APP_BUILD = "2026-12-23 08:33";
+const APP_VERSION = "3.46";
+const BRAND = {"id":"zd","p":"zd","w":"zd","db":"zd-editor-pdf","short":"ZD Arquitetura","company":"ZD Arquitetura","product":"Editor de PDF · ZD Arquitetura","program":"Editor de PDF","appIcon":"brand/mark.png","logo":{"src":"brand/logo.png","w":549,"h":120},"iconTool":null,"gift":true,"guest":false,"agua":false,"meet":null};
+const APP_BUILD = "2026-12-23 20:33";
 const MUPDF_VERSION = "1.28.1";
 // ===== plan.js =====
 /*
@@ -7051,6 +7118,7 @@ const bus = {
 
 const ICONS = {
   open: '<path d="M3 7.5a2 2 0 0 1 2-2h3.6a2 2 0 0 1 1.5.7l.8 1a2 2 0 0 0 1.5.7H19a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+  lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
   shrink: '<path d="M6 3h8l4 4v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v4h4"/><path d="M12 10v7M9 14.5l3 3 3-3"/>',
   zip: '<path d="M6 3h8l4 4v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v4h4"/><path d="M10 9h1.5M11.5 11H13M10 13h1.5M11.5 15H13M10 17h3"/>',
   save: '<path d="M12 4v11"/><path d="m7.5 10.5 4.5 4.5 4.5-4.5"/><path d="M5 20h14"/>',
@@ -7066,6 +7134,7 @@ const ICONS = {
   moon: '<path d="M20 14.5A8 8 0 0 1 9.5 4a7 7 0 1 0 10.5 10.5z"/>',
   area: '<path d="M4 6l7-2 9 4-2 11-12 1z"/><circle cx="4" cy="6" r="1.3"/><circle cx="11" cy="4" r="1.3"/><circle cx="20" cy="8" r="1.3"/><circle cx="18" cy="19" r="1.3"/><circle cx="6" cy="20" r="1.3"/>',
   ruler: '<path d="M3 15.5 15.5 3l5.5 5.5L8.5 21z"/><path d="M7 12l2 2M10 9l1.5 1.5M13 6l2 2"/>',
+  users: '<circle cx="9" cy="8.5" r="3.2"/><path d="M3 19c.4-3.2 2.9-5 6-5s5.6 1.8 6 5"/><path d="M15.5 5.6a3 3 0 0 1 0 5.8M18 14.6c1.8.7 2.8 2.2 3 4.4"/>',
   gear: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
   help: '<circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 1 1 3.6 2.3c-.8.5-1.2 1-1.2 1.9"/><path d="M12 17h.01"/>',
   install: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8"/><path d="M12 7v6"/><path d="m9.5 10.5 2.5 2.5 2.5-2.5"/>',
@@ -7918,7 +7987,7 @@ function activate(st) {
   st.objsEl = el("div", { class: "objs" });
   st.ov = svgEl("svg", { class: "ov", viewBox: `0 0 ${p.w} ${p.h}`, preserveAspectRatio: "none" });
   st.g = {};
-  for (const name of ["tsel", "hits", "marks", "pick", "hover", "tool"]) { st.g[name] = svgEl("g"); st.ov.append(st.g[name]); }
+  for (const name of ["tsel", "hits", "marks", "pick", "hover", "meet", "tool"]) { st.g[name] = svgEl("g"); st.ov.append(st.g[name]); }
   st.sel = el("div", { class: "sel" });
   st.el.append(st.base, st.objsEl, st.ov, st.sel);
   st.baseRev = -1; st.detail = null;
@@ -14858,13 +14927,13 @@ const baseName = () => Doc.name.replace(/\.pdf$/i, "");
 /** Nome sugerido no Salvar como: o nome do arquivo + o texto de Configurações (padrão "_editado"). */
 function editedName() { const b = baseName(), suf = cfgSuffix(); return (!suf || new RegExp(reEsc(suf) + "$", "i").test(b) ? b : b + suf) + ".pdf"; }
 
-async function buildOutput() {
+async function buildOutput(extra) {
   commitEditor();
   const drop = await layersForSave();
   if (drop === null) return null;
   busy("Preparando o PDF…", null);
   try {
-    return await Engine.call("exportDoc", { flatten: !SaveOpt.keepEditable, cleanMeta: SaveOpt.cleanMeta, dropLayers: drop });
+    return await Engine.call("exportDoc", Object.assign({ flatten: !SaveOpt.keepEditable, cleanMeta: SaveOpt.cleanMeta, dropLayers: drop }, extra || {}));
   } finally { busyDone(); }
 }
 
@@ -15086,6 +15155,55 @@ async function saveReduced() {
 }
 const fmtMb = (n) => String(Math.round(n * 10) / 10).replace(".", ",");
 
+// ------------------------------------------------------------------ salvar com senha
+
+const protectedName = () => baseName().replace(/_protegido$/i, "") + "_protegido.pdf";
+/** O que está errado na senha digitada (ou "" se serve). As regras são as do motor (exportDoc). */
+function passwordProblem(a, b) {
+  if (!a) return "Digite a senha.";
+  if (a.length < 4) return "A senha precisa de pelo menos 4 caracteres.";
+  if (a.length > 64) return "A senha pode ter no máximo 64 caracteres.";
+  if (!/^[\x21-\x2B\x2D-\x7E]+$/.test(a)) return "Use letras sem acento, números e símbolos, sem espaço e sem vírgula.";
+  if (a !== b) return "As duas senhas não estão iguais.";
+  return "";
+}
+
+/**
+ * Salvar › Salvar com senha: gera uma cópia que só abre com a senha. O arquivo aberto no editor continua como está,
+ * e o Ctrl+S não passa a gravar nessa cópia (senão a próxima gravação sairia sem senha por cima dela).
+ */
+async function saveProtected() {
+  if (!Doc.open) return false;
+  const mk = () => el("input", { class: "field", type: "password", autocomplete: "new-password", spellcheck: "false" });
+  const p1 = mk(), p2 = mk();
+  const show = el("input", { type: "checkbox", onchange: () => { p1.type = p2.type = show.checked ? "text" : "password"; } });
+  const err = el("p", { class: "pw-err", role: "alert" });
+  const body = el("div", { class: "pw-box" }, [
+    el("p", { text: "O editor salva uma cópia que só abre com a senha. Vale em qualquer leitor de PDF." }),
+    el("label", { class: "lbl", text: "Senha" }), p1,
+    el("label", { class: "lbl", text: "Repita a senha" }), p2,
+    el("label", { class: "pw-show" }, [show, el("span", { text: "Mostrar a senha" })]),
+    err,
+    el("p", { class: "hint", text: "Guarde a senha: sem ela não dá para abrir o arquivo, e o editor não consegue recuperá-la." }),
+  ]);
+  let pw = null;
+  for (;;) {
+    const v = await dialog({ title: "Salvar com senha", cls: "pw-dialog", body, actions: [{ label: "Cancelar", value: null }, { label: "Salvar com senha", value: () => [p1.value, p2.value], kind: "primary" }] });
+    if (!v) return false;
+    const msg = passwordProblem(v[0], v[1]);
+    if (!msg) { pw = v[0]; break; }
+    err.textContent = msg;
+  }
+  const out = await run(() => buildOutput({ password: pw }));
+  if (!out) return false;
+  const h = await saveBytesAs(out.bytes, protectedName());
+  if (!h) return false;
+  Doc.savedChangeId = Doc.changeId; updateChrome();
+  logAction(`Salvo ${h.name} com senha`);
+  toast(`Salvo com senha: ${h.name}`);
+  return true;
+}
+
 async function saveOverOriginal() {
   if (!Doc.open || !Doc.handle) return false;
   const ok = await confirmDialog("Salvar por cima do original?", `“${Doc.name}” será trocado pela versão editada. O que foi apagado não poderá ser recuperado a partir deste arquivo.`, "Salvar por cima", true);
@@ -15111,6 +15229,7 @@ function saveMenu() {
     { label: "Salvar por cima do original", icon: "save", disabled: !Doc.handle, onClick: saveOverOriginal },
     { label: Tabs.list.length > 1 ? "Salvar em .zip (esta aba ou todas)…" : "Salvar em .zip…", icon: "zip", onClick: saveZip },
     { label: "Reduzir o tamanho do PDF…", icon: "shrink", onClick: saveReduced },
+    { label: "Salvar com senha…", icon: "lock", onClick: saveProtected },
     { sep: true },
     { check: { label: "Manter textos e marcações editáveis", sub: "Ficam como anotações do PDF; este editor reabre e altera depois.", checked: SaveOpt.keepEditable, onChange: (v) => { SaveOpt.keepEditable = v; prefs.set("keepEditable", v); } } },
     { check: { label: "Limpar autor, título e outros dados", sub: "Tira as informações do arquivo que não aparecem na folha.", checked: SaveOpt.cleanMeta, onChange: (v) => { SaveOpt.cleanMeta = v; prefs.set("cleanMeta", v); } } },
@@ -16447,6 +16566,13 @@ function installHelp() {
 //            only: "agua" (só onde existe a Água quente) | "interna" (só na versão interna da Equiper) | "equiper" (as duas da Equiper) }
 // Escreva para quem usa o programa: o que dá para fazer agora, sem nomes de arquivo ou de função.
 const REVS = [
+  { v: "3.46", d: "23/12/2026", items: [
+    { t: "Salvar com senha", s: "Na seta ao lado de Salvar, Salvar com senha gera uma cópia do PDF que só abre com a senha que você escolher. Para tirar a senha de um PDF continua como era: abra com a senha e salve, a cópia sai sem senha." },
+  ] },
+  { v: "3.45", d: "23/12/2026", items: [
+    { t: "Reunião: desenhar junto", s: "O botão Reunião, na barra de cima, abre uma sessão e dá um link. Quem recebe o link abre no navegador (computador, tablet ou celular), vê a folha que você está mostrando, acompanhando o seu zoom, e risca ou aponta nela ao vivo, cada um com o seu nome e a sua cor. No fim, os riscos podem ser gravados no PDF, na camada Reunião, ou descartados.", only: "interna" },
+    { t: "Configurações cabem na tela", s: "A janela de Configurações voltou a caber inteira em telas de notebook (1366 × 768), sem rolar." },
+  ] },
   { v: "3.44", d: "23/12/2026", items: [
     { t: "Ícone do programa instalado", s: "O ícone do programa instalado no computador passa a acompanhar o da tela inicial. Como o navegador pede confirmação para trocar o ícone de um programa já instalado, pode ser preciso aceitar a atualização no menu de três pontinhos da janela do programa." },
     { t: "Lista de recentes protegida", s: "O programa pede ao navegador para guardar de forma permanente a lista de arquivos recentes, os carimbos e as preferências. E um arquivo só sai da lista quando não existe mais; deixar de dar a permissão de leitura não tira." },
@@ -16611,6 +16737,9 @@ const HELP_TOPICS = [
   { id: "revisar", cat: "rev", ic: "cloud", pic: "review", title: "Revisar o desenho", sub: "Desenho à mão, nuvem, seta, retângulo, nota.",
     steps: ["Escolha a ferramenta na barra da esquerda (Desenhar, Nuvem, Seta…).", "Arraste na folha. No <b>Desenhar</b>, escolha o pincel e a cor no painel.", "Para mover ou mudar a cor depois, use <b>Selecionar</b>."],
     tip: "Errou? No alto do painel, <b>Voltar</b> desfaz o último traço e <b>Limpar tudo</b> apaga o que aquela ferramenta fez nesta folha (com <b>Pôr de volta</b>). Vale também no Croqui, nos Carimbos e no Medir e contar.", more: () => HELP_MORE.revisar },
+  { id: "reuniao", cat: "rev", ic: "users", pic: "review", title: "Reunião: desenhar junto", sub: "Os convidados riscam e apontam na folha que você está mostrando.",
+    steps: ["Com o PDF aberto, clique em <b>Reunião</b> (as duas pessoas, na barra de cima) e em <b>Abrir a sessão</b>.", "Copie o <b>link</b> e mande aos convidados. Eles abrem no navegador, digitam o nome e já veem a sua folha.", "Cada um risca ou aponta com a sua cor. No fim, <b>Encerrar…</b> pergunta se grava os riscos no PDF ou descarta."],
+    tip: "Serve com qualquer reunião (Teams, Meet, Zoom) ou por telefone: o desenho não passa pela chamada, passa pelo link.", more: () => HELP_MORE.reuniao },
   { id: "carimbos", cat: "rev", ic: "stamp", pic: "stamp", title: "Carimbos, marcas e assinaturas", sub: "✓ ✕ ★, APROVADO, assinatura, equipamentos em escala.",
     steps: ["Abra <b>Carimbos</b>.", "Escolha uma marca, um carimbo ou a sua assinatura.", "Clique na folha quantas vezes quiser. <kbd>Esc</kbd> para."],
     tip: "Para <b>girar</b>: antes de colocar, use ↺ ↻ em “Girar ao colocar” (ou <kbd>R</kbd>); depois de colocado, selecione e arraste a bolinha de cima. O número no canto de cada carimbo mostra quantos já estão no PDF.", more: () => HELP_MORE.carimbos },
@@ -16706,6 +16835,7 @@ HELP_MORE.abrir = [
   "<b>Salvar como…</b> cria uma cópia com <b>_editado</b> no nome. Depois disso, <kbd>Ctrl</kbd>+<kbd>S</kbd> grava de novo na mesma cópia.",
   "Na seta ao lado de Salvar dá para <b>salvar por cima do original</b> e escolher se textos e marcações ficam editáveis.",
   "<b>Reduzir o tamanho do PDF</b> (na seta ao lado de Salvar): diga o tamanho máximo — 10 MB é o limite para assinar no Gov.br — e o editor gera um arquivo novo, que continua sendo um PDF normal. Primeiro ele recompacta sem alterar nada; se não couber, diminui a resolução das fotos e imagens aos poucos (300, 220, 150 dpi…), só até caber, e mostra o tamanho antes e depois para você decidir se salva. Textos e desenhos em linha ficam iguais; digitalizações em preto e branco também. Se o peso estiver nos desenhos, ele avisa: aí o caminho é dividir em partes em Extrair folhas. Reduza <b>antes</b> de assinar: mexer num PDF assinado invalida a assinatura.",
+  "<b>Senha:</b> em <b>Salvar com senha</b>, na seta ao lado de Salvar, o editor gera uma cópia que só abre com a senha que você digitar (nome com <b>_protegido</b>). Guarde a senha: sem ela o arquivo não abre. Para <b>tirar</b> a senha de um PDF, abra-o no editor, digite a senha e salve: a cópia sai sem senha.",
   "<b>Arquivos .zip:</b> abrir pelo botão Abrir (ou arrastar para a janela) um .zip abre cada PDF de dentro numa aba. O editor não se cadastra no Windows para abrir .zip: o duplo clique num .zip continua com o Windows. Em <b>Salvar em .zip</b>, na seta ao lado de Salvar, o editor pergunta se vai só o arquivo da aba atual ou todas as abas; o PDF que foi alterado leva <b>_editado</b> no nome dentro do zip.",
   "Os arquivos são abertos e alterados neste computador. Nada é enviado para a internet.",
   ...(BRAND.iconTool ? [BRAND.iconTool.keep ?   "Com o editor instalado e definido como padrão para PDF, os arquivos podem aparecer com uma folha em branco no Windows. Para mostrar o ícone da " + BRAND.short + ", <a href=\"ferramentas/" + BRAND.iconTool.bat + "\" download>baixe este ajuste</a> e abra-o com dois cliques. Não precisa de administrador. O ajuste fica ligado: quando o Edge ou o Chrome atualiza o programa e tira o ícone, ele volta sozinho em até 10 minutos (ou ao entrar no Windows). Para voltar na hora, ligue em <b>Configurações › Outros</b> a opção “Manter o ícone da " + BRAND.short + " nos PDFs ao atualizar”: o clique em Atualizar já chama o ajuste." :   "Com o editor instalado e definido como padrão para PDF, os arquivos podem aparecer com uma folha em branco no Windows. Para mostrar o ícone da " + BRAND.short + ", <a href=\"ferramentas/" + BRAND.iconTool.bat + "\" download>baixe este ajuste</a> e abra-o com dois cliques. Não precisa de administrador."] : []),
@@ -16762,6 +16892,17 @@ HELP_MORE.folhas = [
   "<b>Espaço</b> abre um espaço na altura clicada ou remove a faixa arrastada; o que está abaixo acompanha.",
   "<b>Páginas</b> gira, exclui, duplica, muda a ordem (arraste as miniaturas), junta outro PDF e extrai folhas.",
   "A0 e A1 abrem leves: só a parte visível é desenhada em detalhe. Aproxime com <kbd>Ctrl</kbd> + rodinha até 6400%.",
+];
+// a Reunião só existe nas versões que têm o serviço (hoje, a interna)
+if (!BRAND.meet) { const k = HELP_TOPICS.findIndex((t) => t.id === "reuniao"); if (k >= 0) HELP_TOPICS.splice(k, 1); }
+HELP_MORE.reuniao = [
+  "<b>O que os convidados veem:</b> a folha que está na sua tela, acompanhando o seu zoom e a sua posição (ou a folha inteira, se preferirem). Quando você amplia, eles recebem aquela parte mais nítida. O que você desenha ou escreve na folha chega a eles em cerca de um segundo.",
+  "<b>O que eles fazem:</b> <b>Riscar</b> (à mão livre), <b>Apontar</b> (uma bolinha com o nome, sem riscar) e <b>Desfazer</b> o próprio risco. Funciona com mouse, dedo ou caneta, no computador, no tablet e no celular, sem instalar nada.",
+  "<b>O risco fica preso à folha, não à tela:</b> você pode dar zoom e rolar que ele continua no lugar.",
+  "<b>Painel da reunião:</b> o link e o botão Copiar; a lista de quem entrou; <b>Convidados podem desenhar</b> (desmarque para travar); o <b>×</b> ao lado do nome tira a pessoa; <b>Limpar riscos</b>; <b>Encerrar…</b>. O traço <b>–</b> recolhe o painel; o botão Reunião (verde, com o número de convidados) mostra de novo.",
+  "<b>Ao encerrar:</b> <b>Gravar no PDF</b> põe os riscos como desenhos à mão na camada <b>Reunião</b> (dá para esconder, mover ou apagar; um Desfazer tira todos). <b>Descartar</b> deixa o PDF como estava.",
+  "<b>Outro arquivo:</b> a reunião pertence à aba em que foi aberta. Indo para outra aba, ela fica em pausa e os convidados veem um aviso; fechando a aba, a reunião acaba.",
+  "<b>O que sai do computador:</b> só a <b>imagem</b> da folha que está na tela (e a posição da vista), enquanto a sessão estiver aberta. O PDF não sai. Quem tem o link vê a folha, então mande só para quem deve ver. Ao encerrar, tudo é apagado do serviço.",
 ];
 // a versão para amigos e parceiros não tem a Água quente
 if (BRAND.agua === false) { const k = HELP_TOPICS.findIndex((t) => t.id === "aguaquente"); if (k >= 0) HELP_TOPICS.splice(k, 1); }
@@ -16961,8 +17102,8 @@ function cfgDialog() {
       el("label", { class: "lbl", text: "Tema" }),
       seg("theme", [{ v: "auto", label: "Igual ao Windows" }, { v: "light", label: "Claro" }, { v: "dark", label: "Escuro" }], (v) => { prefs.set("theme", v === "auto" ? null : v); themeApply(); }),
       el("h3", { text: "Outros" }),
-      check("recents", "Lembrar os arquivos abertos recentemente", "Desligar apaga a lista da tela inicial."),
-      Keep.state == null ? null : el("small", { class: "hint cfg-keep", "data-keep": String(Keep.state), text: Keep.state ? "A lista, os carimbos e as preferências estão guardados de forma permanente neste navegador: atualizar o programa não apaga." : "O navegador ainda não confirmou a guarda permanente desses dados. Com o programa instalado ele costuma confirmar." }),
+      // o estado da guarda permanente (storageKeep) vai na mesma linha: a janela tem de caber inteira em 1366 × 768 (teste t28)
+      check("recents", "Lembrar os arquivos abertos recentemente", Keep.state === true ? "Desligar apaga a lista. Ela está guardada de forma permanente." : Keep.state === false ? "Desligar apaga a lista. Guarda permanente ainda não confirmada." : "Desligar apaga a lista da tela inicial."),
       check("updateCheck", "Avisar quando houver versão nova", "Desligado, só procura quando você clica no botão de versão."),
     ]);
     body.append(
@@ -17104,6 +17245,7 @@ async function boot() {
   if (prefs.get("sideOff", false)) { document.body.classList.add("side-off"); $("sideOpen").hidden = false; }
 
   $("openBtn").addEventListener("click", pickAndOpen);
+  if (typeof meetInit === "function") meetInit();
   $("homeOpen").addEventListener("click", pickAndOpen);
   $("saveBtn").addEventListener("click", save);
   $("saveMenuBtn").addEventListener("click", saveMenu);
@@ -17166,7 +17308,7 @@ bus.on("doc:open", () => {
 bus.on("doc:close", () => { setTool("select"); recentsRender(); });
 
 // gancho para os testes automáticos (só com ?teste no endereço)
-if (/[?&]teste\b/.test(location.search)) window.EQP = { BRAND, helpDialog, openFile, openHandle, Cfg, cfgDialog, Areas, areasState, Layers, layersApply, Rev, EQ, openPdfBytes, surveyXlsxBytes, surveyReportHtml, surveyTables, areasText, saveZip, zipReadPdfs, Win, Launch, Tabs, Doc, View, get PV() { return PV; }, setTool, Engine, Erase, Search, Words, Sel: () => Sel, selObj, saveAs, buildOutput, historyStep, eraseApply, eraseToggleWords, Thumbs, Lib, Keep, storageKeep, get Tool() { return Tool; }, get AQUA() { return typeof AQUA === "undefined" ? null : AQUA; } };
+if (/[?&]teste\b/.test(location.search)) window.EQP = { BRAND, helpDialog, openFile, openHandle, Cfg, cfgDialog, Areas, areasState, Layers, layersApply, Rev, EQ, openPdfBytes, surveyXlsxBytes, surveyReportHtml, surveyTables, areasText, saveZip, zipReadPdfs, Win, Launch, Tabs, Doc, View, get PV() { return PV; }, setTool, Engine, Erase, Search, Words, Sel: () => Sel, selObj, saveAs, buildOutput, historyStep, eraseApply, eraseToggleWords, Thumbs, Lib, Keep, storageKeep, setZoom, goToPage, objAdd, get Tool() { return Tool; }, get AQUA() { return typeof AQUA === "undefined" ? null : AQUA; } };
 
 boot();
 

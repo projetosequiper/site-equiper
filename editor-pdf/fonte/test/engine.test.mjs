@@ -413,6 +413,24 @@ section("anotações de terceiros, falhas e senha");
   const dec = reopen(E.exportDoc({}).bytes);
   ok(!dec.needsPassword() && dec.countPages() === 3, "cópia salva sem senha");
   dec.destroy();
+  // Salvar com senha (3.46): a cópia pede a senha, só abre com a certa, e continua com as folhas e o que foi desenhado
+  const pwOut = E.exportDoc({ password: "Eq=per#2026!" });
+  const lockd = reopen(pwOut.bytes);
+  ok(pwOut.locked && lockd.needsPassword() && !lockd.authenticatePassword("errada") && !!lockd.authenticatePassword("Eq=per#2026!") && lockd.countPages() === 3, "Salvar com senha: a cópia só abre com a senha");
+  lockd.destroy();
+  r = E.open(pwOut.bytes, "protegido.pdf");
+  ok(r.needsPassword === true, "o editor pede a senha da cópia protegida");
+  r = E.open(pwOut.bytes, "protegido.pdf", "Eq=per#2026!");
+  ok(r.count === 3 && r.encrypted, "e abre com ela");
+  const again = reopen(E.exportDoc({}).bytes);
+  ok(!again.needsPassword() && again.countPages() === 3, "aberta e salva de novo sem pedir senha, a cópia sai sem senha");
+  again.destroy();
+  for (const bad of ["abc", "com espaço", "tem,virgula", "ação1234", "", "x".repeat(65)]) {
+    threw = false;
+    try { E.exportDoc({ password: bad }); } catch (e) { threw = /Senha não aceita/.test(e.message); }
+    ok(threw, "senha recusada: " + JSON.stringify(bad.slice(0, 12)));
+  }
+  ok(!reopen(E.exportDoc({}).bytes).needsPassword(), "sem senha pedida, continua saindo sem senha");
   threw = false;
   try { E.open(new Uint8Array([1, 2, 3, 4]), "lixo.pdf"); } catch (e) { threw = true; }
   ok(threw && !E.isOpen(), "arquivo inválido dá erro claro");
