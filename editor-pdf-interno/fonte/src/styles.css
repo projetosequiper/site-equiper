@@ -867,6 +867,8 @@ body.aq-pres .pg { box-shadow: none; }
 body.aq-pres .pg-n { display: none; }
 .aq-mtx td.na { font: 500 11.5px var(--ui); color: var(--text-3); text-align: left; padding: 6px 8px; line-height: 1.3; }
 .aqp-bar .seg button.off { opacity: .55; }
+/* Configurações › Outros: o que o navegador respondeu sobre guardar os dados de forma permanente */
+.cfg-keep { display: block; margin: 2px 0 10px 23px; }
 /* demonstração pronta da ducha higiênica (quente e fria se misturando pelo misturador) */
 .aqx-card { width: 322px; }
 .aqx-pre { display: grid; gap: 6px; margin: 6px 0 12px; }

@@ -257,6 +257,21 @@ const idb = {
   async del(store, id) { try { await this.tx(store, "readwrite", (s) => s.delete(id)); } catch (e) { /* segue */ } },
   async clear(store) { try { await this.tx(store, "readwrite", (s) => s.clear()); } catch (e) { /* segue */ } },
 };
+/**
+ * Pede ao navegador para guardar de forma permanente o que o programa grava neste computador (arquivos recentes, carimbos,
+ * preferências). Sem isso o navegador pode apagar tudo por conta própria (disco cheio, limpeza automática).
+ * Chrome e Edge respondem sem perguntar nada e costumam aceitar quando o programa está instalado; nos navegadores que
+ * perguntam ao usuário, o pedido não é feito. Keep.state: true (garantido) | false (ainda não) | null (o navegador não informa).
+ */
+const Keep = { state: null };
+async function storageKeep() {
+  try {
+    if (!navigator.storage || !navigator.storage.persisted) return (Keep.state = null);
+    if (await navigator.storage.persisted()) return (Keep.state = true);
+    if (!navigator.storage.persist || !window.showOpenFilePicker) return (Keep.state = false);
+    return (Keep.state = !!(await navigator.storage.persist()));
+  } catch (e) { return (Keep.state = null); }
+}
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 
 // ------------------------------------------------------------------ avisos, diálogos e menus

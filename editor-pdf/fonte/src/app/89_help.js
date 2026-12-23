@@ -33,7 +33,7 @@ const HP = {
 
 const HELP_TOPICS = [
   { id: "abrir", cat: "arq", ic: "open", pic: "open", title: "Abrir e salvar", sub: "Abrir PDFs em abas, salvar uma cópia ou por cima.",
-    steps: ["Clique em <b>Abrir</b> ou arraste o PDF para a janela. Cada arquivo abre na sua <b>aba</b>.", "Faça as alterações.", "Clique em <b>Salvar como…</b>: sai uma cópia com <b>_editado</b> no nome. Depois, <kbd>Ctrl</kbd>+<kbd>S</kbd> grava de novo nela."],
+    steps: ["Clique em <b>Abrir</b> (a pasta, na barra de cima) ou arraste o PDF para a janela. Cada arquivo abre na sua <b>aba</b>.", "Faça as alterações.", "Clique em <b>Salvar como…</b>: sai uma cópia com <b>_editado</b> no nome. Depois, <kbd>Ctrl</kbd>+<kbd>S</kbd> grava de novo nela."],
     tip: "Os arquivos ficam neste computador. Nada é enviado para a internet.",
     more: () => HELP_MORE.abrir },
   { id: "copiar", cat: "txt", ic: "textsel", pic: "copy", title: "Copiar texto e tabelas", sub: "Levar texto ou uma tabela da planta para o Excel.",
@@ -132,7 +132,7 @@ function helpTopics() {
 }
 
 HELP_MORE.abrir = [
-  "Abra pelo botão <b>Abrir</b>, arrastando o PDF para a janela ou, com o programa instalado, por <b>Abrir com</b> no Windows. Dá para escolher vários de uma vez: cada PDF abre na sua <b>aba</b>, na barra de cima.",
+  "Abra pelo botão <b>Abrir</b> (a pasta, na barra de cima), arrastando o PDF para a janela ou, com o programa instalado, por <b>Abrir com</b> no Windows. Dá para escolher vários de uma vez: cada PDF abre na sua <b>aba</b>, na barra de cima.",
   "Selecionando vários PDFs no Windows e mandando abrir, cada um chega numa janela e elas se juntam sozinhas numa só, em abas (as outras se fecham em um instante). Um PDF aberto pelo Windows mais tarde também vira uma aba na janela já aberta, e fica como aba ativa. Se essa janela estiver atrás de outras (o navegador não deixa ela vir para a frente sozinha), o ícone do editor na barra de tarefas ganha um número e o título avisa “(1 novo)”: é só clicar nela.",
   "O botão <b>+</b>, ao lado das abas, mostra a tela inicial (arquivos abertos recentemente e por onde começar) sem fechar nenhum arquivo; clique numa aba, no + de novo ou aperte Esc para voltar. O botão logo depois do nome do programa fecha as outras abas e deixa só a que está na tela. No programa instalado, a setinha na barra de título do Windows faz a barra preta do editor virar a barra de título.",
   "<b>Editor vindo para a frente:</b> em <b>Configurações</b> › PDFs abertos pelo Windows, a opção <b>Em abas, e o editor vem para a frente</b> faz a janela do editor aparecer na sua frente, mesmo minimizada, com a planta nova na aba ativa. Com essa opção ligada e o editor <b>fechado</b>, abra um PDF de cada vez: vários de uma vez só chegam todos com o editor já aberto (se faltar algum, mande abrir de novo).",

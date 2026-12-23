@@ -7,6 +7,11 @@
 //            only: "agua" (só onde existe a Água quente) | "interna" (só na versão interna da Equiper) | "equiper" (as duas da Equiper) }
 // Escreva para quem usa o programa: o que dá para fazer agora, sem nomes de arquivo ou de função.
 const REVS = [
+  { v: "3.44", d: "23/12/2026", items: [
+    { t: "Ícone do programa instalado", s: "O ícone do programa instalado no computador passa a acompanhar o da tela inicial. Como o navegador pede confirmação para trocar o ícone de um programa já instalado, pode ser preciso aceitar a atualização no menu de três pontinhos da janela do programa." },
+    { t: "Lista de recentes protegida", s: "O programa pede ao navegador para guardar de forma permanente a lista de arquivos recentes, os carimbos e as preferências. E um arquivo só sai da lista quando não existe mais; deixar de dar a permissão de leitura não tira." },
+    { t: "Botão Abrir só com o ícone", s: "Na barra de cima, o Abrir ficou só com a pasta. O atalho Ctrl+O continua valendo." },
+  ] },
   { v: "3.43", d: "22/12/2026", items: [
     { t: "Ducha higiênica: água cruzando", s: "Na Água quente, Simulação 3: uma demonstração pronta, sem precisar desenhar. Com os dois registros da ducha higiênica abertos e o gatilho solto, a água fria passa para o tubo de quente (com o chuveiro aberto) e a quente passa para o tubo de fria (com a torneira de fria aberta). A água aparece andando nos tubos, com a cor da temperatura.", only: "agua" },
   ] },

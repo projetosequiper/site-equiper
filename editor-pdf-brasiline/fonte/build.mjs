@@ -2,6 +2,7 @@
 // Uso: node build.mjs
 import fs from "fs";
 import path from "path";
+import crypto from "crypto";
 import { fileURLToPath } from "url";
 import { BRANDS, BRAND_BAR_CSS } from "./brands/brands.mjs";
 
@@ -10,7 +11,7 @@ const SRC = path.join(ROOT, "src");
 const STATIC = path.join(ROOT, "static");
 const MUPDF = path.join(ROOT, "node_modules", "mupdf");
 
-const VERSION = "3.39";
+const VERSION = "3.44";
 // carimbo da montagem (horário de Brasília): é por ele que o programa sabe que há versão nova
 const BUILD = new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 16).replace("T", " ");
 const MUPDF_VERSION = JSON.parse(fs.readFileSync(path.join(MUPDF, "package.json"), "utf8")).version;
@@ -35,7 +36,7 @@ const css = read(path.join(SRC, "styles.css")) + (B.css ? "\n/* marca: " + B.id 
 const engine = read(path.join(SRC, "plan.js")) + "\n" + read(path.join(SRC, "aqua.js")) + "\n" + read(path.join(SRC, "engine.js")) + "\n" + read(path.join(SRC, "worker.js"));
 const appDir = path.join(SRC, "app");
 // sem a Água quente (versão para amigos e parceiros): o código dela nem entra na página
-const semAgua = B.agua === false, AGUA_FILES = ["71_aguaquente.js", "72_aguaquente_apres.js", "73_aguaquente_banho.js"];
+const semAgua = B.agua === false, AGUA_FILES = ["71_aguaquente.js", "72_aguaquente_apres.js", "73_aguaquente_banho.js", "74_aguaquente_cruza.js"];
 const app = "// ===== plan.js =====\n" + read(path.join(SRC, "plan.js")) + "\n\n" + (semAgua ? "" : "// ===== aqua.js =====\n" + read(path.join(SRC, "aqua.js")) + "\n\n") + fs.readdirSync(appDir).filter((f) => f.endsWith(".js") && !(semAgua && AGUA_FILES.includes(f))).sort()
   .map((f) => `// ===== ${f} =====\n` + read(path.join(appDir, f))).join("\n\n");
 let html = read(path.join(SRC, "index.template.html"));
@@ -67,7 +68,6 @@ put("__BRAND_SHORT__", B.short);
 put("__BRAND_COMPANY__", B.company);
 put("__BRAND_THEME__", B.theme);
 put("__BRAND_P__", B.p);
-fs.writeFileSync(path.join(DIST, "index.html"), html);
 fs.writeFileSync(path.join(DIST, "version.json"), JSON.stringify({ version: VERSION, build: BUILD, mupdf: MUPDF_VERSION }) + "\n");
 
 // 2) arquivos estáticos
@@ -83,8 +83,26 @@ else if (fs.existsSync(path.join(ROOT, "brands", B.id, "static"))) {
   // a marca usa os arquivos da Equiper e troca só alguns (ex.: o ícone "Professional" da versão interna)
   copyDir(path.join(ROOT, "brands", B.id, "static"), DIST);
 }
+// Ícones do programa instalado com o "retrato" do arquivo no nome (icon-192-1a2b3c4d.png). O navegador só troca o ícone de um
+// programa JÁ INSTALADO quando o endereço do ícone muda no manifesto (Chrome 144 em diante); trocar a imagem mantendo o nome não
+// atualiza ninguém — foi o que aconteceu com o ícone novo da 3.38. Assim, mudou a imagem, mudou o nome; imagem igual, nome igual.
+const iconName = {};
+for (const f of ["icon-192.png", "icon-512.png", "icon-maskable-512.png"]) {
+  const from = path.join(DIST, "icons", f), h = crypto.createHash("sha1").update(fs.readFileSync(from)).digest("hex").slice(0, 8);
+  const nf = f.replace(/\.png$/, "-" + h + ".png");
+  fs.renameSync(from, path.join(DIST, "icons", nf));
+  iconName["icons/" + f] = "icons/" + nf;
+}
+const withIcons = (text, what) => {
+  for (const [a, b] of Object.entries(iconName)) {
+    if (what && !text.includes(a)) throw new Error("ícone " + a + " não aparece em " + what);
+    text = text.split(a).join(b);
+  }
+  return text;
+};
+fs.writeFileSync(path.join(DIST, "index.html"), withIcons(html));
 // manifesto e service worker com o nome, a cor e o prefixo da marca
-const man = JSON.parse(read(path.join(STATIC, "manifest.json")));
+const man = JSON.parse(withIcons(read(path.join(STATIC, "manifest.json")), "manifest.json"));
 man.name = B.name || "Editor de PDF · " + B.short;
 man.description = DESC;
 if (B.product) man.short_name = B.product;
@@ -97,7 +115,7 @@ front.launch_handler = { client_mode: "focus-existing" };
 front.related_applications = [{ platform: "webapp", url: "manifest-frente.json" }, { platform: "webapp", url: "manifest.json" }];
 fs.writeFileSync(path.join(DIST, "manifest-frente.json"), JSON.stringify(front, null, 2) + "\n");
 // caches com o prefixo das janelas (w): a versão interna e a para amigos ficam no mesmo site e uma não apaga a da outra
-let sw =read(path.join(STATIC, "sw.js")).split('"eqp-pdf-').join(`"${B.w || B.p}-pdf-`);
+let sw = withIcons(read(path.join(STATIC, "sw.js")), "sw.js").split('"eqp-pdf-').join(`"${B.w || B.p}-pdf-`);
 const shellOld = '  "brand/mark.png",\n  "brand/logo.jpg",\n';
 if (!sw.includes(shellOld)) throw new Error("lista de arquivos do service worker mudou");
 sw = sw.replace(shellOld, B.shell.map((f) => `  "${f}",\n`).join("")).replace("Editor de PDF · Equiper", "Editor de PDF · " + B.short);

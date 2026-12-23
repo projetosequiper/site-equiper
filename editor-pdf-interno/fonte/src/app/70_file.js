@@ -45,7 +45,10 @@ function openHandle(h, opt) {
         toast(`Sem permissão para ler “${h.name}”.`, { kind: "warn" }); return false;
       }
       f = await h.getFile();
-    } catch (e) { toast(`“${h.name}” não foi encontrado. Ele pode ter sido movido ou apagado.`, { kind: "warn" }); return false; }
+    } catch (e) {
+      toast(e && e.name === "NotFoundError" ? `“${h.name}” não foi encontrado. Ele pode ter sido movido ou apagado.` : `Não foi possível ler “${h.name}” agora. Clique de novo nele para o navegador pedir a permissão.`, { kind: "warn" });
+      return false;
+    }
     return openFileNow(f, h, opt);
   });
 }
@@ -144,6 +147,7 @@ async function recentAdd(file, handle, extra) {
   await idb.put("recents", rec);
   recentsTell();
   recentsRender();
+  if (Keep.state !== true) storageKeep();   // há o que guardar: pede de novo ao navegador para não apagar por conta própria
 }
 bus.on("thumb:first", (canvas) => {
   const rec = Recents.list.find((r) => r.id === Recents.curId);
@@ -182,7 +186,8 @@ function recentsRender() {
     ]);
     b.addEventListener("click", async () => {
       const ok = await openHandle(r.handle);
-      if (!ok && !(await recentStillThere(r))) {
+      // só sai da lista o arquivo que não existe mais (movido ou apagado); permissão negada ou não respondida não é motivo
+      if (!ok && (await recentGone(r))) {
         Recents.list = Recents.list.filter((x) => x !== r);
         idb.del("recents", r.id);
         recentsRender();
@@ -191,7 +196,7 @@ function recentsRender() {
     list.append(b);
   }
 }
-async function recentStillThere(r) { try { await r.handle.getFile(); return true; } catch (e) { return false; } }
+async function recentGone(r) { try { await r.handle.getFile(); return false; } catch (e) { return !!e && e.name === "NotFoundError"; } }
 $("recentsClear").addEventListener("click", async () => { await idb.clear("recents"); Recents.list = []; recentsRender(); });
 
 // ------------------------------------------------------------------ salvar

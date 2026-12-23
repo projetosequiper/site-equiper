@@ -19,19 +19,19 @@
   ],
   "icons": [
     {
-      "src": "icons/icon-192.png",
+      "src": "icons/icon-192-b9450f91.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "icons/icon-512.png",
+      "src": "icons/icon-512-f5bed792.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "icons/icon-maskable-512.png",
+      "src": "icons/icon-maskable-512-c65b2de2.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"

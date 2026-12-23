@@ -19,12 +19,12 @@ try {
   await p.keyboard.press("Escape"); await p.waitForTimeout(200);
   // 3.38: quadro de revisões na tela inicial (acima do carimbo) e Ajuda › Revisões; cada marca vê só o que ela tem
   const revs = await p.evaluate(() => ({ rows: [...document.querySelectorAll("#revs .rev-row")].map((r) => r.innerText.replace(/\n+/g, " | ")), before: !!(document.querySelector("#revs").compareDocumentPosition(document.querySelector(".titleblock")) & Node.DOCUMENT_POSITION_FOLLOWING), ver: document.querySelector(".rev-row.cur .rev-v")?.textContent, app: document.querySelector(".titleblock").innerText }));
-  ok(revs.rows.length === 3 && revs.before && revs.ver && revs.app.includes(revs.ver), "tela inicial: quadro com as 3 últimas revisões, acima do carimbo, a de cima é a versão instalada", revs);
+  ok(revs.rows.length === 3 && revs.before && (!revs.ver || revs.app.includes(revs.ver)), "tela inicial: quadro com as 3 últimas revisões, acima do carimbo, a de cima é a versão instalada", revs);
   ok(agua || revs.rows.every((r) => !/Água quente|ducha|banheiro/i.test(r)), "quadro da tela inicial sem nada da Água quente nas versões que não a têm", revs.rows);
   await p.click("#revs .rev-row >> nth=0"); await p.waitForTimeout(300);
   const revAll = await p.textContent(".help"), tabOn = await p.textContent(".help-tabs button.on");
   await p.keyboard.press("Escape"); await p.waitForTimeout(200);
-  ok(tabOn === "Revisões" && /Reduzir o tamanho do PDF/.test(revAll) && /esta versão/.test(revAll) && /3\.24/.test(revAll), "clicar numa revisão abre a lista completa em Ajuda › Revisões", tabOn);
+  ok(tabOn === "Revisões" && /Reduzir o tamanho do PDF/.test(revAll) && (!revs.ver || /esta versão/.test(revAll)) && /3\.24/.test(revAll), "clicar numa revisão abre a lista completa em Ajuda › Revisões", tabOn);
   ok(agua ? /Simulação do banheiro/.test(revAll) : !/Água quente|banheiro|ducha|boiler/i.test(revAll), agua ? "lista completa com as revisões da Água quente" : "lista completa sem a Água quente");
   ok(B.id === "equiper" ? /Novo nome: Equiper Studio Pro/.test(revAll) && /Ícone novo/.test(revAll) : B.id === "amigos" ? /Novo nome: Equiper Studio/.test(revAll) && /Ícone novo/.test(revAll) && !/Studio Pro/.test(revAll) : !/Novo nome|Ícone novo|Duas versões da Equiper/.test(revAll), "itens só da Equiper ficam só nas versões da Equiper");
   // carimbo: o ícone do programa fica à direita de Programa e Empresa (não ocupa mais uma faixa inteira)

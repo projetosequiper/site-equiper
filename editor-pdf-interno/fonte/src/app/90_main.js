@@ -161,11 +161,12 @@ function cfgDialog() {
       seg("theme", [{ v: "auto", label: "Igual ao Windows" }, { v: "light", label: "Claro" }, { v: "dark", label: "Escuro" }], (v) => { prefs.set("theme", v === "auto" ? null : v); themeApply(); }),
       el("h3", { text: "Outros" }),
       check("recents", "Lembrar os arquivos abertos recentemente", "Desligar apaga a lista da tela inicial."),
+      Keep.state == null ? null : el("small", { class: "hint cfg-keep", "data-keep": String(Keep.state), text: Keep.state ? "A lista, os carimbos e as preferências estão guardados de forma permanente neste navegador: atualizar o programa não apaga." : "O navegador ainda não confirmou a guarda permanente desses dados. Com o programa instalado ele costuma confirmar." }),
       check("updateCheck", "Avisar quando houver versão nova", "Desligado, só procura quando você clica no botão de versão."),
     ]);
     body.append(
       el("div", { class: "cfg-grid" }, [col1, col2]),
-      el("p", { class: "hint cfg-foot", text: "As mudanças valem na hora e ficam guardadas neste computador, para este usuário do Windows. Limpar os dados de navegação do Edge ou do Chrome apaga as configurações." }),
+      el("p", { class: "hint cfg-foot", text: "As mudanças valem na hora e ficam guardadas neste computador, para este usuário do Windows. Limpar os dados de navegação do Edge ou do Chrome, ou desinstalar o programa marcando a opção de limpar os dados, apaga as configurações, os carimbos e a lista de arquivos recentes." }),
     );
     const now = body.querySelector("[data-icon-now]");
     if (now) now.addEventListener("click", (e) => { e.preventDefault(); iconHelperRun(); toast("Ajuste do ícone chamado. Se nada aconteceu, baixe e rode o ajuste de novo."); });
@@ -332,6 +333,7 @@ async function boot() {
   launchPump();
 
   recentsLoad();
+  storageKeep();
   revsHome();
   libLoad();
 
@@ -363,6 +365,6 @@ bus.on("doc:open", () => {
 bus.on("doc:close", () => { setTool("select"); recentsRender(); });
 
 // gancho para os testes automáticos (só com ?teste no endereço)
-if (/[?&]teste\b/.test(location.search)) window.EQP = { BRAND, helpDialog, openFile, openHandle, Cfg, cfgDialog, Areas, areasState, Layers, layersApply, Rev, EQ, openPdfBytes, surveyXlsxBytes, surveyReportHtml, surveyTables, areasText, saveZip, zipReadPdfs, Win, Launch, Tabs, Doc, View, get PV() { return PV; }, setTool, Engine, Erase, Search, Words, Sel: () => Sel, selObj, saveAs, buildOutput, historyStep, eraseApply, eraseToggleWords, Thumbs, Lib, get Tool() { return Tool; }, get AQUA() { return typeof AQUA === "undefined" ? null : AQUA; } };
+if (/[?&]teste\b/.test(location.search)) window.EQP = { BRAND, helpDialog, openFile, openHandle, Cfg, cfgDialog, Areas, areasState, Layers, layersApply, Rev, EQ, openPdfBytes, surveyXlsxBytes, surveyReportHtml, surveyTables, areasText, saveZip, zipReadPdfs, Win, Launch, Tabs, Doc, View, get PV() { return PV; }, setTool, Engine, Erase, Search, Words, Sel: () => Sel, selObj, saveAs, buildOutput, historyStep, eraseApply, eraseToggleWords, Thumbs, Lib, Keep, storageKeep, get Tool() { return Tool; }, get AQUA() { return typeof AQUA === "undefined" ? null : AQUA; } };
 
 boot();

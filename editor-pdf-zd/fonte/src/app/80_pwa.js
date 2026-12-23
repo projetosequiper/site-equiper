@@ -28,6 +28,7 @@ async function pwaInit() {
     Pwa.prompt = null;
     Pwa.installed = true;
     prefs.set("installedSeen", true); prefs.set("installedVersion", APP_VERSION); prefs.set("installedBuild", APP_BUILD);
+    storageKeep();          // instalado, o navegador aceita guardar os dados do programa de forma permanente
     pwaButtons();
     toast("Editor instalado. Ele aparece no menu Iniciar e pode ser fixado na barra de tarefas.", { ms: 8000 });
   });
