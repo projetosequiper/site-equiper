@@ -378,8 +378,10 @@ function showMenu(anchor, items, alignRight) {
       m.append(el("label", { class: "menu-check" }, [cb, el("span", null, [it.check.label, it.check.sub ? el("small", { text: it.check.sub }) : null])]));
       continue;
     }
-    const b = el("button", { class: "menu-item", role: "menuitem", disabled: !!it.disabled, onclick: () => { closeMenu(); it.onClick(); } }, [
-      it.icon ? ic(it.icon, 18) : null, el("span", { text: it.label }), it.key ? el("span", { class: "k", text: it.key }) : null,
+    // `svg` (desenho pronto no lugar do ícone), `current` (item de escolha: marca o atual) e `lang` servem ao menu de idiomas
+    const b = el("button", { class: "menu-item" + (it.current ? " current" : ""), role: it.current == null ? "menuitem" : "menuitemradio", "aria-checked": it.current == null ? null : String(!!it.current), lang: it.lang || null, disabled: !!it.disabled, onclick: () => { closeMenu(); it.onClick(); } }, [
+      it.svg ? el("span", { class: "ic", html: it.svg }) : it.icon ? ic(it.icon, 18) : null, el("span", { text: it.label }), it.key ? el("span", { class: "k", text: it.key }) : null,
+      it.current ? el("span", { class: "k tick", html: icon("check", 16) }) : null,
     ]);
     m.append(b);
   }

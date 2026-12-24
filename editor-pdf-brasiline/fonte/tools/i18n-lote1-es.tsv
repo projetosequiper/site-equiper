@@ -1,0 +1,585 @@
+0	Preparando el editor
+1	Acerca del programa
+4	Cerrar las otras pestañas: solo queda abierta la que está en pantalla
+5	Cerrar las otras pestañas
+6	Abrir PDF (Ctrl+O)
+7	Abrir PDF
+8	Pantalla inicial: archivos abiertos recientemente y por dónde empezar
+9	Pantalla inicial
+10	Alejar (−)
+11	Opciones de zoom
+12	Acercar (+)
+13	Lupa (Z)
+14	Instalar el editor en este ordenador
+15	Instalar
+16	Reunión: los invitados dibujan en la hoja que estás mostrando
+17	Reunión
+18	Tema claro u oscuro
+19	Calculadora (se abre en su propia ventana, que puede ir a otra pantalla)
+20	Calculadora
+21	Configuración
+22	Ayuda (F1)
+23	Guardar el PDF editado (Ctrl+S)
+24	Guardar como…
+25	Opciones para guardar
+26	Herramientas
+27	Páginas
+28	Ocultar las miniaturas
+29	Mostrar las miniaturas
+30	Mostrar el panel
+31	Trabajando…
+32	Opciones de la herramienta
+33	Ocultar el panel
+34	Suelta un PDF en esta hoja
+35	o abre un archivo y elige por dónde empezar. También sirve un .zip con PDF dentro. Todo se procesa en este ordenador: nada se envía a internet.
+36	Abrir PDF…
+37	Instalar en este ordenador
+38	Abiertos recientemente
+39	limpiar
+40	Revisiones del programa
+41	Programa
+44	Empresa
+46	Uso
+47	Interno
+48	Versión
+49	Hoja
+50	Listo.
+51	Formato
+52	Zoom
+53	Capas de las marcas: ocultar, mostrar y elegir dónde entran las nuevas
+54	Capa
+55	General
+56	Ver lo que se hizo en esta sesión
+57	Registro
+58	interno
+59	Usar el tema oscuro
+60	Seleccionar (V)
+61	Seleccionar
+62	Copiar texto (X)
+63	Copiar texto
+64	Copiar
+65	Borrar (E)
+66	Borrar
+67	Sustituir texto (S)
+68	Sustituir texto
+69	Sustituir
+70	Buscar (Ctrl+F)
+71	Buscar
+72	Medir y contar (M)
+73	Medir y contar
+74	Medir
+75	Comparar versiones
+76	Comparar
+77	Texto (T)
+78	Texto
+79	Nota (N)
+80	Nota
+81	Sellos, equipos y firmas (K)
+82	Sellos, equipos y firmas
+83	Sellos
+84	Dibujar (D)
+85	Dibujar
+86	Nube de revisión (C)
+87	Nube de revisión
+88	Nube
+89	Flecha (A)
+90	Flecha
+91	Rectángulo (Q)
+92	Rectángulo
+93	Resaltador (H)
+94	Resaltador
+95	Croquis de planta (W)
+96	Croquis de planta
+97	Croquis
+98	Agua caliente (U)
+99	Agua caliente
+100	Agua cal.
+101	Líneas en blanco (L)
+102	Líneas en blanco
+103	Espacio
+104	Páginas (P)
+105	Borrar de verdad
+106	Las palabras o áreas salen del archivo; no quedan solo tapadas.
+107	Cambiar un texto
+108	Haz clic en la palabra y escribe. Se copian la letra, el tamaño y el color.
+109	Firmar y sellar
+110	Firmas, sellos e imágenes guardados para reutilizar.
+111	Revisar el dibujo
+112	Dibujo a mano, nube de revisión, flecha, rectángulo y nota.
+113	Abre espacio o quita una franja, y el resto acompaña.
+114	Organizar hojas
+115	Girar, eliminar, cambiar el orden, unir y extraer.
+116	Cerrar las otras pestañas ({0}): solo queda abierta la que está en pantalla
+117	Deshacer (Ctrl+Z)
+118	Rehacer (Ctrl+Y)
+119	Seleccionar y mover
+120	Haz clic en un texto, imagen, sello o marca que hayas insertado para <b>moverlo</b>, cambiar el <b>tamaño</b> con los cuadraditos o ajustarlo en la barra que aparece. El doble clic edita un texto.
+121	Copiar texto del PDF
+122	Arrastra sobre el texto de la hoja para seleccionarlo y pulsa <kbd>Ctrl</kbd>+<kbd>C</kbd>. El doble clic toma una palabra. Para tomar un área entera (plano, tabla), usa la herramienta <b>Copiar</b> (<kbd>X</kbd>).
+123	Navegar
+124	Arrastra la hoja para moverte por ella. <b>Ctrl + rueda</b> acerca en el punto del ratón; <b>espacio + arrastrar</b> desplaza con cualquier herramienta.
+125	Teclado
+126	<kbd>Supr</kbd> elimina · <kbd>Ctrl</kbd>+<kbd>D</kbd> duplica · las flechas empujan (con <kbd>Mayús</kbd>, 10 veces más) · <kbd>Esc</kbd> suelta la selección.
+127	Girar sellos e imágenes
+128	Arrastra la <b>bolita de arriba</b> del sello, marca, equipo o imagen seleccionado (con <kbd>Mayús</kbd>, de 15 en 15°), o usa los botones ↺ ↻ de la barra. <kbd>R</kbd> gira 90° a la derecha; <kbd>Mayús</kbd>+<kbd>R</kbd>, a la izquierda. Al hacer clic en el ángulo se puede escribir, por ejemplo 45.
+129	Revisiones
+130	ver todas
+131	Rev.
+132	Fecha
+133	Novedades
+134	Ver todas las novedades de la {0}
+140	Guardar con contraseña
+141	Los PDF que abras aparecen aquí, para reabrirlos con un clic.
+142	Descargando el motor de PDF (solo la primera vez)
+143	Iniciando el motor de PDF
+144	Listo. Abre un PDF para empezar.
+145	PDF abiertos por Windows
+146	Doble clic o «Abrir con». El botón Abrir de dentro del editor siempre abre en una pestaña.
+147	Juntar en pestañas los que llegan juntos
+148	Los abiertos de una vez quedan en una ventana, en pestañas. Un PDF abierto más tarde llega en una ventana nueva, delante de ti.
+149	Siempre en pestañas, en la ventana ya abierta
+150	El plano nuevo pasa a ser la pestaña activa. La ventana no viene al frente sola: el icono de la barra de tareas muestra un número y el título avisa «(1 nuevo)».
+151	En pestañas, y el editor viene al frente
+152	El plano nuevo pasa a ser la pestaña activa y la ventana aparece delante de ti, aunque esté minimizada. Con el editor cerrado, abre un PDF cada vez: varios a la vez solo entran todos si ya está abierto.
+153	Siempre en una ventana nueva
+154	Mantener el icono de Equiper en los PDF al actualizar
+155	El clic en Actualizar también ejecuta el ajuste del icono. Necesita el ajuste instalado en este ordenador.
+156	Guardar
+157	Texto añadido al nombre en Guardar como
+158	(nada)
+159	Texto añadido al nombre
+160	Ejemplo: {0} pasa a ser {1}
+161	Nombres de los PDF dentro del .zip
+162	Solo los modificados
+163	Todos
+164	Ninguno
+165	Solo los PDF modificados llevan el texto de arriba.
+166	Pantalla
+167	Zoom al abrir un PDF
+168	Anchura
+169	Hoja entera
+170	Tema
+171	Igual que Windows
+172	Claro
+173	Oscuro
+174	Otros
+175	Recordar los archivos abiertos recientemente
+176	Al desactivarlo se borra la lista. Almacenamiento permanente aún no confirmado.
+177	Avisar cuando haya una versión nueva
+178	Desactivado, solo busca cuando haces clic en el botón de versión.
+179	Los cambios valen al instante y se guardan en este ordenador, para este usuario de Windows. Borrar los datos de navegación de Edge o de Chrome, o desinstalar el programa marcando la opción de borrar los datos, elimina la configuración, los sellos y la lista de archivos recientes.
+180	Desplázate para ver más
+181	Restaurar valores predeterminados
+182	Cerrar
+183	Arrastra para cambiar de sitio
+184	Básica
+185	Científica
+186	RPN: escribe el número, ENTER, el otro número y la operación (como la HP 12C)
+188	Historial
+189	Cerrar (Esc)
+190	Copiar el resultado
+191	Haz clic antes en el campo del editor donde quieres poner el valor (p. ej.: Tamaño, escala)
+192	Insertar en el campo
+193	Pone a cero la memoria
+195	Trae el valor de la memoria
+197	Suma el valor a la memoria
+198	Resta el valor de la memoria
+199	Borra todo
+200	Borra el último
+201	Porcentaje: 50 + 10% = 55 · 200 × 5% = 10
+202	Cambia el signo
+203	Abriendo {0}…
+204	Interrumpir (Esc)
+205	{0} vertical · {1}
+207	Abierto {0} — {1} páginas, {2}
+208	Seleccionar texto para copiar
+209	Cómo seleccionar
+210	Seguir el texto
+211	Arrastra desde el principio hasta el final del tramo, como en un lector de PDF. El doble clic toma una palabra.
+212	Copiar todo el texto de esta hoja
+213	<kbd>Ctrl</kbd>+<kbd>C</kbd> copia · <kbd>Ctrl</kbd>+<kbd>A</kbd> selecciona toda la hoja · <kbd>Esc</kbd> limpia. Las hojas escaneadas (imagen) no tienen texto para copiar.
+214	Borrar del archivo
+215	Palabras
+216	Área
+217	Haz clic en las palabras o arrastra por encima de ellas. El texto sale del archivo; no queda solo tapado por un rectángulo blanco.
+218	Marcados<small>{0}</small>
+219	Poner una franja negra en su lugar
+220	Sin la franja, el lugar queda en blanco.
+221	Borrar definitivamente
+222	Mientras el archivo esté abierto, <kbd>Ctrl</kbd>+<kbd>Z</kbd> lo deshace.
+223	Haz clic en una palabra (o arrastra por varias de la misma línea) y escribe el texto nuevo. <kbd>Intro</kbd> cambia; <kbd>Esc</kbd> cancela.
+224	El texto antiguo sale del archivo y el nuevo entra en el mismo lugar, con letra, tamaño y color parecidos.
+225	Al cambiar, mantener en su sitio
+226	El principio
+227	El final
+228	Usa <b>el final</b> para números alineados a la derecha, como en tablas de valores.
+229	Cambiar en todo el documento
+230	Para cambiar la misma palabra en todas las hojas, usa la búsqueda.
+231	Buscar y sustituir
+232	Buscar en el documento
+233	Buscar
+234	Anterior (Mayús+Intro)
+235	Siguiente (Intro)
+236	Distinguir mayúsculas
+237	Los acentos nunca importan: «tecnico» encuentra «técnico».
+238	Encontrado en
+239	Qué hacer con lo encontrado
+240	Marcar todo para borrar
+241	Sustituir por
+242	Texto nuevo
+243	Sustituir todos
+244	Medir y contar en el plano
+245	Quita la última medida o marca de este modo, una por clic
+246	Volver
+247	Borra de esta hoja lo hecho en este modo (en Contar: solo las marcas del elemento elegido)
+248	Limpiar todo
+249	Hacer clic en las áreas escritas en el plano
+250	Leer áreas
+251	Hacer clic en las esquinas del ambiente
+252	Dos clics: regla
+253	Distancia
+254	Tubo, conducto, cable: suma los tramos
+255	Trayecto
+256	Puntos, sumideros, tomas…
+257	Contar
+258	Línea paralela a otra, a la distancia elegida (como el OFFSET de AutoCAD)
+260	Arco con el radio del Offset: centro, inicio y fin
+261	Arco
+262	Haz clic en cada ambiente: el editor encuentra el área escrita en él (p. ej.: <b>40,57 m²</b>), el nombre y la altura libre, y va sumando. Haz clic de nuevo para quitarlo.
+263	Nada medido todavía.
+264	Área total
+265	Copiar la medición (se pega en Excel)
+266	Guardar una hoja de cálculo de Excel (.xlsx)
+268	Informe en el formato Equiper, con las hojas marcadas, para adjuntar al presupuesto
+269	Informe PDF
+270	Insertar en la hoja
+271	No encontré áreas escritas en esta hoja. En los PDF exportados de CAD, las letras a veces se convierten en dibujo y no se pueden leer.
+272	Medir en el plano
+273	Superpone dos versiones del mismo plano y genera un PDF nuevo, en una pestaña:
+274	rojo
+275	es lo que salió,
+276	verde
+277	es lo que entró y gris es lo que quedó igual.
+278	Abre también la otra versión del archivo (las dos quedan en pestañas).
+279	Abrir la otra versión…
+280	Insertar texto
+281	Haz clic donde debe empezar el texto y escribe. <kbd>Intro</kbd> salta de línea; <kbd>Ctrl</kbd>+<kbd>Intro</kbd> o hacer clic fuera termina.
+282	Para cambiar un texto que ya está en el PDF, usa <b>Sustituir</b>.
+283	Letra
+284	Sin serifa
+285	Con serifa
+286	Monoespaciada
+287	Tamaño
+289	Negrita
+290	Cursiva
+291	Color
+292	Rojo
+293	Azul
+294	Verde
+295	Naranja
+296	Negro
+297	Nota de revisión
+298	Haz clic en la hoja y escribe. La nota queda en un bloque amarillo, como un recordatorio pegado en el plano. Arrastra los lados para cambiar la anchura.
+299	Tamaño de la letra
+300	Deshace el último cambio, un paso por clic (Ctrl+Z)
+301	Borra de esta hoja solo lo hecho con esta herramienta (sellos, marcas y equipos)
+302	Elige un elemento y haz clic en la hoja. Después se puede mover y cambiar de tamaño.
+303	Girar al colocar
+304	90° a la izquierda (Mayús+R)
+305	Escribir el ángulo
+306	90° a la derecha (R)
+307	Marcas
+308	Correcto
+309	Incorrecto
+310	Estrella
+311	Corazón
+312	Duda
+313	Menor
+315	Mayor
+316	Cada marca en su color. Elige un color para usar en todas.
+317	Equipos (a escala)
+318	Electricidad
+319	Fontanería
+320	Climatización
+321	Gas
+322	Piscina
+323	Sauna
+324	Bomba (0,45 m)
+325	Bomba
+326	Bomba sumergible (0,35 m)
+327	Bomba sumergible
+328	Grupo de presión (0,80 m)
+329	Grupo de presión
+330	Filtro (0,60 m)
+331	Filtro
+332	Acumulador (0,60 m)
+333	Acumulador
+334	Calentador a gas (0,45 m)
+335	Calentador a gas
+336	Colector solar (1,00 m)
+337	Colector solar
+338	Depósito (1,20 m)
+339	Depósito
+340	Cuadro eléctrico (0,60 m)
+341	Cuadro eléctrico
+342	Cuadro de mando (0,50 m)
+343	Cuadro de mando
+344	Generador de vapor (0,50 m)
+345	Generador de vapor
+346	Motor (0,40 m)
+347	Motor
+348	Generador (2,00 m)
+349	Generador
+350	Transformador (1,20 m)
+351	Transformador
+352	Contador de energía (0,30 m)
+353	Contador de energía
+354	Aire acondicionado (unidad interior) (0,90 m)
+355	Aire acondicionado (unidad interior)
+356	Aire acondicionado (unidad exterior) (0,85 m)
+357	Aire acondicionado (unidad exterior)
+358	Llave de paso (0,25 m)
+359	Sin escala en la hoja: el símbolo entra con un tamaño predeterminado. Elige la escala en la herramienta Medir para que quede a escala.
+360	Escribir la identificación debajo
+361	Identificación
+362	En blanco, el editor numera solo (B-01, B-02…).
+363	Firmas e imágenes
+364	Añadir una imagen (PNG o JPG)
+365	Añadir
+366	Quitar el fondo blanco al añadir
+367	Útil para una firma escaneada o fotografiada en papel blanco.
+384	Incluir nombre y fecha
+385	Tu nombre (opcional)
+386	Nombre en el sello
+387	Sello nuevo
+388	P. ej.: COMPROBADO
+389	Texto del sello nuevo
+390	Guardar sello
+391	Dibujar a mano alzada
+392	Borra de esta hoja solo lo hecho con esta herramienta (trazos a mano)
+393	Mantén pulsado el botón y dibuja en la hoja. El trazo sale con el <b>mismo grosor</b> que ves al dibujar. Cada trazo se convierte en un objeto: con <b>Seleccionar</b> se puede mover, cambiar el tamaño, el color o el nombre.
+394	Pincel
+395	Trazo firme, siempre del mismo grosor
+396	Pluma
+397	Engorda y afina con la presión del lápiz (tableta gráfica) o con la velocidad de la mano
+398	Ancho y translúcido, para destacar
+399	Marcador
+400	Trazo doble con las puntas pasadas, con aspecto de croquis hecho a mano
+401	Boceto
+402	Para lo que está oculto, debajo o por demoler
+403	Discontinuo
+404	Punteado
+405	Para ejes y líneas de centro
+406	Trazo y punto
+407	Señala y desaparece en unos segundos; no queda en el PDF
+408	Desaparece solo
+409	Gris oscuro
+410	Gris
+411	Granate
+412	Amarillo
+413	Verde lima
+414	Verde agua
+415	Azul claro
+416	Azul marino
+417	Morado
+418	Rosa
+419	Marrón
+420	Elegir otro color
+421	Otro color
+422	Grosor del trazo
+423	Fino
+424	Medio
+425	Grueso
+426	Extra
+427	Grosor
+428	= {0} mm en el papel
+429	Punta de flecha
+430	Ninguna
+431	Al final
+432	En las dos
+433	Nombre en el trazo
+434	P. ej.: AF 25 mm, gas, desagüe
+435	En el medio
+436	Repetido
+437	Letra P
+438	El nombre entra en medio de la línea, como en los dibujos técnicos (— AF —). Déjalo en blanco para no poner nombre.
+439	Suavizar el trazo
+440	Deja las curvas lisas, sin los temblores de la mano.
+441	<kbd>Mayús</kbd> hace una línea recta. El <b>botón derecho</b> sobre un trazo lo borra (<kbd>Ctrl+Z</kbd> lo recupera).
+442	Borra de esta hoja solo lo hecho con esta herramienta (nubes)
+443	Arrastra alrededor de lo revisado. Un clic suelto pone una nube de tamaño predeterminado.
+444	Trazo
+445	Después de insertar, usa <b>Seleccionar</b> para mover, cambiar el tamaño o el color.
+446	Revisión
+447	Numerar la nube (triángulo con el n.º de la revisión)
+448	Insertar tabla de revisiones
+449	Borra de esta hoja solo lo hecho con esta herramienta (flechas)
+450	Arrastra desde el principio hasta la punta de la flecha.
+451	Borra de esta hoja solo lo hecho con esta herramienta (rectángulos)
+452	Arrastra para dibujar un rectángulo de resalte.
+453	Borra de esta hoja solo lo hecho con esta herramienta (resaltados)
+454	Arrastra por encima de las palabras. Fuera del texto, arrastra un rectángulo para destacar un área del dibujo.
+455	Borra de esta hoja solo lo hecho con esta herramienta (croquis)
+456	Dibuja un croquis a escala sobre el plano o en una hoja en blanco. Cada clic entra en <b>Deshacer</b> (<kbd>Ctrl+Z</kbd>). Queda en la capa <b>Croqui</b>.
+457	Escala
+458	Escala de la hoja
+459	predeterminado
+460	No encontré la escala escrita en la hoja: usando 1:50. Elige la escala correcta o <b>calibra</b> con una medida conocida.
+461	Calibrar con una medida
+462	Pared
+463	Puerta
+464	Ventana
+465	Cota
+466	Nivel
+467	Ambiente
+468	Muebles
+469	Editar
+470	m de espesor
+471	Por el eje
+472	Cara izq.
+473	Cara der.
+474	Haz clic punto a punto. Para dar la medida, <b>escribe la longitud</b> (p. ej.: 4,20) y <kbd>Intro</kbd>. <kbd>Mayús</kbd> bloquea en 0°/45°/90°. Termina con <kbd>Intro</kbd>, doble clic o <kbd>Esc</kbd>; hacer clic en el primer punto cierra el contorno. <kbd>Retroceso</kbd> o el botón derecho vuelve un punto atrás. Las paredes que se encuentran se unen solas (L, T y cruz).
+475	Aspecto de las paredes
+476	Rayado
+477	Llena
+478	Vacía
+479	Tapar lo que está debajo
+480	Las paredes quedan con fondo blanco por encima del plano.
+481	Ajustar a las líneas del plano
+482	Los clics se pegan a las puntas y líneas del dibujo del PDF.
+483	Agua caliente · circulación
+484	Borra de esta hoja solo lo hecho con esta herramienta (circuitos de agua caliente)
+485	Datos y resultado
+486	No encontré la escala escrita en la hoja. Compruébala: <b>calibra</b> con una medida conocida (una cota, una puerta) o elige la escala correcta.
+487	Equipos
+488	Tubos
+489	Acumulador vertical
+491	Acumulador horizontal
+492	Bomba de circulación
+493	Puntos de consumo
+494	Ducha
+495	Lavabo
+496	Fregadero de cocina
+497	Fregadero
+498	Bañera
+499	Al colocar: acumulador vertical
+500	Volumen (línea Solis)<small>Ø 530 mm · 1460 mm de tubo a tubo</small>
+501	Volumen del acumulador
+502	Girar 90° a la izquierda
+503	Volver a 0°
+504	Girar 90° a la derecha (R)
+505	Girar 90° a la derecha
+506	Haz clic en el plano para colocarlo. El calentador y los acumuladores quedan a tamaño real, a la escala de la hoja. Justo después de colocarlo, usa los botones <b>↺ ↻</b> encima del equipo (o <kbd>R</kbd>) para girarlo. La ducha y el lavabo se conectan al tubo cuando quedan sobre la punta (o el medio) del tubo de ida; la bomba queda sobre el tubo de retorno.
+507	Simulación 2 · Baño<small>ajuste de la temperatura</small>
+508	Cuánto tarda el agua en llegar a la ducha después de mover la llave. Traza el trayecto desde la llave hasta la ducha dentro del baño; los tubos de ida y de retorno quedan como están.
+509	Trazar el trayecto de un baño
+510	Simulación 3 · Ducha higiénica<small>demostración lista</small>
+511	Ducha higiénica: caliente y fría mezclándose
+512	Muestra el agua fría pasando al tubo de caliente, y la caliente al de fría, cuando las llaves de la ducha higiénica quedan abiertas con el gatillo suelto. <b>No hace falta dibujar nada.</b>
+513	Insertar espacio
+514	Quitar franja
+515	Haz clic a la altura en la que debe abrirse el espacio. Lo que está debajo baja, junto con los textos y las marcas.
+516	Altura del espacio
+517	Altura
+522	Ajustar la altura de la hoja
+523	Sin esta opción la hoja mantiene el tamaño y lo que pase del borde inferior deja de verse.
+524	Una línea de texto nunca se corta por la mitad: cada letra queda entera en un lado. No funciona en una hoja girada.
+525	Hoja {0} de {1}
+526	Para actuar sobre varias hojas, usa <kbd>Ctrl</kbd>+clic o <kbd>Mayús</kbd>+clic en las miniaturas.
+527	A la izquierda
+528	A la derecha
+529	Subir
+530	Bajar
+531	Duplicar
+532	Insertar una hoja en blanco después de esta
+533	En blanco
+534	Guardar estas hojas en un PDF aparte
+535	Extraer
+536	Eliminar
+537	Arrastra las miniaturas para cambiar el orden.
+538	Extraer varias hojas a otro PDF
+539	Escribe las hojas: <b>18-35</b>, <b>18-fim</b> o <b>3, 5-7</b>.
+540	P. ej.: 18-35 o 18-fim
+541	Hojas para extraer
+542	Desde esta ({0}) hasta el final
+543	El PDF tiene {0} hojas. El archivo abierto no cambia.
+544	Extraer estas hojas
+545	Unir otro PDF
+546	Insertar después de esta hoja
+547	Insertar al final
+548	También puedes soltar un PDF sobre la ventana.
+551	Guardar sobre el original
+552	Guardar en .zip…
+553	Reducir el tamaño del PDF…
+554	Guardar con contraseña…
+555	Mantener textos y marcas editables<small>Quedan como anotaciones del PDF; este editor las reabre y las cambia después.</small>
+556	Limpiar autor, título y otros datos<small>Quita la información del archivo que no aparece en la hoja.</small>
+557	Extraer hojas…
+558	Cerrar el archivo
+559	Anchura de la hoja
+563	Capas
+564	Desmarca el ojo para ocultar una capa. Al guardar con capas ocultas, el editor pregunta si quedan fuera del archivo.
+565	Mostrar
+566	Las marcas nuevas entran en esta capa
+567	actual
+568	Saneamiento y pluviales
+569	Capa nueva
+570	Mostrar todas
+571	La capa <b>actual</b> recibe las próximas marcas (textos, dibujos, flechas…). Los trayectos de red, los equipos y las revisiones van solos a la capa del sistema. Para cambiar la capa de una marca, haz clic en ella con el botón derecho.
+572	Lo que se hizo en esta sesión
+573	Reunión: dibujar juntos
+574	Los invitados abren un <b>enlace</b> en el navegador, ven la hoja que estés mostrando y <b>dibujan en ella, en directo</b>. Sirve con cualquier reunión (Teams, Meet, Zoom) o por teléfono.
+575	Mientras la sesión esté abierta, la <b>imagen de la hoja que está en tu pantalla</b> sale de este ordenador y pasa por un servicio en internet. El PDF en sí no sale. Quien tenga el enlace ve la hoja. <b>Al terminar, todo se borra de allí.</b>
+576	Enlace de la reunión
+577	Reunión única
+578	Enlace nuevo, que solo vale para esta reunión. Es el indicado con gente de fuera.
+579	Mi sala
+580	El enlace es siempre el mismo: quien ya lo tiene entra de nuevo en las próximas reuniones, cuando abras la sala.
+581	Genera un enlace nuevo para la sala. El enlace antiguo deja de valer.
+582	Cambiar el enlace de mi sala
+583	Tu nombre
+584	Cómo te verán los invitados
+585	Cancelar
+586	Abrir la sesión
+587	Girar la hoja a la derecha
+588	Girar la hoja a la izquierda
+589	Insertar hoja en blanco después
+590	Duplicar esta hoja
+591	Eliminar esta hoja
+592	Girar a la derecha
+593	Girar a la izquierda
+594	Hoja en blanco después
+595	Extraer a otro PDF…
+596	Cómo usar
+597	Atajos
+598	Acerca de
+599	Buscar en la ayuda (p. ej.: escala, toma, firma)
+600	Buscar en la ayuda
+601	Archivo
+602	Abrir y guardar
+603	Abrir PDF en pestañas, guardar una copia o sobre el original.
+604	Copiar texto y tablas
+605	Llevar texto o una tabla del plano a Excel.
+606	Quitar nombres, valores o áreas del archivo.
+607	Corregir una palabra o un valor.
+608	Revisar
+609	Dibujo a mano, nube, flecha, rectángulo, nota.
+610	Los invitados dibujan y señalan en la hoja que estás mostrando.
+611	Sellos, marcas y firmas
+612	✓ ✕ ★, APROVADO, firma, equipos a escala.
+613	Plano
+614	Medir áreas y distancias
+615	Área, perímetro, regla, trayecto, offset y arco.
+616	Contar puntos
+617	Tomas, sumideros, puntos de agua…
+618	Encontrar símbolos iguales
+619	El editor cuenta solo los dibujos iguales.
+620	Paredes, puertas, ventanas, cotas, muebles — a escala.
+621	Agua caliente y circulación
+622	Tubos, acumulador y bomba — y cuánto tarda en llegar el agua caliente.
+623	Comparar dos versiones
+624	Ver lo que entró y lo que salió en el plano.
+625	Hojas
+626	Hojas y espacio
+627	Girar, eliminar, unir, extraer, abrir espacio.
+628	La misma del ERP, al lado de Configuración.

@@ -182,7 +182,7 @@ function recentsRender() {
   for (const r of Recents.list) {
     const b = el("button", { class: "recent", title: "Abrir " + r.name }, [
       el("span", { class: "rt" }, [r.thumb ? el("img", { src: r.thumb, alt: "" }) : ic("pages", 18)]),
-      el("span", { class: "rn" }, [el("b", { text: r.name }), el("small", { text: [fmtWhen(r.when), r.zip ? ".zip com " + r.zip + (r.zip === 1 ? " PDF" : " PDFs") : r.pages ? r.pages + (r.pages === 1 ? " folha" : " folhas") : "", fmtBytes(r.size || 0)].filter(Boolean).join(" · ") })]),
+      el("span", { class: "rn" }, [el("b", { text: r.name, translate: "no" }), el("small", { text: [fmtWhen(r.when), r.zip ? ".zip com " + r.zip + (r.zip === 1 ? " PDF" : " PDFs") : r.pages ? r.pages + (r.pages === 1 ? " folha" : " folhas") : "", fmtBytes(r.size || 0)].filter(Boolean).join(" · ") })]),
     ]);
     b.addEventListener("click", async () => {
       const ok = await openHandle(r.handle);

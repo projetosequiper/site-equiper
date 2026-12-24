@@ -514,7 +514,8 @@
     const shown = live && !!G.view && !sheet.hidden;
     $("gFollow").hidden = !shown; $("gZoom").hidden = !shown;
     $("gFollow").setAttribute("aria-pressed", String(G.follow));
-    $("gFollow").querySelector("span").textContent = G.follow ? (small ? "Seguindo" : "Seguindo o apresentador") : (small ? "Seguir" : "Seguir o apresentador");
+    $("gFollow").querySelector("span").textContent = G.follow ? (small ? "Seguindo" : "Seguindo o apresentador") : "Seguir o apresentador";
+    $("gFollow").title = G.follow ? "Você está vendo o que o apresentador mostra. Mexer na folha deixa de seguir." : "Voltar a acompanhar o zoom e a posição do apresentador";
     stage.className = "g-stage t-" + G.tool + (G.drag ? " grab" : "");
     const me = $("gMe");
     if (me.dataset.k !== G.name + G.color) { me.dataset.k = G.name + G.color; me.innerHTML = G.joined ? `<i style="background:${G.color}"></i>${esc(G.name)}` : ""; }

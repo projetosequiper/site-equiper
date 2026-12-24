@@ -1020,3 +1020,11 @@ body.aq-pres .pg-n { display: none; }
 .pw-show { display: flex; align-items: center; gap: 8px; margin-top: 10px; cursor: pointer; }
 .pw-err { color: var(--red); min-height: 1.3em; margin: 8px 0 0; font-weight: 600; }
 .pw-err:empty { min-height: 0; margin: 0; }
+
+/* Idiomas: botão com a bandeira do idioma em uso e lista das bandeiras */
+.lang-btn .flag { display: block; border-radius: 3px; }
+.lang-menu { min-width: 216px; }
+.lang-menu .menu-item { height: 38px; gap: 11px; }
+.lang-menu .menu-item .ic { display: grid; place-items: center; }
+.lang-menu .menu-item.current { font-weight: 700; }
+.lang-menu .menu-item .tick { display: grid; place-items: center; color: var(--red); }

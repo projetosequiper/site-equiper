@@ -52,10 +52,12 @@ body { display: flex; flex-direction: column; background: var(--desk); color: va
 .g-tool svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .g-tool[aria-pressed="true"] { border-color: var(--ink); background: var(--ink); color: #fff; }
 .g-tool:disabled { opacity: .4; cursor: default; }
-.g-follow { right: 12px; top: 12px; display: flex; align-items: center; gap: 8px; height: 38px; padding: 0 14px; border: 1.5px solid var(--line); border-radius: 19px; background: #fff; color: #3a4049; font: 600 13px var(--ui); cursor: pointer; }
-.g-follow[aria-pressed="false"] { border-color: var(--ink); }
-.g-follow i { width: 9px; height: 9px; border-radius: 50%; background: #8a9099; }
-.g-follow[aria-pressed="true"] i { background: #2fbf6c; }
+/* Seguir o apresentador: na barra de baixo (nas telas estreitas, solto no alto da folha). Fora de seguir, fica vermelho: é o caminho de volta. */
+.g-follow { flex: none; display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 16px; border: 1.5px solid var(--line); border-radius: 22px; background: #fff; color: #3a4049; font: 600 13.5px var(--ui); white-space: nowrap; cursor: pointer; }
+.g-follow i { width: 9px; height: 9px; border-radius: 50%; background: #2fbf6c; box-shadow: 0 0 0 4px rgba(47, 191, 108, .22); }
+.g-follow[aria-pressed="false"] { border-color: var(--red); background: var(--red); color: #fff; box-shadow: 0 3px 12px rgba(214, 25, 31, .35); }
+.g-follow[aria-pressed="false"]:hover { background: #b9141a; }
+.g-follow[aria-pressed="false"] i { background: #fff; box-shadow: none; }
 .g-me { display: flex; align-items: center; gap: 7px; max-width: 30vw; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .g-me i { flex: none; width: 13px; height: 13px; border-radius: 50%; }
 
@@ -75,7 +77,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--ink); outline-o
   .g-bar { padding-left: 8px; padding-right: 8px; gap: 6px; overflow-x: auto; }
   .g-tools { gap: 4px; }
   .g-tool { min-width: 46px; height: 50px; padding: 0 3px; font-size: 10.5px; border-radius: 10px; }
-  .g-follow { padding: 0 12px; }
+  .g-follow { position: fixed; z-index: 4; top: 64px; right: 10px; height: 40px; padding: 0 14px; box-shadow: 0 3px 14px rgba(20, 30, 45, .2); }
   .g-me { display: none; }
   .g-chips button { padding: 0 9px 0 7px; }
 }

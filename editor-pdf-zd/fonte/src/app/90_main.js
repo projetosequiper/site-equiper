@@ -286,6 +286,7 @@ const bootReady = new Promise((r) => { bootResolve = r; });
 
 async function boot() {
   hydrateIcons(document.body);
+  i18nInit();                     // idioma guardado neste computador: liga o tradutor da tela antes de a tela aparecer
   themeApply();
   matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { if (!prefs.get("theme", null)) themeApply(); });
   railBuild();
@@ -366,6 +367,6 @@ bus.on("doc:open", () => {
 bus.on("doc:close", () => { setTool("select"); recentsRender(); });
 
 // gancho para os testes automáticos (só com ?teste no endereço)
-if (/[?&]teste\b/.test(location.search)) window.EQP = { BRAND, helpDialog, openFile, openHandle, Cfg, cfgDialog, Areas, areasState, Layers, layersApply, Rev, EQ, openPdfBytes, surveyXlsxBytes, surveyReportHtml, surveyTables, areasText, saveZip, zipReadPdfs, Win, Launch, Tabs, Doc, View, get PV() { return PV; }, setTool, Engine, Erase, Search, Words, Sel: () => Sel, selObj, saveAs, buildOutput, historyStep, eraseApply, eraseToggleWords, Thumbs, Lib, Keep, storageKeep, setZoom, goToPage, objAdd, get Tool() { return Tool; }, get AQUA() { return typeof AQUA === "undefined" ? null : AQUA; } };
+if (/[?&]teste\b/.test(location.search)) window.EQP = { I18n, LANGS, setLang, tr, T, BRAND, helpDialog, openFile, openHandle, Cfg, cfgDialog, Areas, areasState, Layers, layersApply, Rev, EQ, openPdfBytes, surveyXlsxBytes, surveyReportHtml, surveyTables, areasText, saveZip, zipReadPdfs, Win, Launch, Tabs, Doc, View, get PV() { return PV; }, setTool, Engine, Erase, Search, Words, Sel: () => Sel, selObj, saveAs, buildOutput, historyStep, eraseApply, eraseToggleWords, Thumbs, Lib, Keep, storageKeep, setZoom, goToPage, objAdd, get Tool() { return Tool; }, get AQUA() { return typeof AQUA === "undefined" ? null : AQUA; } };
 
 boot();

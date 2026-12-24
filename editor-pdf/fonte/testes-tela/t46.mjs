@@ -57,6 +57,9 @@ try {
   ga = await G(a);
   ok(strokes().length === 0 && (await sts()).length === 0 && !ga.follow && Math.abs(ga.rect[0] - r0[0] - 100) < 2 && Math.abs(ga.rect[1] - r0[1] - 70) < 2 && /^Seguir o/.test(await a.textContent("#gFollow")),
     "arrastar em Mover leva a folha e não risca nada", [r0, ga.rect, strokes().length]);
+  const fb = await a.evaluate(() => { const b = document.getElementById("gFollow"), r = b.getBoundingClientRect(), bar = document.getElementById("gBar").getBoundingClientRect(); return { inBar: r.top >= bar.top && r.bottom <= bar.bottom, bg: getComputedStyle(b).backgroundColor, pressed: b.getAttribute("aria-pressed") }; });
+  ok(fb.inBar && fb.pressed === "false" && fb.bg === "rgb(214, 25, 31)", "fora de seguir, o botão Seguir o apresentador fica na barra de baixo, em vermelho", fb);
+  await a.screenshot({ path: S + "t46_seguir.png" });
   // rodinha: vertical; com Shift, de lado; com Ctrl, zoom no ponto do mouse
   await a.mouse.move(640, 400);
   let c0 = (await G(a)).cam;

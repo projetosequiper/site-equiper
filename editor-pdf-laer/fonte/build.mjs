@@ -11,7 +11,7 @@ const SRC = path.join(ROOT, "src");
 const STATIC = path.join(ROOT, "static");
 const MUPDF = path.join(ROOT, "node_modules", "mupdf");
 
-const VERSION = "3.46";
+const VERSION = "3.49";
 // carimbo da montagem (horário de Brasília): é por ele que o programa sabe que há versão nova
 const BUILD = new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 16).replace("T", " ");
 const MUPDF_VERSION = JSON.parse(fs.readFileSync(path.join(MUPDF, "package.json"), "utf8")).version;
@@ -42,6 +42,11 @@ const comReuniao = !!B.meet, MEET_FILES = ["79_reuniao.js"];
 const app = "// ===== plan.js =====\n" + read(path.join(SRC, "plan.js")) + "\n\n" + (semAgua ? "" : "// ===== aqua.js =====\n" + read(path.join(SRC, "aqua.js")) + "\n\n") + (comReuniao ? "// ===== meet.js =====\n" + read(path.join(SRC, "meet.js")) + "\n\n" : "")
   + fs.readdirSync(appDir).filter((f) => f.endsWith(".js") && !(semAgua && AGUA_FILES.includes(f)) && !(!comReuniao && MEET_FILES.includes(f))).sort()
   .map((f) => `// ===== ${f} =====\n` + read(path.join(appDir, f))).join("\n\n");
+// idiomas: os dicionários (src/i18n/<idioma>.json) vão embutidos; o que não tiver tradução fica em português
+const I18N_LANGS = ["es", "it", "fr", "de", "en"], i18nData = {};
+for (const l of I18N_LANGS) { const f = path.join(SRC, "i18n", l + ".json"); if (fs.existsSync(f)) i18nData[l] = JSON.parse(read(f)); }
+if (!app.includes("/*__I18N__*/{}")) throw new Error("marcador dos idiomas ausente em 01_i18n.js");
+const appI18n = app.split("/*__I18N__*/{}").join(JSON.stringify(i18nData));
 let html = read(path.join(SRC, "index.template.html"));
 const put = (mark, value) => {
   if (!html.includes(mark)) throw new Error("marcador ausente no modelo: " + mark);
@@ -49,7 +54,7 @@ const put = (mark, value) => {
 };
 put("/*__CSS__*/", css);
 put("__ENGINE__", safeScript(engine));
-put("/*__APP__*/", safeScript(app));
+put("/*__APP__*/", safeScript(appI18n));
 put("__VERSION__", VERSION);
 put("__BUILD__", BUILD);
 put("__MUPDF_VERSION__", MUPDF_VERSION);

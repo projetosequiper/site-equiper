@@ -1,0 +1,585 @@
+0	Préparation de l'éditeur
+1	À propos du programme
+4	Fermer les autres onglets : seul celui affiché reste ouvert
+5	Fermer les autres onglets
+6	Ouvrir un PDF (Ctrl+O)
+7	Ouvrir un PDF
+8	Écran d'accueil : fichiers ouverts récemment et par où commencer
+9	Écran d'accueil
+10	Zoom arrière (−)
+11	Options de zoom
+12	Zoom avant (+)
+13	Loupe (Z)
+14	Installer l'éditeur sur cet ordinateur
+15	Installer
+16	Réunion : les invités dessinent sur la feuille que vous montrez
+17	Réunion
+18	Thème clair ou sombre
+19	Calculatrice (s'ouvre dans sa propre fenêtre, qui peut aller sur un autre écran)
+20	Calculatrice
+21	Paramètres
+22	Aide (F1)
+23	Enregistrer le PDF modifié (Ctrl+S)
+24	Enregistrer sous…
+25	Options d'enregistrement
+26	Outils
+27	Pages
+28	Masquer les vignettes
+29	Afficher les vignettes
+30	Afficher le panneau
+31	Traitement en cours…
+32	Options de l'outil
+33	Masquer le panneau
+34	Déposez un PDF sur cette feuille
+35	ou ouvrez un fichier et choisissez par où commencer. Un .zip contenant des PDF convient aussi. Tout est traité sur cet ordinateur : rien n'est envoyé sur internet.
+36	Ouvrir un PDF…
+37	Installer sur cet ordinateur
+38	Ouverts récemment
+39	effacer
+40	Révisions du programme
+41	Programme
+44	Entreprise
+46	Usage
+47	Interne
+48	Version
+49	Feuille
+50	Prêt.
+51	Format
+52	Zoom
+53	Calques des annotations : masquer, afficher et choisir où vont les nouvelles
+54	Calque
+55	Général
+56	Voir ce qui a été fait pendant cette session
+57	Journal
+58	interne
+59	Utiliser le thème sombre
+60	Sélectionner (V)
+61	Sélectionner
+62	Copier le texte (X)
+63	Copier le texte
+64	Copier
+65	Effacer (E)
+66	Effacer
+67	Remplacer le texte (S)
+68	Remplacer le texte
+69	Remplacer
+70	Rechercher (Ctrl+F)
+71	Rechercher
+72	Mesurer et compter (M)
+73	Mesurer et compter
+74	Mesurer
+75	Comparer les versions
+76	Comparer
+77	Texte (T)
+78	Texte
+79	Note (N)
+80	Note
+81	Tampons, équipements et signatures (K)
+82	Tampons, équipements et signatures
+83	Tampons
+84	Dessiner (D)
+85	Dessiner
+86	Nuage de révision (C)
+87	Nuage de révision
+88	Nuage
+89	Flèche (A)
+90	Flèche
+91	Rectangle (Q)
+92	Rectangle
+93	Surligneur (H)
+94	Surligneur
+95	Croquis de plan (W)
+96	Croquis de plan
+97	Croquis
+98	Eau chaude (U)
+99	Eau chaude
+100	Eau ch.
+101	Lignes vides (L)
+102	Lignes vides
+103	Espace
+104	Pages (P)
+105	Effacer pour de bon
+106	Les mots ou les zones sortent du fichier ; ils ne sont pas seulement recouverts.
+107	Changer un texte
+108	Cliquez sur le mot et tapez. La police, la taille et la couleur sont reprises.
+109	Signer et tamponner
+110	Signatures, tampons et images conservés pour être réutilisés.
+111	Réviser le dessin
+112	Dessin à main levée, nuage de révision, flèche, rectangle et note.
+113	Ouvrez de l'espace ou retirez une bande, et le reste suit.
+114	Organiser les feuilles
+115	Pivoter, supprimer, réordonner, fusionner et extraire.
+116	Fermer les autres onglets ({0}) : seul celui affiché reste ouvert
+117	Annuler (Ctrl+Z)
+118	Rétablir (Ctrl+Y)
+119	Sélectionner et déplacer
+120	Cliquez sur un texte, une image, un tampon ou une annotation que vous avez inséré pour le <b>déplacer</b>, changer sa <b>taille</b> avec les petits carrés ou l'ajuster dans la barre qui apparaît. Un double-clic modifie un texte.
+121	Copier le texte du PDF
+122	Faites glisser sur le texte de la feuille pour le sélectionner et appuyez sur <kbd>Ctrl</kbd>+<kbd>C</kbd>. Un double-clic prend un mot. Pour prendre une zone entière (plan, tableau), utilisez l'outil <b>Copier</b> (<kbd>X</kbd>).
+123	Naviguer
+124	Faites glisser la feuille pour vous déplacer. <b>Ctrl + molette</b> zoome à l'endroit de la souris ; <b>espace + glisser</b> déplace avec n'importe quel outil.
+125	Clavier
+126	<kbd>Suppr</kbd> supprime · <kbd>Ctrl</kbd>+<kbd>D</kbd> duplique · les flèches déplacent (avec <kbd>Maj</kbd>, 10 fois plus) · <kbd>Échap</kbd> relâche la sélection.
+127	Pivoter les tampons et les images
+128	Faites glisser le <b>petit rond au-dessus</b> du tampon, de la marque, de l'équipement ou de l'image sélectionné (avec <kbd>Maj</kbd>, par pas de 15°), ou utilisez les boutons ↺ ↻ de la barre. <kbd>R</kbd> pivote de 90° vers la droite ; <kbd>Maj</kbd>+<kbd>R</kbd>, vers la gauche. Cliquer sur l'angle permet de le saisir, par exemple 45.
+129	Révisions
+130	tout voir
+131	Rév.
+132	Date
+133	Nouveautés
+134	Voir toutes les nouveautés de la {0}
+140	Enregistrer avec mot de passe
+141	Les PDF que vous ouvrez apparaissent ici, pour les rouvrir en un clic.
+142	Téléchargement du moteur PDF (la première fois seulement)
+143	Démarrage du moteur PDF
+144	Prêt. Ouvrez un PDF pour commencer.
+145	PDF ouverts par Windows
+146	Double-clic ou « Ouvrir avec ». Le bouton Ouvrir de l'éditeur ouvre toujours dans un onglet.
+147	Regrouper en onglets ceux qui arrivent ensemble
+148	Ceux ouverts en une fois vont dans une fenêtre, en onglets. Un PDF ouvert plus tard arrive dans une nouvelle fenêtre, devant vous.
+149	Toujours en onglets, dans la fenêtre déjà ouverte
+150	Le nouveau plan devient l'onglet actif. La fenêtre ne passe pas au premier plan toute seule : l'icône de la barre des tâches affiche un nombre et le titre indique « (1 nouveau) ».
+151	En onglets, et l'éditeur passe au premier plan
+152	Le nouveau plan devient l'onglet actif et la fenêtre apparaît devant vous, même réduite. Éditeur fermé, ouvrez un PDF à la fois : plusieurs d'un coup n'arrivent tous que s'il est déjà ouvert.
+153	Toujours dans une nouvelle fenêtre
+154	Conserver l'icône Equiper sur les PDF lors de la mise à jour
+155	Le clic sur Mettre à jour lance aussi le réglage de l'icône. Le réglage doit être installé sur cet ordinateur.
+156	Enregistrer
+157	Texte ajouté au nom dans Enregistrer sous
+158	(rien)
+159	Texte ajouté au nom
+160	Exemple : {0} devient {1}
+161	Noms des PDF dans le .zip
+162	Seulement les modifiés
+163	Tous
+164	Aucun
+165	Seuls les PDF modifiés reçoivent le texte ci-dessus.
+166	Affichage
+167	Zoom à l'ouverture d'un PDF
+168	Largeur
+169	Feuille entière
+170	Thème
+171	Comme Windows
+172	Clair
+173	Sombre
+174	Autres
+175	Mémoriser les fichiers ouverts récemment
+176	Désactiver efface la liste. Stockage permanent pas encore confirmé.
+177	Prévenir quand une nouvelle version existe
+178	Désactivé, la recherche ne se fait que lorsque vous cliquez sur le bouton de version.
+179	Les changements s'appliquent tout de suite et sont conservés sur cet ordinateur, pour cet utilisateur Windows. Effacer les données de navigation d'Edge ou de Chrome, ou désinstaller le programme en cochant l'option d'effacement des données, supprime les paramètres, les tampons et la liste des fichiers récents.
+180	Faites défiler pour voir la suite
+181	Rétablir les valeurs par défaut
+182	Fermer
+183	Faites glisser pour déplacer
+184	Standard
+185	Scientifique
+186	RPN : tapez le nombre, ENTER, l'autre nombre et l'opération (comme la HP 12C)
+188	Historique
+189	Fermer (Échap)
+190	Copier le résultat
+191	Cliquez d'abord dans le champ de l'éditeur où vous voulez mettre la valeur (ex. : Taille, échelle)
+192	Insérer dans le champ
+193	Remet la mémoire à zéro
+195	Rappelle la valeur en mémoire
+197	Ajoute la valeur à la mémoire
+198	Retire la valeur de la mémoire
+199	Efface tout
+200	Efface le dernier
+201	Pourcentage : 50 + 10% = 55 · 200 × 5% = 10
+202	Change le signe
+203	Ouverture de {0}…
+204	Interrompre (Échap)
+205	{0} portrait · {1}
+207	Ouvert {0} — {1} pages, {2}
+208	Sélectionner du texte à copier
+209	Comment sélectionner
+210	Suivre le texte
+211	Faites glisser du début à la fin du passage, comme dans un lecteur PDF. Un double-clic prend un mot.
+212	Copier tout le texte de cette feuille
+213	<kbd>Ctrl</kbd>+<kbd>C</kbd> copie · <kbd>Ctrl</kbd>+<kbd>A</kbd> sélectionne toute la feuille · <kbd>Échap</kbd> efface la sélection. Les feuilles numérisées (image) n'ont pas de texte à copier.
+214	Effacer du fichier
+215	Mots
+216	Zone
+217	Cliquez sur les mots ou faites glisser dessus. Le texte sort du fichier ; il n'est pas seulement recouvert d'un rectangle blanc.
+218	Marqués<small>{0}</small>
+219	Mettre une bande noire à la place
+220	Sans la bande, l'endroit reste blanc.
+221	Effacer définitivement
+222	Tant que le fichier est ouvert, <kbd>Ctrl</kbd>+<kbd>Z</kbd> annule.
+223	Cliquez sur un mot (ou faites glisser sur plusieurs de la même ligne) et tapez le nouveau texte. <kbd>Entrée</kbd> remplace ; <kbd>Échap</kbd> annule.
+224	L'ancien texte sort du fichier et le nouveau prend sa place, avec une police, une taille et une couleur proches.
+225	Lors du remplacement, garder en place
+226	Le début
+227	La fin
+228	Utilisez <b>la fin</b> pour les nombres alignés à droite, comme dans les tableaux de valeurs.
+229	Remplacer dans tout le document
+230	Pour remplacer le même mot sur toutes les feuilles, utilisez la recherche.
+231	Rechercher et remplacer
+232	Rechercher dans le document
+233	Rechercher
+234	Précédent (Maj+Entrée)
+235	Suivant (Entrée)
+236	Respecter la casse
+237	Les accents ne comptent jamais : « tecnico » trouve « técnico ».
+238	Trouvé dans
+239	Que faire des résultats
+240	Tout marquer pour effacer
+241	Remplacer par
+242	Nouveau texte
+243	Tout remplacer
+244	Mesurer et compter sur le plan
+245	Retire la dernière mesure ou marque de ce mode, une par clic
+246	Retour
+247	Efface de cette feuille ce qui a été fait dans ce mode (dans Compter : seulement les marques de l'élément choisi)
+248	Tout effacer
+249	Cliquer sur les surfaces écrites sur le plan
+250	Lire les surfaces
+251	Cliquer sur les angles de la pièce
+252	Deux clics : règle
+253	Distance
+254	Tuyau, gaine, câble : additionne les tronçons
+255	Tracé
+256	Points, siphons, prises…
+257	Compter
+258	Ligne parallèle à une autre, à la distance choisie (comme OFFSET dans AutoCAD)
+260	Arc avec le rayon de l'Offset : centre, début et fin
+261	Arc
+262	Cliquez sur chaque pièce : l'éditeur trouve la surface qui y est écrite (ex. : <b>40,57 m²</b>), le nom et la hauteur sous plafond, et additionne au fur et à mesure. Cliquez de nouveau pour retirer.
+263	Rien de mesuré pour l'instant.
+264	Surface totale
+265	Copier le métré (à coller dans Excel)
+266	Enregistrer une feuille Excel (.xlsx)
+268	Rapport au format Equiper, avec les feuilles annotées, à joindre au devis
+269	Rapport PDF
+270	Insérer sur la feuille
+271	Je n'ai pas trouvé de surfaces écrites sur cette feuille. Dans les PDF exportés de la CAO, les lettres deviennent parfois du dessin et ne peuvent pas être lues.
+272	Mesurer sur le plan
+273	Superpose deux versions du même plan et crée un nouveau PDF, dans un onglet :
+274	rouge
+275	est ce qui a été retiré,
+276	vert
+277	est ce qui a été ajouté et gris est ce qui est resté identique.
+278	Ouvrez aussi l'autre version du fichier (les deux restent en onglets).
+279	Ouvrir l'autre version…
+280	Insérer du texte
+281	Cliquez là où le texte doit commencer et tapez. <kbd>Entrée</kbd> va à la ligne ; <kbd>Ctrl</kbd>+<kbd>Entrée</kbd> ou un clic à l'extérieur termine.
+282	Pour changer un texte déjà présent dans le PDF, utilisez <b>Remplacer</b>.
+283	Police
+284	Sans empattement
+285	Avec empattement
+286	Chasse fixe
+287	Taille
+289	Gras
+290	Italique
+291	Couleur
+292	Rouge
+293	Bleu
+294	Vert
+295	Orange
+296	Noir
+297	Note de révision
+298	Cliquez sur la feuille et écrivez. La note tient dans un bloc jaune, comme un pense-bête collé sur la planche. Faites glisser les côtés pour changer la largeur.
+299	Taille de la police
+300	Annule la dernière modification, une étape par clic (Ctrl+Z)
+301	Efface de cette feuille seulement ce qui a été fait avec cet outil (tampons, marques et équipements)
+302	Choisissez un élément et cliquez sur la feuille. Vous pourrez ensuite le déplacer et changer sa taille.
+303	Pivoter à la pose
+304	90° vers la gauche (Maj+R)
+305	Saisir l'angle
+306	90° vers la droite (R)
+307	Marques
+308	Correct
+309	Faux
+310	Étoile
+311	Cœur
+312	Doute
+313	Plus petit
+315	Plus grand
+316	Chaque marque dans sa couleur. Choisissez une couleur à utiliser pour toutes.
+317	Équipements (à l'échelle)
+318	Électricité
+319	Plomberie
+320	Climatisation
+321	Gaz
+322	Piscine
+323	Sauna
+324	Pompe (0,45 m)
+325	Pompe
+326	Pompe immergée (0,35 m)
+327	Pompe immergée
+328	Surpresseur (0,80 m)
+329	Surpresseur
+330	Filtre (0,60 m)
+331	Filtre
+332	Ballon d'eau chaude (0,60 m)
+333	Ballon d'eau chaude
+334	Chauffe-eau à gaz (0,45 m)
+335	Chauffe-eau à gaz
+336	Capteur solaire (1,00 m)
+337	Capteur solaire
+338	Réservoir (1,20 m)
+339	Réservoir
+340	Tableau électrique (0,60 m)
+341	Tableau électrique
+342	Coffret de commande (0,50 m)
+343	Coffret de commande
+344	Générateur de vapeur (0,50 m)
+345	Générateur de vapeur
+346	Moteur (0,40 m)
+347	Moteur
+348	Groupe électrogène (2,00 m)
+349	Groupe électrogène
+350	Transformateur (1,20 m)
+351	Transformateur
+352	Compteur d'énergie (0,30 m)
+353	Compteur d'énergie
+354	Climatiseur (unité intérieure) (0,90 m)
+355	Climatiseur (unité intérieure)
+356	Climatiseur (unité extérieure) (0,85 m)
+357	Climatiseur (unité extérieure)
+358	Vanne (0,25 m)
+359	Pas d'échelle sur la feuille : le symbole entre dans une taille par défaut. Choisissez l'échelle dans l'outil Mesurer pour qu'il soit à l'échelle.
+360	Écrire le repère en dessous
+361	Repère
+362	Laissé vide, l'éditeur numérote tout seul (B-01, B-02…).
+363	Signatures et images
+364	Ajouter une image (PNG ou JPG)
+365	Ajouter
+366	Retirer le fond blanc à l'ajout
+367	Pratique pour une signature numérisée ou photographiée sur papier blanc.
+384	Inclure le nom et la date
+385	Votre nom (facultatif)
+386	Nom sur le tampon
+387	Nouveau tampon
+388	Ex. : VÉRIFIÉ
+389	Texte du nouveau tampon
+390	Conserver le tampon
+391	Dessiner à main levée
+392	Efface de cette feuille seulement ce qui a été fait avec cet outil (traits à main levée)
+393	Maintenez le bouton enfoncé et dessinez sur la feuille. Le trait sort avec la <b>même épaisseur</b> que celle que vous voyez en dessinant. Chaque trait devient un objet : avec <b>Sélectionner</b>, vous pouvez le déplacer, changer sa taille, sa couleur ou son nom.
+394	Pinceau
+395	Trait ferme, toujours de la même épaisseur
+396	Stylo
+397	S'épaissit et s'affine avec la pression du stylet (tablette graphique) ou la vitesse de la main
+398	Large et translucide, pour mettre en évidence
+399	Marqueur
+400	Trait double aux extrémités qui dépassent, avec un air de croquis à la main
+401	Esquisse
+402	Pour ce qui est caché, en dessous ou à démolir
+403	Tirets
+404	Pointillé
+405	Pour les axes et les lignes de centre
+406	Trait mixte
+407	Montre et disparaît en quelques secondes ; ne reste pas dans le PDF
+408	Disparaît tout seul
+409	Gris foncé
+410	Gris
+411	Bordeaux
+412	Jaune
+413	Vert citron
+414	Vert d'eau
+415	Bleu clair
+416	Bleu marine
+417	Violet
+418	Rose
+419	Marron
+420	Choisir une autre couleur
+421	Autre couleur
+422	Épaisseur du trait
+423	Fin
+424	Moyen
+425	Épais
+426	Extra
+427	Épaisseur
+428	= {0} mm sur le papier
+429	Pointe de flèche
+430	Aucune
+431	À la fin
+432	Aux deux bouts
+433	Nom sur le trait
+434	Ex. : EF 25 mm, gaz, évacuation
+435	Au milieu
+436	Répété
+437	Lettre P
+438	Le nom se place au milieu de la ligne, comme sur les dessins techniques (— EF —). Laissez vide pour ne pas mettre de nom.
+439	Lisser le trait
+440	Rend les courbes lisses, sans les tremblements de la main.
+441	<kbd>Maj</kbd> trace une ligne droite. Un <b>clic droit</b> sur un trait l'efface (<kbd>Ctrl+Z</kbd> le fait revenir).
+442	Efface de cette feuille seulement ce qui a été fait avec cet outil (nuages)
+443	Faites glisser autour de ce qui a été révisé. Un simple clic pose un nuage de taille par défaut.
+444	Trait
+445	Après l'insertion, utilisez <b>Sélectionner</b> pour déplacer, changer la taille ou la couleur.
+446	Révision
+447	Numéroter le nuage (triangle avec le n° de la révision)
+448	Insérer le tableau des révisions
+449	Efface de cette feuille seulement ce qui a été fait avec cet outil (flèches)
+450	Faites glisser du début jusqu'à la pointe de la flèche.
+451	Efface de cette feuille seulement ce qui a été fait avec cet outil (rectangles)
+452	Faites glisser pour dessiner un rectangle de mise en évidence.
+453	Efface de cette feuille seulement ce qui a été fait avec cet outil (surlignages)
+454	Faites glisser sur les mots. En dehors du texte, faites glisser un rectangle pour mettre en évidence une zone du dessin.
+455	Efface de cette feuille seulement ce qui a été fait avec cet outil (croquis)
+456	Dessinez un croquis à l'échelle sur le plan ou sur une feuille vierge. Chaque clic entre dans <b>Annuler</b> (<kbd>Ctrl+Z</kbd>). Il reste sur le calque <b>Croqui</b>.
+457	Échelle
+458	Échelle de la feuille
+459	par défaut
+460	Je n'ai pas trouvé l'échelle écrite sur la feuille : j'utilise 1:50. Choisissez la bonne échelle ou <b>calibrez</b> sur une mesure connue.
+461	Calibrer avec une mesure
+462	Mur
+463	Porte
+464	Fenêtre
+465	Cote
+466	Niveau
+467	Pièce
+468	Mobilier
+469	Modifier
+470	m d'épaisseur
+471	Par l'axe
+472	Face gauche
+473	Face droite
+474	Cliquez point par point. Pour donner la mesure, <b>tapez la longueur</b> (ex. : 4,20) puis <kbd>Entrée</kbd>. <kbd>Maj</kbd> bloque à 0°/45°/90°. Terminez avec <kbd>Entrée</kbd>, un double-clic ou <kbd>Échap</kbd> ; cliquer sur le premier point ferme le contour. <kbd>Retour arrière</kbd> ou le clic droit revient d'un point. Les murs qui se rencontrent se raccordent tout seuls (L, T et croix).
+475	Aspect des murs
+476	Hachures
+477	Plein
+478	Vide
+479	Recouvrir ce qui est dessous
+480	Les murs ont un fond blanc par-dessus le plan.
+481	Accrocher aux lignes du plan
+482	Les clics s'accrochent aux extrémités et aux lignes du dessin du PDF.
+483	Eau chaude · bouclage
+484	Efface de cette feuille seulement ce qui a été fait avec cet outil (circuits d'eau chaude)
+485	Données et résultat
+486	Je n'ai pas trouvé l'échelle écrite sur la feuille. Vérifiez : <b>calibrez</b> sur une mesure connue (une cote, une porte) ou choisissez la bonne échelle.
+487	Équipements
+488	Tuyaux
+489	Ballon vertical
+491	Ballon horizontal
+492	Pompe de bouclage
+493	Points de puisage
+494	Douche
+495	Lavabo
+496	Évier de cuisine
+497	Évier
+498	Baignoire
+499	À la pose : ballon vertical
+500	Volume (gamme Solis)<small>Ø 530 mm · 1460 mm de tube à tube</small>
+501	Volume du ballon
+502	Pivoter de 90° vers la gauche
+503	Revenir à 0°
+504	Pivoter de 90° vers la droite (R)
+505	Pivoter de 90° vers la droite
+506	Cliquez sur le plan pour poser. Le chauffe-eau et les ballons sont à taille réelle, à l'échelle de la feuille. Juste après la pose, utilisez les boutons <b>↺ ↻</b> au-dessus de l'équipement (ou <kbd>R</kbd>) pour pivoter. La douche et le lavabo se raccordent au tuyau quand ils sont sur l'extrémité (ou le milieu) du tuyau de départ ; la pompe se place sur le tuyau de retour.
+507	Simulation 2 · Salle de bains<small>réglage de la température</small>
+508	Combien de temps l'eau met pour arriver à la douche après avoir tourné le robinet. Tracez le parcours du robinet à la douche dans la salle de bains ; les tuyaux de départ et de retour restent tels quels.
+509	Tracer le parcours d'une salle de bains
+510	Simulation 3 · Douchette hygiénique<small>démonstration toute prête</small>
+511	Douchette hygiénique : chaud et froid qui se mélangent
+512	Montre l'eau froide passant dans le tuyau d'eau chaude, et la chaude dans celui d'eau froide, quand les robinets de la douchette hygiénique restent ouverts avec la gâchette relâchée. <b>Il n'y a rien à dessiner.</b>
+513	Insérer de l'espace
+514	Retirer une bande
+515	Cliquez à la hauteur où l'espace doit s'ouvrir. Ce qui est en dessous descend, avec les textes et les annotations.
+516	Hauteur de l'espace
+517	Hauteur
+522	Ajuster la hauteur de la feuille
+523	Sans cette option, la feuille garde sa taille et ce qui dépasse du bord inférieur n'apparaît plus.
+524	Une ligne de texte n'est jamais coupée en deux : chaque lettre reste entière d'un côté. Ne fonctionne pas sur une feuille pivotée.
+525	Feuille {0} sur {1}
+526	Pour agir sur plusieurs feuilles, utilisez <kbd>Ctrl</kbd>+clic ou <kbd>Maj</kbd>+clic sur les vignettes.
+527	Vers la gauche
+528	Vers la droite
+529	Monter
+530	Descendre
+531	Dupliquer
+532	Insérer une feuille vierge après celle-ci
+533	Vierge
+534	Enregistrer ces feuilles dans un PDF séparé
+535	Extraire
+536	Supprimer
+537	Faites glisser les vignettes pour changer l'ordre.
+538	Extraire plusieurs feuilles vers un autre PDF
+539	Écrivez les feuilles : <b>18-35</b>, <b>18-fim</b> ou <b>3, 5-7</b>.
+540	Ex. : 18-35 ou 18-fim
+541	Feuilles à extraire
+542	De celle-ci ({0}) jusqu'à la fin
+543	Le PDF a {0} feuilles. Le fichier ouvert ne change pas.
+544	Extraire ces feuilles
+545	Fusionner un autre PDF
+546	Insérer après cette feuille
+547	Insérer à la fin
+548	Vous pouvez aussi déposer un PDF sur la fenêtre.
+551	Enregistrer par-dessus l'original
+552	Enregistrer en .zip…
+553	Réduire la taille du PDF…
+554	Enregistrer avec mot de passe…
+555	Garder les textes et annotations modifiables<small>Ils restent des annotations du PDF ; cet éditeur les rouvre et les modifie plus tard.</small>
+556	Effacer l'auteur, le titre et les autres données<small>Retire les informations du fichier qui n'apparaissent pas sur la feuille.</small>
+557	Extraire des feuilles…
+558	Fermer le fichier
+559	Largeur de la feuille
+563	Calques
+564	Décochez l'œil pour masquer un calque. À l'enregistrement avec des calques masqués, l'éditeur demande s'ils restent hors du fichier.
+565	Afficher
+566	Les nouvelles annotations vont sur ce calque
+567	actuel
+568	Eaux usées et pluviales
+569	Nouveau calque
+570	Tout afficher
+571	Le calque <b>actuel</b> reçoit les prochaines annotations (textes, dessins, flèches…). Les tracés de réseau, les équipements et les révisions vont tout seuls sur le calque du système. Pour changer le calque d'une annotation, faites un clic droit dessus.
+572	Ce qui a été fait pendant cette session
+573	Réunion : dessiner ensemble
+574	Les invités ouvrent un <b>lien</b> dans le navigateur, voient la feuille que vous montrez et <b>dessinent dessus, en direct</b>. Fonctionne avec n'importe quelle réunion (Teams, Meet, Zoom) ou par téléphone.
+575	Tant que la session est ouverte, l'<b>image de la feuille affichée sur votre écran</b> quitte cet ordinateur et passe par un service sur internet. Le PDF lui-même ne sort pas. Toute personne ayant le lien voit la feuille. <b>À la fin, tout y est effacé.</b>
+576	Lien de la réunion
+577	Réunion unique
+578	Nouveau lien, valable seulement pour cette réunion. C'est le choix indiqué avec des personnes extérieures.
+579	Ma salle
+580	Le lien est toujours le même : ceux qui l'ont déjà rejoignent les prochaines réunions, quand vous ouvrez la salle.
+581	Crée un nouveau lien pour la salle. L'ancien lien cesse de fonctionner.
+582	Changer le lien de ma salle
+583	Votre nom
+584	Comment les invités vous verront
+585	Annuler
+586	Ouvrir la session
+587	Pivoter la feuille vers la droite
+588	Pivoter la feuille vers la gauche
+589	Insérer une feuille vierge après
+590	Dupliquer cette feuille
+591	Supprimer cette feuille
+592	Pivoter à droite
+593	Pivoter à gauche
+594	Feuille vierge après
+595	Extraire vers un autre PDF…
+596	Mode d'emploi
+597	Raccourcis
+598	À propos
+599	Rechercher dans l'aide (ex. : échelle, prise, signature)
+600	Rechercher dans l'aide
+601	Fichier
+602	Ouvrir et enregistrer
+603	Ouvrir des PDF en onglets, enregistrer une copie ou par-dessus l'original.
+604	Copier du texte et des tableaux
+605	Porter un texte ou un tableau du plan vers Excel.
+606	Retirer des noms, des valeurs ou des zones du fichier.
+607	Corriger un mot ou une valeur.
+608	Réviser
+609	Dessin à main levée, nuage, flèche, rectangle, note.
+610	Les invités dessinent et pointent sur la feuille que vous montrez.
+611	Tampons, marques et signatures
+612	✓ ✕ ★, APROVADO, signature, équipements à l'échelle.
+613	Plan
+614	Mesurer des surfaces et des distances
+615	Surface, périmètre, règle, tracé, offset et arc.
+616	Compter des points
+617	Prises, siphons, points d'eau…
+618	Trouver des symboles identiques
+619	L'éditeur compte tout seul les dessins identiques.
+620	Murs, portes, fenêtres, cotes, mobilier — à l'échelle.
+621	Eau chaude et bouclage
+622	Tuyaux, ballon et pompe — et le temps que met l'eau chaude pour arriver.
+623	Comparer deux versions
+624	Voir ce qui a été ajouté et retiré sur le plan.
+625	Feuilles
+626	Feuilles et espace
+627	Pivoter, supprimer, fusionner, extraire, ouvrir de l'espace.
+628	La même que celle de l'ERP, à côté des Paramètres.

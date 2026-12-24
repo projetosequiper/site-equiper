@@ -1249,6 +1249,49 @@ function createEngine(mupdf, options) {
     });
   }
 
+  /** Números (do PDF) das anotações de uma folha, lidos direto do dicionário da folha (sem carregar a folha). */
+  function annotNums(i) {
+    const out = [];
+    try {
+      const arr = pdf.findPage(i).get("Annots");
+      if (arr && arr.isArray()) for (let k = 0; k < arr.length; k++) { const n = arr.get(k).asIndirect(); if (n > 0) out.push(n); }
+    } catch (e) { /* folha sem anotações legíveis */ }
+    return out;
+  }
+  /** Números de todas as anotações do PDF neste momento: serve para saber, depois, o que foi criado a partir daqui. */
+  function annotIds() {
+    need();
+    const out = [];
+    for (let i = 0; i < pdf.countPages(); i++) for (const n of annotNums(i)) out.push(n);
+    return out;
+  }
+  /**
+   * Exclui, numa etapa só do histórico, os objetos do editor criados depois de `before` (o que annotIds devolveu) e que
+   * sejam de um dos tipos em `kinds`. Usado pela Reunião: "apagar tudo, incluindo os meus desenhos".
+   */
+  function deleteNewer(before, kinds, name) {
+    need();
+    const old = new Set(before || []), want = new Set(kinds || []), hits = [];
+    for (let i = 0; i < pdf.countPages(); i++) {
+      if (!annotNums(i).some((n) => !old.has(n))) continue;
+      const list = P(i).getAnnotations(), ids = [];
+      for (let k = 0; k < list.length; k++) {
+        const num = list[k].getObject().asIndirect();
+        if (!(num > 0) || old.has(num)) continue;
+        const data = readMark(list[k]);
+        if (data && want.has(data.k)) ids.push(num);
+      }
+      if (ids.length) hits.push({ page: i, ids });
+    }
+    if (!hits.length) return { n: 0, pages: [] };
+    const pages = hits.map((h) => h.page);
+    return op(name || "Excluir desenhos", pages, () => {
+      let n = 0;
+      for (const h of hits) { const pg = P(h.page); for (const id of h.ids) { const an = findAnnot(pg, id); if (an) { pg.deleteAnnotation(an); n++; } } }
+      return { n, pages };
+    });
+  }
+
   function shiftQuads(quads, dx, dy) { return quads.map((q) => q.map((v, j) => v + (j % 2 === 0 ? dx : dy))); }
 
   /**
@@ -2860,7 +2903,7 @@ function createEngine(mupdf, options) {
     open, unlock, close, info, undo, redo, journal: journalState,
     renderRegion, renderObject,
     words, lines, searchPages, textInAreas, findSimilar, segsNear, similarBegin, similarStep, similarEnd, pageAngles,
-    objects, addObject, addPens, updateObject, deleteObjects, duplicateObject, countOurs, countPlaced,
+    objects, addObject, addPens, annotIds, deleteNewer, updateObject, deleteObjects, duplicateObject, countOurs, countPlaced,
     erase, replaceText, replaceAll, shiftContent,
     pageOp, merge, extract, exportDoc,
     shrinkInfo, shrinkStart, shrinkStep, shrinkTake, shrinkCancel,

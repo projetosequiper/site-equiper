@@ -1,0 +1,585 @@
+0	Editor wird vorbereitet
+1	Über das Programm
+4	Die anderen Tabs schließen: Nur der angezeigte bleibt offen
+5	Die anderen Tabs schließen
+6	PDF öffnen (Strg+O)
+7	PDF öffnen
+8	Startseite: zuletzt geöffnete Dateien und Einstieg
+9	Startseite
+10	Verkleinern (−)
+11	Zoomoptionen
+12	Vergrößern (+)
+13	Lupe (Z)
+14	Editor auf diesem Computer installieren
+15	Installieren
+16	Besprechung: Die Gäste zeichnen auf dem Blatt, das Sie zeigen
+17	Besprechung
+18	Helles oder dunkles Design
+19	Rechner (öffnet sich in einem eigenen Fenster, das auf einen anderen Bildschirm kann)
+20	Rechner
+21	Einstellungen
+22	Hilfe (F1)
+23	Bearbeitetes PDF speichern (Strg+S)
+24	Speichern unter…
+25	Speicheroptionen
+26	Werkzeuge
+27	Seiten
+28	Miniaturen ausblenden
+29	Miniaturen einblenden
+30	Bereich einblenden
+31	Wird bearbeitet…
+32	Werkzeugoptionen
+33	Bereich ausblenden
+34	PDF auf dieses Blatt ziehen
+35	oder eine Datei öffnen und wählen, womit Sie beginnen. Auch eine .zip-Datei mit PDFs ist möglich. Alles wird auf diesem Computer verarbeitet: Nichts wird ins Internet gesendet.
+36	PDF öffnen…
+37	Auf diesem Computer installieren
+38	Zuletzt geöffnet
+39	leeren
+40	Programmrevisionen
+41	Programm
+44	Unternehmen
+46	Nutzung
+47	Intern
+48	Version
+49	Blatt
+50	Bereit.
+51	Format
+52	Zoom
+53	Ebenen der Markierungen: aus- und einblenden und wählen, wohin neue kommen
+54	Ebene
+55	Allgemein
+56	Anzeigen, was in dieser Sitzung gemacht wurde
+57	Protokoll
+58	intern
+59	Dunkles Design verwenden
+60	Auswählen (V)
+61	Auswählen
+62	Text kopieren (X)
+63	Text kopieren
+64	Kopieren
+65	Löschen (E)
+66	Löschen
+67	Text ersetzen (S)
+68	Text ersetzen
+69	Ersetzen
+70	Suchen (Strg+F)
+71	Suchen
+72	Messen und zählen (M)
+73	Messen und zählen
+74	Messen
+75	Versionen vergleichen
+76	Vergleichen
+77	Text (T)
+78	Text
+79	Notiz (N)
+80	Notiz
+81	Stempel, Geräte und Unterschriften (K)
+82	Stempel, Geräte und Unterschriften
+83	Stempel
+84	Zeichnen (D)
+85	Zeichnen
+86	Revisionswolke (C)
+87	Revisionswolke
+88	Wolke
+89	Pfeil (A)
+90	Pfeil
+91	Rechteck (Q)
+92	Rechteck
+93	Textmarker (H)
+94	Textmarker
+95	Grundriss-Skizze (W)
+96	Grundriss-Skizze
+97	Skizze
+98	Warmwasser (U)
+99	Warmwasser
+100	Warmw.
+101	Leerzeilen (L)
+102	Leerzeilen
+103	Abstand
+104	Seiten (P)
+105	Wirklich löschen
+106	Wörter oder Bereiche werden aus der Datei entfernt, nicht nur abgedeckt.
+107	Einen Text ändern
+108	Auf das Wort klicken und tippen. Schrift, Größe und Farbe werden übernommen.
+109	Unterschreiben und stempeln
+110	Unterschriften, Stempel und Bilder zur Wiederverwendung gespeichert.
+111	Zeichnung prüfen
+112	Freihandzeichnung, Revisionswolke, Pfeil, Rechteck und Notiz.
+113	Platz schaffen oder einen Streifen entfernen, und der Rest rückt mit.
+114	Blätter ordnen
+115	Drehen, löschen, umsortieren, zusammenfügen und herauslösen.
+116	Die anderen Tabs schließen ({0}): Nur der angezeigte bleibt offen
+117	Rückgängig (Strg+Z)
+118	Wiederholen (Strg+Y)
+119	Auswählen und verschieben
+120	Klicken Sie auf einen Text, ein Bild, einen Stempel oder eine Markierung, die Sie eingefügt haben, um sie zu <b>verschieben</b>, die <b>Größe</b> über die kleinen Quadrate zu ändern oder sie in der erscheinenden Leiste anzupassen. Ein Doppelklick bearbeitet einen Text.
+121	Text aus dem PDF kopieren
+122	Ziehen Sie über den Text auf dem Blatt, um ihn auszuwählen, und drücken Sie <kbd>Strg</kbd>+<kbd>C</kbd>. Ein Doppelklick wählt ein Wort. Für einen ganzen Bereich (Plan, Tabelle) verwenden Sie das Werkzeug <b>Kopieren</b> (<kbd>X</kbd>).
+123	Navigieren
+124	Ziehen Sie das Blatt, um sich darauf zu bewegen. <b>Strg + Mausrad</b> zoomt an der Mausposition; <b>Leertaste + Ziehen</b> verschiebt mit jedem Werkzeug.
+125	Tastatur
+126	<kbd>Entf</kbd> löscht · <kbd>Strg</kbd>+<kbd>D</kbd> dupliziert · Pfeiltasten verschieben (mit <kbd>Umschalt</kbd> zehnmal so weit) · <kbd>Esc</kbd> hebt die Auswahl auf.
+127	Stempel und Bilder drehen
+128	Ziehen Sie den <b>kleinen Kreis über</b> dem ausgewählten Stempel, Zeichen, Gerät oder Bild (mit <kbd>Umschalt</kbd> in 15°-Schritten) oder verwenden Sie die Schaltflächen ↺ ↻ in der Leiste. <kbd>R</kbd> dreht um 90° nach rechts; <kbd>Umschalt</kbd>+<kbd>R</kbd> nach links. Ein Klick auf den Winkel lässt ihn eintippen, zum Beispiel 45.
+129	Revisionen
+130	alle anzeigen
+131	Rev.
+132	Datum
+133	Neuerungen
+134	Alle Neuerungen der {0} anzeigen
+140	Mit Passwort speichern
+141	Die PDFs, die Sie öffnen, erscheinen hier, um sie mit einem Klick erneut zu öffnen.
+142	PDF-Engine wird heruntergeladen (nur beim ersten Mal)
+143	PDF-Engine wird gestartet
+144	Bereit. Öffnen Sie ein PDF, um zu beginnen.
+145	Von Windows geöffnete PDFs
+146	Doppelklick oder „Öffnen mit“. Die Schaltfläche Öffnen im Editor öffnet immer in einem Tab.
+147	Gemeinsam ankommende in Tabs zusammenfassen
+148	Auf einmal geöffnete kommen in ein Fenster, in Tabs. Ein später geöffnetes PDF kommt in einem neuen Fenster, vor Ihnen.
+149	Immer in Tabs, im bereits offenen Fenster
+150	Der neue Plan wird zum aktiven Tab. Das Fenster kommt nicht von selbst nach vorn: Das Symbol in der Taskleiste erhält eine Zahl und der Titel meldet „(1 neu)“.
+151	In Tabs, und der Editor kommt nach vorn
+152	Der neue Plan wird zum aktiven Tab und das Fenster erscheint vor Ihnen, auch wenn es minimiert ist. Bei geschlossenem Editor jeweils nur ein PDF öffnen: Mehrere auf einmal kommen nur dann alle an, wenn er schon offen ist.
+153	Immer in einem neuen Fenster
+154	Equiper-Symbol bei PDFs beim Aktualisieren beibehalten
+155	Der Klick auf Aktualisieren ruft auch die Symbolanpassung auf. Die Anpassung muss auf diesem Computer installiert sein.
+156	Speichern
+157	Dem Namen bei Speichern unter hinzugefügter Text
+158	(nichts)
+159	Dem Namen hinzugefügter Text
+160	Beispiel: Aus {0} wird {1}
+161	Namen der PDFs in der .zip-Datei
+162	Nur die geänderten
+163	Alle
+164	Keine
+165	Nur die geänderten PDFs erhalten den obigen Text.
+166	Anzeige
+167	Zoom beim Öffnen eines PDFs
+168	Breite
+169	Ganzes Blatt
+170	Design
+171	Wie Windows
+172	Hell
+173	Dunkel
+174	Sonstiges
+175	Zuletzt geöffnete Dateien merken
+176	Beim Ausschalten wird die Liste gelöscht. Dauerhafte Speicherung noch nicht bestätigt.
+177	Benachrichtigen, wenn es eine neue Version gibt
+178	Ausgeschaltet wird nur gesucht, wenn Sie auf die Versionsschaltfläche klicken.
+179	Die Änderungen gelten sofort und bleiben auf diesem Computer gespeichert, für diesen Windows-Benutzer. Das Löschen der Browserdaten von Edge oder Chrome oder das Deinstallieren des Programms mit der Option, die Daten zu löschen, entfernt die Einstellungen, die Stempel und die Liste der zuletzt geöffneten Dateien.
+180	Scrollen, um mehr zu sehen
+181	Standardwerte wiederherstellen
+182	Schließen
+183	Zum Verschieben ziehen
+184	Standard
+185	Wissenschaftlich
+186	RPN: Zahl eingeben, ENTER, die andere Zahl und die Rechenart (wie beim HP 12C)
+188	Verlauf
+189	Schließen (Esc)
+190	Ergebnis kopieren
+191	Klicken Sie zuerst in das Feld des Editors, in das der Wert soll (z. B. Größe, Maßstab)
+192	In das Feld einfügen
+193	Löscht den Speicher
+195	Ruft den Wert aus dem Speicher ab
+197	Addiert den Wert zum Speicher
+198	Zieht den Wert vom Speicher ab
+199	Löscht alles
+200	Löscht die letzte Stelle
+201	Prozent: 50 + 10% = 55 · 200 × 5% = 10
+202	Wechselt das Vorzeichen
+203	{0} wird geöffnet…
+204	Abbrechen (Esc)
+205	{0} Hochformat · {1}
+207	{0} geöffnet — {1} Seiten, {2}
+208	Text zum Kopieren auswählen
+209	So wählen Sie aus
+210	Dem Text folgen
+211	Ziehen Sie vom Anfang bis zum Ende des Abschnitts, wie in einem PDF-Reader. Ein Doppelklick wählt ein Wort.
+212	Den gesamten Text dieses Blatts kopieren
+213	<kbd>Strg</kbd>+<kbd>C</kbd> kopiert · <kbd>Strg</kbd>+<kbd>A</kbd> wählt das ganze Blatt aus · <kbd>Esc</kbd> hebt die Auswahl auf. Gescannte Blätter (Bild) enthalten keinen Text zum Kopieren.
+214	Aus der Datei löschen
+215	Wörter
+216	Bereich
+217	Klicken Sie auf die Wörter oder ziehen Sie darüber. Der Text wird aus der Datei entfernt; er wird nicht nur von einem weißen Rechteck abgedeckt.
+218	Markiert<small>{0}</small>
+219	Schwarzen Balken an die Stelle setzen
+220	Ohne den Balken bleibt die Stelle weiß.
+221	Endgültig löschen
+222	Solange die Datei geöffnet ist, macht <kbd>Strg</kbd>+<kbd>Z</kbd> es rückgängig.
+223	Klicken Sie auf ein Wort (oder ziehen Sie über mehrere in derselben Zeile) und tippen Sie den neuen Text. <kbd>Eingabe</kbd> ersetzt; <kbd>Esc</kbd> bricht ab.
+224	Der alte Text wird aus der Datei entfernt und der neue kommt an dieselbe Stelle, mit ähnlicher Schrift, Größe und Farbe.
+225	Beim Ersetzen an der Stelle halten
+226	Den Anfang
+227	Das Ende
+228	Verwenden Sie <b>das Ende</b> für rechtsbündige Zahlen, wie in Wertetabellen.
+229	Im ganzen Dokument ersetzen
+230	Um dasselbe Wort auf allen Blättern zu ersetzen, verwenden Sie die Suche.
+231	Suchen und ersetzen
+232	Im Dokument suchen
+233	Suchen
+234	Vorheriges (Umschalt+Eingabe)
+235	Nächstes (Eingabe)
+236	Groß-/Kleinschreibung beachten
+237	Akzente spielen nie eine Rolle: „tecnico“ findet „técnico“.
+238	Gefunden in
+239	Mit den Fundstellen
+240	Alle zum Löschen markieren
+241	Ersetzen durch
+242	Neuer Text
+243	Alle ersetzen
+244	Auf dem Plan messen und zählen
+245	Entfernt die letzte Messung oder Marke dieses Modus, eine pro Klick
+246	Zurück
+247	Löscht von diesem Blatt, was in diesem Modus gemacht wurde (bei Zählen: nur die Marken des gewählten Elements)
+248	Alles löschen
+249	Auf die im Plan geschriebenen Flächen klicken
+250	Flächen lesen
+251	Auf die Ecken des Raums klicken
+252	Zwei Klicks: Lineal
+253	Abstand
+254	Rohr, Leerrohr, Kabel: summiert die Abschnitte
+255	Strecke
+256	Punkte, Abläufe, Steckdosen…
+257	Zählen
+258	Linie parallel zu einer anderen, im gewählten Abstand (wie VERSETZ in AutoCAD)
+260	Bogen mit dem Offset-Radius: Mittelpunkt, Anfang und Ende
+261	Bogen
+262	Klicken Sie auf jeden Raum: Der Editor findet die darin geschriebene Fläche (z. B. <b>40,57 m²</b>), den Namen und die Raumhöhe und addiert fortlaufend. Erneut klicken, um ihn zu entfernen.
+263	Noch nichts gemessen.
+264	Gesamtfläche
+265	Aufmaß kopieren (in Excel einfügen)
+266	Excel-Tabelle speichern (.xlsx)
+268	Bericht im Equiper-Standard, mit den markierten Blättern, als Anlage zum Angebot
+269	PDF-Bericht
+270	Auf dem Blatt einfügen
+271	Ich habe auf diesem Blatt keine geschriebenen Flächen gefunden. In PDFs aus dem CAD werden Buchstaben manchmal zu Zeichnung und lassen sich nicht lesen.
+272	Auf dem Plan messen
+273	Legt zwei Versionen desselben Plans übereinander und erzeugt ein neues PDF in einem Tab:
+274	Rot
+275	ist, was entfallen ist,
+276	Grün
+277	ist, was hinzugekommen ist, und Grau ist, was gleich geblieben ist.
+278	Öffnen Sie auch die andere Version der Datei (beide bleiben in Tabs).
+279	Die andere Version öffnen…
+280	Text einfügen
+281	Klicken Sie dorthin, wo der Text beginnen soll, und tippen Sie. <kbd>Eingabe</kbd> bricht die Zeile um; <kbd>Strg</kbd>+<kbd>Eingabe</kbd> oder ein Klick außerhalb beendet.
+282	Um einen Text zu ändern, der schon im PDF steht, verwenden Sie <b>Ersetzen</b>.
+283	Schrift
+284	Serifenlos
+285	Mit Serifen
+286	Feste Breite
+287	Größe
+289	Fett
+290	Kursiv
+291	Farbe
+292	Rot
+293	Blau
+294	Grün
+295	Orange
+296	Schwarz
+297	Revisionsnotiz
+298	Klicken Sie auf das Blatt und schreiben Sie. Die Notiz steht in einem gelben Block, wie ein Merkzettel auf dem Plan. Ziehen Sie an den Seiten, um die Breite zu ändern.
+299	Schriftgröße
+300	Macht die letzte Änderung rückgängig, ein Schritt pro Klick (Strg+Z)
+301	Löscht von diesem Blatt nur, was mit diesem Werkzeug gemacht wurde (Stempel, Zeichen und Geräte)
+302	Wählen Sie ein Element und klicken Sie auf das Blatt. Danach lässt es sich verschieben und in der Größe ändern.
+303	Beim Platzieren drehen
+304	90° nach links (Umschalt+R)
+305	Winkel eingeben
+306	90° nach rechts (R)
+307	Zeichen
+308	Richtig
+309	Falsch
+310	Stern
+311	Herz
+312	Frage
+313	Kleiner
+315	Größer
+316	Jedes Zeichen in seiner Farbe. Wählen Sie eine Farbe für alle.
+317	Geräte (maßstäblich)
+318	Elektro
+319	Sanitär
+320	Klima
+321	Gas
+322	Schwimmbad
+323	Sauna
+324	Pumpe (0,45 m)
+325	Pumpe
+326	Tauchpumpe (0,35 m)
+327	Tauchpumpe
+328	Druckerhöhungsanlage (0,80 m)
+329	Druckerhöhung
+330	Filter (0,60 m)
+331	Filter
+332	Warmwasserspeicher (0,60 m)
+333	WW-Speicher
+334	Gas-Durchlauferhitzer (0,45 m)
+335	Gas-Erhitzer
+336	Solarkollektor (1,00 m)
+337	Solarkollektor
+338	Wasserbehälter (1,20 m)
+339	Wasserbehälter
+340	Elektroverteiler (0,60 m)
+341	Elektroverteiler
+342	Schaltschrank (0,50 m)
+343	Schaltschrank
+344	Dampfgenerator (0,50 m)
+345	Dampfgenerator
+346	Motor (0,40 m)
+347	Motor
+348	Generator (2,00 m)
+349	Generator
+350	Transformator (1,20 m)
+351	Transformator
+352	Stromzähler (0,30 m)
+353	Stromzähler
+354	Klimagerät (Innengerät) (0,90 m)
+355	Klimagerät (Innengerät)
+356	Klimagerät (Außengerät) (0,85 m)
+357	Klimagerät (Außengerät)
+358	Absperrventil (0,25 m)
+359	Kein Maßstab auf dem Blatt: Das Symbol wird in einer Standardgröße eingefügt. Wählen Sie den Maßstab im Werkzeug Messen, damit es maßstäblich ist.
+360	Kennzeichnung darunter schreiben
+361	Kennzeichnung
+362	Bleibt das Feld leer, nummeriert der Editor selbst (B-01, B-02…).
+363	Unterschriften und Bilder
+364	Ein Bild hinzufügen (PNG oder JPG)
+365	Hinzufügen
+366	Weißen Hintergrund beim Hinzufügen entfernen
+367	Gut für eine auf weißem Papier gescannte oder fotografierte Unterschrift.
+384	Name und Datum einfügen
+385	Ihr Name (optional)
+386	Name im Stempel
+387	Neuer Stempel
+388	z. B.: GEPRÜFT
+389	Text des neuen Stempels
+390	Stempel speichern
+391	Freihand zeichnen
+392	Löscht von diesem Blatt nur, was mit diesem Werkzeug gemacht wurde (Freihandstriche)
+393	Halten Sie die Taste gedrückt und zeichnen Sie auf dem Blatt. Der Strich erscheint in <b>derselben Stärke</b>, die Sie beim Zeichnen sehen. Jeder Strich wird ein Objekt: Mit <b>Auswählen</b> lässt er sich verschieben und in Größe, Farbe oder Namen ändern.
+394	Pinsel
+395	Fester Strich, immer gleich stark
+396	Stift
+397	Wird mit dem Stiftdruck (Grafiktablett) oder der Geschwindigkeit der Hand dicker und dünner
+398	Breit und durchscheinend, zum Hervorheben
+399	Marker
+400	Doppelstrich mit überstehenden Enden, wie eine Handskizze
+401	Skizzenstrich
+402	Für Verdecktes, Darunterliegendes oder Abzubrechendes
+403	Gestrichelt
+404	Gepunktet
+405	Für Achsen und Mittellinien
+406	Strichpunkt
+407	Zeigt und verschwindet nach einigen Sekunden; bleibt nicht im PDF
+408	Verschwindet von selbst
+409	Dunkelgrau
+410	Grau
+411	Weinrot
+412	Gelb
+413	Limettengrün
+414	Wassergrün
+415	Hellblau
+416	Marineblau
+417	Lila
+418	Rosa
+419	Braun
+420	Andere Farbe wählen
+421	Andere Farbe
+422	Strichstärke
+423	Dünn
+424	Mittel
+425	Dick
+426	Extra
+427	Stärke
+428	= {0} mm auf dem Papier
+429	Pfeilspitze
+430	Keine
+431	Am Ende
+432	An beiden Enden
+433	Name am Strich
+434	z. B.: KW 25 mm, Gas, Ablauf
+435	In der Mitte
+436	Wiederholt
+437	Buchstabe P
+438	Der Name steht in der Mitte der Linie, wie in technischen Zeichnungen (— KW —). Leer lassen, um keinen Namen zu setzen.
+439	Strich glätten
+440	Macht Kurven glatt, ohne das Zittern der Hand.
+441	<kbd>Umschalt</kbd> zieht eine gerade Linie. Ein <b>Rechtsklick</b> auf einen Strich löscht ihn (<kbd>Strg+Z</kbd> holt ihn zurück).
+442	Löscht von diesem Blatt nur, was mit diesem Werkzeug gemacht wurde (Wolken)
+443	Ziehen Sie um das Geänderte herum. Ein einzelner Klick setzt eine Wolke in Standardgröße.
+444	Strich
+445	Nach dem Einfügen verwenden Sie <b>Auswählen</b>, um zu verschieben oder Größe und Farbe zu ändern.
+446	Revision
+447	Wolke nummerieren (Dreieck mit der Revisionsnr.)
+448	Revisionstabelle einfügen
+449	Löscht von diesem Blatt nur, was mit diesem Werkzeug gemacht wurde (Pfeile)
+450	Ziehen Sie vom Anfang bis zur Spitze des Pfeils.
+451	Löscht von diesem Blatt nur, was mit diesem Werkzeug gemacht wurde (Rechtecke)
+452	Ziehen Sie, um ein Rechteck zur Hervorhebung zu zeichnen.
+453	Löscht von diesem Blatt nur, was mit diesem Werkzeug gemacht wurde (Textmarkierungen)
+454	Ziehen Sie über die Wörter. Außerhalb des Textes ziehen Sie ein Rechteck, um einen Bereich der Zeichnung hervorzuheben.
+455	Löscht von diesem Blatt nur, was mit diesem Werkzeug gemacht wurde (Skizzen)
+456	Zeichnen Sie eine maßstäbliche Skizze über dem Plan oder auf einem leeren Blatt. Jeder Klick kommt in <b>Rückgängig</b> (<kbd>Strg+Z</kbd>). Sie liegt auf der Ebene <b>Croqui</b>.
+457	Maßstab
+458	Maßstab des Blatts
+459	Standard
+460	Ich habe den Maßstab auf dem Blatt nicht gefunden: Es wird 1:50 verwendet. Wählen Sie den richtigen Maßstab oder <b>kalibrieren</b> Sie an einem bekannten Maß.
+461	Mit einem Maß kalibrieren
+462	Wand
+463	Tür
+464	Fenster
+465	Maß
+466	Höhe
+467	Raum
+468	Möbel
+469	Bearbeiten
+470	m stark
+471	Über die Achse
+472	Linke Seite
+473	Rechte Seite
+474	Klicken Sie Punkt für Punkt. Um das Maß vorzugeben, <b>tippen Sie die Länge</b> (z. B. 4,20) und <kbd>Eingabe</kbd>. <kbd>Umschalt</kbd> rastet bei 0°/45°/90° ein. Beenden Sie mit <kbd>Eingabe</kbd>, Doppelklick oder <kbd>Esc</kbd>; ein Klick auf den ersten Punkt schließt den Umriss. <kbd>Rücktaste</kbd> oder Rechtsklick geht einen Punkt zurück. Wände, die sich treffen, verbinden sich von selbst (L, T und Kreuz).
+475	Aussehen der Wände
+476	Schraffur
+477	Gefüllt
+478	Leer
+479	Darunterliegendes abdecken
+480	Die Wände erhalten einen weißen Hintergrund über dem Plan.
+481	An den Linien des Plans einrasten
+482	Die Klicks rasten an den Enden und Linien der PDF-Zeichnung ein.
+483	Warmwasser · Zirkulation
+484	Löscht von diesem Blatt nur, was mit diesem Werkzeug gemacht wurde (Warmwasserkreise)
+485	Daten und Ergebnis
+486	Ich habe den Maßstab auf dem Blatt nicht gefunden. Bitte prüfen: <b>kalibrieren</b> Sie an einem bekannten Maß (einer Maßangabe, einer Tür) oder wählen Sie den richtigen Maßstab.
+487	Geräte
+488	Rohre
+489	Stehender Warmwasserspeicher
+491	Liegender Warmwasserspeicher
+492	Zirkulationspumpe
+493	Entnahmestellen
+494	Dusche
+495	Waschbecken
+496	Küchenspüle
+497	Spüle
+498	Badewanne
+499	Beim Platzieren: stehender Warmwasserspeicher
+500	Volumen (Solis-Reihe)<small>Ø 530 mm · 1460 mm von Rohr zu Rohr</small>
+501	Speichervolumen
+502	Um 90° nach links drehen
+503	Zurück auf 0°
+504	Um 90° nach rechts drehen (R)
+505	Um 90° nach rechts drehen
+506	Klicken Sie auf den Plan, um zu platzieren. Der Durchlauferhitzer und die Speicher haben ihre wirkliche Größe, im Maßstab des Blatts. Verwenden Sie gleich nach dem Platzieren die Schaltflächen <b>↺ ↻</b> über dem Gerät (oder <kbd>R</kbd>), um zu drehen. Dusche und Waschbecken schließen an das Rohr an, wenn sie auf dem Ende (oder der Mitte) der Vorlaufleitung liegen; die Pumpe sitzt auf der Rücklaufleitung.
+507	Simulation 2 · Bad<small>Einstellen der Temperatur</small>
+508	Wie lange das Wasser bis zur Dusche braucht, nachdem das Ventil verstellt wurde. Zeichnen Sie die Strecke vom Ventil bis zur Dusche im Bad; die Vor- und Rücklaufleitungen bleiben, wie sie sind.
+509	Strecke eines Bads zeichnen
+510	Simulation 3 · Hygienedusche<small>fertige Vorführung</small>
+511	Hygienedusche: Warm und Kalt mischen sich
+512	Zeigt, wie kaltes Wasser in die Warmwasserleitung übertritt und warmes in die Kaltwasserleitung, wenn die Ventile der Hygienedusche bei losgelassenem Abzug offen bleiben. <b>Sie müssen nichts zeichnen.</b>
+513	Abstand einfügen
+514	Streifen entfernen
+515	Klicken Sie auf die Höhe, an der sich der Abstand öffnen soll. Was darunter liegt, rückt nach unten, samt Texten und Markierungen.
+516	Höhe des Abstands
+517	Höhe
+522	Blatthöhe anpassen
+523	Ohne diese Option behält das Blatt seine Größe, und was über den unteren Rand hinausgeht, ist nicht mehr zu sehen.
+524	Eine Textzeile wird nie in der Mitte durchgeschnitten: Jeder Buchstabe bleibt auf einer Seite ganz. Funktioniert nicht auf einem gedrehten Blatt.
+525	Blatt {0} von {1}
+526	Um mehrere Blätter zu bearbeiten, verwenden Sie <kbd>Strg</kbd>+Klick oder <kbd>Umschalt</kbd>+Klick auf die Miniaturen.
+527	Nach links
+528	Nach rechts
+529	Nach oben
+530	Nach unten
+531	Duplizieren
+532	Ein leeres Blatt nach diesem einfügen
+533	Leer
+534	Diese Blätter in einem eigenen PDF speichern
+535	Herauslösen
+536	Löschen
+537	Ziehen Sie die Miniaturen, um die Reihenfolge zu ändern.
+538	Mehrere Blätter in ein anderes PDF herauslösen
+539	Schreiben Sie die Blätter: <b>18-35</b>, <b>18-fim</b> oder <b>3, 5-7</b>.
+540	z. B.: 18-35 oder 18-fim
+541	Herauszulösende Blätter
+542	Von diesem ({0}) bis zum Ende
+543	Das PDF hat {0} Blätter. Die geöffnete Datei ändert sich nicht.
+544	Diese Blätter herauslösen
+545	Ein anderes PDF anfügen
+546	Nach diesem Blatt einfügen
+547	Am Ende einfügen
+548	Sie können ein PDF auch auf das Fenster ziehen.
+551	Über das Original speichern
+552	Als .zip speichern…
+553	PDF-Größe verringern…
+554	Mit Passwort speichern…
+555	Texte und Markierungen bearbeitbar lassen<small>Sie bleiben PDF-Anmerkungen; dieser Editor öffnet und ändert sie später wieder.</small>
+556	Autor, Titel und andere Daten entfernen<small>Entfernt die Dateiinformationen, die nicht auf dem Blatt erscheinen.</small>
+557	Blätter herauslösen…
+558	Datei schließen
+559	Blattbreite
+563	Ebenen
+564	Entfernen Sie das Häkchen am Auge, um eine Ebene auszublenden. Beim Speichern mit ausgeblendeten Ebenen fragt der Editor, ob sie aus der Datei herausbleiben.
+565	Anzeigen
+566	Neue Markierungen kommen auf diese Ebene
+567	aktuell
+568	Abwasser und Regenwasser
+569	Neue Ebene
+570	Alle anzeigen
+571	Die <b>aktuelle</b> Ebene erhält die nächsten Markierungen (Texte, Zeichnungen, Pfeile…). Leitungsstrecken, Geräte und Revisionen kommen von selbst auf die Ebene des Systems. Um die Ebene einer Markierung zu ändern, klicken Sie mit der rechten Maustaste darauf.
+572	Was in dieser Sitzung gemacht wurde
+573	Besprechung: gemeinsam zeichnen
+574	Die Gäste öffnen einen <b>Link</b> im Browser, sehen das Blatt, das Sie gerade zeigen, und <b>zeichnen live darauf</b>. Funktioniert mit jeder Besprechung (Teams, Meet, Zoom) oder am Telefon.
+575	Solange die Sitzung offen ist, verlässt das <b>Bild des Blatts auf Ihrem Bildschirm</b> diesen Computer und läuft über einen Dienst im Internet. Das PDF selbst verlässt ihn nicht. Wer den Link hat, sieht das Blatt. <b>Beim Beenden wird dort alles gelöscht.</b>
+576	Link der Besprechung
+577	Einmalige Besprechung
+578	Neuer Link, der nur für diese Besprechung gilt. Empfohlen mit Außenstehenden.
+579	Mein Raum
+580	Der Link ist immer derselbe: Wer ihn schon hat, kommt bei den nächsten Besprechungen wieder herein, sobald Sie den Raum öffnen.
+581	Erzeugt einen neuen Link für den Raum. Der alte Link gilt nicht mehr.
+582	Link meines Raums ändern
+583	Ihr Name
+584	So sehen die Gäste Sie
+585	Abbrechen
+586	Sitzung öffnen
+587	Blatt nach rechts drehen
+588	Blatt nach links drehen
+589	Leeres Blatt danach einfügen
+590	Dieses Blatt duplizieren
+591	Dieses Blatt löschen
+592	Nach rechts drehen
+593	Nach links drehen
+594	Leeres Blatt danach
+595	In ein anderes PDF herauslösen…
+596	Anleitung
+597	Tastenkürzel
+598	Über
+599	In der Hilfe suchen (z. B. Maßstab, Steckdose, Unterschrift)
+600	In der Hilfe suchen
+601	Datei
+602	Öffnen und speichern
+603	PDFs in Tabs öffnen, eine Kopie oder über das Original speichern.
+604	Text und Tabellen kopieren
+605	Text oder eine Tabelle vom Plan nach Excel bringen.
+606	Namen, Werte oder Bereiche aus der Datei entfernen.
+607	Ein Wort oder einen Wert korrigieren.
+608	Prüfen
+609	Freihandzeichnung, Wolke, Pfeil, Rechteck, Notiz.
+610	Die Gäste zeichnen und zeigen auf dem Blatt, das Sie zeigen.
+611	Stempel, Zeichen und Unterschriften
+612	✓ ✕ ★, APROVADO, Unterschrift, maßstäbliche Geräte.
+613	Plan
+614	Flächen und Abstände messen
+615	Fläche, Umfang, Lineal, Strecke, Versatz und Bogen.
+616	Punkte zählen
+617	Steckdosen, Abläufe, Wasserstellen…
+618	Gleiche Symbole finden
+619	Der Editor zählt die gleichen Zeichnungen von selbst.
+620	Wände, Türen, Fenster, Maße, Möbel — maßstäblich.
+621	Warmwasser und Zirkulation
+622	Rohre, Speicher und Pumpe — und wie lange das warme Wasser braucht.
+623	Zwei Versionen vergleichen
+624	Sehen, was im Plan hinzugekommen und was entfallen ist.
+625	Blätter
+626	Blätter und Abstand
+627	Drehen, löschen, zusammenfügen, herauslösen, Platz schaffen.
+628	Derselbe wie im ERP, neben den Einstellungen.

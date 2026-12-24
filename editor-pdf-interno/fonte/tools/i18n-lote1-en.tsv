@@ -1,0 +1,585 @@
+0	Preparing the editor
+1	About the program
+4	Close the other tabs: only the one on screen stays open
+5	Close the other tabs
+6	Open PDF (Ctrl+O)
+7	Open PDF
+8	Home screen: recently opened files and where to start
+9	Home screen
+10	Zoom out (−)
+11	Zoom options
+12	Zoom in (+)
+13	Magnifier (Z)
+14	Install the editor on this computer
+15	Install
+16	Meeting: guests draw on the sheet you are showing
+17	Meeting
+18	Light or dark theme
+19	Calculator (opens in its own window, which can go to another screen)
+20	Calculator
+21	Settings
+22	Help (F1)
+23	Save the edited PDF (Ctrl+S)
+24	Save as…
+25	Save options
+26	Tools
+27	Pages
+28	Hide the thumbnails
+29	Show the thumbnails
+30	Show the panel
+31	Working…
+32	Tool options
+33	Hide the panel
+34	Drop a PDF on this sheet
+35	or open a file and choose where to start. A .zip with PDFs inside works too. Everything is processed on this computer: nothing is sent to the internet.
+36	Open PDF…
+37	Install on this computer
+38	Recently opened
+39	clear
+40	Program revisions
+41	Program
+44	Company
+46	Use
+47	Internal
+48	Version
+49	Sheet
+50	Ready.
+51	Format
+52	Zoom
+53	Markup layers: hide, show and choose where new ones go
+54	Layer
+55	General
+56	See what was done in this session
+57	Log
+58	internal
+59	Use the dark theme
+60	Select (V)
+61	Select
+62	Copy text (X)
+63	Copy text
+64	Copy
+65	Erase (E)
+66	Erase
+67	Replace text (S)
+68	Replace text
+69	Replace
+70	Find (Ctrl+F)
+71	Find
+72	Measure and count (M)
+73	Measure and count
+74	Measure
+75	Compare versions
+76	Compare
+77	Text (T)
+78	Text
+79	Note (N)
+80	Note
+81	Stamps, equipment and signatures (K)
+82	Stamps, equipment and signatures
+83	Stamps
+84	Draw (D)
+85	Draw
+86	Revision cloud (C)
+87	Revision cloud
+88	Cloud
+89	Arrow (A)
+90	Arrow
+91	Rectangle (Q)
+92	Rectangle
+93	Highlighter (H)
+94	Highlighter
+95	Plan sketch (W)
+96	Plan sketch
+97	Sketch
+98	Hot water (U)
+99	Hot water
+100	Hot water
+101	Blank lines (L)
+102	Blank lines
+103	Space
+104	Pages (P)
+105	Really erase
+106	Words or areas leave the file; they are not just covered up.
+107	Change a text
+108	Click the word and type. Font, size and colour are copied.
+109	Sign and stamp
+110	Signatures, stamps and images kept for reuse.
+111	Review the drawing
+112	Freehand drawing, revision cloud, arrow, rectangle and note.
+113	Open up space or remove a strip, and the rest follows.
+114	Organise sheets
+115	Rotate, delete, reorder, merge and extract.
+116	Close the other tabs ({0}): only the one on screen stays open
+117	Undo (Ctrl+Z)
+118	Redo (Ctrl+Y)
+119	Select and move
+120	Click a text, image, stamp or markup you inserted to <b>move</b> it, change its <b>size</b> with the small squares or adjust it in the bar that appears. Double-click edits a text.
+121	Copy text from the PDF
+122	Drag over the text on the sheet to select it and press <kbd>Ctrl</kbd>+<kbd>C</kbd>. Double-click picks a word. To take a whole area (plan, table), use the <b>Copy</b> tool (<kbd>X</kbd>).
+123	Navigate
+124	Drag the sheet to move around it. <b>Ctrl + wheel</b> zooms in at the mouse position; <b>space + drag</b> pans with any tool.
+125	Keyboard
+126	<kbd>Delete</kbd> deletes · <kbd>Ctrl</kbd>+<kbd>D</kbd> duplicates · arrows nudge (with <kbd>Shift</kbd>, 10 times more) · <kbd>Esc</kbd> clears the selection.
+127	Rotate stamps and images
+128	Drag the <b>small circle above</b> the selected stamp, mark, equipment or image (with <kbd>Shift</kbd>, in 15° steps), or use the ↺ ↻ buttons on the bar. <kbd>R</kbd> rotates 90° to the right; <kbd>Shift</kbd>+<kbd>R</kbd>, to the left. Clicking the angle lets you type it, for example 45.
+129	Revisions
+130	see all
+131	Rev.
+132	Date
+133	What's new
+134	See everything new in {0}
+140	Save with password
+141	The PDFs you open appear here, to reopen with one click.
+142	Downloading the PDF engine (first time only)
+143	Starting the PDF engine
+144	Ready. Open a PDF to start.
+145	PDFs opened by Windows
+146	Double-click or “Open with”. The Open button inside the editor always opens in a tab.
+147	Group in tabs those that arrive together
+148	Files opened at once go into one window, in tabs. A PDF opened later comes in a new window, in front of you.
+149	Always in tabs, in the window already open
+150	The new plan becomes the active tab. The window does not come to the front by itself: the taskbar icon gets a number and the title says “(1 new)”.
+151	In tabs, and the editor comes to the front
+152	The new plan becomes the active tab and the window appears in front of you, even when minimised. With the editor closed, open one PDF at a time: several at once only all arrive when it is already open.
+153	Always in a new window
+154	Keep the Equiper icon on PDFs when updating
+155	Clicking Update also runs the icon fix. The fix must be installed on this computer.
+156	Save
+157	Text added to the name in Save as
+158	(nothing)
+159	Text added to the name
+160	Example: {0} becomes {1}
+161	Names of the PDFs inside the .zip
+162	Changed ones only
+163	All
+164	None
+165	Only the changed PDFs get the text above.
+166	Display
+167	Zoom when opening a PDF
+168	Width
+169	Whole sheet
+170	Theme
+171	Same as Windows
+172	Light
+173	Dark
+174	Other
+175	Remember recently opened files
+176	Turning it off clears the list. Permanent storage not confirmed yet.
+177	Tell me when there is a new version
+178	When off, it only checks when you click the version button.
+179	Changes apply immediately and are kept on this computer, for this Windows user. Clearing the browsing data of Edge or Chrome, or uninstalling the program with the option to clear data, erases the settings, the stamps and the list of recent files.
+180	Scroll to see more
+181	Restore defaults
+182	Close
+183	Drag to move
+184	Basic
+185	Scientific
+186	RPN: type the number, ENTER, the other number and the operation (like the HP 12C)
+188	History
+189	Close (Esc)
+190	Copy the result
+191	First click the editor field where you want the value (e.g. Size, scale)
+192	Insert into field
+193	Clears the memory
+195	Recalls the value in memory
+197	Adds the value to memory
+198	Subtracts the value from memory
+199	Clears everything
+200	Deletes the last digit
+201	Percentage: 50 + 10% = 55 · 200 × 5% = 10
+202	Changes the sign
+203	Opening {0}…
+204	Stop (Esc)
+205	{0} portrait · {1}
+207	Opened {0} — {1} pages, {2}
+208	Select text to copy
+209	How to select
+210	Follow the text
+211	Drag from the start to the end of the passage, as in a PDF reader. Double-click picks a word.
+212	Copy all the text on this sheet
+213	<kbd>Ctrl</kbd>+<kbd>C</kbd> copies · <kbd>Ctrl</kbd>+<kbd>A</kbd> selects the whole sheet · <kbd>Esc</kbd> clears. Scanned sheets (images) have no text to copy.
+214	Erase from the file
+215	Words
+216	Area
+217	Click the words or drag over them. The text leaves the file; it is not just covered by a white rectangle.
+218	Marked<small>{0}</small>
+219	Put a black bar in its place
+220	Without the bar, the place stays blank.
+221	Erase permanently
+222	While the file is open, <kbd>Ctrl</kbd>+<kbd>Z</kbd> undoes it.
+223	Click a word (or drag over several on the same line) and type the new text. <kbd>Enter</kbd> replaces; <kbd>Esc</kbd> cancels.
+224	The old text leaves the file and the new one goes in the same place, with a similar font, size and colour.
+225	When replacing, keep in place
+226	The start
+227	The end
+228	Use <b>the end</b> for right-aligned numbers, as in tables of values.
+229	Replace in the whole document
+230	To replace the same word on every sheet, use the search.
+231	Find and replace
+232	Search the document
+233	Search
+234	Previous (Shift+Enter)
+235	Next (Enter)
+236	Match case
+237	Accents never matter: “tecnico” finds “técnico”.
+238	Found in
+239	Do with what was found
+240	Mark all for erasing
+241	Replace with
+242	New text
+243	Replace all
+244	Measure and count on the plan
+245	Removes the last measurement or mark of this mode, one per click
+246	Back
+247	Clears from this sheet what was done in this mode (in Count: only the marks of the chosen item)
+248	Clear all
+249	Click the areas written on the plan
+250	Read areas
+251	Click the corners of the room
+252	Two clicks: ruler
+253	Distance
+254	Pipe, conduit, cable: adds up the segments
+255	Route
+256	Points, drains, sockets…
+257	Count
+258	Line parallel to another, at the chosen distance (like OFFSET in AutoCAD)
+260	Arc with the Offset radius: centre, start and end
+261	Arc
+262	Click each room: the editor finds the area written in it (e.g. <b>40,57 m²</b>), the name and the ceiling height, and keeps adding up. Click again to remove.
+263	Nothing measured yet.
+264	Total area
+265	Copy the take-off (paste into Excel)
+266	Save an Excel spreadsheet (.xlsx)
+268	Report in the Equiper standard, with the marked sheets, to attach to the quotation
+269	PDF report
+270	Insert on the sheet
+271	I found no areas written on this sheet. In PDFs exported from CAD, letters sometimes become drawings and cannot be read.
+272	Measure on the plan
+273	Overlays two versions of the same plan and creates a new PDF, in a tab:
+274	red
+275	is what was removed,
+276	green
+277	is what was added and grey is what stayed the same.
+278	Also open the other version of the file (both stay in tabs).
+279	Open the other version…
+280	Insert text
+281	Click where the text should start and type. <kbd>Enter</kbd> breaks the line; <kbd>Ctrl</kbd>+<kbd>Enter</kbd> or clicking outside finishes.
+282	To change a text that is already in the PDF, use <b>Replace</b>.
+283	Font
+284	Sans serif
+285	Serif
+286	Monospace
+287	Size
+289	Bold
+290	Italic
+291	Colour
+292	Red
+293	Blue
+294	Green
+295	Orange
+296	Black
+297	Revision note
+298	Click the sheet and write. The note sits in a yellow block, like a reminder stuck on the drawing. Drag the sides to change the width.
+299	Font size
+300	Undoes the last change, one step per click (Ctrl+Z)
+301	Clears from this sheet only what was done with this tool (stamps, marks and equipment)
+302	Choose an item and click the sheet. Afterwards you can move and resize it.
+303	Rotate when placing
+304	90° to the left (Shift+R)
+305	Type the angle
+306	90° to the right (R)
+307	Marks
+308	Correct
+309	Wrong
+310	Star
+311	Heart
+312	Question
+313	Smaller
+315	Larger
+316	Each mark in its own colour. Choose a colour to use for all.
+317	Equipment (to scale)
+318	Electrical
+319	Plumbing
+320	Air conditioning
+321	Gas
+322	Pool
+323	Sauna
+324	Pump (0,45 m)
+325	Pump
+326	Submersible pump (0,35 m)
+327	Submersible pump
+328	Booster pump (0,80 m)
+329	Booster pump
+330	Filter (0,60 m)
+331	Filter
+332	Hot water tank (0,60 m)
+333	Hot water tank
+334	Gas water heater (0,45 m)
+335	Gas water heater
+336	Solar collector (1,00 m)
+337	Solar collector
+338	Water tank (1,20 m)
+339	Water tank
+340	Distribution board (0,60 m)
+341	Distribution board
+342	Control panel (0,50 m)
+343	Control panel
+344	Steam generator (0,50 m)
+345	Steam generator
+346	Motor (0,40 m)
+347	Motor
+348	Generator (2,00 m)
+349	Generator
+350	Transformer (1,20 m)
+351	Transformer
+352	Energy meter (0,30 m)
+353	Energy meter
+354	Air conditioner (indoor unit) (0,90 m)
+355	Air conditioner (indoor unit)
+356	Air conditioner (outdoor unit) (0,85 m)
+357	Air conditioner (outdoor unit)
+358	Valve (0,25 m)
+359	No scale on the sheet: the symbol goes in at a default size. Choose the scale in the Measure tool to keep it to scale.
+360	Write the tag underneath
+361	Tag
+362	If left blank, the editor numbers it automatically (B-01, B-02…).
+363	Signatures and images
+364	Add an image (PNG or JPG)
+365	Add
+366	Remove the white background when adding
+367	Good for a signature scanned or photographed on white paper.
+384	Include name and date
+385	Your name (optional)
+386	Name on the stamp
+387	New stamp
+388	E.g.: CHECKED
+389	Text of the new stamp
+390	Save stamp
+391	Draw freehand
+392	Clears from this sheet only what was done with this tool (freehand strokes)
+393	Hold the button and draw on the sheet. The stroke comes out with the <b>same thickness</b> you see while drawing. Each stroke becomes an object: with <b>Select</b> you can move it, resize it, or change its colour or name.
+394	Brush
+395	Firm stroke, always the same thickness
+396	Pen
+397	Gets thicker and thinner with pen pressure (graphics tablet) or with the speed of your hand
+398	Wide and translucent, for highlighting
+399	Marker
+400	Double stroke with overshooting ends, looking like a hand-made sketch
+401	Sketchy
+402	For what is hidden, below or to be demolished
+403	Dashed
+404	Dotted
+405	For axes and centre lines
+406	Dash-dot
+407	Points and disappears in a few seconds; it does not stay in the PDF
+408	Fades by itself
+409	Dark grey
+410	Grey
+411	Burgundy
+412	Yellow
+413	Lime green
+414	Aqua green
+415	Light blue
+416	Navy blue
+417	Purple
+418	Pink
+419	Brown
+420	Choose another colour
+421	Other colour
+422	Stroke thickness
+423	Thin
+424	Medium
+425	Thick
+426	Extra
+427	Thickness
+428	= {0} mm on paper
+429	Arrowhead
+430	None
+431	At the end
+432	At both ends
+433	Name on the stroke
+434	E.g.: CW 25 mm, gas, drain
+435	In the middle
+436	Repeated
+437	Letter P
+438	The name goes in the middle of the line, as in technical drawings (— CW —). Leave blank for no name.
+439	Smooth the stroke
+440	Makes curves smooth, without the hand's wobbles.
+441	<kbd>Shift</kbd> makes a straight line. <b>Right-click</b> on a stroke erases it (<kbd>Ctrl+Z</kbd> brings it back).
+442	Clears from this sheet only what was done with this tool (clouds)
+443	Drag around what was revised. A single click puts a cloud of default size.
+444	Stroke
+445	After inserting, use <b>Select</b> to move, resize or change the colour.
+446	Revision
+447	Number the cloud (triangle with the revision no.)
+448	Insert revision table
+449	Clears from this sheet only what was done with this tool (arrows)
+450	Drag from the start to the tip of the arrow.
+451	Clears from this sheet only what was done with this tool (rectangles)
+452	Drag to draw a highlight rectangle.
+453	Clears from this sheet only what was done with this tool (highlights)
+454	Drag over the words. Outside the text, drag a rectangle to highlight an area of the drawing.
+455	Clears from this sheet only what was done with this tool (sketches)
+456	Draw a sketch to scale over the plan or on a blank sheet. Each click goes into <b>Undo</b> (<kbd>Ctrl+Z</kbd>). It stays on the <b>Croqui</b> layer.
+457	Scale
+458	Sheet scale
+459	default
+460	I did not find the scale written on the sheet: using 1:50. Choose the right scale or <b>calibrate</b> on a known measurement.
+461	Calibrate with a measurement
+462	Wall
+463	Door
+464	Window
+465	Dimension
+466	Level
+467	Room
+468	Furniture
+469	Edit
+470	m thick
+471	By centre line
+472	Left face
+473	Right face
+474	Click point by point. To give the measurement, <b>type the length</b> (e.g. 4,20) and <kbd>Enter</kbd>. <kbd>Shift</kbd> locks to 0°/45°/90°. Finish with <kbd>Enter</kbd>, double-click or <kbd>Esc</kbd>; clicking the first point closes the outline. <kbd>Backspace</kbd> or right-click goes back one point. Walls that meet join by themselves (L, T and cross).
+475	Wall appearance
+476	Hatch
+477	Solid
+478	Empty
+479	Cover what is underneath
+480	Walls get a white background over the plan.
+481	Snap to the lines of the plan
+482	Clicks snap to the ends and lines of the PDF drawing.
+483	Hot water · circulation
+484	Clears from this sheet only what was done with this tool (hot water circuits)
+485	Data and result
+486	I did not find the scale written on the sheet. Check it: <b>calibrate</b> on a known measurement (a dimension, a door) or choose the right scale.
+487	Equipment
+488	Pipes
+489	Vertical hot water tank
+491	Horizontal hot water tank
+492	Circulation pump
+493	Points of use
+494	Shower
+495	Washbasin
+496	Kitchen sink
+497	Sink
+498	Bathtub
+499	When placing: vertical hot water tank
+500	Volume (Solis range)<small>Ø 530 mm · 1460 mm pipe to pipe</small>
+501	Tank volume
+502	Rotate 90° to the left
+503	Back to 0°
+504	Rotate 90° to the right (R)
+505	Rotate 90° to the right
+506	Click the plan to place it. The heater and the tanks are at real size, at the sheet scale. Right after placing, use the <b>↺ ↻</b> buttons on top of the equipment (or <kbd>R</kbd>) to rotate. The shower and the washbasin connect to the pipe when they sit on the end (or the middle) of the supply pipe; the pump sits on the return pipe.
+507	Simulation 2 · Bathroom<small>temperature adjustment</small>
+508	How long the water takes to reach the shower after you move the valve. Trace the route from the valve to the shower inside the bathroom; the supply and return pipes stay as they are.
+509	Trace the route of a bathroom
+510	Simulation 3 · Bidet sprayer<small>ready-made demonstration</small>
+511	Bidet sprayer: hot and cold mixing
+512	Shows cold water crossing into the hot pipe, and hot into the cold one, when the bidet sprayer valves are left open with the trigger released. <b>You do not need to draw anything.</b>
+513	Insert space
+514	Remove strip
+515	Click at the height where the space should open. What is below moves down, together with texts and markups.
+516	Space height
+517	Height
+522	Adjust the sheet height
+523	Without this option the sheet keeps its size and whatever passes the bottom edge stops showing.
+524	A line of text is never cut in half: each letter stays whole on one side. Does not work on a rotated sheet.
+525	Sheet {0} of {1}
+526	To act on several sheets, use <kbd>Ctrl</kbd>+click or <kbd>Shift</kbd>+click on the thumbnails.
+527	To the left
+528	To the right
+529	Move up
+530	Move down
+531	Duplicate
+532	Insert a blank sheet after this one
+533	Blank
+534	Save these sheets as a separate PDF
+535	Extract
+536	Delete
+537	Drag the thumbnails to change the order.
+538	Extract several sheets to another PDF
+539	Write the sheets: <b>18-35</b>, <b>18-fim</b> or <b>3, 5-7</b>.
+540	E.g.: 18-35 or 18-fim
+541	Sheets to extract
+542	From this one ({0}) to the end
+543	The PDF has {0} sheets. The open file does not change.
+544	Extract these sheets
+545	Merge another PDF
+546	Insert after this sheet
+547	Insert at the end
+548	You can also drop a PDF on the window.
+551	Save over the original
+552	Save as .zip…
+553	Reduce the PDF size…
+554	Save with password…
+555	Keep texts and markups editable<small>They stay as PDF annotations; this editor reopens and changes them later.</small>
+556	Clear author, title and other data<small>Removes the file information that does not appear on the sheet.</small>
+557	Extract sheets…
+558	Close the file
+559	Sheet width
+563	Layers
+564	Untick the eye to hide a layer. When saving with hidden layers, the editor asks whether they are left out of the file.
+565	Show
+566	New markups go on this layer
+567	current
+568	Sewage and stormwater
+569	New layer
+570	Show all
+571	The <b>current</b> layer receives the next markups (texts, drawings, arrows…). Network routes, equipment and revisions go to the system's layer by themselves. To change the layer of a markup, right-click it.
+572	What was done in this session
+573	Meeting: draw together
+574	Guests open a <b>link</b> in the browser, see the sheet you are showing and <b>draw on it, live</b>. It works with any meeting (Teams, Meet, Zoom) or by phone.
+575	While the session is open, the <b>image of the sheet on your screen</b> leaves this computer and goes through a service on the internet. The PDF itself does not leave. Anyone with the link sees the sheet. <b>When you end it, everything is erased from there.</b>
+576	Meeting link
+577	Single meeting
+578	New link, valid only for this meeting. Recommended with outside people.
+579	My room
+580	The link is always the same: whoever already has it joins again in the next meetings, when you open the room.
+581	Creates a new link for the room. The old link stops working.
+582	Change the link of my room
+583	Your name
+584	How guests will see you
+585	Cancel
+586	Open the session
+587	Rotate the sheet to the right
+588	Rotate the sheet to the left
+589	Insert blank sheet after
+590	Duplicate this sheet
+591	Delete this sheet
+592	Rotate right
+593	Rotate left
+594	Blank sheet after
+595	Extract to another PDF…
+596	How to use
+597	Shortcuts
+598	About
+599	Search the help (e.g. scale, socket, signature)
+600	Search the help
+601	File
+602	Open and save
+603	Open PDFs in tabs, save a copy or over the original.
+604	Copy text and tables
+605	Take text or a table from the plan to Excel.
+606	Remove names, values or areas from the file.
+607	Correct a word or a value.
+608	Review
+609	Freehand drawing, cloud, arrow, rectangle, note.
+610	Guests draw and point on the sheet you are showing.
+611	Stamps, marks and signatures
+612	✓ ✕ ★, APROVADO, signature, equipment to scale.
+613	Plan
+614	Measure areas and distances
+615	Area, perimeter, ruler, route, offset and arc.
+616	Count points
+617	Sockets, drains, water points…
+618	Find identical symbols
+619	The editor counts the identical drawings by itself.
+620	Walls, doors, windows, dimensions, furniture — to scale.
+621	Hot water and circulation
+622	Pipes, tank and pump — and how long the hot water takes to arrive.
+623	Compare two versions
+624	See what was added and what was removed on the plan.
+625	Sheets
+626	Sheets and space
+627	Rotate, delete, merge, extract, open up space.
+628	The same as in the ERP, next to Settings.

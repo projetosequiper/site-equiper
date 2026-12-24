@@ -98,7 +98,7 @@ try { var lm = localStorage.getItem("__BRAND_P__.cfg.launchMode"); if (lm === nu
   <button id="closeOthersBtn" class="tb sq" hidden title="Fechar as outras abas: fica aberta só a que está na tela" aria-label="Fechar as outras abas"><span data-ic="closeOthers"></span></button>
   <button id="openBtn" class="tb sq" title="Abrir PDF (Ctrl+O)" aria-label="Abrir PDF"><span data-ic="open"></span></button>
   <button id="homeBtn" class="tab-plus" title="Tela inicial: arquivos abertos recentemente e por onde começar" aria-label="Tela inicial"><span data-ic="plus"></span></button>
-  <div class="tabs" id="tabs" role="tablist" aria-label="Arquivos abertos"></div>
+  <div class="tabs" id="tabs" role="tablist" aria-label="Arquivos abertos" translate="no"></div>
   <div class="tb-group" id="histGroup">
     <button id="undoBtn" class="tb sq" disabled><span data-ic="undo"></span></button>
     <button id="redoBtn" class="tb sq" disabled><span data-ic="redo"></span></button>
@@ -111,6 +111,7 @@ try { var lm = localStorage.getItem("__BRAND_P__.cfg.launchMode"); if (lm === nu
   </div>
   <button id="installBtn" class="tb install" hidden title="Instalar o editor neste computador"><span data-ic="install"></span><span class="tb-label">Instalar</span></button>
   <button id="meetBtn" class="tb sq meet-btn" hidden aria-pressed="false" aria-label="Reunião" title="Reunião: os convidados desenham na folha que você está mostrando"><span data-ic="users"></span></button>
+  <button id="langBtn" class="tb sq lang-btn" translate="no" aria-haspopup="menu" aria-label="Idioma"></button>
   <button id="themeBtn" class="tb sq" title="Tema claro ou escuro"><span data-ic="moon"></span></button>
   <button id="btnCalc" class="tb sq" title="Calculadora" aria-label="Calculadora"></button>
   <button id="cfgBtn" class="tb sq" title="Configurações"><span data-ic="gear"></span></button>
@@ -130,10 +131,10 @@ try { var lm = localStorage.getItem("__BRAND_P__.cfg.launchMode"); if (lm === nu
       <span class="pane-count" id="thumbCount"></span>
       <button class="btn ghost sq" id="thumbsClose" title="Esconder as miniaturas"><span data-ic="panelLeft"></span></button>
     </div>
-    <div id="thumbList"></div>
+    <div id="thumbList" translate="no"></div>
   </aside>
   <main id="stage">
-    <div id="viewer" tabindex="0"><div id="pages"></div></div>
+    <div id="viewer" tabindex="0"><div id="pages" translate="no"></div></div>
     <button class="edge-btn left" id="thumbsOpen" title="Mostrar as miniaturas" hidden><span data-ic="panelLeft"></span></button>
     <button class="edge-btn right" id="sideOpen" title="Mostrar o painel" hidden><span data-ic="panelRight"></span></button>
     <div id="floatbar" hidden></div>
@@ -188,7 +189,7 @@ try { var lm = localStorage.getItem("__BRAND_P__.cfg.launchMode"); if (lm === nu
   <div class="lg-cell" id="lgFormatCell" hidden><small>Formato</small><b id="lgFormat">–</b></div>
   <div class="lg-cell" id="lgZoomCell" hidden><small>Zoom</small><b id="lgZoom">100%</b></div>
   <button class="lg-cell lg-btn" id="lgLayers" hidden title="Camadas das marcações: esconder, mostrar e escolher onde entram as novas"><small>Camada</small><b id="lgLayersN">Geral</b></button>
-  <button class="lg-cell lg-btn" id="lgLog" hidden title="Ver o que foi feito nesta sessão"><small>Registro</small><b id="lgLogN">0</b></button>
+  <button class="lg-cell lg-btn" id="lgLog" data-i18n="log" hidden title="Ver o que foi feito nesta sessão"><small>Registro</small><b id="lgLogN">0</b></button>
   <div class="lg-cell brandcell"><b>__BRAND_COMPANY__</b></div>
   <div class="lg-cell brandcell">__BRAND_USE__</div>
 </footer>
