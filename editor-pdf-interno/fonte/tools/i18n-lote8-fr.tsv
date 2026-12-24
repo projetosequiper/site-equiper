@@ -1,0 +1,82 @@
+0	Onglets et fenêtres
+1	Plusieurs PDF ouverts, côte à côte ou dans des fenêtres séparées.
+2	Chaque PDF s'ouvre dans son <b>onglet</b>, dans la barre du haut. Cliquez sur l'onglet pour changer de fichier ; le <b>×</b> le ferme.
+3	Le bouton <b>+</b>, à côté des onglets, affiche l'écran d'accueil avec les fichiers récents, sans rien fermer.
+4	Pour mettre deux plans côte à côte, faites glisser un onglet vers le bas, hors de la barre : il devient une fenêtre.
+5	Le bouton à gauche des onglets les ferme tous sauf celui affiché. Si l'un d'eux a des modifications non enregistrées, il demande d'abord.
+6	Protéger par mot de passe
+7	Une copie qui ne s'ouvre qu'avec le mot de passe — ou retirer le mot de passe d'un PDF.
+8	Cliquez sur la flèche à côté d'<b>Enregistrer</b> puis sur <b>Enregistrer avec mot de passe</b>.
+9	Saisissez le mot de passe et répétez-le. Utilisez de 4 à 64 lettres sans accent, chiffres ou symboles, sans espace ni virgule.
+10	Une copie est créée avec <b>_protégé</b> dans le nom ; elle ne s'ouvre qu'avec le mot de passe.
+11	Pour <b>retirer</b> le mot de passe d'un PDF, ouvrez-le dans l'éditeur, saisissez le mot de passe et enregistrez : la copie sort sans mot de passe. Conservez le mot de passe : sans lui, le fichier ne s'ouvre pas.
+13	Faire tenir le fichier dans 10 Mo pour signer sur Gov.br.
+14	Cliquez sur la flèche à côté d'<b>Enregistrer</b> puis sur <b>Réduire la taille du PDF</b>.
+15	Indiquez la taille maximale. 10 Mo est déjà proposé, la limite pour signer sur Gov.br.
+16	Vérifiez la taille avant et après et enregistrez : un nouveau fichier est créé, qui reste un PDF normal.
+17	Réduisez <b>avant</b> de signer : modifier un PDF signé invalide la signature. Les textes et les dessins au trait restent identiques ; seules les photos et images perdent de la résolution, et juste ce qu'il faut.
+18	Fichiers .zip
+19	Ouvrir les PDF d'un .zip et en enregistrer plusieurs à la fois.
+20	Ouvrez le .zip avec le bouton <b>Ouvrir</b> (ou faites-le glisser dans la fenêtre) : chaque PDF qu'il contient s'ouvre dans un onglet.
+21	Pour enregistrer, cliquez sur la flèche à côté d'<b>Enregistrer</b> puis sur <b>Enregistrer en .zip</b>.
+22	Choisissez s'il faut mettre seulement le fichier de l'onglet actuel ou tous les onglets.
+23	Dans le zip, le PDF modifié porte <b>_modifié</b> dans son nom. Le double-clic sur un .zip l'ouvre toujours avec Windows.
+25	Comment les PDF s'ouvrent, le nom à l'enregistrement, le zoom et le thème.
+26	Cliquez sur l'<b>engrenage</b>, dans la barre du haut.
+27	Choisissez comment arrivent les PDF ouverts par Windows, le texte ajouté au nom à l'enregistrement, le zoom à l'ouverture et le thème clair ou sombre.
+28	Les changements s'appliquent tout de suite et sont conservés sur cet ordinateur.
+29	Effacer les données de navigation d'Edge ou de Chrome efface les paramètres, les tampons et la liste des fichiers récents.
+30	Langue du programme
+31	Portugais, espagnol, italien, français, allemand ou anglais.
+32	Cliquez sur le <b>drapeau</b>, en haut de l'écran.
+33	Choisissez la langue dans la liste.
+34	Le changement s'applique tout de suite, sans rien fermer, et reste enregistré sur cet ordinateur.
+35	Les tampons prêts, le tableau des révisions, la légende, le métré et les noms proposés pour les fichiers sortent aussi dans la langue choisie. Ce qui est déjà enregistré dans un PDF ne change pas.
+36	Rechercher dans le PDF
+37	Trouver un mot sur toutes les feuilles — et les effacer ou les remplacer tous d'un coup.
+38	Choisissez <b>Rechercher</b> (<kbd>Ctrl</kbd>+<kbd>F</kbd>) et saisissez le mot.
+39	<kbd>Entrée</kbd> passe à l'occurrence suivante ; <kbd>Maj</kbd>+<kbd>Entrée</kbd> revient. La liste montre sur quelles feuilles il apparaît.
+40	Pour agir sur toutes d'un coup, utilisez <b>Tout marquer pour effacer</b> ou <b>Tout remplacer</b>.
+41	Les accents ne comptent jamais : « tecnico » trouve « técnico ». Cochez <b>Respecter la casse</b> au besoin.
+42	Nuage numéroté et tableau des révisions
+43	Marquer ce qui a changé et créer le tableau avec date et description.
+44	Choisissez <b>Nuage</b> et cochez <b>Numéroter le nuage</b> : il reçoit le triangle avec le numéro de révision.
+45	Faites glisser autour de ce qui a changé.
+46	Cliquez sur <b>Insérer le tableau des révisions</b> puis sur la feuille, à l'endroit où placer le tableau.
+47	Le tableau sort avec numéro, date et description, dans la langue du programme. Pour le déplacer ou l'effacer, utilisez <b>Sélectionner</b>.
+49	Séparer les annotations par sujet et n'envoyer qu'une partie.
+50	Cliquez sur <b>Calques</b>, dans la barre du bas.
+51	Décochez l'œil pour masquer un calque et choisissez sur quel calque vont les nouvelles annotations.
+52	Pour changer une annotation de calque, faites un clic droit dessus.
+53	À l'enregistrement avec des calques masqués, l'éditeur demande s'ils restent en dehors du fichier : pratique pour n'envoyer au client qu'une partie.
+54	Offset et arc
+55	Ligne parallèle et arc à la distance choisie, comme dans AutoCAD.
+56	Dans <b>Mesurer</b>, choisissez <b>Offset</b> et écrivez la distance (ex. : 0,60).
+57	Passez la souris près d'une ligne et cliquez du côté où la copie doit sortir.
+58	Pour un <b>Arc</b>, cliquez sur le centre, là où il commence et là où il se termine : le rayon est la distance de l'Offset.
+59	Les lignes sortent en pointillés, en rose, sur le calque « Construction » : on peut le masquer dans Calques. <kbd>Échap</kbd> annule l'arc.
+60	Équipements à l'échelle
+61	Pompe, filtre, ballon, tableau… à taille réelle, numérotés automatiquement.
+62	Ouvrez <b>Tampons</b> et allez à <b>Équipements (à l'échelle)</b>. Avec l'échelle de la feuille choisie (la même que dans Mesurer), ils se posent à taille réelle.
+63	Choisissez l'équipement ; le filtre sépare par domaine (Électricité, Plomberie, Climatisation, Gaz, Piscine, Sauna).
+64	Cliquez sur le plan : il se pose à taille réelle, avec le repère numéroté automatiquement (B-01, B-02…).
+65	<kbd>R</kbd> fait pivoter avant la pose. La liste <b>Déjà posés dans ce PDF</b> montre le comptage avec les feuilles et s'envoie vers Excel.
+66	Salle de bain : de la vanne à la douche
+67	Combien de temps l'eau met à changer après le réglage de la vanne.
+68	Dans <b>Eau chaude</b>, dans la section <b>Simulation 2 · Salle de bain</b>, cliquez sur <b>Tracer le parcours d'une salle de bains</b>.
+69	Cliquez sur la <b>vanne</b> et continuez jusqu'à la <b>douche</b>, point par point ; terminez sur la douche.
+70	Cliquez sur <b>Simuler la salle de bain</b>, bougez une vanne et regardez le chronomètre jusqu'à ce que l'eau change à la douche.
+71	Comparez le <b>Y aux vannes</b> avec la <b>solution Equiper</b> (le Y près de la douche) et la douche murale avec celle de plafond.
+73	Montrer au client pourquoi fermer les vannes de la douchette hygiénique.
+74	Dans <b>Eau chaude</b>, dans la section <b>Simulation 3 · Douchette hygiénique</b>, cliquez sur <b>Douchette hygiénique : chaud et froid qui se mélangent</b>.
+75	Dans <b>Montrer au client</b>, choisissez la situation : la froide passe dans la chaude ou la chaude passe dans la froide.
+76	Cliquez sur <b>Fermer les vannes de la douchette hygiénique</b> pour montrer la solution.
+77	C'est une démonstration prête : elle n'utilise pas le plan et n'enregistre rien dans le PDF.
+78	<b>Ce qui suit la langue :</b> tout l'écran, l'aide, les messages, la calculatrice, le classeur et le rapport du métré, les tampons prêts (APPROUVÉ, VÉRIFIÉ…), le tableau des révisions, la légende des réseaux et le texte ajouté au nom à l'enregistrement (<b>_modifié</b>, <b>_protégé</b>).
+79	<b>Ce qui reste tel que vous l'avez écrit :</b> les tampons que vous avez créés, le texte que vous avez mis dans Paramètres pour le nom à l'enregistrement et tout ce qui est déjà enregistré dans un PDF. Changer de langue ne touche à aucun fichier.
+80	<b>Plage de feuilles :</b> dans Extraire plusieurs feuilles, la fin du fichier peut s'écrire dans n'importe laquelle des langues (fim, end, fin, fine, Ende), comme dans 18-fin.
+81	<b>Réunion :</b> la page que l'invité ouvre s'affiche dans la langue de son navigateur, pas dans celle de votre programme.
+82	Aide : sujets des nouveaux outils
+83	L'aide a désormais un sujet pour chacun des outils les plus récents, sur le même modèle que les autres : onglets et fenêtres, protéger par mot de passe, réduire la taille du PDF, fichiers .zip, paramètres, langue du programme, rechercher dans le PDF, nuage numéroté et tableau des révisions, calques, offset et arc, équipements à l'échelle.
+84	Aide : simulations de la salle de bain et de la douchette hygiénique
+85	Les deux simulations les plus récentes d'Eau chaude ont désormais leur propre sujet dans l'aide, avec les étapes pour les montrer au client.

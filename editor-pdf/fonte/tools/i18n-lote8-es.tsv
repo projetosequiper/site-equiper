@@ -1,0 +1,82 @@
+0	Pestañas y ventanas
+1	Varios PDF abiertos, lado a lado o en ventanas separadas.
+2	Cada PDF se abre en su <b>pestaña</b>, en la barra de arriba. Haz clic en la pestaña para cambiar de archivo; la <b>×</b> la cierra.
+3	El botón <b>+</b>, al lado de las pestañas, muestra la pantalla inicial con los archivos recientes, sin cerrar nada.
+4	Para poner dos planos lado a lado, arrastra una pestaña hacia abajo, fuera de la barra: pasa a ser una ventana.
+5	El botón a la izquierda de las pestañas las cierra todas menos la que está en pantalla. Si alguna tiene cambios sin guardar, pregunta antes.
+6	Proteger con contraseña
+7	Una copia que solo se abre con la contraseña — o quitar la contraseña de un PDF.
+8	Haz clic en la flecha al lado de <b>Guardar</b> y en <b>Guardar con contraseña</b>.
+9	Escribe la contraseña y repítela. Usa de 4 a 64 letras sin acento, números o símbolos, sin espacio y sin coma.
+10	Sale una copia con <b>_protegido</b> en el nombre, que solo se abre con la contraseña.
+11	Para <b>quitar</b> la contraseña de un PDF, ábrelo en el editor, escribe la contraseña y guarda: la copia sale sin contraseña. Guarda la contraseña: sin ella el archivo no se abre.
+13	Hacer que el archivo quepa en 10 MB para firmar en Gov.br.
+14	Haz clic en la flecha al lado de <b>Guardar</b> y en <b>Reducir el tamaño del PDF</b>.
+15	Indica el tamaño máximo. Ya viene 10 MB, el límite para firmar en Gov.br.
+16	Comprueba el tamaño antes y después y guarda: sale un archivo nuevo, que sigue siendo un PDF normal.
+17	Reduce <b>antes</b> de firmar: modificar un PDF firmado invalida la firma. Los textos y los dibujos de líneas quedan iguales; solo las fotos e imágenes pierden resolución, y solo lo necesario.
+18	Archivos .zip
+19	Abrir los PDF de un .zip y guardar varios a la vez.
+20	Abre el .zip con el botón <b>Abrir</b> (o arrástralo a la ventana): cada PDF de dentro se abre en una pestaña.
+21	Para guardar, haz clic en la flecha al lado de <b>Guardar</b> y en <b>Guardar en .zip</b>.
+22	Elige si va solo el archivo de la pestaña actual o todas las pestañas.
+23	Dentro del zip, el PDF que se modificó lleva <b>_editado</b> en el nombre. El doble clic en un .zip sigue abriéndolo con Windows.
+25	Cómo se abren los PDF, el nombre al guardar, el zoom y el tema.
+26	Haz clic en el <b>engranaje</b>, en la barra de arriba.
+27	Elige cómo llegan los PDF abiertos por Windows, el texto añadido al nombre al guardar, el zoom al abrir y el tema claro u oscuro.
+28	Los cambios valen al momento y quedan guardados en este ordenador.
+29	Borrar los datos de navegación de Edge o de Chrome borra la configuración, los sellos y la lista de archivos recientes.
+30	Idioma del programa
+31	Portugués, español, italiano, francés, alemán o inglés.
+32	Haz clic en la <b>bandera</b>, en lo alto de la pantalla.
+33	Elige el idioma en la lista.
+34	El cambio vale al momento, sin cerrar nada, y queda guardado en este ordenador.
+35	Los sellos listos, la tabla de revisiones, la leyenda, la medición y los nombres sugeridos para los archivos también salen en el idioma elegido. Lo que ya está guardado en un PDF no cambia.
+36	Buscar en el PDF
+37	Encontrar una palabra en todas las hojas — y borrarlas o cambiarlas todas de una vez.
+38	Elige <b>Buscar</b> (<kbd>Ctrl</kbd>+<kbd>F</kbd>) y escribe la palabra.
+39	<kbd>Intro</kbd> va a la siguiente aparición; <kbd>Mayús</kbd>+<kbd>Intro</kbd> vuelve. La lista muestra en qué hojas aparece.
+40	Para actuar en todas de una vez, usa <b>Marcar todo para borrar</b> o <b>Sustituir todos</b>.
+41	Los acentos nunca cuentan: «tecnico» encuentra «técnico». Marca <b>Distinguir mayúsculas</b> cuando lo necesites.
+42	Nube numerada y tabla de revisiones
+43	Marcar lo que cambió y montar la tabla con fecha y descripción.
+44	Elige <b>Nube</b> y marca <b>Numerar la nube</b>: gana el triángulo con el número de la revisión.
+45	Arrastra alrededor de lo que cambió.
+46	Haz clic en <b>Insertar tabla de revisiones</b> y haz clic en la hoja donde debe quedar la tabla.
+47	La tabla sale con número, fecha y descripción, en el idioma del programa. Para moverla o borrarla, usa <b>Seleccionar</b>.
+49	Separar las marcas por tema y enviar solo una parte.
+50	Haz clic en <b>Capas</b>, en la barra de abajo.
+51	Desmarca el ojo para ocultar una capa y elige en qué capa entran las nuevas marcas.
+52	Para cambiar una marca de capa, haz clic en ella con el botón derecho.
+53	Al guardar con capas ocultas, el editor pregunta si se quedan fuera del archivo: va bien para enviar al cliente solo una parte.
+54	Offset y arco
+55	Línea paralela y arco a la distancia elegida, como en AutoCAD.
+56	En <b>Medir</b>, elige <b>Offset</b> y escribe la distancia (p. ej.: 0,60).
+57	Pasa el ratón cerca de una línea y haz clic del lado por el que debe salir la copia.
+58	Para un <b>Arco</b>, haz clic en el centro, donde empieza y donde termina: el radio es la distancia del Offset.
+59	Las líneas salen discontinuas, en rosa, en la capa «Construcción»: se puede ocultar en Capas. <kbd>Esc</kbd> cancela el arco.
+60	Equipos a escala
+61	Bomba, filtro, acumulador, cuadro… a tamaño real, numerados solos.
+62	Abre <b>Sellos</b> y ve a <b>Equipos (a escala)</b>. Con la escala de la hoja elegida (la misma de Medir), entran a tamaño real.
+63	Elige el equipo; el filtro separa por área (Electricidad, Fontanería, Climatización, Gas, Piscina, Sauna).
+64	Haz clic en el plano: entra a tamaño real, con la identificación numerada sola (B-01, B-02…).
+65	<kbd>R</kbd> gira antes de colocar. La lista <b>Ya colocados en este PDF</b> muestra el recuento con las hojas y va a Excel.
+66	Baño: de la llave a la ducha
+67	Cuánto tarda el agua en cambiar después de mover la llave.
+68	En <b>Agua caliente</b>, en la sección <b>Simulación 2 · Baño</b>, haz clic en <b>Trazar el trayecto de un baño</b>.
+69	Haz clic en la <b>llave</b> y sigue hasta la <b>ducha</b>, punto a punto; termina encima de la ducha.
+70	Haz clic en <b>Simular el baño</b>, mueve una llave y mira el cronómetro hasta que el agua cambie en la ducha.
+71	Compara la <b>Y en las llaves</b> con la <b>solución Equiper</b> (la Y cerca de la ducha) y la ducha de pared con la de techo.
+73	Mostrar al cliente por qué cerrar las llaves de la ducha higiénica.
+74	En <b>Agua caliente</b>, en la sección <b>Simulación 3 · Ducha higiénica</b>, haz clic en <b>Ducha higiénica: caliente y fría mezclándose</b>.
+75	En <b>Mostrar al cliente</b>, elige la situación: la fría pasando a la caliente o la caliente pasando a la fría.
+76	Haz clic en <b>Cerrar las llaves de la ducha higiénica</b> para mostrar el arreglo.
+77	Es una demostración lista: no usa el plano y no guarda nada en el PDF.
+78	<b>Lo que sigue el idioma:</b> la pantalla entera, la ayuda, los avisos, la calculadora, la hoja de cálculo y el informe de la medición, los sellos listos (APROBADO, REVISADO…), la tabla de revisiones, la leyenda de las redes y el texto añadido al nombre al guardar (<b>_editado</b>, <b>_protegido</b>).
+79	<b>Lo que queda como lo escribiste:</b> los sellos que creaste, el texto que pusiste en Configuración para el nombre al guardar y todo lo que ya está guardado en un PDF. Cambiar el idioma no toca ningún archivo.
+80	<b>Intervalo de hojas:</b> en Extraer varias hojas, el final del archivo se puede escribir en cualquiera de los idiomas (fim, end, fin, fine, Ende), como en 18-fin.
+81	<b>Reunión:</b> la página que abre el invitado aparece en el idioma de su navegador, no en el de tu programa.
+82	Ayuda: temas de las herramientas nuevas
+83	La ayuda ganó un tema para cada una de las herramientas más nuevas, en el mismo formato que los demás: pestañas y ventanas, proteger con contraseña, reducir el tamaño del PDF, archivos .zip, configuración, idioma del programa, buscar en el PDF, nube numerada y tabla de revisiones, capas, offset y arco y equipos a escala.
+84	Ayuda: simulaciones del baño y de la ducha higiénica
+85	Las dos simulaciones más nuevas de Agua caliente ganaron su propio tema en la ayuda, con los pasos para mostrar al cliente.

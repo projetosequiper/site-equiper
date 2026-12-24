@@ -1,0 +1,82 @@
+0	Schede e finestre
+1	Più PDF aperti, affiancati o in finestre separate.
+2	Ogni PDF si apre nella propria <b>scheda</b>, nella barra in alto. Fai clic sulla scheda per cambiare file; la <b>×</b> la chiude.
+3	Il pulsante <b>+</b>, accanto alle schede, mostra la schermata iniziale con i file recenti, senza chiudere nulla.
+4	Per mettere due piante affiancate, trascina una scheda verso il basso, fuori dalla barra: diventa una finestra.
+5	Il pulsante a sinistra delle schede le chiude tutte tranne quella sullo schermo. Se qualcuna ha modifiche non salvate, chiede prima.
+6	Proteggere con password
+7	Una copia che si apre solo con la password — oppure togliere la password da un PDF.
+8	Fai clic sulla freccia accanto a <b>Salva</b> e su <b>Salva con password</b>.
+9	Digita la password e ripetila. Usa da 4 a 64 lettere senza accento, numeri o simboli, senza spazi e senza virgola.
+10	Viene creata una copia con <b>_protetto</b> nel nome, che si apre solo con la password.
+11	Per <b>togliere</b> la password da un PDF, aprilo nell'editor, digita la password e salva: la copia esce senza password. Conserva la password: senza di essa il file non si apre.
+13	Far stare il file in 10 MB per firmare su Gov.br.
+14	Fai clic sulla freccia accanto a <b>Salva</b> e su <b>Riduci la dimensione del PDF</b>.
+15	Indica la dimensione massima. È già impostato 10 MB, il limite per firmare su Gov.br.
+16	Controlla la dimensione prima e dopo e salva: viene creato un nuovo file, che resta un normale PDF.
+17	Riduci <b>prima</b> di firmare: modificare un PDF firmato invalida la firma. Testi e disegni a linee restano uguali; solo foto e immagini perdono risoluzione, e solo quanto serve.
+18	File .zip
+19	Aprire i PDF di uno .zip e salvarne diversi insieme.
+20	Apri lo .zip con il pulsante <b>Apri</b> (o trascinalo nella finestra): ogni PDF al suo interno si apre in una scheda.
+21	Per salvare, fai clic sulla freccia accanto a <b>Salva</b> e su <b>Salva in .zip</b>.
+22	Scegli se va solo il file della scheda attuale o tutte le schede.
+23	Dentro lo zip, il PDF modificato prende <b>_modificato</b> nel nome. Il doppio clic su uno .zip continua ad aprirlo con Windows.
+25	Come si aprono i PDF, il nome al salvataggio, lo zoom e il tema.
+26	Fai clic sull'<b>ingranaggio</b>, nella barra in alto.
+27	Scegli come arrivano i PDF aperti da Windows, il testo aggiunto al nome al salvataggio, lo zoom all'apertura e il tema chiaro o scuro.
+28	Le modifiche valgono subito e restano memorizzate su questo computer.
+29	Cancellare i dati di navigazione di Edge o di Chrome cancella le impostazioni, i timbri e l'elenco dei file recenti.
+30	Lingua del programma
+31	Portoghese, spagnolo, italiano, francese, tedesco o inglese.
+32	Fai clic sulla <b>bandiera</b>, in alto sullo schermo.
+33	Scegli la lingua dall'elenco.
+34	Il cambio vale subito, senza chiudere nulla, e resta memorizzato su questo computer.
+35	Anche i timbri pronti, la tabella delle revisioni, la legenda, il computo e i nomi suggeriti per i file escono nella lingua scelta. Ciò che è già salvato in un PDF non cambia.
+36	Cercare nel PDF
+37	Trovare una parola su tutti i fogli — e cancellarle o sostituirle tutte in una volta.
+38	Scegli <b>Cerca</b> (<kbd>Ctrl</kbd>+<kbd>F</kbd>) e digita la parola.
+39	<kbd>Invio</kbd> va all'occorrenza successiva; <kbd>Maiusc</kbd>+<kbd>Invio</kbd> torna indietro. L'elenco mostra su quali fogli compare.
+40	Per agire su tutte in una volta, usa <b>Seleziona tutto per cancellare</b> o <b>Sostituisci tutti</b>.
+41	Gli accenti non fanno mai differenza: “tecnico” trova “técnico”. Spunta <b>Distingui maiuscole</b> quando serve.
+42	Nuvola numerata e tabella delle revisioni
+43	Segnare ciò che è cambiato e creare la tabella con data e descrizione.
+44	Scegli <b>Nuvola</b> e spunta <b>Numera la nuvola</b>: prende il triangolo con il numero della revisione.
+45	Trascina intorno a ciò che è cambiato.
+46	Fai clic su <b>Inserisci tabella delle revisioni</b> e fai clic sul foglio dove deve stare la tabella.
+47	La tabella esce con numero, data e descrizione, nella lingua del programma. Per spostarla o cancellarla, usa <b>Seleziona</b>.
+49	Separare le annotazioni per argomento e inviare solo una parte.
+50	Fai clic su <b>Livelli</b>, nella barra in basso.
+51	Togli la spunta all'occhio per nascondere un livello e scegli su quale livello vanno le nuove annotazioni.
+52	Per spostare un'annotazione su un altro livello, fai clic su di essa con il tasto destro.
+53	Salvando con livelli nascosti, l'editor chiede se restano fuori dal file: utile per inviare al cliente solo una parte.
+54	Offset e arco
+55	Linea parallela e arco alla distanza scelta, come in AutoCAD.
+56	In <b>Misura</b>, scegli <b>Offset</b> e scrivi la distanza (es.: 0,60).
+57	Passa il mouse vicino a una linea e fai clic dal lato in cui deve uscire la copia.
+58	Per un <b>Arco</b>, fai clic sul centro, dove inizia e dove finisce: il raggio è la distanza dell'Offset.
+59	Le linee escono tratteggiate, in rosa, sul livello “Costruzione”: si può nasconderlo in Livelli. <kbd>Esc</kbd> annulla l'arco.
+60	Apparecchi in scala
+61	Pompa, filtro, bollitore, quadro… a grandezza reale, numerati da soli.
+62	Apri <b>Timbri</b> e vai a <b>Apparecchi (in scala)</b>. Con la scala del foglio scelta (la stessa di Misura), entrano a grandezza reale.
+63	Scegli l'apparecchio; il filtro separa per settore (Elettrico, Idraulico, Climatizzazione, Gas, Piscina, Sauna).
+64	Fai clic sulla pianta: entra a grandezza reale, con la sigla numerata da sola (B-01, B-02…).
+65	<kbd>R</kbd> ruota prima di posizionare. L'elenco <b>Già inseriti in questo PDF</b> mostra il conteggio con i fogli e va in Excel.
+66	Bagno: dalla valvola alla doccia
+67	Quanto tempo impiega l'acqua a cambiare dopo aver mosso la valvola.
+68	In <b>Acqua calda</b>, nella sezione <b>Simulazione 2 · Bagno</b>, fai clic su <b>Traccia il percorso di un bagno</b>.
+69	Fai clic sulla <b>valvola</b> e prosegui fino alla <b>doccia</b>, punto per punto; termina sopra la doccia.
+70	Fai clic su <b>Simula il bagno</b>, muovi una valvola e guarda il cronometro finché l'acqua cambia alla doccia.
+71	Confronta la <b>Y alle valvole</b> con la <b>soluzione Equiper</b> (la Y vicino alla doccia) e la doccia a parete con quella a soffitto.
+73	Mostrare al cliente perché chiudere le valvole della doccetta igienica.
+74	In <b>Acqua calda</b>, nella sezione <b>Simulazione 3 · Doccetta igienica</b>, fai clic su <b>Doccetta igienica: calda e fredda che si mescolano</b>.
+75	In <b>Mostra al cliente</b>, scegli la situazione: la fredda che passa nella calda o la calda che passa nella fredda.
+76	Fai clic su <b>Chiudi le valvole della doccetta igienica</b> per mostrare il rimedio.
+77	È una dimostrazione pronta: non usa la pianta e non salva nulla nel PDF.
+78	<b>Cosa segue la lingua:</b> l'intera schermata, la guida, gli avvisi, la calcolatrice, il foglio di calcolo e il rapporto del computo, i timbri pronti (APPROVATO, REVISIONATO…), la tabella delle revisioni, la legenda delle reti e il testo aggiunto al nome al salvataggio (<b>_modificato</b>, <b>_protetto</b>).
+79	<b>Cosa resta come l'hai scritto:</b> i timbri che hai creato, il testo che hai messo in Impostazioni per il nome al salvataggio e tutto ciò che è già salvato in un PDF. Cambiare lingua non tocca alcun file.
+80	<b>Intervallo di fogli:</b> in Estrai più fogli, la fine del file può essere scritta in una qualsiasi delle lingue (fim, end, fin, fine, Ende), come in 18-fine.
+81	<b>Riunione:</b> la pagina che l'ospite apre compare nella lingua del suo browser, non in quella del tuo programma.
+82	Guida: argomenti dei nuovi strumenti
+83	La guida ha ora un argomento per ciascuno degli strumenti più recenti, nello stesso formato degli altri: schede e finestre, proteggere con password, ridurre la dimensione del PDF, file .zip, impostazioni, lingua del programma, cercare nel PDF, nuvola numerata e tabella delle revisioni, livelli, offset e arco e apparecchi in scala.
+84	Guida: simulazioni del bagno e della doccetta igienica
+85	Le due simulazioni più recenti di Acqua calda hanno ora un proprio argomento nella guida, con i passi per mostrarle al cliente.

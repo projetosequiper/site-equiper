@@ -7,6 +7,10 @@
 //            only: "agua" (só onde existe a Água quente) | "interna" (só na versão interna da Equiper) | "equiper" (as duas da Equiper) }
 // Escreva para quem usa o programa: o que dá para fazer agora, sem nomes de arquivo ou de função.
 const REVS = [
+  { v: "3.51", d: "24/12/2026", items: [
+    { t: "Ajuda: assuntos das ferramentas novas", s: "A ajuda ganhou um assunto para cada uma das ferramentas mais novas, no mesmo padrão dos outros: abas e janelas, proteger com senha, reduzir o tamanho do PDF, arquivos .zip, configurações, idioma do programa, buscar no PDF, nuvem numerada e tabela de revisões, camadas, offset e arco e equipamentos em escala." },
+    { t: "Ajuda: simulações do banheiro e da ducha higiênica", s: "As duas simulações mais novas da Água quente ganharam assunto próprio na ajuda, com os passos para mostrar ao cliente.", only: "interna" },
+  ] },
   { v: "3.50", d: "24/12/2026", items: [
     { t: "Idiomas: programa inteiro traduzido", s: "Espanhol, italiano, francês, alemão e inglês agora cobrem o programa inteiro: avisos, janelas, medições, croqui, comparação, calculadora, a ajuda completa e estas notas de versão. Os carimbos prontos, a tabela de revisões, a legenda e os nomes sugeridos para os arquivos também acompanham o idioma." },
     { t: "Idiomas: Água quente e Reunião", s: "As simulações da Água quente e o painel da Reunião também estão traduzidos. A página que o convidado abre aparece no idioma do navegador dele.", only: "interna" },

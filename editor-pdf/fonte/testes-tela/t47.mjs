@@ -83,7 +83,21 @@ try {
   ok(await p.evaluate(() => EQP.tr("Nenhum PDF aberto.") === "Kein PDF geöffnet." && /Blatt 2/.test(EQP.tr("Trajeto Esgoto desenhado na folha 2")) && EQP.tr("Vaso sanitário (0,38 × 0,70 m)") === "WC (0,38 × 0,70 m)"), "erros do motor, registro e nomes de móveis têm tradução");
   const piece = await p.evaluate(() => { const d = document.createElement("div"); d.innerHTML = '<span>Vazão<small>nos registros</small></span><p>Ponto 1: clique num canto ou cruzamento da planta <b style="color:#008c3c">verde</b>.</p><span>Vazão<small>texto sem tradução xyzw</small></span>'; document.body.append(d); return new Promise((res) => setTimeout(() => { const r = [...d.children].map((e) => e.textContent); d.remove(); res(r); }, 150)); });
   ok(piece[0] === "Durchflussan den Ventilen" && /^Punkt 1: Klicken Sie auf eine Ecke/.test(piece[1]) && /grünen/.test(piece[1]) && piece[2] === "Vazãotexto sem tradução xyzw", "rótulo com observação é traduzido aos pedaços; frase com cor no meio, inteira; meia tradução não acontece", piece);
-  await p.evaluate(() => EQP.setLang("pt"));
+  await p.evaluate(() => EQP.setLang("pt")); await p.waitForTimeout(250);
+  // 3.51: assuntos das ferramentas novas, no mesmo padrão dos outros (3 passos, desenho, dica e Mais detalhes)
+  await p.click("#helpBtn"); await p.waitForTimeout(400);
+  const nAll = await p.evaluate(() => document.querySelectorAll(".hp-card").length), topics = [];
+  for (let i = 0; i < nAll; i++) {
+    await p.evaluate((i) => document.querySelectorAll(".hp-card")[i].click(), i); await p.waitForTimeout(70);
+    topics.push(await p.evaluate(() => ({ t: document.querySelector(".hp-head h3").textContent, steps: document.querySelectorAll(".hp-steps li").length, tip: !!document.querySelector(".hp-tip"), more: document.querySelectorAll(".hp-more li").length, pic: document.querySelector(".hp-pic svg").innerHTML.length })));
+    await p.evaluate(() => document.querySelector(".hp-back").click()); await p.waitForTimeout(60);
+  }
+  await p.keyboard.press("Escape"); await p.waitForTimeout(150);
+  const names = topics.map((x) => x.t), bad = topics.filter((x) => x.steps !== 3 || !x.tip || x.more < 1 || x.pic < 50);
+  const novos = ["Abas e janelas", "Proteger com senha", "Reduzir o tamanho do PDF", "Arquivos .zip", "Configurações", "Idioma do programa", "Buscar no PDF", "Nuvem numerada e tabela de revisões", "Camadas", "Offset e arco", "Equipamentos em escala"];
+  ok(novos.every((n) => names.includes(n)) && !bad.length && new Set(names).size === names.length, "ajuda: os " + novos.length + " assuntos novos existem e todos os " + names.length + " assuntos seguem o padrão", [novos.filter((n) => !names.includes(n)), bad]);
+  const temAgua = names.includes("Água quente e circulação");
+  ok(temAgua === names.includes("Banheiro: do registro à ducha") && temAgua === names.includes("Ducha higiênica: água cruzando"), "ajuda: os assuntos do banheiro e da ducha higiênica só aparecem onde há Água quente");
   ok(!errs.length, "sem erros no console", errs.slice(0, 3));
 } catch (e) { ok(false, "erro: " + e.message); console.log(e.stack); }
 report(); await browser.close();

@@ -1,0 +1,82 @@
+0	Tabs und Fenster
+1	Mehrere PDFs geöffnet, nebeneinander oder in getrennten Fenstern.
+2	Jedes PDF öffnet sich in einem eigenen <b>Tab</b> in der oberen Leiste. Klicken Sie auf den Tab, um die Datei zu wechseln; das <b>×</b> schließt ihn.
+3	Die Schaltfläche <b>+</b> neben den Tabs zeigt die Startseite mit den zuletzt geöffneten Dateien, ohne etwas zu schließen.
+4	Um zwei Pläne nebeneinanderzulegen, ziehen Sie einen Tab nach unten aus der Leiste heraus: Er wird zu einem Fenster.
+5	Die Schaltfläche links von den Tabs schließt alle außer dem angezeigten. Hat einer ungespeicherte Änderungen, fragt sie vorher.
+6	Mit Passwort schützen
+7	Eine Kopie, die sich nur mit dem Passwort öffnen lässt — oder das Passwort eines PDFs entfernen.
+8	Klicken Sie auf den Pfeil neben <b>Speichern</b> und auf <b>Mit Passwort speichern</b>.
+9	Geben Sie das Passwort ein und wiederholen Sie es. Verwenden Sie 4 bis 64 Buchstaben ohne Akzent, Ziffern oder Symbole, ohne Leerzeichen und ohne Komma.
+10	Es entsteht eine Kopie mit <b>_geschützt</b> im Namen, die sich nur mit dem Passwort öffnen lässt.
+11	Um das Passwort eines PDFs zu <b>entfernen</b>, öffnen Sie es im Editor, geben das Passwort ein und speichern: Die Kopie hat kein Passwort. Bewahren Sie das Passwort auf: Ohne es lässt sich die Datei nicht öffnen.
+13	Die Datei auf 10 MB bringen, um bei Gov.br zu signieren.
+14	Klicken Sie auf den Pfeil neben <b>Speichern</b> und auf <b>PDF-Größe verringern</b>.
+15	Geben Sie die maximale Größe an. Vorgegeben sind 10 MB, die Grenze zum Signieren bei Gov.br.
+16	Prüfen Sie die Größe vorher und nachher und speichern Sie: Es entsteht eine neue Datei, die ein normales PDF bleibt.
+17	Verringern Sie <b>vor</b> dem Signieren: Ein signiertes PDF zu ändern macht die Signatur ungültig. Texte und Linienzeichnungen bleiben gleich; nur Fotos und Bilder verlieren Auflösung, und nur so viel wie nötig.
+18	.zip-Dateien
+19	Die PDFs einer .zip öffnen und mehrere auf einmal speichern.
+20	Öffnen Sie die .zip über die Schaltfläche <b>Öffnen</b> (oder ziehen Sie sie in das Fenster): Jedes enthaltene PDF öffnet sich in einem Tab.
+21	Zum Speichern klicken Sie auf den Pfeil neben <b>Speichern</b> und auf <b>Als .zip speichern</b>.
+22	Wählen Sie, ob nur die Datei des aktuellen Tabs oder alle Tabs hineinkommen.
+23	In der Zip erhält ein geändertes PDF <b>_bearbeitet</b> im Namen. Der Doppelklick auf eine .zip öffnet sie weiterhin mit Windows.
+25	Wie PDFs geöffnet werden, der Name beim Speichern, der Zoom und das Design.
+26	Klicken Sie auf das <b>Zahnrad</b> in der oberen Leiste.
+27	Wählen Sie, wie von Windows geöffnete PDFs ankommen, den Text, der beim Speichern an den Namen angehängt wird, den Zoom beim Öffnen und das helle oder dunkle Design.
+28	Die Änderungen gelten sofort und werden auf diesem Computer gespeichert.
+29	Das Löschen der Browserdaten von Edge oder Chrome löscht die Einstellungen, die Stempel und die Liste der zuletzt geöffneten Dateien.
+30	Sprache des Programms
+31	Portugiesisch, Spanisch, Italienisch, Französisch, Deutsch oder Englisch.
+32	Klicken Sie auf die <b>Flagge</b> oben im Bildschirm.
+33	Wählen Sie die Sprache aus der Liste.
+34	Der Wechsel gilt sofort, ohne etwas zu schließen, und wird auf diesem Computer gespeichert.
+35	Auch die fertigen Stempel, die Revisionstabelle, die Legende, das Aufmaß und die vorgeschlagenen Dateinamen erscheinen in der gewählten Sprache. Was schon in einem PDF gespeichert ist, ändert sich nicht.
+36	Im PDF suchen
+37	Ein Wort auf allen Blättern finden — und alle auf einmal löschen oder ersetzen.
+38	Wählen Sie <b>Suchen</b> (<kbd>Strg</kbd>+<kbd>F</kbd>) und geben Sie das Wort ein.
+39	<kbd>Eingabe</kbd> springt zum nächsten Vorkommen; <kbd>Umschalt</kbd>+<kbd>Eingabe</kbd> zurück. Die Liste zeigt, auf welchen Blättern es vorkommt.
+40	Um auf alle zugleich zu wirken, verwenden Sie <b>Alle zum Löschen markieren</b> oder <b>Alle ersetzen</b>.
+41	Akzente spielen nie eine Rolle: „tecnico“ findet „técnico“. Aktivieren Sie bei Bedarf <b>Groß-/Kleinschreibung beachten</b>.
+42	Nummerierte Wolke und Revisionstabelle
+43	Markieren, was sich geändert hat, und die Tabelle mit Datum und Beschreibung erstellen.
+44	Wählen Sie <b>Wolke</b> und aktivieren Sie <b>Wolke nummerieren</b>: Sie erhält das Dreieck mit der Revisionsnummer.
+45	Ziehen Sie um das, was sich geändert hat.
+46	Klicken Sie auf <b>Revisionstabelle einfügen</b> und dann auf dem Blatt an die Stelle für die Tabelle.
+47	Die Tabelle enthält Nummer, Datum und Beschreibung, in der Sprache des Programms. Zum Verschieben oder Löschen verwenden Sie <b>Auswählen</b>.
+49	Die Markierungen nach Thema trennen und nur einen Teil verschicken.
+50	Klicken Sie auf <b>Ebenen</b> in der unteren Leiste.
+51	Deaktivieren Sie das Auge, um eine Ebene auszublenden, und wählen Sie, auf welche Ebene neue Markierungen kommen.
+52	Um eine Markierung auf eine andere Ebene zu legen, klicken Sie mit der rechten Maustaste darauf.
+53	Beim Speichern mit ausgeblendeten Ebenen fragt der Editor, ob sie aus der Datei weggelassen werden: gut, um dem Kunden nur einen Teil zu schicken.
+54	Offset und Bogen
+55	Parallele Linie und Bogen im gewählten Abstand, wie in AutoCAD.
+56	Wählen Sie unter <b>Messen</b> den Modus <b>Offset</b> und schreiben Sie den Abstand (z. B. 0,60).
+57	Fahren Sie mit der Maus nahe an eine Linie und klicken Sie auf die Seite, auf der die Kopie entstehen soll.
+58	Für einen <b>Bogen</b> klicken Sie auf den Mittelpunkt, auf den Anfang und auf das Ende: Der Radius ist der Offset-Abstand.
+59	Die Linien erscheinen gestrichelt, in Rosa, auf der Ebene „Konstruktion“: Sie lässt sich unter Ebenen ausblenden. <kbd>Esc</kbd> bricht den Bogen ab.
+60	Geräte im Maßstab
+61	Pumpe, Filter, Speicher, Schaltschrank… in echter Größe, automatisch nummeriert.
+62	Öffnen Sie <b>Stempel</b> und gehen Sie zu <b>Geräte (maßstäblich)</b>. Ist der Maßstab des Blatts gewählt (derselbe wie bei Messen), werden sie in echter Größe platziert.
+63	Wählen Sie das Gerät; der Filter trennt nach Gewerk (Elektro, Sanitär, Klima, Gas, Pool, Sauna).
+64	Klicken Sie auf den Plan: Es wird in echter Größe platziert, mit automatisch nummerierter Kennung (B-01, B-02…).
+65	<kbd>R</kbd> dreht vor dem Platzieren. Die Liste <b>Bereits in diesem PDF platziert</b> zeigt die Zählung mit den Blättern und geht nach Excel.
+66	Bad: vom Ventil zur Dusche
+67	Wie lange das Wasser braucht, um sich nach dem Verstellen des Ventils zu ändern.
+68	Klicken Sie unter <b>Warmwasser</b> im Abschnitt <b>Simulation 2 · Bad</b> auf <b>Strecke eines Bads zeichnen</b>.
+69	Klicken Sie auf das <b>Ventil</b> und weiter bis zur <b>Dusche</b>, Punkt für Punkt; enden Sie auf der Dusche.
+70	Klicken Sie auf <b>Bad simulieren</b>, verstellen Sie ein Ventil und beobachten Sie die Stoppuhr, bis sich das Wasser an der Dusche ändert.
+71	Vergleichen Sie das <b>Y an den Ventilen</b> mit der <b>Equiper-Lösung</b> (das Y nahe der Dusche) und die Wanddusche mit der Deckendusche.
+73	Dem Kunden zeigen, warum die Ventile der Hygienedusche geschlossen werden sollten.
+74	Klicken Sie unter <b>Warmwasser</b> im Abschnitt <b>Simulation 3 · Hygienedusche</b> auf <b>Hygienedusche: Warm und Kalt mischen sich</b>.
+75	Wählen Sie unter <b>Dem Kunden zeigen</b> die Situation: Kalt fließt ins Warme oder Warm fließt ins Kalte.
+76	Klicken Sie auf <b>Ventile der Hygienedusche schließen</b>, um die Abhilfe zu zeigen.
+77	Es ist eine fertige Vorführung: Sie nutzt den Plan nicht und speichert nichts im PDF.
+78	<b>Was der Sprache folgt:</b> der ganze Bildschirm, die Hilfe, die Meldungen, der Rechner, die Tabelle und der Bericht des Aufmaßes, die fertigen Stempel (GENEHMIGT, GEPRÜFT…), die Revisionstabelle, die Legende der Netze und der Text, der beim Speichern an den Namen angehängt wird (<b>_bearbeitet</b>, <b>_geschützt</b>).
+79	<b>Was bleibt, wie Sie es geschrieben haben:</b> die Stempel, die Sie erstellt haben, der Text, den Sie in den Einstellungen für den Namen beim Speichern eingetragen haben, und alles, was schon in einem PDF gespeichert ist. Der Sprachwechsel verändert keine Datei.
+80	<b>Blattbereich:</b> Unter Mehrere Blätter herauslösen kann das Dateiende in jeder der Sprachen geschrieben werden (fim, end, fin, fine, Ende), wie in 18-Ende.
+81	<b>Besprechung:</b> Die Seite, die der Gast öffnet, erscheint in der Sprache seines Browsers, nicht in der Ihres Programms.
+82	Hilfe: Themen zu den neuen Werkzeugen
+83	Die Hilfe hat jetzt ein Thema für jedes der neuesten Werkzeuge, im selben Aufbau wie die anderen: Tabs und Fenster, mit Passwort schützen, PDF-Größe verringern, .zip-Dateien, Einstellungen, Sprache des Programms, im PDF suchen, nummerierte Wolke und Revisionstabelle, Ebenen, Offset und Bogen sowie Geräte im Maßstab.
+84	Hilfe: Simulationen von Bad und Hygienedusche
+85	Die beiden neuesten Warmwasser-Simulationen haben jetzt ein eigenes Hilfethema, mit den Schritten, um sie dem Kunden zu zeigen.

@@ -1,0 +1,82 @@
+0	Tabs and windows
+1	Several PDFs open, side by side or in separate windows.
+2	Each PDF opens in its own <b>tab</b>, in the top bar. Click the tab to switch files; the <b>×</b> closes it.
+3	The <b>+</b> button, next to the tabs, shows the home screen with the recent files, without closing anything.
+4	To put two plans side by side, drag a tab down, out of the bar: it becomes a window.
+5	The button to the left of the tabs closes all of them except the one on screen. If any has unsaved changes, it asks first.
+6	Protect with a password
+7	A copy that only opens with the password — or removing the password from a PDF.
+8	Click the arrow next to <b>Save</b> and then <b>Save with password</b>.
+9	Type the password and repeat it. Use 4 to 64 unaccented letters, numbers or symbols, with no space and no comma.
+10	A copy is created with <b>_protected</b> in the name, which only opens with the password.
+11	To <b>remove</b> the password from a PDF, open it in the editor, type the password and save: the copy comes out without a password. Keep the password: without it the file does not open.
+13	Making the file fit in 10 MB to sign on Gov.br.
+14	Click the arrow next to <b>Save</b> and then <b>Reduce the PDF size</b>.
+15	Give the maximum size. It already shows 10 MB, the limit for signing on Gov.br.
+16	Check the size before and after and save: a new file is created, which is still a normal PDF.
+17	Reduce <b>before</b> signing: changing a signed PDF invalidates the signature. Texts and line drawings stay the same; only photos and images lose resolution, and only as much as needed.
+18	.zip files
+19	Open the PDFs in a .zip and save several at once.
+20	Open the .zip with the <b>Open</b> button (or drag it into the window): each PDF inside opens in a tab.
+21	To save, click the arrow next to <b>Save</b> and then <b>Save as .zip</b>.
+22	Choose whether only the file of the current tab goes or all tabs.
+23	Inside the zip, a PDF that was changed gets <b>_edited</b> in its name. Double-clicking a .zip still opens it with Windows.
+25	How PDFs open, the name when saving, the zoom and the theme.
+26	Click the <b>gear</b>, in the top bar.
+27	Choose how PDFs opened by Windows arrive, the text added to the name when saving, the zoom when opening and the light or dark theme.
+28	Changes take effect immediately and are stored on this computer.
+29	Clearing the browsing data of Edge or Chrome erases the settings, the stamps and the list of recent files.
+30	Program language
+31	Portuguese, Spanish, Italian, French, German or English.
+32	Click the <b>flag</b>, at the top of the screen.
+33	Choose the language from the list.
+34	The change takes effect immediately, without closing anything, and is stored on this computer.
+35	The ready-made stamps, the revision table, the legend, the take-off and the suggested file names also come out in the chosen language. What is already saved in a PDF does not change.
+36	Search in the PDF
+37	Find a word on all sheets — and erase or replace all of them at once.
+38	Choose <b>Find</b> (<kbd>Ctrl</kbd>+<kbd>F</kbd>) and type the word.
+39	<kbd>Enter</kbd> goes to the next occurrence; <kbd>Shift</kbd>+<kbd>Enter</kbd> goes back. The list shows on which sheets it appears.
+40	To act on all of them at once, use <b>Mark all for erasing</b> or <b>Replace all</b>.
+41	Accents never make a difference: “tecnico” finds “técnico”. Tick <b>Match case</b> when you need it.
+42	Numbered cloud and revision table
+43	Mark what changed and build the table with date and description.
+44	Choose <b>Cloud</b> and tick <b>Number the cloud</b>: it gets the triangle with the revision number.
+45	Drag around what changed.
+46	Click <b>Insert revision table</b> and click the sheet where the table should go.
+47	The table comes out with number, date and description, in the program language. To move or erase it, use <b>Select</b>.
+49	Separate the markups by subject and send only a part.
+50	Click <b>Layers</b>, in the bottom bar.
+51	Untick the eye to hide a layer and choose which layer the new markups go into.
+52	To move a markup to another layer, right-click it.
+53	When saving with hidden layers, the editor asks whether they are left out of the file: good for sending the client only a part.
+54	Offset and arc
+55	Parallel line and arc at the chosen distance, as in AutoCAD.
+56	In <b>Measure</b>, choose <b>Offset</b> and write the distance (e.g. 0,60).
+57	Move the mouse near a line and click on the side where the copy should go.
+58	For an <b>Arc</b>, click the centre, where it starts and where it ends: the radius is the Offset distance.
+59	The lines come out dashed, in pink, on the “Construction” layer: you can hide it in Layers. <kbd>Esc</kbd> cancels the arc.
+60	Equipment to scale
+61	Pump, filter, tank, panel… at real size, numbered automatically.
+62	Open <b>Stamps</b> and go to <b>Equipment (to scale)</b>. With the sheet scale chosen (the same as in Measure), they are placed at real size.
+63	Choose the equipment; the filter separates by field (Electrical, Plumbing, HVAC, Gas, Pool, Sauna).
+64	Click the plan: it is placed at real size, with the tag numbered automatically (B-01, B-02…).
+65	<kbd>R</kbd> rotates before placing. The <b>Already placed in this PDF</b> list shows the count with the sheets and goes to Excel.
+66	Bathroom: from the valve to the shower
+67	How long the water takes to change after you move the valve.
+68	In <b>Hot water</b>, in the <b>Simulation 2 · Bathroom</b> section, click <b>Trace the route of a bathroom</b>.
+69	Click the <b>valve</b> and go on to the <b>shower</b>, point by point; finish on top of the shower.
+70	Click <b>Simulate the bathroom</b>, move a valve and watch the stopwatch until the water changes at the shower.
+71	Compare the <b>Y at the valves</b> with the <b>Equiper solution</b> (the Y near the shower) and the wall shower with the ceiling one.
+73	Show the client why the bidet sprayer valves should be closed.
+74	In <b>Hot water</b>, in the <b>Simulation 3 · Bidet sprayer</b> section, click <b>Bidet sprayer: hot and cold mixing</b>.
+75	In <b>Show the client</b>, choose the situation: cold passing into the hot or hot passing into the cold.
+76	Click <b>Close the bidet sprayer valves</b> to show the fix.
+77	It is a ready-made demonstration: it does not use the plan and saves nothing to the PDF.
+78	<b>What follows the language:</b> the whole screen, the help, the messages, the calculator, the take-off spreadsheet and report, the ready-made stamps (APPROVED, REVIEWED…), the revision table, the network legend and the text added to the name when saving (<b>_edited</b>, <b>_protected</b>).
+79	<b>What stays as you wrote it:</b> the stamps you created, the text you set in Settings for the name when saving and everything already saved in a PDF. Changing the language does not touch any file.
+80	<b>Sheet range:</b> in Extract several sheets, the end of the file can be written in any of the languages (fim, end, fin, fine, Ende), as in 18-end.
+81	<b>Meeting:</b> the page the guest opens appears in the language of their browser, not in that of your program.
+82	Help: topics for the new tools
+83	The help gained a topic for each of the newest tools, in the same pattern as the others: tabs and windows, protect with a password, reduce the PDF size, .zip files, settings, program language, search in the PDF, numbered cloud and revision table, layers, offset and arc, and equipment to scale.
+84	Help: bathroom and bidet sprayer simulations
+85	The two newest Hot water simulations gained their own help topic, with the steps to show the client.
