@@ -63,13 +63,14 @@ try {
   await until(a, () => window.__guest.joined && !document.getElementById("gSheet").hidden && document.getElementById("gImg").naturalWidth > 0);
   await until(p, () => document.querySelectorAll("#meetPanel .meet-user").length === 1);
   ga = await gst(a); m = await meet();
-  ok(ga.sheet && ga.state === "ao vivo" && ga.pen && ga.tool === "pen" && m.users.length === 1 && /^Ana/.test(m.users[0]) && m.badge === "1" && /1 na reunião/.test(m.sub), "Ana entra: vê a folha; o apresentador vê a Ana na lista", [ga.state, m.users, m.sub]);
+  ok(ga.sheet && ga.state === "ao vivo" && ga.pen && ga.tool === "move" && m.users.length === 1 && /^Ana/.test(m.users[0]) && m.badge === "1" && /1 na reunião/.test(m.sub), "Ana entra: vê a folha; o apresentador vê a Ana na lista", [ga.state, m.users, m.sub]);
   // a parte que a convidada vê é a que o apresentador vê
   const vis = await p.evaluate(() => { const i = EQP.View.page, pg = EQP.Doc.pages[i], vr = document.getElementById("viewer").getBoundingClientRect(), r = EQP.PV[i].el.getBoundingClientRect(), s = EQP.View.S(); return [Math.max(0, (vr.left - r.left) / s), Math.max(0, (vr.top - r.top) / s), Math.min(pg.w, (vr.right - r.left) / s), Math.min(pg.h, (vr.bottom - r.top) / s)]; });
   ok(ga.view.r.every((v, k) => Math.abs(v - vis[k]) < 1.5), "a convidada recebe a mesma parte da folha que está na tela do apresentador", [ga.view.r, vis]);
   // Ana risca: aparece no apresentador, no mesmo lugar da folha
   const v0 = ga.view.r, cx = (v0[0] + v0[2]) / 2, cy = (v0[1] + v0[3]) / 2;
   const q1 = await gpt(a, cx - 60, cy - 30), q2 = await gpt(a, cx + 40, cy + 20);
+  await a.click("#gPen");                                   // o convidado entra em Mover (3.47): para riscar, escolhe a caneta
   await a.mouse.move(q1.x, q1.y); await a.mouse.down();
   for (let k = 1; k <= 12; k++) { await a.mouse.move(q1.x + (q2.x - q1.x) * k / 12, q1.y + (q2.y - q1.y) * k / 12); await a.waitForTimeout(25); }
   const t0 = Date.now(); await a.mouse.up();
@@ -111,11 +112,12 @@ try {
   ga = await gst(a);
   ok(ga.fit.s > before * 2.5 && ga.det && sess().det && /^data:image/.test(sess().det.d) && ga.paths === 1, "o apresentador amplia: a convidada acompanha e recebe o detalhe mais nítido da parte ampliada", [before, ga.fit.s, ga.det]);
   await a.screenshot({ path: S + "t44_convidada.png" });
-  // Folha inteira (sem seguir)
-  await a.click("#gFollow"); await a.waitForTimeout(450);
+  // Folha inteira (deixa de seguir); o botão Seguir volta para a vista do apresentador
+  await a.click("#gFit"); await a.waitForTimeout(450);
   let g2 = await gst(a);
-  ok(g2.fit.s < ga.fit.s / 2 && g2.rect[2] <= 1280 && g2.rect[3] <= 800, "o convidado pode ver a folha inteira em vez de seguir", [g2.fit.s, g2.rect]);
+  ok(g2.fit.s < ga.fit.s / 2 && g2.rect[2] <= 1280 && g2.rect[3] <= 800 && /^Seguir o/.test(await a.textContent("#gFollow")), "o convidado pode ver a folha inteira em vez de seguir", [g2.fit.s, g2.rect]);
   await a.click("#gFollow"); await a.waitForTimeout(450);
+  ok(Math.abs((await gst(a)).fit.s - ga.fit.s) < ga.fit.s * 0.02 && /^Seguindo/.test(await a.textContent("#gFollow")), "Seguir o apresentador volta para a parte que ele está mostrando");
   // o apresentador muda de folha
   await p.evaluate(() => EQP.goToPage(1)); await p.waitForTimeout(300);
   await until(a, () => window.__guest.view && window.__guest.view.p === 1 && !document.getElementById("gSheet").hidden && document.querySelectorAll("#gOv path").length === 0);
@@ -211,6 +213,7 @@ try {
   await l.fill("#gName", "Carla"); await l.click("#gForm button");
   await until(l, () => window.__guest.joined && !document.getElementById("gSheet").hidden && document.getElementById("gImg").naturalWidth > 0);
   const lr = await l.evaluate(() => { const r = document.getElementById("gStage").getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
+  await l.click("#gPen");
   await l.mouse.move(lr.x - 40, lr.y); await l.mouse.down(); await l.mouse.move(lr.x, lr.y + 20); await l.mouse.move(lr.x + 40, lr.y); await l.mouse.up();
   await until(p, () => document.querySelectorAll(".ov .meet-st").length === 1);
   ok(/canal=local/.test(link2), "canal local (para testar num computador só): o risco de uma aba chega na outra");

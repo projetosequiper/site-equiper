@@ -7,6 +7,10 @@
 //            only: "agua" (só onde existe a Água quente) | "interna" (só na versão interna da Equiper) | "equiper" (as duas da Equiper) }
 // Escreva para quem usa o programa: o que dá para fazer agora, sem nomes de arquivo ou de função.
 const REVS = [
+  { v: "3.47", d: "23/12/2026", items: [
+    { t: "Reunião: mais ferramentas para o convidado", s: "O convidado entra em Mover, para não riscar sem querer, e anda pela folha por conta própria (arrastar, rodinha, Shift + rodinha, Ctrl + rodinha, pinça). Ganhou caneta fina, média e grossa, linha, seta, retângulo, elipse, a caneta que some sozinha e a borracha. Quem sai e volta continua com a mesma cor.", only: "interna" },
+    { t: "Reunião: controle por convidado e sala fixa", s: "No painel, a caneta ao lado de cada nome trava ou libera só aquela pessoa, e Limpar apaga os riscos dos convidados, só os de um convidado, ou tudo, incluindo os seus desenhos feitos na reunião. Clicar no nome de um convidado deixa corrigir. Quando alguém para de riscar, o nome aparece ao lado do risco por 2 segundos. Ao abrir, dá para escolher entre uma reunião única (link novo) e a Minha sala, com o link sempre igual.", only: "interna" },
+  ] },
   { v: "3.46", d: "23/12/2026", items: [
     { t: "Salvar com senha", s: "Na seta ao lado de Salvar, Salvar com senha gera uma cópia do PDF que só abre com a senha que você escolher. Para tirar a senha de um PDF continua como era: abra com a senha e salve, a cópia sai sem senha." },
   ] },

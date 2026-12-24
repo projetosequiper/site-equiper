@@ -18,22 +18,47 @@
   <span class="g-sp"></span>
   <span class="g-state" id="gState" data-s="connecting">conectando</span>
 </header>
-<main class="g-stage" id="gStage">
-  <div class="g-sheet" id="gSheet" hidden>
-    <img id="gImg" alt="Folha que o apresentador está mostrando" draggable="false">
-    <img id="gDet" alt="" draggable="false" hidden>
-    <svg id="gOv" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none"></svg>
+<div class="g-wrap">
+  <main class="g-stage" id="gStage">
+    <div class="g-sheet" id="gSheet" hidden>
+      <img id="gImg" alt="Folha que o apresentador está mostrando" draggable="false">
+      <img id="gDet" alt="" draggable="false" hidden>
+      <svg id="gOv" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none"></svg>
+    </div>
+    <p class="g-hint" id="gHint" hidden></p>
+  </main>
+  <button class="g-follow g-float" id="gFollow" aria-pressed="true" hidden title="Acompanhar o zoom e a posição do apresentador"><i></i><span>Seguindo o apresentador</span></button>
+  <div class="g-zoom g-float" id="gZoom" role="group" aria-label="Zoom" hidden>
+    <button id="gZout" title="Afastar (Ctrl + rodinha)" aria-label="Afastar"><svg viewBox="0 0 24 24"><path d="M6 12h12"/></svg></button>
+    <button id="gZin" title="Aproximar (Ctrl + rodinha)" aria-label="Aproximar"><svg viewBox="0 0 24 24"><path d="M6 12h12M12 6v12"/></svg></button>
+    <button id="gFit" title="Ver a folha inteira" aria-label="Ver a folha inteira"><svg viewBox="0 0 24 24"><path d="M4 9V5h4M20 9V5h-4M4 15v4h4M20 15v4h-4"/></svg></button>
   </div>
-  <p class="g-hint" id="gHint" hidden></p>
-</main>
+</div>
+<p class="g-note" id="gNote" hidden>O apresentador travou o desenho. Você ainda pode mover a folha e apontar.</p>
+<div class="g-opts" id="gOpts" hidden>
+  <div class="g-chips" id="gShapes" role="group" aria-label="Forma">
+    <button data-shape="l" aria-pressed="true" title="Linha reta"><svg viewBox="0 0 24 24"><path d="M5 19L19 5"/></svg><span>Linha</span></button>
+    <button data-shape="a" aria-pressed="false" title="Seta"><svg viewBox="0 0 24 24"><path d="M5 19L19 5M11 5h8v8"/></svg><span>Seta</span></button>
+    <button data-shape="r" aria-pressed="false" title="Retângulo"><svg viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="12" rx="1"/></svg><span>Retângulo</span></button>
+    <button data-shape="o" aria-pressed="false" title="Elipse"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="8" ry="6"/></svg><span>Elipse</span></button>
+  </div>
+  <div class="g-chips" id="gSizes" role="group" aria-label="Espessura">
+    <button data-size="f" aria-pressed="false" title="Traço fino"><svg viewBox="0 0 24 24"><path d="M4 12h16" stroke-width="1.2"/></svg><span>Fina</span></button>
+    <button data-size="m" aria-pressed="true" title="Traço médio"><svg viewBox="0 0 24 24"><path d="M4 12h16" stroke-width="2.6"/></svg><span>Média</span></button>
+    <button data-size="g" aria-pressed="false" title="Traço grosso"><svg viewBox="0 0 24 24"><path d="M4 12h16" stroke-width="5.5"/></svg><span>Grossa</span></button>
+  </div>
+</div>
 <footer class="g-bar" id="gBar" hidden>
   <div class="g-tools" role="group" aria-label="Ferramentas">
-    <button class="g-tool" id="gPen" aria-pressed="true" title="Riscar na folha"><svg viewBox="0 0 24 24"><path d="M4 20l1-4.2L16.6 4.2a2 2 0 0 1 2.8 0l.4.4a2 2 0 0 1 0 2.8L8.2 19z"/><path d="M14.5 6.3l3.2 3.2"/></svg><span>Riscar</span></button>
-    <button class="g-tool" id="gPtr" aria-pressed="false" title="Só apontar, sem riscar"><svg viewBox="0 0 24 24"><path d="M5 4l5.2 15 2.3-6.2 6.2-2.3z"/></svg><span>Apontar</span></button>
+    <button class="g-tool" id="gMove" data-tool="move" aria-pressed="true" title="Mover a folha e dar zoom, sem riscar"><svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/></svg><span>Mover</span></button>
+    <button class="g-tool" id="gPen" data-tool="pen" aria-pressed="false" title="Riscar à mão livre"><svg viewBox="0 0 24 24"><path d="M4 20l1-4.2L16.6 4.2a2 2 0 0 1 2.8 0l.4.4a2 2 0 0 1 0 2.8L8.2 19z"/><path d="M14.5 6.3l3.2 3.2"/></svg><span>Caneta</span></button>
+    <button class="g-tool" id="gShape" data-tool="shape" aria-pressed="false" title="Linha, seta, retângulo ou elipse"><svg viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="11" height="9" rx="1"/><circle cx="15.5" cy="15.5" r="5"/></svg><span>Formas</span></button>
+    <button class="g-tool" id="gTmp" data-tool="tmp" aria-pressed="false" title="Caneta que some sozinha depois de alguns segundos"><svg viewBox="0 0 24 24"><path d="M4 20l1-4.2 8.6-8.6 3.2 3.2L8.2 19z"/><path d="M18 3v4M16 5h4M20.5 10v2M19.5 11h2"/></svg><span>Some</span></button>
+    <button class="g-tool" id="gPtr" data-tool="ptr" aria-pressed="false" title="Só apontar, sem riscar"><svg viewBox="0 0 24 24"><path d="M5 4l5.2 15 2.3-6.2 6.2-2.3z"/></svg><span>Apontar</span></button>
+    <button class="g-tool" id="gErase" data-tool="erase" aria-pressed="false" title="Apagar os meus riscos: toque neles"><svg viewBox="0 0 24 24"><path d="M8.5 19L4 14.5a1.5 1.5 0 0 1 0-2.1l8-8a1.5 1.5 0 0 1 2.1 0l5.4 5.4a1.5 1.5 0 0 1 0 2.1L12 19z"/><path d="M8 19h12M8.5 9.5l6 6"/></svg><span>Apagar</span></button>
     <button class="g-tool" id="gUndo" title="Tirar o meu último risco"><svg viewBox="0 0 24 24"><path d="M8 7L4 11l4 4"/><path d="M4 11h10a5 5 0 0 1 0 10h-2"/></svg><span>Desfazer</span></button>
   </div>
   <span class="g-sp"></span>
-  <button class="g-follow" id="gFollow" aria-pressed="true" title="Acompanhar o zoom e a posição do apresentador, ou ver a folha inteira"><i></i><span>Seguindo o apresentador</span></button>
   <span class="g-me" id="gMe"></span>
 </footer>
 

@@ -413,6 +413,26 @@ section("anotações de terceiros, falhas e senha");
   const dec = reopen(E.exportDoc({}).bytes);
   ok(!dec.needsPassword() && dec.countPages() === 3, "cópia salva sem senha");
   dec.destroy();
+  // Reunião (3.47): apagar o que foi desenhado a partir de um ponto, sem tocar no que já existia nem no que não é desenho
+  {
+    const n0 = E.objects(0).length, snap = E.annotIds();
+    ok(snap.length >= n0 && snap.every((v) => v > 0), "annotIds: os números das anotações que já existem", [snap.length, n0]);
+    ok(E.deleteNewer(snap, ["pen", "rect"], "x").n === 0 && E.objects(0).length === n0, "nada novo: não apaga nem cria etapa no histórico");
+    const j0 = E.journal().position;
+    E.addObject(0, { kind: "rect", rect: [200, 200, 260, 240] });
+    E.addObject(1, { kind: "pen", pts: [[10, 10], [60, 40], [90, 20]], width: 2 });
+    E.addObject(0, { kind: "text", text: "fica", px: 100, py: 300, size: 12 });
+    E.addObject(0, { kind: "arrow", a: [20, 300], b: [90, 330] });
+    const n1 = E.objects(1).length;
+    const del = E.deleteNewer(snap, ["pen", "ink", "rect", "cloud", "arrow", "highlight"], "Apagar meus desenhos da reunião");
+    const left = E.objects(0);
+    ok(del.n === 3 && del.pages.join() === "0,1" && left.length === n0 + 1 && left.some((o) => o.kind === "text") && E.objects(1).length === n1 - 1, "deleteNewer: apaga os desenhos novos (2 folhas), deixa o texto novo e tudo o que já existia", [del, left.length, n0]);
+    ok(E.journal().position === j0 + 5, "numa etapa só do histórico", [j0, E.journal().position]);
+    E.undo();
+    ok(E.objects(0).length === n0 + 3 && E.objects(1).length === n1, "um Desfazer traz os desenhos de volta");
+    for (let k = 0; k < 4; k++) E.undo();
+    ok(E.objects(0).length === n0, "e o arquivo volta ao que era");
+  }
   // Salvar com senha (3.46): a cópia pede a senha, só abre com a certa, e continua com as folhas e o que foi desenhado
   const pwOut = E.exportDoc({ password: "Eq=per#2026!" });
   const lockd = reopen(pwOut.bytes);

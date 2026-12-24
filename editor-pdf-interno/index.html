@@ -972,11 +972,27 @@ body.aq-pres .pg-n { display: none; }
 .meet-user:hover { background: var(--panel-2); }
 .meet-user i { flex: none; width: 11px; height: 11px; border-radius: 50%; }
 .meet-user span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.meet-name { flex: 1; min-width: 0; padding: 3px 4px; margin-left: -4px; border: 0; border-radius: 6px; background: none; color: inherit; font: 600 13.5px var(--ui); text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: text; }
+.meet-name:hover { background: var(--panel); box-shadow: inset 0 0 0 1.5px var(--line); }
+.meet-user.off .meet-name { color: var(--text-3); font-weight: 500; }
 .meet-user small { color: var(--text-3); font-size: 11.5px; }
 .meet-user.off span { color: var(--text-3); font-weight: 500; }
 .meet-kick { width: 26px; height: 26px; border: 0; border-radius: 7px; background: transparent; color: var(--text-3); font: 600 17px/1 var(--ui); cursor: pointer; }
 .meet-kick:hover { background: color-mix(in srgb, var(--red) 12%, transparent); color: var(--red); }
 .meet-empty { margin: 2px 0; color: var(--text-3); font-size: 12.5px; }
+.meet-pen { position: relative; display: grid; place-items: center; width: 26px; height: 26px; border: 0; border-radius: 7px; background: transparent; color: var(--text-2); cursor: pointer; }
+.meet-pen:hover:not(:disabled) { background: var(--panel-2); }
+.meet-pen.off { color: var(--text-3); }
+.meet-pen.off::after { content: ""; position: absolute; left: 4px; right: 4px; top: 50%; height: 2px; border-radius: 1px; background: var(--red); transform: rotate(-45deg); }
+.meet-pen:disabled { cursor: default; opacity: .55; }
+.meet-modes { display: grid; gap: 6px; margin: 0 0 6px; }
+.meet-mode { display: flex; align-items: flex-start; gap: 9px; padding: 8px 10px; border: 1.5px solid var(--line); border-radius: 10px; cursor: pointer; }
+.meet-mode:has(input:checked) { border-color: var(--text); }
+.meet-mode input { margin-top: 3px; accent-color: var(--red); }
+.meet-mode span { display: grid; gap: 1px; }
+.meet-mode small { color: var(--text-3); font-size: 12px; }
+.meet-swap { border: 0; padding: 0; margin: 0 0 4px; background: none; color: var(--text-2); font: 600 12.5px var(--ui); text-decoration: underline; cursor: pointer; }
+.meet-swap:disabled { color: var(--text-3); text-decoration: none; cursor: default; }
 .meet-actions { display: flex; gap: 8px; margin-top: 14px; }
 .meet-actions .btn { flex: 1; }
 .meet-ask p { margin: 0 0 10px; }
@@ -984,6 +1000,8 @@ body.aq-pres .pg-n { display: none; }
 .meet-ask .field { width: 100%; }
 .ov .meet-st { fill: none; stroke-linecap: round; stroke-linejoin: round; }
 .ov .meet-ptr text { font-family: var(--ui); font-weight: 700; paint-order: stroke; stroke: #fff; stroke-linejoin: round; }
+.ov .meet-tag text { font-family: var(--ui); font-weight: 700; fill: #fff; }
+.ov .meet-tag rect { stroke: #fff; stroke-width: .6px; vector-effect: non-scaling-stroke; }
 /* demonstração pronta da ducha higiênica (quente e fria se misturando pelo misturador) */
 .aqx-card { width: 322px; }
 .aqx-pre { display: grid; gap: 6px; margin: 6px 0 12px; }
@@ -1177,7 +1195,7 @@ body.aq-pres .pg-n { display: none; }
           <div class="tb-cell tb-icon"><img src="brand/app.png" alt="Equiper" width="84" height="84"></div>
           <div class="tb-cell tb-name"><small>Empresa</small><b>Equiper Engenharia</b></div>
           <div class="tb-cell tb-first"><small>Uso</small><b>Interno</b></div>
-          <div class="tb-cell"><small>Versão</small><b>3.46</b></div>
+          <div class="tb-cell"><small>Versão</small><b>3.47</b></div>
           <div class="tb-cell"><small>Folha</small><b>01/01</b></div>
         </div>
       </div>
@@ -4703,6 +4721,49 @@ function createEngine(mupdf, options) {
     });
   }
 
+  /** Números (do PDF) das anotações de uma folha, lidos direto do dicionário da folha (sem carregar a folha). */
+  function annotNums(i) {
+    const out = [];
+    try {
+      const arr = pdf.findPage(i).get("Annots");
+      if (arr && arr.isArray()) for (let k = 0; k < arr.length; k++) { const n = arr.get(k).asIndirect(); if (n > 0) out.push(n); }
+    } catch (e) { /* folha sem anotações legíveis */ }
+    return out;
+  }
+  /** Números de todas as anotações do PDF neste momento: serve para saber, depois, o que foi criado a partir daqui. */
+  function annotIds() {
+    need();
+    const out = [];
+    for (let i = 0; i < pdf.countPages(); i++) for (const n of annotNums(i)) out.push(n);
+    return out;
+  }
+  /**
+   * Exclui, numa etapa só do histórico, os objetos do editor criados depois de `before` (o que annotIds devolveu) e que
+   * sejam de um dos tipos em `kinds`. Usado pela Reunião: "apagar tudo, incluindo os meus desenhos".
+   */
+  function deleteNewer(before, kinds, name) {
+    need();
+    const old = new Set(before || []), want = new Set(kinds || []), hits = [];
+    for (let i = 0; i < pdf.countPages(); i++) {
+      if (!annotNums(i).some((n) => !old.has(n))) continue;
+      const list = P(i).getAnnotations(), ids = [];
+      for (let k = 0; k < list.length; k++) {
+        const num = list[k].getObject().asIndirect();
+        if (!(num > 0) || old.has(num)) continue;
+        const data = readMark(list[k]);
+        if (data && want.has(data.k)) ids.push(num);
+      }
+      if (ids.length) hits.push({ page: i, ids });
+    }
+    if (!hits.length) return { n: 0, pages: [] };
+    const pages = hits.map((h) => h.page);
+    return op(name || "Excluir desenhos", pages, () => {
+      let n = 0;
+      for (const h of hits) { const pg = P(h.page); for (const id of h.ids) { const an = findAnnot(pg, id); if (an) { pg.deleteAnnotation(an); n++; } } }
+      return { n, pages };
+    });
+  }
+
   function shiftQuads(quads, dx, dy) { return quads.map((q) => q.map((v, j) => v + (j % 2 === 0 ? dx : dy))); }
 
   /**
@@ -6314,7 +6375,7 @@ function createEngine(mupdf, options) {
     open, unlock, close, info, undo, redo, journal: journalState,
     renderRegion, renderObject,
     words, lines, searchPages, textInAreas, findSimilar, segsNear, similarBegin, similarStep, similarEnd, pageAngles,
-    objects, addObject, addPens, updateObject, deleteObjects, duplicateObject, countOurs, countPlaced,
+    objects, addObject, addPens, annotIds, deleteNewer, updateObject, deleteObjects, duplicateObject, countOurs, countPlaced,
     erase, replaceText, replaceAll, shiftContent,
     pageOp, merge, extract, exportDoc,
     shrinkInfo, shrinkStart, shrinkStep, shrinkTake, shrinkCancel,
@@ -6423,9 +6484,9 @@ if (typeof module !== "undefined" && module.exports) module.exports = { createEn
 })();
 </script>
 <script type="module">
-const APP_VERSION = "3.46";
+const APP_VERSION = "3.47";
 const BRAND = {"id":"equiper","p":"eqp","w":"eqpi","db":"equiper-editor-pdf","short":"Equiper","company":"Equiper Engenharia","product":"Equiper Studio Pro","program":"Equiper Studio Pro","appIcon":"brand/app.png","logo":{"src":"brand/logo.jpg","w":150,"h":138},"iconTool":{"bat":"Icone_PDF_Equiper.bat","keep":true},"gift":false,"guest":false,"agua":true,"meet":{"db":"https://equiper-studio-reuniao-default-rtdb.firebaseio.com"}};
-const APP_BUILD = "2026-12-23 20:33";
+const APP_BUILD = "2026-12-23 22:25";
 const MUPDF_VERSION = "1.28.1";
 // ===== plan.js =====
 /*
@@ -8697,7 +8758,10 @@ if (typeof module !== "undefined" && module.exports) module.exports = AQUA;
  *   img     { p, rev, w, h (pixels), d: dataURL }               folha inteira
  *   det     { p, rev, r: [x0, y0, x1, y1] (pt), d: dataURL }    detalhe da parte visível, quando o apresentador amplia
  *   users/<uid>              { name, color, t (batida), ptr: "p:x,y" | null, out: 1 (tirado pelo apresentador) }
+ *   users/<uid> também:     mute: 1 (o apresentador travou o desenho só deste convidado)
  *   strokes/p<folha>/<sid>   { u (uid), n (nome), c (cor), w (espessura, pt), k: { c000: "x,y x,y …", c001: … }, e: 1 (terminado) }
+ *                            t: forma feita de duas pontas — "l" linha, "a" seta, "r" retângulo, "o" elipse (sem t: à mão livre)
+ *                            x: 1 = caneta que some (não é gravada no PDF; quem riscou apaga do serviço depois de alguns segundos)
  *
  * Coordenadas sempre em pontos da folha (origem no canto de cima à esquerda): o risco fica preso à folha, não à tela.
  */
@@ -8707,6 +8771,8 @@ const MEET = (() => {
   const ALPHA = "abcdefghjkmnpqrstuvwxyz23456789";          // sem 0, 1, o, i, l: dá para ditar
   const COLORS = ["#1f6fd6", "#1e8a4c", "#b45f06", "#8e44ad", "#c2185b", "#00838f", "#e65100", "#5d4037", "#3949ab", "#558b2f"];
   const LIMITS = { name: 24, pts: 6000, chunk: 40, wMin: 0.2, wMax: 60, strokesPage: 1500 };
+  const SHAPES = { l: "Linha", a: "Seta", r: "Retângulo", o: "Elipse" };
+  const FADE = { hold: 3000, fade: 1500 };                  // caneta que some: tempo inteira e tempo sumindo (ms)
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
   /** Código aleatório de n letras (20 por padrão: é o que protege a sessão, junto com as regras do serviço). */
@@ -8756,7 +8822,8 @@ const MEET = (() => {
     else if (k && typeof k === "object") text = Object.keys(k).sort().map((key) => k[key]).filter((x) => typeof x === "string").join(" ");
     const pts = decPts(text);
     if (!pts.length) return null;
-    return { id: String(id), u: String(s.u || ""), n: cleanName(s.n), c: isColor(s.c) ? s.c.toLowerCase() : "#1f6fd6", w: clamp(+s.w || 1.5, LIMITS.wMin, LIMITS.wMax), pts, e: s.e ? 1 : 0 };
+    return { id: String(id), u: String(s.u || ""), n: cleanName(s.n), c: isColor(s.c) ? s.c.toLowerCase() : "#1f6fd6", w: clamp(+s.w || 1.5, LIMITS.wMin, LIMITS.wMax), pts, e: s.e ? 1 : 0,
+      t: typeof s.t === "string" && SHAPES[s.t] ? s.t : "", x: s.x ? 1 : 0 };
   }
   /** Traços de uma folha, na ordem em que foram criados. */
   function strokesOf(tree, page) {
@@ -8790,6 +8857,59 @@ const MEET = (() => {
     }
     return pts.filter((_, i) => keep[i]);
   }
+  /** Linha que desenha uma forma a partir de duas pontas (a mesma linha serve para a tela e para gravar no PDF). */
+  function shapePts(t, a, b, w) {
+    if (t === "r") return [[a[0], a[1]], [b[0], a[1]], [b[0], b[1]], [a[0], b[1]], [a[0], a[1]]];
+    if (t === "o") {
+      const cx = (a[0] + b[0]) / 2, cy = (a[1] + b[1]) / 2, rx = Math.abs(b[0] - a[0]) / 2, ry = Math.abs(b[1] - a[1]) / 2, out = [];
+      for (let i = 0; i <= 48; i++) { const q = i / 48 * 2 * Math.PI; out.push([cx + rx * Math.cos(q), cy + ry * Math.sin(q)]); }
+      return out;
+    }
+    if (t === "a") {
+      const dx = b[0] - a[0], dy = b[1] - a[1], len = Math.hypot(dx, dy);
+      if (len < 1e-6) return [[a[0], a[1]], [b[0], b[1]]];
+      const h = Math.min(len * 0.45, Math.max(6, (w || 1.5) * 4.5)), ux = dx / len, uy = dy / len, c = Math.cos(0.45), sn = Math.sin(0.45);
+      const back = (sg) => [b[0] - h * (ux * c - sg * uy * sn), b[1] - h * (uy * c + sg * ux * sn)];
+      return [[a[0], a[1]], [b[0], b[1]], back(1), [b[0], b[1]], back(-1)];
+    }
+    return [[a[0], a[1]], [b[0], b[1]]];
+  }
+  /** Pontos que desenham um traço: os dele (mão livre) ou os da forma (primeira e última ponta). */
+  function drawPts(s) { return s.t && s.pts.length >= 2 ? shapePts(s.t, s.pts[0], s.pts[s.pts.length - 1], s.w) : s.pts; }
+  /** O ponto (x, y) toca o traço? `tol` em pontos da folha, além da metade da espessura. */
+  function hitStroke(s, x, y, tol) {
+    const p = drawPts(s), lim = (tol || 0) + (s.w || 0) / 2;
+    if (!p.length) return false;
+    if (p.length === 1) return Math.hypot(x - p[0][0], y - p[0][1]) <= lim;
+    for (let i = 1; i < p.length; i++) {
+      const ax = p[i - 1][0], ay = p[i - 1][1], dx = p[i][0] - ax, dy = p[i][1] - ay, l2 = dx * dx + dy * dy;
+      const k = l2 > 1e-12 ? clamp(((x - ax) * dx + (y - ay) * dy) / l2, 0, 1) : 0;
+      if (Math.hypot(x - ax - k * dx, y - ay - k * dy) <= lim) return true;
+    }
+    return false;
+  }
+  /**
+   * O evento do canal diz que um risco acabou de ser terminado? Devolve { page, id } ou null. (A marca `e` chega como um
+   * "patch" no nó do risco ou como um "put" em …/e; a carga inicial da sessão não conta: ali os riscos já estavam prontos.)
+   */
+  function endedBy(path, ev) {
+    if (!ev || (ev.type !== "put" && ev.type !== "patch")) return null;
+    const m = /^\/strokes\/p(\d+)\/([^/]+)(\/e)?$/.exec(String(path || ""));
+    if (!m) return null;
+    const ended = m[3] ? !!ev.data : !!(ev.type === "patch" && ev.data && typeof ev.data === "object" && ev.data.e);
+    return ended ? { page: +m[1], id: m[2] } : null;
+  }
+  /** Etiqueta com o nome de quem riscou, ao lado do ponto em que parou: retângulo e texto em pt da folha (px = pontos por pixel). */
+  function tagBox(x, y, textPx, px, w, h) {
+    const bh = 20 * px, bw = textPx * px + 14 * px, gap = 9 * px;
+    let bx = x + gap, by = y - bh - gap * 0.6;
+    if (bx + bw > w) bx = x - gap - bw;          // sem espaço à direita: vai para a esquerda
+    if (bx < 0) bx = 0;
+    if (by < 0) by = Math.min(h - bh, y + gap * 0.6);   // sem espaço em cima: vai para baixo
+    return { x: bx, y: by, w: bw, h: bh, r: 5 * px, tx: bx + 7 * px, ty: by + bh * 0.7, fs: 12.5 * px };
+  }
+  const TAG_MS = 2000;                                      // quanto tempo o nome fica na tela
+
   /** Caminho SVG de um traço (um ponto só vira uma bolinha). */
   function pathD(pts) {
     if (!pts.length) return "";
@@ -9023,7 +9143,7 @@ const MEET = (() => {
   }
 
   return {
-    VERSION, COLORS, LIMITS, code, isCode, cleanName, isColor, colorFor,
+    VERSION, COLORS, LIMITS, SHAPES, FADE, TAG_MS, endedBy, tagBox, code, isCode, cleanName, isColor, colorFor, shapePts, drawPts, hitStroke,
     encPts, decPts, chunkKey, strokeFrom, strokesOf, strokePages, simplify, pathD, encPtr, decPtr, rgb01,
     treeGet, treeSet, treeApply, room, relPath, isUnder, channel, fireChan, localChan, fitRect, cleanRect, toArr,
   };
@@ -20648,9 +20768,10 @@ window.calcToggle = () => document.getElementById("btnCalc").click();
 const MEET_IMG_PX = 2000;      // lado maior da imagem da folha inteira
 const MEET_DET_PX = 1700;      // lado maior da imagem de detalhe
 const MEET_LAYER = "Reunião";  // camada em que os riscos são gravados no PDF
+const MEET_OWN = ["pen", "ink", "rect", "cloud", "arrow", "highlight"];   // o que conta como "meus desenhos" no Limpar › Tudo
 
 const Meet = {
-  on: false, cfg: null, chan: null, code: "", tab: 0, name: "", draw: true, paused: false,
+  on: false, cfg: null, chan: null, code: "", room: false, own0: null, tags: {}, tagCtx: null, tab: 0, name: "", draw: true, paused: false, fade: {}, fadeT: 0,
   users: null, strokes: null, subs: [], timers: [], seen: {}, ptrAt: {}, seq: 0,
   imgKey: "", detKey: "", jobs: {}, panelOpen: true, lastErr: 0, dirtyPages: new Set(), raf: 0,
 };
@@ -20670,6 +20791,7 @@ function meetCfg() {
 function meetLink() {
   const u = new URL("reuniao/", location.href.split(/[?#]/)[0]);
   u.searchParams.set("s", Meet.code);
+  if (Meet.room) u.searchParams.set("sala", "1");     // link fixo: a página do convidado espera a reunião começar
   if (Meet.cfg.kind === "local") u.searchParams.set("canal", "local");
   else if (!(BRAND.meet && BRAND.meet.db === Meet.cfg.url)) u.searchParams.set("db", Meet.cfg.url);   // só nos testes
   return u.href;
@@ -20699,25 +20821,49 @@ async function meetAsk() {
     return;
   }
   const name = el("input", { class: "field", type: "text", maxlength: "24", value: prefs.get("meetName", ""), placeholder: "Como os convidados vão ver você", "aria-label": "Seu nome" });
+  const once = el("input", { type: "radio", name: "meet-mode", value: "once" }), room = el("input", { type: "radio", name: "meet-mode", value: "room" });
+  (prefs.get("meetMode", "once") === "room" ? room : once).checked = true;
+  const swap = el("button", { class: "meet-swap", type: "button", text: "Trocar o link da minha sala", title: "Gera um link novo para a sala. O link antigo deixa de valer.", onclick: () => {
+    prefs.set("meetRoom", MEET.code());
+    swap.textContent = "Link da sala trocado: o antigo não vale mais"; swap.disabled = true;
+  } });
+  swap.hidden = !MEET.isCode(prefs.get("meetRoom", ""));
   const body = el("div", { class: "meet-ask" }, [
     el("p", { html: "Os convidados abrem um <b>link</b> no navegador, veem a folha que você estiver mostrando e <b>desenham nela, ao vivo</b>. Serve com qualquer reunião (Teams, Meet, Zoom) ou por telefone." }),
     el("p", { class: "meet-warn", html: "Enquanto a sessão estiver aberta, a <b>imagem da folha que está na sua tela</b> sai deste computador e passa por um serviço na internet. O PDF em si não sai. Quem tiver o link vê a folha. <b>Ao encerrar, tudo é apagado de lá.</b>" }),
+    el("div", { class: "meet-modes", role: "radiogroup", "aria-label": "Link da reunião" }, [
+      el("label", { class: "meet-mode" }, [once, el("span", { html: "<b>Reunião única</b><small>Link novo, que só vale para esta reunião. É o indicado com gente de fora.</small>" })]),
+      el("label", { class: "meet-mode" }, [room, el("span", { html: "<b>Minha sala</b><small>O link é sempre o mesmo: quem já tem entra de novo nas próximas reuniões, quando você abrir a sala.</small>" })]),
+    ]),
+    swap,
     el("label", { class: "lbl", text: "Seu nome" }), name,
   ]);
   setTimeout(() => name.focus(), 60);
-  const v = await dialog({ title: "Reunião: desenhar junto", body, actions: [{ label: "Cancelar", value: null }, { label: "Abrir a sessão", kind: "primary", value: () => MEET.cleanName(name.value) || "Apresentador" }] });
-  if (v) { prefs.set("meetName", v); await meetStart(v); }
+  const v = await dialog({ title: "Reunião: desenhar junto", body, actions: [{ label: "Cancelar", value: null }, { label: "Abrir a sessão", kind: "primary", value: () => ({ name: MEET.cleanName(name.value) || "Apresentador", mode: room.checked ? "room" : "once" }) }] });
+  if (v) { prefs.set("meetName", v.name); prefs.set("meetMode", v.mode); await meetStart(v.name, v.mode); }
 }
 
-async function meetStart(name) {
+/** `mode`: "once" (link novo, só desta reunião) ou "room" (a sala fixa deste computador: o link é sempre o mesmo). */
+async function meetStart(name, mode) {
   const cfg = meetCfg();
   if (!cfg || Meet.on || !Doc.open) return false;
-  const code = MEET.code();
+  const room = mode === "room";
+  let code = MEET.code();
+  if (room) {
+    code = prefs.get("meetRoom", "");
+    if (!MEET.isCode(code)) { code = MEET.code(); prefs.set("meetRoom", code); }
+    // restos de uma reunião desta sala que não chegou a ser encerrada
+    const old = MEET.channel(Object.assign({ code }, cfg));
+    if (await old.get("/meta")) await meetWipe(old);
+    old.close();
+  }
   const chan = MEET.channel(Object.assign({ code, onError: meetNetErr }, cfg));
-  Object.assign(Meet, { cfg, chan, code, tab: Tabs.active, name, draw: true, paused: false, users: MEET.room(), strokes: MEET.room(), seen: {}, ptrAt: {}, seq: 0, imgKey: "", detKey: "", jobs: {}, panelOpen: true });
+  Object.assign(Meet, { cfg, chan, code, room, own0: null, fade: {}, tags: {}, tab: Tabs.active, name, draw: true, paused: false, users: MEET.room(), strokes: MEET.room(), seen: {}, ptrAt: {}, seq: 0, imgKey: "", detKey: "", jobs: {}, panelOpen: true });
   const ok = await chan.put("/meta", { v: MEET.VERSION, title: Doc.name || "PDF", brand: BRAND.product, host: name, draw: true, t0: Date.now(), hb: Date.now() });
   if (!ok) { chan.close(); toast("Não foi possível abrir a sessão: o serviço não respondeu. Confira a internet e tente de novo.", { kind: "warn", ms: 8000 }); return false; }
   Meet.on = true;
+  // o que já estava desenhado no PDF ao abrir a reunião: "Limpar › Tudo" só apaga o que o apresentador desenhar daqui em diante
+  Engine.call("annotIds").then((ids) => { if (Meet.on && Meet.code === code) Meet.own0 = ids; }).catch(() => {});
   prefs.set("meetLast", { code, kind: cfg.kind, url: cfg.url || "" });
   Meet.subs = [Meet.users.attach(chan, "/users", "/users"), Meet.strokes.attach(chan, "/strokes", "/strokes")];
   Meet.users.on(meetOnUsers);
@@ -20727,7 +20873,7 @@ async function meetStart(name) {
   meetBadge();
   meetPubView();
   meetJob("img", meetPubImg);
-  logAction("Reunião aberta");
+  logAction(room ? "Reunião aberta (minha sala)" : "Reunião aberta");
   return true;
 }
 
@@ -20738,7 +20884,7 @@ async function meetLeftovers() {
   const cur = meetCfg();
   if (!cur || cur.kind !== last.kind || (cur.url || "") !== (last.url || "")) return;
   const chan = MEET.channel(Object.assign({ code: last.code }, cur));
-  await meetWipe(chan);
+  if (await chan.get("/meta")) await meetWipe(chan);     // sem cabeçalho não há o que apagar (e o serviço recusaria a gravação)
   chan.close();
   if (!Meet.on) prefs.set("meetLast", null);
 }
@@ -20857,7 +21003,7 @@ function meetUsers() {
   for (const id of Object.keys(u)) {
     const x = u[id];
     if (!x || typeof x !== "object" || !MEET.cleanName(x.name)) continue;
-    out.push({ id, name: MEET.cleanName(x.name), color: MEET.isColor(x.color) ? x.color : "#1f6fd6", out: !!x.out, live: now - (Meet.seen[id] || 0) < 35000,
+    out.push({ id, name: MEET.cleanName(x.name), color: MEET.isColor(x.color) ? x.color : "#1f6fd6", out: !!x.out, mute: !!x.mute, live: now - (Meet.seen[id] || 0) < 35000,
       ptr: now - (Meet.ptrAt[id] || 0) < 3500 ? MEET.decPtr(x.ptr) : null });
   }
   return out.sort((a, b) => a.name.localeCompare(b.name));
@@ -20875,6 +21021,16 @@ function meetOnUsers(path, ev) {
 }
 function meetOnStrokes(path, ev) {
   if (!ev || ev.type === "state") return;
+  // alguém terminou um risco: o nome aparece ao lado do ponto em que parou, por 2 segundos
+  const hit = MEET.endedBy(path, ev);
+  if (hit) {
+    const s = MEET.strokeFrom(hit.id, Meet.strokes.get("/strokes/p" + hit.page + "/" + hit.id));
+    if (s && s.n) {
+      const end = s.pts[s.pts.length - 1];
+      Meet.tags[s.id] = { page: hit.page, x: end[0], y: end[1], name: s.n, color: s.c, t: performance.now() };
+      setTimeout(() => { delete Meet.tags[s.id]; if (Meet.on) meetDrawPage(hit.page); }, MEET.TAG_MS + 30);
+    }
+  }
   const m = /^\/strokes\/p(\d+)/.exec(path);
   if (m) Meet.dirtyPages.add(+m[1]); else Meet.dirtyPages.add(-1);
   if (!Meet.raf) Meet.raf = requestAnimationFrame(() => {
@@ -20895,13 +21051,30 @@ function meetSweep() {
     if (u[id] && u[id].ptr && age > 3500 && age < 5000) redraw = true;
     if (now - (Meet.seen[id] || now) > 120000) { delete Meet.seen[id]; Meet.chan.del("/users/" + id); }
   }
+  // caneta que some: quem riscou apaga do serviço; se ele saiu antes disso, o apresentador apaga
+  const alive = {};
+  for (const i of MEET.strokePages(Meet.strokes.tree)) for (const s of MEET.strokesOf(Meet.strokes.tree, i)) {
+    if (!s.x || !s.e) continue;
+    alive[s.id] = 1;
+    if (now - (Meet.fade[s.id] || (Meet.fade[s.id] = now)) > 9000) Meet.chan.del("/strokes/p" + i + "/" + s.id);
+  }
+  for (const id of Object.keys(Meet.fade)) if (!alive[id]) delete Meet.fade[id];
   if (redraw) meetRedrawAll();
   meetPanelFill(true);
 }
-function meetStrokeCount() {
-  let n = 0;
-  for (const i of MEET.strokePages(Meet.strokes.tree)) n += MEET.strokesOf(Meet.strokes.tree, i).length;
-  return n;
+/** Riscos que ficam (a caneta que some não conta nem é gravada). */
+function meetKept() {
+  const out = [];
+  for (const i of MEET.strokePages(Meet.strokes.tree)) for (const s of MEET.strokesOf(Meet.strokes.tree, i)) if (!s.x) out.push({ page: i, s });
+  return out;
+}
+const meetStrokeCount = () => meetKept().length;
+/** Quem tem risco na folha (inclui quem já saiu): [{ id, name, n }]. */
+function meetAuthors() {
+  const map = new Map(), now = {};
+  for (const u of meetUsers()) now[u.id] = u.name;              // o nome de agora (o apresentador pode ter corrigido)
+  for (const { s } of meetKept()) { const a = map.get(s.u) || { id: s.u, name: now[s.u] || s.n || "Sem nome", n: 0 }; a.n++; map.set(s.u, a); }
+  return [...map.values()].sort((a, b) => a.name.localeCompare(b.name));
 }
 
 // ------------------------------------------------------------------ desenho por cima da folha
@@ -20910,14 +21083,32 @@ function meetDrawPage(i) {
   const st = PV[i];
   if (!st || !st.near || !st.g || !st.g.meet) return;
   if (!Meet.on || Tabs.active !== Meet.tab) { if (st.g.meet.firstChild) st.g.meet.innerHTML = ""; return; }
-  const S = View.S();
-  let html = "";
-  for (const s of MEET.strokesOf(Meet.strokes.tree, i)) html += `<path class="meet-st" d="${MEET.pathD(s.pts)}" stroke="${s.c}" stroke-width="${s.w}"/>`;
+  const S = View.S(), now = performance.now(), F = MEET.FADE;
+  let html = "", fading = false;
+  for (const s of MEET.strokesOf(Meet.strokes.tree, i)) {
+    let op = 1;
+    if (s.x && s.e) {                                    // caneta que some: inteira um tempo, depois vai sumindo
+      const age = now - (Meet.fade[s.id] || (Meet.fade[s.id] = now));
+      if (age >= F.hold + F.fade) continue;
+      if (age > F.hold) op = 1 - (age - F.hold) / F.fade;
+      fading = true;
+    }
+    html += `<path class="meet-st" d="${MEET.pathD(MEET.drawPts(s))}" stroke="${s.c}" stroke-width="${s.w}"${op < 1 ? ` opacity="${op.toFixed(2)}"` : ""}/>`;
+  }
+  if (fading && !Meet.fadeT) Meet.fadeT = setTimeout(() => { Meet.fadeT = 0; meetRedrawAll(); }, 80);
   for (const u of meetUsers()) {
     if (!u.ptr || u.ptr.p !== i || u.out) continue;
     const r = 6 / S, fs = 12.5 / S;
     html += `<g class="meet-ptr"><circle cx="${u.ptr.x}" cy="${u.ptr.y}" r="${r * 1.9}" fill="${u.color}" opacity=".22"/><circle cx="${u.ptr.x}" cy="${u.ptr.y}" r="${r}" fill="${u.color}" stroke="#fff" stroke-width="${1.5 / S}"/>`
       + `<text x="${u.ptr.x + r * 1.7}" y="${u.ptr.y - r * 1.2}" font-size="${fs}" stroke-width="${3 / S}" fill="${u.color}">${esc(u.name)}</text></g>`;
+  }
+  const pg = Doc.pages[i];
+  for (const id of Object.keys(Meet.tags)) {
+    const t = Meet.tags[id];
+    if (t.page !== i || !pg || now - t.t >= MEET.TAG_MS) continue;
+    if (!Meet.tagCtx) { Meet.tagCtx = document.createElement("canvas").getContext("2d"); Meet.tagCtx.font = "700 12.5px " + getComputedStyle(document.body).fontFamily; }
+    const b = MEET.tagBox(t.x, t.y, Meet.tagCtx.measureText(t.name).width, 1 / S, pg.w, pg.h);
+    html += `<g class="meet-tag"><rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="${b.r}" fill="${t.color}"/><text x="${b.tx}" y="${b.ty}" font-size="${b.fs}">${esc(t.name)}</text></g>`;
   }
   st.g.meet.innerHTML = html;
 }
@@ -20958,7 +21149,8 @@ function meetPanelFill(onlyIfChanged) {
   const p = $("meetPanel");
   if (!p || !Meet.on || p.hidden) return;
   const users = meetUsers(), n = meetStrokeCount();
-  const sig = JSON.stringify([Meet.paused, Meet.draw, n, users.map((u) => [u.id, u.name, u.color, u.live, u.out])]);
+  const authors = meetAuthors();
+  const sig = JSON.stringify([Meet.paused, Meet.draw, n, users.map((u) => [u.id, u.name, u.color, u.live, u.out, u.mute]), authors.map((a) => [a.id, a.n])]);
   if (sig === Meet.panelSig) return;
   if (onlyIfChanged && p.contains(document.activeElement) && document.activeElement.tagName === "INPUT" && document.activeElement.type === "text") return;
   Meet.panelSig = sig;
@@ -20967,8 +21159,12 @@ function meetPanelFill(onlyIfChanged) {
   const chk = el("input", { type: "checkbox", onchange: () => { Meet.draw = chk.checked; Meet.chan.patch("/meta", { draw: Meet.draw }); meetPanelFill(); } });
   chk.checked = Meet.draw;
   const list = el("div", { class: "meet-users" }, users.length ? users.map((u) => el("div", { class: "meet-user" + (u.live && !u.out ? "" : " off") }, [
-    el("i", { style: "background:" + u.color }), el("span", { text: u.name }),
+    el("i", { style: "background:" + u.color }),
+    el("button", { class: "meet-name", type: "button", text: u.name, title: "Corrigir o nome de " + u.name, onclick: () => meetRename(u) }),
     el("small", { text: u.out ? "tirado" : u.live ? "" : "sem sinal" }),
+    u.out ? null : el("button", { class: "meet-pen" + (u.mute || !Meet.draw ? " off" : ""), disabled: Meet.draw ? null : "", "aria-pressed": String(!u.mute),
+      title: !Meet.draw ? "O desenho está travado para todos" : u.mute ? u.name + " não pode desenhar. Clique para liberar." : u.name + " pode desenhar. Clique para travar só ele.",
+      "aria-label": (u.mute ? "Liberar o desenho de " : "Travar o desenho de ") + u.name, onclick: () => meetMute(u) }, [ic("pen", 15)]),
     u.out ? null : el("button", { class: "meet-kick", title: "Tirar " + u.name + " da reunião", "aria-label": "Tirar " + u.name + " da reunião", text: "×", onclick: () => meetKick(u) }),
   ])) : [el("p", { class: "meet-empty", text: "Ninguém entrou ainda. Mande o link." })]);
   p.textContent = "";
@@ -20976,13 +21172,13 @@ function meetPanelFill(onlyIfChanged) {
     el("div", { class: "meet-head" }, [el("i", { class: "meet-dot" + (Meet.paused ? " paused" : "") }), el("b", { text: Meet.paused ? "Reunião em pausa" : "Reunião aberta" }), el("span", { class: "sp" }),
       el("button", { class: "meet-min", title: "Recolher o painel (o botão Reunião, na barra de cima, mostra de novo)", "aria-label": "Recolher o painel", text: "–", onclick: () => meetPanel(false) })]),
     Meet.paused ? el("p", { class: "meet-note", text: "Você está em outro arquivo. Os convidados veem um aviso de pausa; volte para a aba da reunião para continuar." }) : null,
-    el("label", { class: "lbl", text: "Link para os convidados" }),
+    el("label", { class: "lbl", text: Meet.room ? "Link da sua sala (sempre o mesmo)" : "Link para os convidados" }),
     el("div", { class: "meet-link" }, [el("input", { class: "field", type: "text", readonly: "", value: link, "aria-label": "Link da reunião", onfocus: (e) => e.target.select() }), copy]),
     el("label", { class: "meet-chk" }, [chk, el("span", { text: "Convidados podem desenhar" })]),
     el("div", { class: "meet-sub" }, [el("span", { text: users.filter((u) => u.live && !u.out).length + " na reunião" }), el("span", { text: n === 1 ? "1 risco" : n + " riscos" })]),
     list,
     el("div", { class: "meet-actions" }, [
-      el("button", { class: "btn", text: "Limpar riscos", disabled: n ? null : "", onclick: meetClear }),
+      el("button", { class: "btn", id: "meetClearBtn", text: "Limpar ▾", title: "Apagar os riscos dos convidados, os de um convidado ou tudo, incluindo os seus desenhos", onclick: (e) => meetClearMenu(e.currentTarget, authors, n) }),
       el("button", { class: "btn primary", text: "Encerrar…", onclick: meetEnd }),
     ]),
   ];
@@ -20992,9 +21188,45 @@ async function meetKick(u) {
   if (!(await confirmDialog("Tirar " + u.name + " da reunião?", "Ele deixa de ver a folha e de desenhar. Os riscos que já fez continuam.", "Tirar", true))) return;
   Meet.chan.patch("/users/" + u.id, { out: 1, ptr: null });
 }
-async function meetClear() {
-  if (!(await confirmDialog("Apagar todos os riscos dos convidados?", "Eles somem da tela de todos. O seu PDF não muda.", "Apagar", true))) return;
+/** O apresentador corrige o nome de um convidado (vale para todos, inclusive na tela dele). */
+async function meetRename(u) {
+  const v = await promptText({ title: "Nome do convidado", label: "Nome", value: u.name, okLabel: "Salvar", text: "O nome novo aparece para todos, inclusive na tela do próprio convidado." });
+  const name = MEET.cleanName(v);
+  if (!name || name === u.name || !Meet.on) return;
+  Meet.chan.patch("/users/" + u.id, { name });
+}
+/** Trava ou libera o desenho de um convidado só (a caixinha "Convidados podem desenhar" vale para todos). */
+function meetMute(u) { Meet.chan.patch("/users/" + u.id, { mute: u.mute ? null : 1 }); }
+/** Limpar: os riscos dos convidados, os de um convidado só, ou tudo — incluindo o que o apresentador desenhou na reunião. */
+function meetClearMenu(anchor, authors, n) {
+  const items = [{ label: n ? `Riscos dos convidados (${n})` : "Riscos dos convidados", icon: "eraser", disabled: !n, onClick: () => meetClear(null) }];
+  if (authors.length > 1) for (const a of authors) items.push({ label: `Só os de ${a.name} (${a.n})`, onClick: () => meetClear(a) });
+  items.push({ sep: true }, { label: "Tudo, incluindo os meus desenhos", icon: "trash", onClick: meetClearAll });
+  showMenu(anchor, items, true);
+}
+/** Apaga os riscos de todos os convidados (`who` nulo) ou os de uma pessoa. Só os riscos da reunião: o PDF não muda. */
+async function meetClear(who) {
+  if (!(await confirmDialog(who ? `Apagar os riscos de ${who.name}?` : "Apagar os riscos dos convidados?", "Eles somem da tela de todos. O seu PDF não muda.", "Apagar", true))) return;
+  if (!Meet.on) return;
+  if (!who) { Meet.chan.del("/strokes"); return; }
+  for (const i of MEET.strokePages(Meet.strokes.tree)) for (const s of MEET.strokesOf(Meet.strokes.tree, i)) if (s.u === who.id) Meet.chan.del("/strokes/p" + i + "/" + s.id);
+}
+/**
+ * Tudo: os riscos dos convidados e o que o apresentador desenhou no PDF desde que abriu a reunião (caneta, seta, retângulo,
+ * nuvem, marca-texto). O que já estava no PDF antes e o que não é desenho (texto, nota, carimbo) fica. Os desenhos do
+ * apresentador saem numa etapa só do histórico: um Desfazer traz de volta.
+ */
+async function meetClearAll() {
+  if (!(await confirmDialog("Apagar tudo?", "Somem os riscos dos convidados e o que você desenhou na folha desde que abriu a reunião (caneta, seta, retângulo, nuvem e marca-texto). Textos, notas e carimbos ficam. Os seus desenhos voltam com Desfazer; os dos convidados, não.", "Apagar tudo", true))) return;
+  if (!Meet.on) return;
   Meet.chan.del("/strokes");
+  if (!Meet.own0) return;
+  if (Tabs.active !== Meet.tab) { await tabSwitch(Meet.tab); if (Tabs.active !== Meet.tab) { toast("Os riscos dos convidados foram apagados. Volte para a aba da reunião para apagar os seus desenhos.", { kind: "warn", ms: 7000 }); return; } }
+  commitEditor();
+  const r = await run(() => Engine.call("deleteNewer", Meet.own0, MEET_OWN, "Apagar meus desenhos da reunião"));
+  if (!r) return;
+  if (r.n) { if (Sel) select(null); await pagesChanged(r.pages); logAction("Reunião: " + (r.n === 1 ? "1 desenho meu apagado" : r.n + " desenhos meus apagados")); }
+  toast(r.n ? "Tudo apagado. Os seus desenhos voltam com Desfazer." : "Riscos dos convidados apagados. Você não tinha desenhos feitos nesta reunião.");
 }
 
 // ------------------------------------------------------------------ encerrar
@@ -21017,9 +21249,10 @@ async function meetEnd() {
 async function meetKeep() {
   if (Tabs.active !== Meet.tab) { await tabSwitch(Meet.tab); if (Tabs.active !== Meet.tab) { toast("Volte para a aba da reunião para gravar os riscos.", { kind: "warn" }); return false; } }
   const list = [];
-  for (const i of MEET.strokePages(Meet.strokes.tree)) {
-    if (i >= Doc.count) continue;
-    for (const s of MEET.strokesOf(Meet.strokes.tree, i)) list.push({ page: i, spec: { brush: "pen", pts: MEET.simplify(s.pts, 0.25), color: MEET.rgb01(s.c), width: s.w, smooth: true, layer: MEET_LAYER } });
+  for (const { page, s } of meetKept()) {
+    if (page >= Doc.count) continue;
+    // forma (linha, seta, retângulo, elipse): a mesma linha que está na tela, sem arredondar os cantos
+    list.push({ page, spec: { brush: "pen", pts: s.t ? MEET.drawPts(s) : MEET.simplify(s.pts, 0.25), color: MEET.rgb01(s.c), width: s.w, smooth: !s.t, layer: MEET_LAYER } });
   }
   if (!list.length) return true;
   const r = await run(() => Engine.call("addPens", list, "Inserir riscos da reunião"));
@@ -21032,6 +21265,7 @@ async function meetStop(msg) {
   if (!Meet.on) return;
   Meet.on = false;
   for (const t of Meet.timers) clearInterval(t);
+  clearTimeout(Meet.fadeT); Meet.fadeT = 0;
   for (const s of Meet.subs) s.close();
   Meet.timers = []; Meet.subs = [];
   const chan = Meet.chan;
@@ -21320,6 +21554,10 @@ function installHelp() {
 //            only: "agua" (só onde existe a Água quente) | "interna" (só na versão interna da Equiper) | "equiper" (as duas da Equiper) }
 // Escreva para quem usa o programa: o que dá para fazer agora, sem nomes de arquivo ou de função.
 const REVS = [
+  { v: "3.47", d: "23/12/2026", items: [
+    { t: "Reunião: mais ferramentas para o convidado", s: "O convidado entra em Mover, para não riscar sem querer, e anda pela folha por conta própria (arrastar, rodinha, Shift + rodinha, Ctrl + rodinha, pinça). Ganhou caneta fina, média e grossa, linha, seta, retângulo, elipse, a caneta que some sozinha e a borracha. Quem sai e volta continua com a mesma cor.", only: "interna" },
+    { t: "Reunião: controle por convidado e sala fixa", s: "No painel, a caneta ao lado de cada nome trava ou libera só aquela pessoa, e Limpar apaga os riscos dos convidados, só os de um convidado, ou tudo, incluindo os seus desenhos feitos na reunião. Clicar no nome de um convidado deixa corrigir. Quando alguém para de riscar, o nome aparece ao lado do risco por 2 segundos. Ao abrir, dá para escolher entre uma reunião única (link novo) e a Minha sala, com o link sempre igual.", only: "interna" },
+  ] },
   { v: "3.46", d: "23/12/2026", items: [
     { t: "Salvar com senha", s: "Na seta ao lado de Salvar, Salvar com senha gera uma cópia do PDF que só abre com a senha que você escolher. Para tirar a senha de um PDF continua como era: abra com a senha e salve, a cópia sai sem senha." },
   ] },
@@ -21650,11 +21888,14 @@ HELP_MORE.folhas = [
 // a Reunião só existe nas versões que têm o serviço (hoje, a interna)
 if (!BRAND.meet) { const k = HELP_TOPICS.findIndex((t) => t.id === "reuniao"); if (k >= 0) HELP_TOPICS.splice(k, 1); }
 HELP_MORE.reuniao = [
-  "<b>O que os convidados veem:</b> a folha que está na sua tela, acompanhando o seu zoom e a sua posição (ou a folha inteira, se preferirem). Quando você amplia, eles recebem aquela parte mais nítida. O que você desenha ou escreve na folha chega a eles em cerca de um segundo.",
-  "<b>O que eles fazem:</b> <b>Riscar</b> (à mão livre), <b>Apontar</b> (uma bolinha com o nome, sem riscar) e <b>Desfazer</b> o próprio risco. Funciona com mouse, dedo ou caneta, no computador, no tablet e no celular, sem instalar nada.",
+  "<b>Reunião única ou Minha sala:</b> ao abrir, escolha entre um <b>link novo</b>, que só vale para aquela reunião (o indicado com gente de fora), e a <b>Minha sala</b>, em que o link é sempre o mesmo: quem já tem o link abre e a página entra sozinha quando você abrir a sala. <b>Trocar o link da minha sala</b> gera outro e o antigo deixa de valer.",
+  "<b>O que os convidados veem:</b> a folha que está na sua tela, acompanhando o seu zoom e a sua posição. Quando você amplia, eles recebem aquela parte mais nítida. O que você desenha ou escreve na folha chega a eles em cerca de um segundo.",
+  "<b>Eles podem andar pela folha:</b> o convidado entra em <b>Mover</b>, para não riscar sem querer. Arrasta a folha, usa a rodinha (com <kbd>Shift</kbd> anda de lado, com <kbd>Ctrl</kbd> dá zoom), os botões − e + ou a pinça com dois dedos. O botão <b>Seguir o apresentador</b> volta para a parte que você está mostrando.",
+  "<b>O que eles desenham:</b> <b>Caneta</b> (fina, média ou grossa), <b>Formas</b> (linha, seta, retângulo e elipse), <b>Some</b> (caneta que desaparece sozinha em alguns segundos e não é gravada), <b>Apontar</b> (uma bolinha com o nome), <b>Apagar</b> (tocando nos próprios riscos) e <b>Desfazer</b>. Funciona com mouse, dedo ou caneta, no computador, no tablet e no celular, sem instalar nada. Quem sai e volta continua com a mesma cor.",
+  "<b>Quem riscou:</b> quando alguém para de riscar, o nome aparece num retângulo da cor da pessoa, ao lado do ponto em que parou, por 2 segundos — na sua tela e na dos outros convidados.",
   "<b>O risco fica preso à folha, não à tela:</b> você pode dar zoom e rolar que ele continua no lugar.",
-  "<b>Painel da reunião:</b> o link e o botão Copiar; a lista de quem entrou; <b>Convidados podem desenhar</b> (desmarque para travar); o <b>×</b> ao lado do nome tira a pessoa; <b>Limpar riscos</b>; <b>Encerrar…</b>. O traço <b>–</b> recolhe o painel; o botão Reunião (verde, com o número de convidados) mostra de novo.",
-  "<b>Ao encerrar:</b> <b>Gravar no PDF</b> põe os riscos como desenhos à mão na camada <b>Reunião</b> (dá para esconder, mover ou apagar; um Desfazer tira todos). <b>Descartar</b> deixa o PDF como estava.",
+  "<b>Painel da reunião:</b> o link e o botão Copiar; a lista de quem entrou; <b>Convidados podem desenhar</b> (desmarque para travar todos); clicar no <b>nome</b> de alguém deixa corrigir (vale para todos); a <b>caneta</b> ao lado de cada nome trava ou libera só aquela pessoa; o <b>×</b> tira a pessoa; <b>Limpar</b> apaga os riscos dos convidados, só os de um convidado, ou <b>tudo, incluindo os seus desenhos</b> (o que você desenhou na folha desde que abriu a reunião: caneta, seta, retângulo, nuvem e marca-texto; os seus voltam com Desfazer); <b>Encerrar…</b>. O traço <b>–</b> recolhe o painel; o botão Reunião (verde, com o número de convidados) mostra de novo.",
+  "<b>Ao encerrar:</b> <b>Gravar no PDF</b> põe os riscos e as formas como desenhos na camada <b>Reunião</b> (dá para esconder, mover ou apagar; um Desfazer tira todos). <b>Descartar</b> deixa o PDF como estava.",
   "<b>Outro arquivo:</b> a reunião pertence à aba em que foi aberta. Indo para outra aba, ela fica em pausa e os convidados veem um aviso; fechando a aba, a reunião acaba.",
   "<b>O que sai do computador:</b> só a <b>imagem</b> da folha que está na tela (e a posição da vista), enquanto a sessão estiver aberta. O PDF não sai. Quem tem o link vê a folha, então mande só para quem deve ver. Ao encerrar, tudo é apagado do serviço.",
 ];

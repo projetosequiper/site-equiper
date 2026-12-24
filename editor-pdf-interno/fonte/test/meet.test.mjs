@@ -140,5 +140,31 @@ section("canal Firebase (API REST) contra o servidor de teste");
   await fake.stop();
 }
 
+// ------------------------------------------------------------------ 3.47: formas, caneta que some, borracha
+{
+  const near = (a, b) => Math.abs(a - b) < 0.05;
+  const r = M.shapePts("r", [10, 20], [110, 70], 2);
+  ok(r.length === 5 && r[0].join() === "10,20" && r[2].join() === "110,70" && r[4].join() === "10,20", "retângulo: quatro cantos e fecha", r);
+  const o = M.shapePts("o", [0, 0], [100, 40], 2);
+  ok(o.length === 49 && near(o[0][0], 100) && near(o[0][1], 20) && near(o[12][0], 50) && near(o[12][1], 40) && near(o[48][0], 100), "elipse: 48 trechos em volta do centro", [o[0], o[12]]);
+  const a = M.shapePts("a", [0, 0], [100, 0], 2);
+  ok(a.length === 5 && a[1].join() === "100,0" && a[2][0] < 100 && a[2][1] < 0 && a[4][1] > 0 && near(a[2][0], a[4][0]), "seta: a linha e as duas pontas da cabeça", a);
+  ok(M.shapePts("a", [5, 5], [5, 5], 2).length === 2 && M.shapePts("l", [1, 2], [3, 4], 1).join() === "1,2,3,4", "linha: as duas pontas; seta sem comprimento não quebra");
+  const s = M.strokeFrom("x1", { u: "u1", n: "Ana", c: "#1e8a4c", w: 2, t: "r", x: 1, e: 1, k: { c000: "10,20 110,70" } });
+  ok(s.t === "r" && s.x === 1 && M.drawPts(s).length === 5, "o risco guarda o tipo da forma e a marca de caneta que some", s);
+  ok(M.strokeFrom("x2", { u: "u1", t: "zz", k: { c000: "1,1 2,2" } }).t === "" && M.strokeFrom("x3", { u: "u1", k: { c000: "1,1 2,2" } }).x === 0, "tipo desconhecido vira mão livre; sem marca, o risco fica");
+  ok(M.hitStroke(s, 60, 20.5, 1) && M.hitStroke(s, 110, 45, 1) && !M.hitStroke(s, 60, 45, 1) && !M.hitStroke(s, 60, 15, 1), "borracha: pega a borda do retângulo, não o miolo nem fora");
+  const free = { t: "", w: 3, pts: [[0, 0], [50, 0], [50, 50]] };
+  ok(M.hitStroke(free, 25, 2, 1) && M.hitStroke(free, 51, 30, 1) && !M.hitStroke(free, 25, 25, 1) && M.hitStroke({ t: "", w: 4, pts: [[5, 5]] }, 6, 6, 1) && !M.hitStroke({ t: "", w: 4, pts: [[5, 5]] }, 12, 12, 1), "borracha: risco à mão livre e ponto solto");
+  ok(M.FADE.hold > 1000 && M.FADE.fade > 500 && Object.keys(M.SHAPES).join("") === "laro", "tempos da caneta que some e formas disponíveis");
+  // nome de quem acabou de riscar
+  const eb = (p, type, data) => M.endedBy(p, { type, data });
+  ok(JSON.stringify(eb("/strokes/p2/u1_abc", "patch", { e: 1 })) === '{"page":2,"id":"u1_abc"}' && JSON.stringify(eb("/strokes/p0/x/e", "put", 1)) === '{"page":0,"id":"x"}', "risco terminado: reconhece a marca chegando como patch no risco ou como put em /e");
+  ok(!eb("/", "put", { strokes: { p0: { a: { e: 1 } } } }) && !eb("/strokes/p0/a", "put", { u: "u", e: 1, k: {} }) && !eb("/strokes/p0/a/k/c001", "put", "1,1") && !eb("/strokes/p0/a", "patch", { w: 2 }) && !eb("/strokes/p0/a/e", "put", null) && !eb("/users/u1", "patch", { e: 1 }),
+    "a carga inicial, os pedaços do risco e outros dados não contam como risco terminado");
+  const tb = M.tagBox(100, 100, 40, 0.5, 600, 800), tr = M.tagBox(590, 100, 40, 0.5, 600, 800), tt = M.tagBox(100, 3, 40, 0.5, 600, 800);
+  ok(tb.x > 100 && tb.y + tb.h < 100 && tb.w === 27 && tb.h === 10 && tr.x + tr.w < 590 && tt.y > 3 && M.TAG_MS === 2000, "etiqueta do nome: à direita e acima do ponto; vira para a esquerda ou para baixo perto da borda; 2 segundos", [tb, tr, tt]);
+}
+
 console.log(`\n${pass} ok, ${failN} falhas`);
 process.exit(failN ? 1 : 0);

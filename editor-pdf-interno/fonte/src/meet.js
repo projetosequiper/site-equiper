@@ -15,7 +15,10 @@
  *   img     { p, rev, w, h (pixels), d: dataURL }               folha inteira
  *   det     { p, rev, r: [x0, y0, x1, y1] (pt), d: dataURL }    detalhe da parte visível, quando o apresentador amplia
  *   users/<uid>              { name, color, t (batida), ptr: "p:x,y" | null, out: 1 (tirado pelo apresentador) }
+ *   users/<uid> também:     mute: 1 (o apresentador travou o desenho só deste convidado)
  *   strokes/p<folha>/<sid>   { u (uid), n (nome), c (cor), w (espessura, pt), k: { c000: "x,y x,y …", c001: … }, e: 1 (terminado) }
+ *                            t: forma feita de duas pontas — "l" linha, "a" seta, "r" retângulo, "o" elipse (sem t: à mão livre)
+ *                            x: 1 = caneta que some (não é gravada no PDF; quem riscou apaga do serviço depois de alguns segundos)
  *
  * Coordenadas sempre em pontos da folha (origem no canto de cima à esquerda): o risco fica preso à folha, não à tela.
  */
@@ -25,6 +28,8 @@ const MEET = (() => {
   const ALPHA = "abcdefghjkmnpqrstuvwxyz23456789";          // sem 0, 1, o, i, l: dá para ditar
   const COLORS = ["#1f6fd6", "#1e8a4c", "#b45f06", "#8e44ad", "#c2185b", "#00838f", "#e65100", "#5d4037", "#3949ab", "#558b2f"];
   const LIMITS = { name: 24, pts: 6000, chunk: 40, wMin: 0.2, wMax: 60, strokesPage: 1500 };
+  const SHAPES = { l: "Linha", a: "Seta", r: "Retângulo", o: "Elipse" };
+  const FADE = { hold: 3000, fade: 1500 };                  // caneta que some: tempo inteira e tempo sumindo (ms)
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
   /** Código aleatório de n letras (20 por padrão: é o que protege a sessão, junto com as regras do serviço). */
@@ -74,7 +79,8 @@ const MEET = (() => {
     else if (k && typeof k === "object") text = Object.keys(k).sort().map((key) => k[key]).filter((x) => typeof x === "string").join(" ");
     const pts = decPts(text);
     if (!pts.length) return null;
-    return { id: String(id), u: String(s.u || ""), n: cleanName(s.n), c: isColor(s.c) ? s.c.toLowerCase() : "#1f6fd6", w: clamp(+s.w || 1.5, LIMITS.wMin, LIMITS.wMax), pts, e: s.e ? 1 : 0 };
+    return { id: String(id), u: String(s.u || ""), n: cleanName(s.n), c: isColor(s.c) ? s.c.toLowerCase() : "#1f6fd6", w: clamp(+s.w || 1.5, LIMITS.wMin, LIMITS.wMax), pts, e: s.e ? 1 : 0,
+      t: typeof s.t === "string" && SHAPES[s.t] ? s.t : "", x: s.x ? 1 : 0 };
   }
   /** Traços de uma folha, na ordem em que foram criados. */
   function strokesOf(tree, page) {
@@ -108,6 +114,59 @@ const MEET = (() => {
     }
     return pts.filter((_, i) => keep[i]);
   }
+  /** Linha que desenha uma forma a partir de duas pontas (a mesma linha serve para a tela e para gravar no PDF). */
+  function shapePts(t, a, b, w) {
+    if (t === "r") return [[a[0], a[1]], [b[0], a[1]], [b[0], b[1]], [a[0], b[1]], [a[0], a[1]]];
+    if (t === "o") {
+      const cx = (a[0] + b[0]) / 2, cy = (a[1] + b[1]) / 2, rx = Math.abs(b[0] - a[0]) / 2, ry = Math.abs(b[1] - a[1]) / 2, out = [];
+      for (let i = 0; i <= 48; i++) { const q = i / 48 * 2 * Math.PI; out.push([cx + rx * Math.cos(q), cy + ry * Math.sin(q)]); }
+      return out;
+    }
+    if (t === "a") {
+      const dx = b[0] - a[0], dy = b[1] - a[1], len = Math.hypot(dx, dy);
+      if (len < 1e-6) return [[a[0], a[1]], [b[0], b[1]]];
+      const h = Math.min(len * 0.45, Math.max(6, (w || 1.5) * 4.5)), ux = dx / len, uy = dy / len, c = Math.cos(0.45), sn = Math.sin(0.45);
+      const back = (sg) => [b[0] - h * (ux * c - sg * uy * sn), b[1] - h * (uy * c + sg * ux * sn)];
+      return [[a[0], a[1]], [b[0], b[1]], back(1), [b[0], b[1]], back(-1)];
+    }
+    return [[a[0], a[1]], [b[0], b[1]]];
+  }
+  /** Pontos que desenham um traço: os dele (mão livre) ou os da forma (primeira e última ponta). */
+  function drawPts(s) { return s.t && s.pts.length >= 2 ? shapePts(s.t, s.pts[0], s.pts[s.pts.length - 1], s.w) : s.pts; }
+  /** O ponto (x, y) toca o traço? `tol` em pontos da folha, além da metade da espessura. */
+  function hitStroke(s, x, y, tol) {
+    const p = drawPts(s), lim = (tol || 0) + (s.w || 0) / 2;
+    if (!p.length) return false;
+    if (p.length === 1) return Math.hypot(x - p[0][0], y - p[0][1]) <= lim;
+    for (let i = 1; i < p.length; i++) {
+      const ax = p[i - 1][0], ay = p[i - 1][1], dx = p[i][0] - ax, dy = p[i][1] - ay, l2 = dx * dx + dy * dy;
+      const k = l2 > 1e-12 ? clamp(((x - ax) * dx + (y - ay) * dy) / l2, 0, 1) : 0;
+      if (Math.hypot(x - ax - k * dx, y - ay - k * dy) <= lim) return true;
+    }
+    return false;
+  }
+  /**
+   * O evento do canal diz que um risco acabou de ser terminado? Devolve { page, id } ou null. (A marca `e` chega como um
+   * "patch" no nó do risco ou como um "put" em …/e; a carga inicial da sessão não conta: ali os riscos já estavam prontos.)
+   */
+  function endedBy(path, ev) {
+    if (!ev || (ev.type !== "put" && ev.type !== "patch")) return null;
+    const m = /^\/strokes\/p(\d+)\/([^/]+)(\/e)?$/.exec(String(path || ""));
+    if (!m) return null;
+    const ended = m[3] ? !!ev.data : !!(ev.type === "patch" && ev.data && typeof ev.data === "object" && ev.data.e);
+    return ended ? { page: +m[1], id: m[2] } : null;
+  }
+  /** Etiqueta com o nome de quem riscou, ao lado do ponto em que parou: retângulo e texto em pt da folha (px = pontos por pixel). */
+  function tagBox(x, y, textPx, px, w, h) {
+    const bh = 20 * px, bw = textPx * px + 14 * px, gap = 9 * px;
+    let bx = x + gap, by = y - bh - gap * 0.6;
+    if (bx + bw > w) bx = x - gap - bw;          // sem espaço à direita: vai para a esquerda
+    if (bx < 0) bx = 0;
+    if (by < 0) by = Math.min(h - bh, y + gap * 0.6);   // sem espaço em cima: vai para baixo
+    return { x: bx, y: by, w: bw, h: bh, r: 5 * px, tx: bx + 7 * px, ty: by + bh * 0.7, fs: 12.5 * px };
+  }
+  const TAG_MS = 2000;                                      // quanto tempo o nome fica na tela
+
   /** Caminho SVG de um traço (um ponto só vira uma bolinha). */
   function pathD(pts) {
     if (!pts.length) return "";
@@ -341,7 +400,7 @@ const MEET = (() => {
   }
 
   return {
-    VERSION, COLORS, LIMITS, code, isCode, cleanName, isColor, colorFor,
+    VERSION, COLORS, LIMITS, SHAPES, FADE, TAG_MS, endedBy, tagBox, code, isCode, cleanName, isColor, colorFor, shapePts, drawPts, hitStroke,
     encPts, decPts, chunkKey, strokeFrom, strokesOf, strokePages, simplify, pathD, encPtr, decPtr, rgb01,
     treeGet, treeSet, treeApply, room, relPath, isUnder, channel, fireChan, localChan, fitRect, cleanRect, toArr,
   };
