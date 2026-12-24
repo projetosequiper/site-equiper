@@ -1,0 +1,22 @@
+[
+"use strict",
+"mais de 10 min",
+"menos de 1 s",
+"Escolha a escala da folha.",
+"Ponha o boiler ou o aquecedor (Equipamentos).",
+"Ponha a ducha ou outro ponto de uso (Equipamentos).",
+"Desenhe o tubo de água quente (ida), do boiler até a ducha.",
+"Ligue o tubo de ida ao {0} (comece o tubo em cima dele).",
+"O retorno precisa voltar até o {0}: termine o tubo de retorno em cima dele.",
+"retorno solto",
+"O retorno precisa sair do tubo de ida: comece o retorno em cima da ducha (ou do último ponto de uso).",
+"Falta a bomba de circulação: ponha a bomba em cima do tubo de retorno.",
+"sem bomba",
+"Tem bomba de circulação, mas falta o tubo de retorno: desenhe o retorno (Tubos › Retorno) da ducha até o {0}.",
+"Retorno ligado à ida em {0} pontos: a circulação volta pela ligação mais perto do {1} e o que fica depois dela, na ida e no retorno, não circula e esfria.",
+"Falta a bomba no circuito entre o boiler e o aquecedor: ponha uma bomba de circulação em cima de um dos dois tubos.",
+"Os tubos de ida fecham um anel. Se um deles é o retorno, escolha-o em Editar e troque para Retorno.",
+"sem boiler/aquecedor ligado",
+"{0} longe dos tubos (ponha em cima da ponta do tubo)",
+"{0} não está ligada ao {1} pelo tubo de ida"
+]

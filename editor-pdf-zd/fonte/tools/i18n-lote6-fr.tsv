@@ -1,0 +1,83 @@
+0	Langues : programme entièrement traduit
+1	L'espagnol, l'italien, le français, l'allemand et l'anglais couvrent désormais tout le programme : messages, fenêtres, mesures, croquis, comparaison, calculatrice, l'aide complète et ces notes de version. Les tampons prêts, le tableau des révisions, la légende et les noms proposés pour les fichiers suivent aussi la langue.
+2	Langues : portugais, espagnol, italien, français, allemand et anglais
+3	Le bouton avec le drapeau, en haut, ouvre la liste des langues. Le changement s'applique tout de suite et reste enregistré sur cet ordinateur. Dans cette première étape sont traduits l'écran d'accueil, la barre du haut, les outils et leurs panneaux, les Paramètres, la calculatrice et les menus principaux ; l'aide, les messages et les fenêtres moins utilisées restent en portugais pour l'instant.
+4	Réunion : Suivre le présentateur plus visible
+5	Sur l'écran de l'invité, le bouton est revenu dans la barre du bas. Tant que l'invité se déplace seul sur la feuille, il devient rouge, avec le texte Suivre le présentateur : un clic revient à ce que vous montrez.
+6	Réunion : plus d'outils pour l'invité
+7	L'invité entre en mode Déplacer, pour ne pas dessiner sans le vouloir, et se déplace seul sur la feuille (glisser, molette, Maj + molette, Ctrl + molette, pincement). Ajout du stylo fin, moyen et épais, de la ligne, de la flèche, du rectangle, de l'ellipse, du stylo qui disparaît tout seul et de la gomme. Celui qui sort et revient garde la même couleur.
+8	Réunion : contrôle par invité et salle fixe
+9	Dans le panneau, le stylo à côté de chaque nom verrouille ou autorise seulement cette personne, et Effacer efface les traits des invités, seulement ceux d'un invité, ou tout, y compris vos dessins faits pendant la réunion. Cliquer sur le nom d'un invité permet de le corriger. Quand quelqu'un arrête de dessiner, son nom apparaît à côté du trait pendant 2 secondes. À l'ouverture, on peut choisir entre une réunion unique (nouveau lien) et Ma salle, avec un lien toujours identique.
+10	Dans la flèche à côté d'Enregistrer, Enregistrer avec mot de passe génère une copie du PDF qui ne s'ouvre qu'avec le mot de passe que vous choisissez. Retirer le mot de passe d'un PDF reste comme avant : ouvrez-le avec le mot de passe et enregistrez, la copie sort sans mot de passe.
+11	Le bouton Réunion, dans la barre du haut, ouvre une session et donne un lien. Celui qui reçoit le lien l'ouvre dans le navigateur (ordinateur, tablette ou téléphone), voit la feuille que vous montrez, en suivant votre zoom, et y dessine ou pointe en direct, chacun avec son nom et sa couleur. À la fin, les traits peuvent être enregistrés dans le PDF, sur le calque Réunion, ou abandonnés.
+12	Les Paramètres tiennent à l'écran
+13	La fenêtre des Paramètres tient de nouveau entièrement sur les écrans de portable (1366 × 768), sans défilement.
+14	Icône du programme installé
+15	L'icône du programme installé sur l'ordinateur suit désormais celle de l'écran d'accueil. Comme le navigateur demande une confirmation pour changer l'icône d'un programme déjà installé, il peut être nécessaire d'accepter la mise à jour dans le menu à trois points de la fenêtre du programme.
+16	Liste des fichiers récents protégée
+17	Le programme demande au navigateur de conserver de façon permanente la liste des fichiers récents, les tampons et les préférences. Et un fichier ne sort de la liste que lorsqu'il n'existe plus ; ne pas donner l'autorisation de lecture ne le retire pas.
+18	Bouton Ouvrir avec l'icône seule
+19	Dans la barre du haut, Ouvrir n'affiche plus que le dossier. Le raccourci Ctrl+O fonctionne toujours.
+20	Douchette hygiénique : croisement des eaux
+21	Dans Eau chaude, Simulation 3 : une démonstration prête, sans avoir à dessiner. Avec les deux vannes de la douchette hygiénique ouvertes et la gâchette relâchée, l'eau froide passe dans le tuyau d'eau chaude (douche ouverte) et la chaude passe dans le tuyau d'eau froide (robinet d'eau froide ouvert). L'eau apparaît en mouvement dans les tuyaux, avec la couleur de la température.
+22	Chauffe-eau relié au ballon
+23	Dans Eau chaude, c'est le dessin lui-même qui indique comment le chauffe-eau à gaz fonctionne avec le ballon : un tuyau du chauffe-eau au ballon, c'est en série, avant ; un tuyau du ballon au chauffe-eau, avec les douches partant du chauffe-eau, c'est en série, après ; deux tuyaux entre les deux, avec une petite pompe sur l'un d'eux, c'est en parallèle (appoint gaz). La présentation montre l'eau en mouvement dans chaque cas.
+24	Plus d'une source sur le plan
+25	Avec deux productions d'eau chaude sur le même plan (par exemple, un ballon et un chauffe-eau), chaque douche est calculée et présentée avec la source qui l'alimente. Avant, seule la dernière source posée comptait.
+26	Temps de la boucle de bouclage
+27	Dans la présentation d'Eau chaude, près du bouton Avec bouclage : le temps que met l'eau, pompe en marche, jusqu'au té où commence le retour et jusqu'à la pompe. Simple information ; le débit de la pompe se règle sur la pompe.
+28	Retour relié en deux points
+29	Dans Eau chaude, quand le retour se raccorde à l'aller en plus d'un point, le bouclage revient par la liaison la plus proche du chauffage. La présentation montre l'erreur : au refroidissement, l'aller et le retour après cette liaison refroidissent.
+30	Barre du haut allégée
+31	Le texte « Editor de PDF » à côté du nom du programme a été retiré. Cliquer sur le nom ou l'icône ouvre toujours À propos.
+32	Mesures avec texte lisible
+33	Le texte des mesures reste attaché à la feuille et est proportionnel à l'échelle : en zoomant, il grandit avec le plan. Cela vaut aussi pour les cotes du Croquis et pour la longueur écrite sur les tracés.
+34	Calibrer arrive déjà rempli
+35	Le champ contient ce que la mesure cliquée donne à l'échelle actuelle. Si c'est correct, appuyez simplement sur Entrée ; sinon, saisissez la mesure réelle.
+36	Révisions sur l'écran d'accueil
+37	Les dernières versions et ce que chacune a apporté, au-dessus du cartouche, comme sur une planche.
+38	Nouveau nom : {0}
+39	Le programme s'appelle désormais {0}.
+40	Nouvelle icône du programme
+41	La nouvelle icône apparaît dans le programme installé, dans le raccourci, dans l'onglet et dans le cartouche de l'écran d'accueil.
+42	Dans la flèche à côté d'Enregistrer. Propose 10 Mo, la limite pour signer sur Gov.br : recompresse sans rien modifier et, si cela ne suffit pas, réduit les photos et images juste assez pour que cela tienne.
+43	Échelle unique pour le PDF
+44	L'échelle choisie ou calibrée dans un outil vaut pour tous. Le Croquis dispose maintenant de Calibrer avec une mesure.
+45	Le bouton droit termine le tuyau
+46	Dans Eau chaude, en dessinant un tuyau, le bouton droit de la souris vaut Entrée.
+47	Salle de bain : vitesse du temps
+48	Dans la simulation de la salle de bain, des boutons pour rendre le temps plus lent ou plus rapide (¼× à 5×).
+49	Eau chaude : deux simulations
+50	Simulation 1, l'attente de l'eau chaude jusqu'à la douche ; Simulation 2, la salle de bain, avec le temps après le réglage de la vanne. Les deux sont toujours présentes.
+51	De la vanne à la douche : vanne unique ou doubles, Y mélangeur près des vannes ou solution Equiper, douche murale ou de plafond.
+52	Dans Modifier, pour changer le diamètre d'une partie seulement du tuyau.
+53	Changer de douche conserve l'eau
+54	Dans la présentation, l'eau chaude reste dans le tuyau quand on change de douche ; seul le bouton Refroidir la refroidit.
+55	Douches numérotées
+56	Chaque point de puisage est numéroté (Douche 1, 2, 3…) et on peut choisir lequel tester.
+57	Bouton dans la présentation pour recommencer avec le tuyau froid.
+58	Deux versions Equiper
+59	L'interne, avec tout, et celle offerte aux amis et partenaires.
+60	Chauffe-eau et ballons réels
+61	Chauffe-eau à gaz normal et grand et ballons à taille réelle, à l'échelle du plan.
+62	Bouclage plus facile à raccorder
+63	Le tableau des temps indique ce qui manque pour que le bouclage fonctionne ; l'échelle peut être calibrée sur une mesure connue.
+64	Les tampons, marques, équipements et images peuvent être pivotés.
+65	Tuyaux d'aller et de retour sur le plan, temps jusqu'à l'arrivée de l'eau chaude et présentation pour le client.
+66	Mesurer : Offset et Arc
+67	Lignes de construction parallèles et arcs, à l'échelle de la feuille.
+68	Bouton + pour l'écran d'accueil
+69	Affiche les fichiers récents sans fermer ce qui est ouvert.
+70	Barre de titre propre
+71	Dans le programme installé, la barre noire de l'éditeur peut devenir la barre de titre.
+72	L'éditeur passe au premier plan
+73	Ouvrir un PDF depuis Windows amène l'éditeur au premier plan, avec le nouveau plan dans l'onglet actif. C'est maintenant le comportement par défaut.
+74	Retour et Tout effacer
+75	Boutons en haut du panneau des outils de dessin, des Tampons, du Croquis et de Mesurer.
+76	Un bouton ferme tous les onglets sauf l'onglet actuel.
+77	Extraire plusieurs feuilles
+78	Vers un autre PDF, par plage : 18-35, 18-fim, 3, 5-7.
+79	et {0} de plus
+80	cette version
+81	Langues : Eau chaude et Réunion
+82	Les simulations d'Eau chaude et le panneau de la Réunion sont aussi traduits. La page que l'invité ouvre s'affiche dans la langue de son navigateur.

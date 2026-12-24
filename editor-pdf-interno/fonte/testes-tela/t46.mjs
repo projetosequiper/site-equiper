@@ -8,7 +8,7 @@ const { browser, page: p, errs } = await start();
 const base = (process.env.EQP_URL || "http://localhost:8765/");
 const allErrs = [["apresentador", errs]];
 const watch = (g, who) => { const e = []; g.on("console", (m) => { if (m.type() === "error" && !/Failed to load resource/.test(m.text())) e.push(m.text()); }); g.on("pageerror", (x) => e.push("pageerror: " + x.message)); allErrs.push([who, e]); return g; };
-const newCtx = (viewport, touch) => browser.newContext({ viewport, hasTouch: !!touch, isMobile: !!touch });
+const newCtx = (viewport, touch) => browser.newContext({ viewport, hasTouch: !!touch, isMobile: !!touch, locale: "pt-BR" });
 const until = (pg, fn, arg, ms) => pg.waitForFunction(fn, arg, { timeout: ms || 15000 });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 /** Riscos na tela do apresentador. */
@@ -286,6 +286,14 @@ try {
   await until(p, () => !window.__meet.on);
   await sleep(400);
   ok(JSON.stringify(fake.tree) === "{}", "nada fica no serviço depois das reuniões da sala", Object.keys(fake.tree));
+  // idiomas: a página do convidado sai no idioma do navegador de quem entra (ou ?lang=)
+  const ctxL = await browser.newContext({ viewport: { width: 900, height: 700 }, locale: "de-DE" }), gl = await ctxL.newPage();
+  await gl.goto(base + "reuniao/"); await gl.waitForTimeout(500);
+  const gde = await gl.evaluate(() => [document.documentElement.lang, document.getElementById("gEndTitle").textContent, document.querySelector("#gPen span").textContent, document.getElementById("gZout").title]);
+  await gl.goto(base + "reuniao/?lang=es"); await gl.waitForTimeout(500);
+  const ges = await gl.evaluate(() => [document.documentElement.lang, document.getElementById("gEndTitle").textContent]);
+  ok(gde[0] === "de" && gde[1] === "Unvollständiger Link" && gde[2] === "Stift" && /Strg/.test(gde[3]) && ges[0] === "es" && ges[1] === "Enlace incompleto", "página do convidado no idioma do navegador (alemão) e por ?lang= (espanhol)", [gde, ges]);
+  await ctxL.close();
 } catch (e) { ok(false, "erro: " + e.message); console.log(e.stack); }
 for (const [who, list] of allErrs) { const bad = list.filter((e) => !/favicon|DevTools|Download the React/.test(e)); ok(bad.length === 0, "sem erros no console (" + who + ")", bad.slice(0, 4)); }
 const fl = report();

@@ -32,7 +32,7 @@ function thumbsBuild() {
   Doc.pages.forEach((p, i) => {
     const sc = Math.min(Thumbs.MAXW / p.w, Thumbs.MAXH / p.h), w = Math.round(p.w * sc), h = Math.round(p.h * sc);
     const paper = el("span", { class: "th-paper", style: { width: w + "px", height: h + "px" } });
-    const b = el("button", { class: "th", draggable: "true", "data-p": i, title: `Folha ${i + 1} — ${sheetFormat(p.w, p.h)}` }, [paper, el("span", { class: "th-n", text: String(i + 1) })]);
+    const b = el("button", { class: "th", draggable: "true", "data-p": i, title: tr(`Folha ${i + 1} — ${sheetFormat(p.w, p.h)}`) }, [paper, el("span", { class: "th-n", text: String(i + 1) })]);
     b.addEventListener("click", (e) => thumbClick(i, e));
     b.addEventListener("contextmenu", (e) => { e.preventDefault(); thumbMenu(i, e); });
     b.addEventListener("dragstart", (e) => {

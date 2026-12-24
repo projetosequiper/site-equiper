@@ -52,19 +52,22 @@ const i18nHasWord = (s) => /[A-Za-zÀ-ÿ]{2}/.test(s);
 
 /** Prepara o dicionário de um idioma: chaves exatas e chaves com {0}, {1}… (viram expressões). */
 function i18nLoad(id) {
-  I18n.lang = id; I18n.memo = new Map(); I18n.pats = []; I18n.map = null;
+  I18n.lang = id; I18n.memo = new Map(); I18n.pats = []; I18n.map = null; I18n.raw = new Map();
   if (id === "pt") return;
-  const data = I18N_DATA[id] || {};            // idioma ainda sem dicionário: a tela fica em português
+  let data = I18N_DATA[id] || {};              // idioma ainda sem dicionário: a tela fica em português
+  if (Array.isArray(data)) { const keys = I18N_DATA["#"] || [], vals = data; data = {}; keys.forEach((k, i) => { if (vals[i]) data[k] = vals[i]; }); }   // formato compacto do build
   I18n.map = new Map();
   for (const k of Object.keys(data)) {
     const v = data[k];
     if (typeof v !== "string" || !v) continue;
+    I18n.raw.set(i18nNorm(k), v);              // todas as chaves, também as com {0}: é onde o T() procura
     if (/\{\d\}/.test(k)) {
       const order = [];
-      const re = new RegExp("^" + i18nNorm(k).split(/(\{\d\})/).map((part) => { const m = /^\{(\d)\}$/.exec(part); if (m) { order.push(+m[1]); return "(.+?)"; } return reEsc(part); }).join("") + "$");
-      I18n.pats.push({ re, out: v, order });
+      const re = new RegExp("^" + i18nNorm(k).split(/(\{\d\})/).map((part) => { const m = /^\{(\d)\}$/.exec(part); if (m) { order.push(+m[1]); return "(.*?)"; } return reEsc(part); }).join("") + "$");
+      I18n.pats.push({ re, out: v, order, fixed: k.replace(/\{\d\}/g, "").length });
     } else I18n.map.set(i18nNorm(k), v);
   }
+  I18n.pats.sort((a, b) => b.fixed - a.fixed);     // a frase mais específica (mais texto fixo) é tentada primeiro
 }
 /** Traduz um texto (ou devolve o próprio, se não houver tradução). Guarda os espaços das pontas. `ctx`: contexto (data-i18n). */
 function tr(s, ctx) {
@@ -81,9 +84,14 @@ function tr(s, ctx) {
       for (const p of I18n.pats) {
         const m = p.re.exec(key);
         if (!m) continue;
-        out = p.out.replace(/\{(\d)\}/g, (all, n) => { const i = p.order.indexOf(+n); return i < 0 ? all : m[i + 1]; });
+        // o valor que entra na frase também é traduzido, se for um texto do programa ("retângulos"); nome de arquivo fica como é
+        out = p.out.replace(/\{(\d)\}/g, (all, n) => { const i = p.order.indexOf(+n); if (i < 0) return all; const v = m[i + 1]; return v && v.length < key.length && i18nHasWord(v) ? tr(v, ctx) : v; });
         break;
       }
+    }
+    if (out === undefined) {                    // nome + número ("Ducha 2", "Banheiro 1"): vale a tradução do nome
+      const nn = /^(.*\S) (\d+)$/.exec(key), base = nn ? I18n.map.get(nn[1]) : undefined;
+      if (base !== undefined) out = base + " " + nn[2];
     }
     if (out === undefined) { out = null; if (I18n.miss.size < 5000) I18n.miss.add(key); }
     if (I18n.memo.size < 20000) I18n.memo.set(key, out);
@@ -96,9 +104,12 @@ function tr(s, ctx) {
 function T(s, ...args) {
   const fill = (t) => t.replace(/\{(\d)\}/g, (all, n) => (args[+n] == null ? all : String(args[+n])));
   if (!I18n.map) return fill(s);
-  const hit = I18n.map.get(i18nNorm(s));
+  const hit = I18n.raw.get(i18nNorm(s));
   return fill(hit || s);
 }
+
+/** O mesmo T(), para as funções que usam "T" para outra coisa (a lista de tabelas do levantamento). */
+function i18nT(s, ...args) { return T(s, ...args); }
 
 /**
  * O bloco é uma frase com marcação simples no meio (negrito, tecla…)? Então é traduzido inteiro, pelo HTML — traduzir os
@@ -115,6 +126,30 @@ function i18nRich(e) {
     return true;
   };
   return walk(e);
+}
+/** Todos os pedaços de texto do bloco têm tradução própria? */
+function i18nPieces(e, ctx) {
+  const w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT);
+  let any = false;
+  for (let n = w.nextNode(); n; n = w.nextNode()) {
+    const had = I18n.src.get(n), src = had !== undefined ? had : n.data;
+    if (!i18nHasWord(src)) continue;
+    if (tr(src, ctx) === src) return false;
+    any = true;
+  }
+  return any;
+}
+/** Frase com marcação que leva atributo no meio (cor, link): só é trocada inteira quando o dicionário tem exatamente ela. */
+function i18nRichAttr(e) {
+  if (!e.firstElementChild) return false;
+  let text = false, attr = false;
+  for (let c = e.firstChild; c; c = c.nextSibling) if (c.nodeType === 3 && i18nHasWord(c.data)) { text = true; break; }
+  if (!text) return false;
+  const walk = (n) => {
+    for (let c = n.firstChild; c; c = c.nextSibling) if (c.nodeType === 1) { if (!I18N_INLINE[c.tagName] && c.tagName !== "A") return false; if (c.attributes.length) attr = true; if (!walk(c)) return false; }
+    return true;
+  };
+  return walk(e) && attr;
 }
 const i18nCtx = (e) => { const c = e && e.closest ? e.closest("[data-i18n]") : null; return c ? c.getAttribute("data-i18n") : ""; };
 function i18nAttrs(e, ctx) {
@@ -147,12 +182,21 @@ function i18nApply(root) {
     i18nAttrs(e, ctx);
     const had = I18n.html.get(e);
     if (had !== undefined || i18nRich(e)) {
-      const src = had !== undefined ? had : e.innerHTML, out = tr(src, ctx);
+      const src = had !== undefined ? had : e.innerHTML, miss = I18n.miss.size, out = tr(src, ctx);
       if (out !== src || had !== undefined) {
         if (e.innerHTML !== out) e.innerHTML = out;
         if (had === undefined) I18n.html.set(e, src);
+        return;
       }
-      return;                                               // frase inteira ou nada: sem tradução, fica toda em português
+      // Sem tradução para a frase inteira. Se cada pedaço tem a sua (rótulo + observação, como "Vazão<small>da ducha</small>"),
+      // traduz pedaço a pedaço; se faltar algum, fica toda em português — meia frase traduzida embaralha a ordem das palavras.
+      if (!i18nPieces(e, ctx)) return;
+      if (I18n.miss.size > miss) I18n.miss.delete(i18nNorm(src));
+    }
+    if (i18nRichAttr(e)) {
+      const src = e.innerHTML, miss = I18n.miss.size, out = tr(src, ctx);
+      if (out !== src) { e.innerHTML = out; I18n.html.set(e, src); return; }
+      if (I18n.miss.size > miss) I18n.miss.delete(i18nNorm(src));     // só uma tentativa: os pedaços são traduzidos um a um logo abaixo
     }
     for (let c = e.firstChild; c; c = c.nextSibling) {
       if (c.nodeType === 3) i18nText(c, ctx);
@@ -175,13 +219,45 @@ function i18nWatch() {
         let rich = null;
         for (let p = r.target; p && p.nodeType === 1; p = p.parentElement) if (I18n.html.has(p)) { rich = p; break; }
         if (rich) continue;                                   // mexeram dentro de um bloco já traduzido inteiro: fica como está
-        if (r.addedNodes.length && r.target.nodeType === 1 && i18nRich(r.target) && !r.target.closest('[translate="no"]')) { i18nApply(r.target); continue; }
+        if (r.addedNodes.length && r.target.nodeType === 1 && (i18nRich(r.target) || i18nRichAttr(r.target)) && !r.target.closest('[translate="no"]')) { i18nApply(r.target); continue; }
         for (const n of r.addedNodes) i18nApply(n);
       }
     }
     I18n.obs.takeRecords();
   });
-  I18n.obs.observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: I18N_ATTRS });
+  I18n.obs.observe(document.body, I18N_OBS);
+  for (const d of i18nDocs()) I18n.obs.observe(d.body, I18N_OBS);
+}
+const I18N_OBS = { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: I18N_ATTRS };
+/** O texto em português e as traduções dele em todos os idiomas (para reconhecer um padrão, como "_editado", seja qual for o idioma). */
+function i18nAllOf(k) {
+  const out = [k], keys = I18N_DATA["#"], i = keys ? keys.indexOf(k) : -1;
+  for (const l of LANGS) { const d = I18N_DATA[l.id], v = Array.isArray(d) ? (i >= 0 ? d[i] : "") : d && d[k]; if (v && !out.includes(v)) out.push(v); }
+  return out;
+}
+/** Tira do fim do nome o sufixo padrão (em qualquer idioma) e põe o do idioma em uso: "planta_protegido" → "planta_protected". */
+function i18nSuffix(base, pt) {
+  for (const v of i18nAllOf(pt)) if (base.toLowerCase().endsWith(v.toLowerCase())) { base = base.slice(0, base.length - v.length); break; }
+  return base + T(pt);
+}
+/** Os nomes que o núcleo da Água quente escreve (na tela e, pelo motor, nas etiquetas da folha) seguem o idioma do programa. */
+function i18nAqua() {
+  if (typeof AQUA === "undefined" || !AQUA.setNames) return;
+  AQUA.setNames(I18n.map ? (s) => tr(s) : null);
+  if (typeof Engine === "undefined" || !Engine.ready) return;
+  const map = {};
+  if (I18n.map) for (const k of AQUA.names()) map[k] = tr(k);
+  Engine.call("aquaNames", I18n.map ? map : null).catch(() => { /* motor sem a Água quente: nada a fazer */ });
+}
+/** As outras janelas e quadros do próprio programa que ainda existem (calculadora solta, relatório para imprimir). */
+function i18nDocs() { I18n.docs = (I18n.docs || []).filter((d) => d && d.defaultView && d.body); return I18n.docs; }
+/** Outra janela ou quadro do programa: traduz o que há lá e passa a acompanhar as mudanças, como na janela principal. */
+function i18nAdopt(doc) {
+  if (!doc || !doc.body) return;
+  if (!i18nDocs().includes(doc)) I18n.docs.push(doc);
+  if (!I18n.map) return;
+  i18nApply(doc.body);
+  if (I18n.obs) { I18n.obs.observe(doc.body, I18N_OBS); I18n.obs.takeRecords(); }
 }
 /** Troca o idioma do programa (vale na hora e fica guardado neste computador). */
 function setLang(id) {
@@ -194,9 +270,11 @@ function setLang(id) {
   if (id !== was || id !== "pt") {
     const obs = I18n.obs;
     i18nApply(document.body);
+    for (const d of i18nDocs()) i18nApply(d.body);
     if (obs) obs.takeRecords();
   }
   langButton();
+  i18nAqua();
   bus.emit("lang", id);
 }
 function langButton() {

@@ -354,7 +354,7 @@ const SHRINK_STEPS = [
 ];
 /** Limite em bytes para "até N MB": folga de 3% para servir tanto a quem conta 1 MB = 1.000.000 quanto 1.048.576 bytes. */
 const shrinkLimit = (mb) => Math.floor(mb * 1e6 * 0.97);
-const reducedName = () => baseName().replace(/_reduzido$/i, "") + "_reduzido.pdf";
+const reducedName = () => i18nSuffix(baseName(), "_reduzido") + ".pdf";
 
 /**
  * Salvar › Reduzir o tamanho do PDF: recompacta sem perda e, se não couber no limite, diminui as fotos e imagens aos poucos
@@ -435,7 +435,7 @@ const fmtMb = (n) => String(Math.round(n * 10) / 10).replace(".", ",");
 
 // ------------------------------------------------------------------ salvar com senha
 
-const protectedName = () => baseName().replace(/_protegido$/i, "") + "_protegido.pdf";
+const protectedName = () => i18nSuffix(baseName(), "_protegido") + ".pdf";
 /** O que está errado na senha digitada (ou "" se serve). As regras são as do motor (exportDoc). */
 function passwordProblem(a, b) {
   if (!a) return "Digite a senha.";

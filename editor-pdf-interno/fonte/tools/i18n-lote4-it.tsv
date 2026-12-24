@@ -1,0 +1,424 @@
+4	Mandata (acqua calda)
+5	Ritorno
+8	acqua calda
+9	circuiti di acqua calda
+10	circuito di acqua calda
+11	{0} · R ruota · {1}
+12	dividi qui · {0}
+13	dividi qui
+14	fai clic sulla valvola · {0}
+15	fai clic sulla valvola{0}
+16	valvola → doccia: {0} m
+17	{0} (digitato: {1}) · {2}
+18	Per disegnare, torna alla scheda Disegna.
+19	Scegli la scala del foglio nel pannello.
+20	percorso del bagno {0}
+21	tubo di ritorno
+22	tubo dell'acqua calda
+23	apparecchio spostato
+24	tubo modificato
+25	Per dividere, fai clic a metà del tubo, non sull'estremità.
+26	tubo diviso
+27	Tubo diviso. Il tratto dopo il punto è selezionato: cambia il suo diametro nel pannello.
+28	acqua calda modificata
+29	apparecchio eliminato
+30	tubo eliminato
+31	dati dell'apparecchio
+32	{0} {1} · esterno {2} mm, parete {3} mm
+33	Volume (linea Solis)
+34	Temperatura di accumulo
+35	Temperatura del bollitore
+36	Temperatura di uscita
+37	Temperatura di uscita dello scaldabagno
+38	Tempo di accensione
+39	Tempo perché lo scaldabagno si accenda
+40	senza bollitore e senza ricircolo
+41	Riparte sotto
+42	Temperatura alla quale la pompa riparte
+43	temperatura del ritorno
+44	Portata della pompa
+45	Portata di lavoro della pompa di ricircolo
+46	indica solo il tempo del giro, nella presentazione
+47	Numero
+48	Numero di {0}
+49	se esiste già, i due si scambiano
+50	Portata
+51	Portata di {0}
+52	numero di {0}
+53	Ø {0} mm · {1} mm da tubo a tubo
+54	apparecchio ruotato
+55	Al posizionamento: {0}
+56	Bagno: percorso dalla valvola alla doccia
+57	Fai clic sulla <b>valvola</b> e prosegui fino alla <b>doccia</b>, punto per punto (termina sopra la doccia). Il programma misura la disala alla scala del foglio. Termina con <kbd>Invio</kbd>, tasto destro o doppio clic. Poi <b>Simula il bagno</b> apre la finestra con le valvole, il miscelatore e la doccia. Questa è la seconda simulazione: non cambia i tubi di mandata e di ritorno né l'attesa dell'acqua calda.
+58	Diametro del tubo fino alla doccia
+59	Diametro del tratto
+60	cambialo prima del prossimo clic
+61	Tubo con isolamento termico
+62	Fai clic dal bollitore (o dallo scaldabagno) fino alla doccia, punto per punto. Per cambiare il diametro lungo il percorso, come 28 → 22 al lavabo, scegli il nuovo prima del prossimo clic. Digita la lunghezza (es.: 3,20) e <kbd>Invio</kbd> per dare la misura. <kbd>Maiusc</kbd> blocca a 0°/45°/90°. Termina con <kbd>Invio</kbd>, <b>tasto destro del mouse</b>, doppio clic o <kbd>Esc</kbd>; <kbd>Backspace</kbd> torna indietro di un punto. Il ritorno parte dall'ultimo punto di utilizzo e torna al bollitore.
+63	Aspetto
+64	Etichette (diametro, lunghezza, apparecchi)
+65	etichette dell'acqua calda
+66	Simboli
+67	dimensione dei simboli
+68	Cancella il circuito da questo foglio
+69	Cancellare l'acqua calda dal foglio {0}{1}?
+70	Tubi, apparecchi e dati di questo foglio vengono tolti. Si può tornare indietro con Ctrl+Z.
+71	Misura è a {0} e questo circuito a ≈ 1:{1}.
+72	Usa quella del circuito
+73	scala dell'acqua calda
+74	Fai clic su un tubo o un apparecchio per sceglierlo. Trascina un apparecchio o l'angolo di un tubo per spostarlo: i tubi collegati lo seguono. Per cambiare il diametro solo di una parte del tubo, fai <b>doppio clic</b> nel punto in cui cambia: il tubo viene diviso lì. <kbd>R</kbd> ruota l'apparecchio; <kbd>Canc</kbd> elimina l'elemento scelto.
+75	Bagno {0}
+76	Dalla valvola alla doccia: <b>{0} m</b> in pianta · alimenta la <b>{1}</b>.
+77	Dalla valvola alla doccia: <b>{0} m</b> in pianta.
+78	Simula il bagno
+79	Numero del bagno
+80	materiale del tubo
+81	diametro del tubo
+82	Trascina le estremità per sistemare il percorso. Le opzioni (valvola singola o doppie, Y, doccia a parete o a soffitto) sono nella finestra della simulazione.
+83	Tubo di ritorno
+84	Tubo dell'acqua calda (mandata)
+85	isolamento del tubo
+86	Lunghezza <b>{0} m</b> · diametro interno {1} mm · <b>{2} L</b> di acqua all'interno.
+87	Fai clic sul tubo dove dividere…
+88	Dividi il tubo in un punto
+89	Per cambiare il diametro solo di una parte: dividi il tubo nel punto in cui cambia (il pulsante e un clic sul tubo, oppure doppio clic direttamente sul tubo). Il tratto dopo il punto resta selezionato per cambiare il diametro. Si può dividere in più punti; <kbd>Esc</kbd> esce.
+90	Bagno {0} · {1}{2}
+91	Bagno {0}{2}
+92	Ritorno · {1}{2}
+93	Ritorno{2}
+94	Mandata · {1}{2}
+95	Mandata{2}
+96	Scegli questo tubo
+97	Ancora nessun tubo.
+98	{0} m dalla valvola alla doccia · {1}
+99	{0} m dalla valvola alla doccia
+100	Simula
+101	Fai clic sulla valvola e prosegui fino alla doccia…
+102	Simulazione 2 · Bagno
+103	regolazione della temperatura
+104	Simulazione 3 · Doccetta igienica
+105	dimostrazione pronta
+106	numero del bagno
+107	Presenta
+108	Simulazione 1 · Attesa dell'acqua calda
+109	senza → con ricircolo
+110	dallo scaldabagno alla doccia
+111	dati dell'acqua calda
+112	Appartamento
+113	Piani sopra l'appartamento
+114	Piani sopra
+115	piani sopra
+116	Senza pressurizzazione: {0} × {1} m c.a. = <b>{2} m c.a.</b>
+117	Pressione per piano
+118	pressione per piano
+119	Con autoclave
+120	Pressione con autoclave
+121	pressione con autoclave
+122	0 = senza autoclave
+123	Le portate valgono con
+124	Pressione delle portate indicate
+125	pressione delle portate
+126	pressione della portata della doccia
+127	Ambiente e acqua fredda
+128	Temperatura ambiente
+129	temperatura ambiente
+130	controsoffitto, parete
+131	“Calda” a partire da
+132	Temperatura dell'acqua calda
+133	temperatura dell'acqua calda
+134	Tubo fermo da
+135	Tempo con il tubo fermo
+136	tempo di fermo
+137	Disegna il circuito nella scheda <b>Disegna</b> per vedere il risultato.
+138	Apparecchi in pianta
+139	Punto di utilizzo della prova
+140	Prova
+141	Vedi la prova di {0}
+142	Presenta al cliente · {0}
+143	Presenta al cliente
+144	La presentazione non cambia il PDF. Per presentare di nuovo dopo aver salvato e riaperto, salva con <b>Mantieni testi e annotazioni modificabili</b>.
+145	Disegna il tubo di ritorno (Tubi › Ritorno) dalla doccia al bollitore e metti la pompa sopra di esso.
+146	Scaldabagno a gas in serie, prima del bollitore
+147	L'acqua fredda passa prima dallo scaldabagno ed entra già calda nel bollitore. È il bollitore ad alimentare i punti di utilizzo.
+148	Scaldabagno a gas in serie, dopo il bollitore
+149	L'acqua esce dal bollitore e passa dallo scaldabagno, che completa la temperatura quando serve, prima di proseguire verso i punti di utilizzo.
+150	Scaldabagno a gas in parallelo con il bollitore (integrazione a gas)
+151	Una piccola pompa fa passare l'acqua del bollitore dallo scaldabagno e la fa tornare più calda; la resistenza elettrica resta spenta. È il bollitore ad alimentare i punti di utilizzo.
+152	Bollitore e scaldabagno collegati in serie
+153	Entrambi alimentano punti di utilizzo: ogni punto riceve l'acqua dalla fonte più vicina.
+154	Più fonti collegate tra loro
+155	Ogni punto di utilizzo riceve l'acqua dalla fonte più vicina.
+156	scaldabagno a gas in serie, prima
+157	bollitore in serie, prima
+158	scaldabagno a gas in parallelo
+159	in serie
+160	più fonti
+161	Senza pressurizzazione
+162	Con pressurizzazione
+163	Senza ricircolo
+164	Con ricircolo
+165	Alimentata da
+166	Portata senza / con pressurizzazione
+167	Pressione all'uscita
+168	Velocità dell'acqua
+169	Acqua nel tubo fino a qui
+170	Acqua fredda nello scarico per doccia, senza ricircolo
+171	Il bollitore pieno dà
+172	~{0} min di doccia a 40 °C
+173	Velocità superiore a 3 m/s (NBR 5626): aumenta il diametro.
+174	Collega la doccia al bollitore o allo scaldabagno con il tubo di mandata prima di presentare.
+175	il ricircolo torna da qui
+176	scaldabagno acceso
+177	scaldabagno in attesa
+178	acqua calda in arrivo · {0} °C
+180	Ricircolo dell'acqua calda
+181	Esci dalla presentazione
+182	L'acqua rimasta nel tubo si raffredda fino al tempo scelto in “Tubo fermo da”
+183	Tubo fermo da (ore)
+184	{0} min {1} s
+185	T del ritorno in
+186	pompa in
+187	(a {0} L/min)
+188	Tempo di percorrenza dell'acqua con la pompa accesa (volume del tubo ÷ portata della pompa): {0} dal {1} fino al T dove inizia il ritorno; {2} fino alla pompa, attraverso il ritorno. Il giro completo dura {3} ({4}). È solo un'informazione: non cambia la simulazione. La portata si regola sulla pompa, in Disegna › Modifica.
+189	Tempo di percorrenza dell'acqua con la pompa accesa (volume del tubo ÷ portata della pompa): {0} dal {1} fino al T dove inizia il ritorno; {2} fino alla pompa. Il giro completo dura {3} ({4}). È solo un'informazione: non cambia la simulazione. La portata si regola sulla pompa, in Disegna › Modifica.
+190	Tempo di percorrenza dell'acqua con la pompa accesa (volume del tubo ÷ portata della pompa): {0} dal {1} fino al T dove inizia il ritorno. Il giro completo dura {3} ({4}). È solo un'informazione: non cambia la simulazione. La portata si regola sulla pompa, in Disegna › Modifica.
+191	Apri la doccia
+192	Pausa
+193	Continua
+194	Raffreddamento…
+195	Raffredda l'acqua nel tubo
+196	Tubo fermo da {0}
+197	Al raffreddamento: {1} di fermo
+198	0 min
+199	0 min (subito dopo una doccia)
+200	l'acqua ferma nel tubo si sta raffreddando
+201	l'acqua calda non arriva (senza pressione?)
+202	l'acqua esce già calda
+203	l'acqua calda impiegherà {0}
+204	acqua calda arrivata in meno di 1 s
+205	acqua calda arrivata in {0} s
+206	l'acqua calda arriva in ~{0} s
+207	in attesa…
+208	Doccia chiusa
+209	Doccia aperta da
+214	Acqua alla {0}
+216	Acqua fredda sprecata
+217	Portata · pressione
+220	Risparmio per doccia
+222	<b>Ritorno collegato alla mandata in {0} punti.</b> Il ricircolo torna dal collegamento più vicino al riscaldamento; ciò che viene dopo non circola e si raffredda.
+223	calda · {0} °C o più
+224	Controlla la scala del foglio: il percorso del bagno è rimasto senza lunghezza.
+225	Simulazione del bagno
+226	Chiudi la simulazione
+227	Singola
+228	Doppie
+229	Y alle valvole
+230	Y miscelatore vicino alle valvole: l'acqua miscelata percorre tutto il tubo fino alla doccia
+231	Soluzione Equiper
+232	Calda e fredda proseguono separate e la Y è vicino alla doccia
+233	A parete
+234	A soffitto
+235	Da 36 a 40 °C: confortevole
+236	Misure e temperature
+237	Miscelatore (valvole)
+238	Altezza del miscelatore
+239	altezza sulla parete
+240	Tratto orizzontale
+241	Altezza del tratto orizzontale
+242	Altezza della doccia
+243	Controsoffitto
+244	Altezza del controsoffitto
+245	Portata della doccia
+246	con {0} m c.a.
+247	Temperatura dell'acqua calda alle valvole
+248	alle valvole
+249	quella di Dati › Ambiente e acqua fredda
+250	La persona esce sotto
+251	La persona esce sopra
+252	Miscela
+253	Con valvola singola, la miscelazione avviene nella valvola stessa.
+254	Da quando si muove la valvola fino alla doccia
+255	Acqua alla doccia
+256	Pressione
+257	Acqua miscelata nel tubo
+258	4 volte più lento
+259	2 volte più lento
+260	In tempo reale
+261	2 volte più veloce
+262	5 volte più veloce
+263	Indica la pressione con autoclave in Dati e risultato
+264	Velocità del tempo
+265	Riporta le valvole a una doccia a 38 °C, con il tubo già pieno di quell'acqua
+266	Ricomincia
+267	Apertura della valvola
+268	Temperatura
+269	Valvola della calda
+270	Valvola della fredda
+272	tratto orizzontale
+273	{0} m dalla valvola alla doccia (misurato in pianta)
+274	calda {0} °C
+275	fredda {0} °C
+276	Y miscelatore
+277	valvola singola · {0}%
+278	2 gomiti a 45° + 1 a 90°
+279	{0} L/min · {1}
+280	doccia chiusa
+281	È fredda!
+282	È troppo calda!
+283	dimostrazione pronta · non usa la pianta
+284	Chiudi la dimostrazione
+285	Situazioni da mostrare
+286	Lo scaldabagno istantaneo trattiene di più l'acqua: entra più acqua fredda nel tubo della calda
+287	Pressioni e temperature
+288	Pressione dell'acqua calda
+289	all'ingresso del riscaldamento
+290	Pressione dell'acqua fredda
+291	all'ingresso del bagno
+292	Temperatura dell'acqua calda
+293	Temperatura dell'acqua fredda
+294	Doccia regolata a
+295	Temperatura della doccia
+296	con le valvole chiuse
+297	Portata della doccia
+298	Con pressioni uguali, l'acqua passa da un tubo all'altro solo mentre un punto è aperto. Con pressioni diverse, passa sempre.
+299	Mostra al cliente
+300	Attraverso il miscelatore
+301	Doccia
+302	Rubinetto della fredda
+303	In uscita dal bollitore
+304	Passando dallo scaldabagno
+305	fredda · {0} °C
+306	calda · {0} °C
+307	Fredda che passa nella calda
+308	La doccia è a {0} °C; le valvole della doccetta igienica restano aperte con la leva rilasciata
+309	Calda che passa nella fredda
+310	Le valvole della doccetta igienica restano aperte e qualcuno apre il rubinetto della fredda del lavabo
+311	Chiudi le valvole della doccetta igienica
+312	Il modo giusto: dopo l'uso, chiudere le due valvole a parete
+313	Chiudi: {0}
+314	Apri: {0}
+315	Chiude tutto e riporta i tubi all'inizio: calda nel tubo della calda, fredda in quello della fredda
+316	Doccetta igienica (miscelatore a parete)
+317	Nello stesso bagno
+318	Tempo
+319	Le pressioni sono diverse: l'acqua passa sempre, anche con tutto chiuso.
+320	Acqua fredda che entra nel tubo dell'acqua calda
+321	{0} L/min di acqua fredda passano attraverso il miscelatore della doccetta igienica nel tubo della calda, senza passare dal {1}. La doccia, regolata a {2} °C, va a {3} °C.{4}
+322	{0} L/min di acqua fredda passano attraverso il miscelatore della doccetta igienica nel tubo della calda, senza passare dal {1}.{4}
+323	Acqua calda che entra nel tubo dell'acqua fredda
+324	{0} L/min di acqua calda passano attraverso il miscelatore della doccetta igienica nel tubo della fredda. Dal rubinetto della fredda uscirà acqua a {1} °C.{2}
+325	{0} L/min di acqua calda passano attraverso il miscelatore della doccetta igienica nel tubo della fredda.{2}
+326	Doccetta igienica in uso
+327	Con la leva premuta, la calda e la fredda arrivano al miscelatore ed escono insieme dalla doccetta. Niente passa da un tubo all'altro.
+328	Calda e fredda collegate dal miscelatore
+329	Valvole aperte e leva rilasciata: il miscelatore collega il tubo della calda a quello della fredda. Apri la doccia o il rubinetto della fredda per vedere l'acqua passare dall'uno all'altro.
+330	Calda e fredda separate
+331	Una delle valvole è chiusa: l'acqua non può passare da un tubo all'altro.
+332	Con le valvole della doccetta igienica chiuse, ogni acqua resta nel proprio tubo.
+334	WC con doccetta igienica
+335	acqua calda · {0} °C · {1} m c.a.
+336	acqua fredda · {0} °C · {1} m c.a.
+337	alimentazione del bollitore
+338	alimentazione dello scaldabagno
+339	{0} °C nel tubo della calda
+340	{0} °C nel tubo della fredda
+341	Chiudi la valvola della calda della doccetta igienica
+342	Apri la valvola della calda della doccetta igienica
+343	Chiudi la valvola della fredda della doccetta igienica
+344	Apri la valvola della fredda della doccetta igienica
+345	Miscelatore della doccetta igienica
+346	entrambe le valvole aperte
+347	valvole chiuse
+348	solo quella della calda aperta
+349	solo quella della fredda aperta
+350	fredda → calda · {0} L/min
+351	calda → fredda · {0} L/min
+352	calda e fredda collegate
+353	Chiudi la doccia
+354	Rilascia la leva
+355	Premi la leva
+356	leva premuta · {0} °C
+357	leva premuta
+358	leva rilasciata
+359	Chiudi il rubinetto della fredda
+360	Apri il rubinetto della fredda
+361	rubinetto della fredda · {0} °C
+362	rubinetto della fredda · chiuso
+363	Si è raffreddata!
+364	Non si scalda!
+365	Si è scaldata!
+366	doccia · {0} °C
+367	doccia · in apertura
+368	doccia · chiusa
+369	Apri un PDF per iniziare una riunione.
+370	Il servizio che collega gli ospiti non è ancora stato configurato in questa versione del programma.
+371	Link della sala cambiato: quello vecchio non vale più
+372	Link nuovo, valido solo per questa riunione. È quello indicato con persone esterne.
+373	Il link è sempre lo stesso: chi lo ha già entra di nuovo nelle prossime riunioni, quando apri la sala.
+374	Presentatore
+375	Non è stato possibile aprire la sessione: il servizio non ha risposto. Controlla la connessione a internet e riprova.
+376	Riunione aperta (la mia sala)
+377	Riunione aperta
+378	Il file della riunione è stato chiuso: la riunione è terminata.
+379	Riunione: il servizio ha rifiutato il salvataggio. La sessione potrebbe essere terminata.
+380	Riunione: nessuna risposta dal servizio. Controlla la connessione a internet.
+381	Senza nome
+382	Riunione aperta: mostra o riduci il pannello
+383	Copiato
+384	Copia a mano
+385	Correggi il nome di {0}
+386	senza segnale
+387	Il disegno è bloccato per tutti
+388	{0} non può disegnare. Fai clic per consentirlo.
+389	{1} può disegnare. Fai clic per bloccare solo questa persona.
+390	Consenti il disegno di {0}
+391	Blocca il disegno di {0}
+392	Togli {0} dalla riunione
+393	Nessuno è ancora entrato. Invia il link.
+394	Riunione in pausa
+395	Riduci il pannello (il pulsante Riunione, nella barra in alto, lo mostra di nuovo)
+396	Riduci il pannello
+397	Sei in un altro file. Gli ospiti vedono un avviso di pausa; torna alla scheda della riunione per continuare.
+398	Link della tua sala (sempre lo stesso)
+399	Link per gli ospiti
+400	Gli ospiti possono disegnare
+401	{0} nella riunione
+402	1 tratto
+403	Pulisci ▾
+404	Cancella i tratti degli ospiti, quelli di un ospite o tutto, compresi i tuoi disegni
+405	Termina…
+406	Togliere {0} dalla riunione?
+407	Smette di vedere il foglio e di disegnare. I tratti già fatti restano.
+408	Togli
+409	Nome dell'ospite
+410	Il nuovo nome compare per tutti, anche sullo schermo dell'ospite stesso.
+411	Tratti degli ospiti ({0})
+412	Tratti degli ospiti
+413	Solo quelli di {0} ({1})
+414	Tutto, compresi i miei disegni
+415	Cancellare i tratti di {0}?
+416	Cancellare i tratti degli ospiti?
+417	Spariscono dallo schermo di tutti. Il tuo PDF non cambia.
+418	Cancellare tutto?
+419	Spariscono i tratti degli ospiti e ciò che hai disegnato sul foglio da quando hai aperto la riunione (penna, freccia, rettangolo, nuvola ed evidenziatore). Testi, note e timbri restano. I tuoi disegni tornano con Annulla; quelli degli ospiti no.
+420	Cancella tutto
+421	I tratti degli ospiti sono stati cancellati. Torna alla scheda della riunione per cancellare i tuoi disegni.
+422	Riunione: 1 mio disegno cancellato
+423	Riunione: {0} miei disegni cancellati
+424	Tutto cancellato. I tuoi disegni tornano con Annulla.
+425	Tratti degli ospiti cancellati. Non avevi disegni fatti in questa riunione.
+426	Termina la riunione
+427	Gli ospiti hanno fatto <b>1 tratto</b>.
+428	Gli ospiti hanno fatto <b>{0} tratti</b>.
+429	Continua la riunione
+430	Scarta i tratti
+431	Salva nel PDF
+432	Terminare la riunione?
+433	Gli ospiti smettono di vedere il foglio e ciò che era sul servizio viene cancellato.
+434	Termina
+435	Riunione terminata. I tratti sono stati salvati sul livello {0}.
+436	Riunione terminata.
+437	Torna alla scheda della riunione per salvare i tratti.
+438	Riunione: 1 tratto salvato sul livello {1}
+439	Riunione: {0} tratti salvati sul livello {1}
+440	Riunione terminata

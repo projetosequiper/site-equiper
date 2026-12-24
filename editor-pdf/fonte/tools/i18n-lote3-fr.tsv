@@ -1,0 +1,378 @@
+0	Battante
+1	Double
+2	Coulissante
+3	Baie seule
+4	Porte battante
+5	Porte double
+6	Porte coulissante
+7	Baie
+9	Passez sur un mur
+10	Dessinez d'abord les murs
+11	{0} {1} m · F change la charnière
+12	{0} · R fait pivoter
+13	{0} m (saisi : {1}) · {2}
+14	Choisissez l'échelle du croquis dans le panneau.
+15	Cliquez sur un mur du croquis.
+16	Dessinez d'abord les murs (mode Mur).
+17	niveau
+18	meuble
+19	croquis modifié
+20	élément du croquis supprimé
+21	échelle du croquis
+22	Échelle 1:{0}.
+23	Échelle calibrée : ≈ 1:{0}.
+24	Cliquez au début et à la fin d'une mesure connue (ex. : une cote).
+25	début de la mesure · {0}
+26	début de la mesure
+27	Changer l'échelle ?
+28	Le croquis garde la même taille sur la feuille ; les mesures (cotes, surfaces) et l'épaisseur des murs changent. L'échelle est unique pour le PDF : Mesurer, les équipements à l'échelle et les autres outils la suivent.
+29	Changer l'échelle
+30	Cliquez sur les 2 points…
+31	autre échelle
+32	Mesurer est à {0} et ce croquis à ≈ 1:{1}.
+33	Utiliser celle de Mesurer
+34	Utiliser celle du croquis
+35	Passez sur un mur et cliquez : la porte ouvre la baie toute seule. Elle s'ouvre du côté où se trouve la souris ; <kbd>F</kbd> change la charnière.
+36	Passez sur un mur et cliquez pour poser la fenêtre.
+37	Simple
+38	En chaîne
+39	Cliquez sur les points à la suite ; terminez avec <kbd>Entrée</kbd> ou un double-clic, puis déplacez la souris pour écarter la cote et cliquez.
+40	Cliquez sur le premier et le deuxième point, déplacez la souris pour écarter la cote et cliquez. Les points s'accrochent aux extrémités et aux angles des murs et aux lignes du plan.
+41	Écrivez le niveau (ex. : +0,15 ou −0,30) et cliquez à l'endroit voulu.
+42	Nom de la pièce
+43	Ex. : Séjour, Cuisine, Suite
+44	Cliquez sur les angles de la pièce (ils s'accrochent aux angles des murs) et terminez avec <kbd>Entrée</kbd>, un double-clic ou en cliquant sur le premier angle. Le nom et la surface (m²) se placent au milieu.
+45	Meubles et sanitaires
+46	Cliquez pour poser, à taille réelle. <kbd>R</kbd> fait pivoter de 90°. Ensuite, en mode <b>Modifier</b>, on peut déplacer, faire pivoter et changer les mesures.
+47	apparence du croquis
+48	Exporter le croquis en DXF (AutoCAD)
+49	Effacer le croquis de cette feuille
+50	Effacer le croquis de la feuille {0}{1} ?
+51	Les murs, portes, cotes et tout le croquis de cette feuille sont retirés. On peut revenir en arrière avec Ctrl+Z.
+52	Cliquez sur un mur, une porte, une fenêtre, une cote, un niveau, une pièce ou un meuble pour le choisir. Faites glisser pour déplacer : le mur se déplace de côté et les voisins suivent ; faites glisser l'<b>extrémité</b> du mur pour l'allonger. <kbd>Suppr</kbd> supprime l'élément choisi.
+53	Longueur
+54	La longueur change par l'extrémité finale ; les murs qui y sont reliés suivent.
+55	Ouvrir de l'autre côté
+56	Changer la charnière
+57	Ouverture
+58	Faites glisser pour changer la position sur le mur.
+59	Profondeur
+60	Pivoter de 90° (R)
+61	Faites glisser la cote pour l'écarter ou la rapprocher.
+62	Dessin DXF (AutoCAD)
+63	Croquis exporté en DXF (en mètres, avec calques : murs, hachures, menuiseries, cotes…).
+64	Eau froide
+65	Eaux usées
+66	Eaux pluviales
+67	GAZ
+68	Autre
+70	calibrée ({0})
+71	Choisissez l'échelle de la feuille (ou calibrez sur une cote) dans le panneau avant de mesurer.
+72	Découpe
+73	Mesure
+74	Tracé {0} dessiné sur la feuille {1}
+75	Il n'y a pas de marques de « {0} » à retirer.
+76	(elle était sur la feuille {0})
+77	Marque retirée{0}. « {1} » : {2}.
+78	Aucune marque de « {0} » dans le rectangle.
+79	{0} marque retirée de « {1} ».
+80	{0} marques retirées de « {1} ».
+81	« {0} » apparaît {1} fois.
+82	« {0} » apparaît {1} fois.
+83	« {2} » n'apparaît pas dans le texte de ce PDF.
+84	Faites glisser un rectangle autour d'un dessin d'exemple.
+85	moins de 1 minute
+86	environ 1 minute
+87	environ {0} minutes
+88	Je cherche depuis {0} minute.
+89	Je cherche depuis {0} minutes.
+90	{0} J'ai vérifié {1} % de la feuille et trouvé {2} dessin identique jusqu'ici. Il reste {3}.
+91	{0} J'ai vérifié {1} % de la feuille et trouvé {2} dessins identiques jusqu'ici. Il reste {3}.
+92	Si vous interrompez, vous vérifiez et comptez ceux déjà trouvés.
+93	Ne plus demander pendant cette recherche
+94	La recherche prend du temps
+95	Interrompre
+96	Continuer à chercher
+97	Faites glisser un rectangle autour du dessin (cliquer ne suffit pas).
+98	Interruption de la recherche…
+99	Lecture de la feuille…
+100	Recherche interrompue.
+101	Je n'ai pas trouvé de lignes dans le rectangle. Si le plan est numérisé (une image), cette recherche ne fonctionne pas ; comptez en cliquant.
+102	Le dessin dans le rectangle est trop petit. Zoomez davantage et faites glisser autour du symbole entier.
+103	Le rectangle a pris trop de dessin. Faites glisser autour d'un seul symbole.
+104	Cette feuille a trop de lignes pour la recherche. Comptez en cliquant.
+105	Recherche impossible.
+106	Recherche de dessins identiques… {0} % · {1} trouvé
+107	Recherche de dessins identiques… {0} % · {1} trouvés
+108	Recherche interrompue à {0} % de la feuille, sans nouveaux dessins identiques jusque-là.
+109	Les dessins identiques de cette feuille sont déjà comptés dans cet élément.
+110	Je n'ai pas trouvé de dessins identiques.
+111	{0} dessin compté comme « {1} ». Une erreur ? Un clic droit sur la marque la retire.
+112	{0} dessins comptés comme « {1} ». Une erreur ? Un clic droit sur la marque la retire.
+113	Tout annuler
+114	Compter : {0} dessins identiques sur la feuille {1}
+116	Trouver les dessins identiques sur cette feuille
+117	Trouver les identiques
+118	Faites glisser autour d'un dessin d'exemple et l'éditeur trouve les identiques sur la feuille
+119	Faites glisser un rectangle autour d'<b>un</b> dessin d'exemple, bien ajusté, sans prendre le texte à côté. L'éditeur trouve les identiques sur cette feuille, également debout, à l'envers et en miroir.
+120	Aussi les dessins tournés d'un autre angle
+121	Pour les plans avec des ailes inclinées. La recherche prend plus de temps.
+122	Angles :
+123	Ex. : 45 ou 30, 60
+124	Angles des dessins tournés
+125	Recherche à {0} (et aux rotations de 90° de chacun).
+126	Écrivez au moins un angle entre 1 et 89 degrés.
+127	Sur cette feuille, il y a des murs à {0}.
+128	Texte à côté du symbole
+129	Ne pas regarder
+130	Seulement avec
+131	Seulement ceux qui ont ce texte à côté (ex. : 20A)
+132	Seulement sans
+133	Retire ceux qui ont ce texte à côté
+134	Ex. : 20A
+135	Pour les symboles de même dessin qui ne diffèrent que par le texte à côté, comme la prise 20A.
+136	<b>Recherche interrompue</b> à {0} % de la feuille : il peut y avoir d'autres identiques non vérifiés.
+137	J'ai trouvé <b>{0}</b> dessin identique pas encore compté dans cet élément ({1} autres l'étaient déjà). Vérifiez sur la feuille : cliquez sur un cadre pour le retirer ou le remettre. Choisissez ci-dessus dans quel élément compter.
+138	J'ai trouvé <b>{0}</b> dessin identique (en comptant l'exemple). Vérifiez sur la feuille : cliquez sur un cadre pour le retirer ou le remettre. Choisissez ci-dessus dans quel élément compter.
+139	J'ai trouvé <b>{0}</b> dessins identiques pas encore comptés dans cet élément ({1} autres l'étaient déjà). Vérifiez sur la feuille : cliquez sur un cadre pour le retirer ou le remettre. Choisissez ci-dessus dans quel élément compter.
+140	J'ai trouvé <b>{0}</b> dessins identiques (en comptant l'exemple). Vérifiez sur la feuille : cliquez sur un cadre pour le retirer ou le remettre. Choisissez ci-dessus dans quel élément compter.
+141	Compter {0} comme « {1} »
+143	surface lue
+144	surfaces lues
+145	surface mesurée
+146	surfaces mesurées
+147	distance
+148	distances
+149	marque de « {0} »
+150	marques de « {0} »
+151	Arc en cours annulé.
+152	Dessin en cours annulé.
+153	Il n'y a pas de {0} à annuler.
+154	Annulé : {1}{2}.
+155	lignes d'offset et arcs
+156	ligne d'offset ou arc
+157	Seul ce qui a été fait dans ce mode sur cette feuille est retiré. Les autres mesures, comptages et feuilles restent tels quels, et on peut le remettre juste après.
+158	Feuille {0} : {1} {2} effacée.
+159	Feuille {0} : {1} {2} effacées.
+160	Surface (m²)
+161	Périmètre (m)
+162	Hauteur sous plafond (m)
+163	Volume (m³)
+164	Surfaces
+165	Distances
+166	Mesure
+167	Longueur (m)
+168	Réseaux (tracés)
+169	Système
+170	Tronçons
+171	Avec +{0} % (m)
+172	Comptage
+173	Élément
+174	Quantité
+175	Textes comptés
+177	Métré copié. Collez-le dans Excel, un e-mail ou WhatsApp.
+178	Hauteur sous plafond de {0}
+179	Hauteur sous plafond par défaut
+180	Hauteur sous plafond (m), pour le volume
+181	Ex. : 2,60. Laissez vide pour la retirer.
+182	SURFACE TOTALE : {0} m² · VOLUME : {1} m³
+183	SURFACE TOTALE : {0} m²
+184	tableau du métré
+185	Tableau inséré. Faites glisser pour le placer ; double-clic pour le modifier.
+186	Insertion de la légende…
+187	Impossible d'insérer la légende : {0}
+188	Légende des réseaux insérée sur la feuille {0}{1}
+189	Légende insérée.
+190	Calibrer l'échelle
+191	Longueur réelle de cette mesure (en mètres)
+192	Calibrer
+193	Avec l'échelle actuelle, {0}, cette mesure fait {1} m. Si c'est correct, appuyez simplement sur Entrée. Sinon, saisissez la mesure réelle.
+194	Ex. : 3,50
+195	Échelle vérifiée : {0} est correcte.
+196	Ajustement de ce qui est sur la feuille…
+197	Une partie de ce qui est sur la feuille n'a pas pu être ajustée : {0}
+198	{0} mesure recalculée
+199	{0} mesures recalculées
+200	{0} texte de la feuille mis à jour
+201	{0} textes de la feuille mis à jour
+202	{0} équipement redimensionné
+203	{0} équipements redimensionnés
+204	croquis refait à la nouvelle échelle (1 feuille)
+205	croquis refait à la nouvelle échelle ({0} feuilles)
+206	eau chaude refaite à la nouvelle échelle (1 feuille)
+207	eau chaude refaite à la nouvelle échelle ({0} feuilles)
+208	Cliquez sur les angles de la pièce.
+209	Vérifiez l'échelle dans le panneau de droite et cliquez sur les angles de la pièce.
+210	Cliquez pour changer le nom
+211	Retirer de la liste
+212	Hauteur sous plafond pour le volume
+213	Total
+214	Périmètre (mesurés)
+215	Volume
+216	Hauteur sous plafond par défaut : {0} m
+217	Hauteur sous plafond par défaut pour le volume…
+218	Retirer de la liste et effacer la ligne de la feuille
+219	Majoration
+220	Insérer la légende sur la feuille
+221	Cliquez sur la feuille à l'endroit où placer la légende.
+222	Réseaux
+223	Remettre ce comptage à zéro
+224	Ajouter
+225	Découpe (déduire)
+226	Cliquez sur les angles de la pièce. Pour fermer, cliquez sur le premier point, faites un <b>clic droit</b>, un double-clic ou appuyez sur <kbd>Entrée</kbd>. <kbd>Maj</kbd> garde le côté droit ; <kbd>Retour arrière</kbd> revient d'un point. La <b>découpe</b> est déduite de la somme (poteau, gaine, vide).
+227	Cliquez au début et à la fin (ou faites glisser). La mesure s'affiche pendant que vous déplacez la souris. <kbd>Maj</kbd> la garde droite.
+228	Dessiner la ligne sur la feuille
+229	Dans la couleur du système, sur le calque « {0} ».
+230	Écrire la longueur à côté de la ligne
+231	Cliquez le long du parcours du tuyau, du conduit ou du câble. Terminez par un <b>clic droit</b>, un double-clic ou <kbd>Entrée</kbd>. <kbd>Maj</kbd> garde le tronçon droit ; <kbd>Retour arrière</kbd> revient d'un point.
+232	Autre élément
+233	Ex. : TUG, RG, AF 25
+234	Texte à compter
+235	Choisissez l'élément et cliquez sur chaque symbole du plan.<br><b>Retirer des marques :</b> un clic droit sur une marque retire celle-ci ; un clic droit hors des marques retire la dernière. Pour en retirer plusieurs d'un coup, maintenez <b>Maj</b> et faites glisser un rectangle autour.
+236	Compter un texte sur toutes les feuilles
+237	Mot entier seulement
+238	Ainsi « RG » n'est pas compté dans « RGB ».
+239	Nouvel élément à compter
+240	Ex. : Point gaz, Projecteur de piscine
+241	Annule la dernière ligne d'offset ou le dernier arc, un par clic (Ctrl+Z)
+242	Efface de cette feuille les lignes d'offset et les arcs (calque Construction)
+243	Lue sur la feuille (1:{0})
+244	Choisir…
+245	Calibrée {0}
+246	Échelle lue sur la feuille.
+247	Utilisation de {0}.
+248	Sans échelle : choisissez ci-dessus ou calibrez sur une cote.
+250	Rapport au format {0}, avec les feuilles annotées, à joindre au devis
+251	Cliquez sur la feuille à l'endroit où placer le tableau.
+252	Vider la liste
+253	Vider le métré ?
+254	La liste de cet onglet devient vide. Les lignes déjà dessinées sur la feuille y restent.
+255	Le métré comprend plus d'une feuille.
+256	Cliquez dans un cadre pour le retirer ou le remettre. Pour terminer, utilisez les boutons du panneau.
+257	Il n'y a pas de surfaces écrites sur cette feuille à lire. On peut mesurer en cliquant sur les angles de la pièce.
+258	Mesurer maintenant
+259	Je n'ai pas trouvé de surface écrite près de ce point. Cliquez sur le nombre de la surface, ou mesurez en cliquant sur les angles.
+260	Marquez au moins 3 angles.
+261	Marquez au moins 2 points.
+262	{0} m · total {1} m
+264	Construction
+267	Pour utiliser l'Offset, la feuille a besoin d'une échelle : choisissez-la dans le panneau ou calibrez sur une cote.
+268	Cliquez près d'une ligne, du côté où la copie doit sortir.
+269	ligne d'offset de {0} m
+270	Cliquez maintenant là où l'arc commence.
+271	Tournez la souris dans le sens de l'arc et cliquez là où il se termine.
+272	Tournez la souris pour ouvrir l'arc avant de cliquer.
+273	arc de rayon {0} m
+274	Distance de l'offset en mètres
+275	Rayon (la même distance que l'Offset)
+276	Distance de l'offset
+277	Pas d'échelle sur cette feuille : choisissez l'échelle ci-dessous ou <b>calibrez</b> sur une cote.
+278	Passez la souris près d'une ligne (du plan ou dessinée ici) : la copie parallèle apparaît. <b>Cliquez du côté</b> où elle doit sortir. On peut répéter sur d'autres lignes et faire l'offset de l'offset.
+279	Cliquez sur le <b>centre</b> (il s'accroche aux extrémités des lignes), puis là où l'arc <b>commence</b>, tournez la souris dans le sens voulu et cliquez là où il <b>se termine</b>. <kbd>Échap</kbd> annule.
+280	Les lignes sortent en pointillés, en rose, sur le calque « {0} » : on peut le masquer dans Calques, ou les déplacer ou les effacer avec Sélectionner.
+281	Classeur Excel
+283	Métré — {0}
+284	Date : {0} · Échelle : {1}
+291	Impossible de créer le classeur : {0}
+293	Classeur enregistré : {0}
+294	Métré enregistré dans {0}
+306	Création du rapport…
+307	Impossible de créer le rapport : {0}
+308	Rapport
+309	Dans la fenêtre d'impression, choisissez « Enregistrer au format PDF » pour conserver le rapport.
+310	Rapport du métré ouvert pour l'impression
+311	Échelle de la nouvelle
+312	Échelle de l'ancienne
+313	1:{0} (lue sur la feuille)
+314	Lecture de l'échelle…
+315	Je ne sais pas (ne change pas la taille)
+317	Retiré (seulement dans l'ancienne)
+318	Ajouté (seulement dans la nouvelle)
+319	Identique
+327	Choisissez deux versions différentes.
+328	Comparaison… feuille {0} sur {1}
+329	Comparaison des deux versions…
+330	Comparaison impossible : {0}
+332	Comparaison : {0} × {1}
+333	Je n'ai trouvé aucune différence entre les deux versions.
+334	Comparaison prête : en rouge ce qui a été retiré, en vert ce qui a été ajouté. L'ancienne (1:{0}) a été agrandie à l'échelle de la nouvelle (1:{1}). Les feuilles étaient décalées et ont été alignées.
+335	Comparaison prête : en rouge ce qui a été retiré, en vert ce qui a été ajouté. L'ancienne (1:{0}) a été agrandie à l'échelle de la nouvelle (1:{1}).
+336	Comparaison prête : en rouge ce qui a été retiré, en vert ce qui a été ajouté. L'ancienne (1:{0}) a été réduite à l'échelle de la nouvelle (1:{1}). Les feuilles étaient décalées et ont été alignées.
+337	Comparaison prête : en rouge ce qui a été retiré, en vert ce qui a été ajouté. L'ancienne (1:{0}) a été réduite à l'échelle de la nouvelle (1:{1}).
+338	Comparaison prête : en rouge ce qui a été retiré, en vert ce qui a été ajouté. Les feuilles étaient décalées et ont été alignées.
+339	Comparaison prête : en rouge ce qui a été retiré, en vert ce qui a été ajouté.
+340	Superpose deux versions du même plan et génère un nouveau PDF, dans un onglet : <b style="color:#d71a1f">rouge</b> pour ce qui a été retiré, <b style="color:#008c3c">vert</b> pour ce qui a été ajouté et gris pour ce qui est resté identique.
+341	Nouvelle version
+342	Feuille de la nouvelle
+343	Ancienne version
+344	Feuille de l'ancienne
+345	Échelles différentes : l'ancienne (1:{0}) sera <b>agrandie {1}×</b> pour avoir la taille de la nouvelle (1:{2}).
+346	Échelles différentes : l'ancienne (1:{0}) sera <b>réduite {1}×</b> pour avoir la taille de la nouvelle (1:{2}).
+347	Comparer toutes les feuilles (1 avec 1, 2 avec 2…)
+348	Aligner tout seul si une version arrive décalée
+349	Aligner à la main et comparer…
+350	Déplacez l'ancienne version sur la nouvelle jusqu'à trouver un point commun
+351	Alignement fait à la main utilisé (taille de l'ancienne {0} %, rotation {1}°). <a href="#" data-cmp-clear="">Revenir à l'automatique</a>
+352	Fonctionne mieux avec des PDF exportés du même projet (même taille de feuille). Les annotations faites dans l'éditeur n'entrent pas dans la comparaison.
+353	Préparation des deux versions…
+354	Préparation impossible : {0}
+355	Taille de l'ancienne (%)
+356	Rotation de l'ancienne (degrés)
+357	Marquer des points
+358	Aligner les versions
+359	Échelle du dessin de chaque version. Choisir ici ajuste la taille de l'ancienne.
+360	Nouvelle
+361	Ancienne
+362	Taille de l'ancienne. Touches + et − (Maj : pas plus grand) ; Alt + molette de la souris.
+363	Réduire l'ancienne (touche −)
+364	Agrandir l'ancienne (touche +)
+365	Rotation
+366	Automatique
+367	Remettre à zéro
+368	Comparer ainsi
+370	Ancienne décalée de {0} mm × {1} mm
+371	Faites glisser le plan <b>rouge</b> jusqu'à ce que les lignes coïncident (flèches : 1 pixel ; <kbd>Maj</kbd>+flèches : 10). <b>Taille</b> : boutons − et +, touches <kbd>+</kbd> et <kbd>−</kbd> ou <kbd>Alt</kbd>+molette (au point de la souris). Molette de la souris : zoom ; bouton du milieu ou <kbd>Espace</kbd>+glisser : déplacement. Là où c'est identique, les lignes deviennent foncées.
+372	Point {0} : cliquez sur un angle ou un croisement du plan <b style="color:#008c3c">vert</b>.
+373	Cliquez maintenant sur le <b>même</b> point du plan <b style="color:#d71a1f">rouge</b>.
+374	Terminé : 2 paires de points ont réglé position, échelle et rotation. Affinez en faisant glisser, ou cliquez sur <b>Comparer ainsi</b>.
+375	Recherche de l'ajustement…
+376	Ajustement automatique appliqué. Vérifiez et ajustez si besoin.
+377	L'automatique n'a pas trouvé de meilleur ajustement. Ajustez à la main.
+378	Impossible de diviser par zéro
+379	Hors du domaine de la fonction
+380	Factorielle seulement d'un entier de 0 à 170
+381	Nombre trop grand
+382	Calcul incomplet
+383	Erreur
+384	Calcul non valide
+386	{0} % de {1}
+387	Δ% de {0} à {1}
+388	{2} sur {3} (%T)
+389	Rappelle dans X la valeur de la mémoire
+390	Ajoute X à la mémoire
+391	Soustrait X de la mémoire
+392	Y × X ÷ 100 (Y reste dans la pile)
+393	Racine carrée de X
+394	1 divisé par X
+395	Efface le dernier nombre (CLx)
+396	Vide toute la pile
+397	Échange X et Y
+398	Fait tourner la pile vers le bas
+399	Change le signe de X
+400	Met X dans la pile
+401	Angles en degrés (DEG) ou radians (RAD)
+402	Fait tourner la pile vers le haut
+403	Rappelle le X d'avant le dernier calcul
+404	Y puissance X
+405	Puissance
+406	Différence en % de Y à X
+407	Racine X-ième de Y
+408	Racine : 27 ʸ√x 3 = 3
+409	Ce que X représente de Y, en %
+410	× 10 puissance
+415	Le navigateur n'a pas autorisé l'ouverture de la fenêtre de la calculatrice : elle s'est ouverte ici dans la page. Pour la déplacer sur un autre écran, autorisez les fenêtres (pop-ups) de ce site.
+417	Calculatrice · Equiper
+441	Met le résultat dans : {0}
+443	Copié : {0}
+444	Cliquez d'abord dans le champ de l'éditeur où vous voulez mettre la valeur.
+445	{0} inséré dans « {1} ».

@@ -125,7 +125,7 @@ function pagesShift(list, d) {
 
 /** Lê "18-35", "18-fim", "18-", "3, 5-7, 10" → índices 0..n-1 em ordem, sem repetir. Devolve null se inválido. */
 function parsePageRange(txt, n) {
-  const t = String(txt || "").toLowerCase().replace(/\s+/g, "").replace(/(?:até|ate|a)(?:o|a)?(?:fim|final|último|ultimo|última|ultima)/g, "-fim").replace(/(?:até|ate|a)(?=\d)/g, "-").replace(/final|último|ultimo|fim|end/g, "fim");
+  const t = String(txt || "").toLowerCase().replace(/\s+/g, "").replace(/(?:até|ate|a)(?:o|a)?(?:fim|final|último|ultimo|última|ultima)/g, "-fim").replace(/(?:até|ate|a)(?=\d)/g, "-").replace(/final|último|ultimo|fim|ende|end|fine|fin/g, "fim");     // "fim" em qualquer idioma do programa: end, fin, fine, Ende
   if (!t) return null;
   const out = [], seen = new Set();
   for (const part of t.split(/[,;]+/).filter(Boolean)) {

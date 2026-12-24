@@ -1,0 +1,83 @@
+0	Sprachen: ganzes Programm übersetzt
+1	Spanisch, Italienisch, Französisch, Deutsch und Englisch decken jetzt das ganze Programm ab: Meldungen, Fenster, Messungen, Skizze, Vergleich, Rechner, die vollständige Hilfe und diese Versionshinweise. Auch die fertigen Stempel, die Revisionstabelle, die Legende und die vorgeschlagenen Dateinamen folgen der Sprache.
+2	Sprachen: Portugiesisch, Spanisch, Italienisch, Französisch, Deutsch und Englisch
+3	Die Schaltfläche mit der Flagge oben öffnet die Sprachliste. Der Wechsel gilt sofort und wird auf diesem Computer gespeichert. In dieser ersten Stufe sind die Startseite, die obere Leiste, die Werkzeuge und ihre Bedienfelder, die Einstellungen, der Rechner und die Hauptmenüs übersetzt; die Hilfe, die Meldungen und die seltener genutzten Fenster bleiben vorerst auf Portugiesisch.
+4	Besprechung: Dem Präsentierenden folgen besser sichtbar
+5	Auf dem Bildschirm des Gastes ist die Schaltfläche wieder in der unteren Leiste. Solange sich der Gast selbst auf dem Blatt bewegt, wird sie rot, mit dem Text Dem Präsentierenden folgen: Ein Klick kehrt zu dem zurück, was Sie zeigen.
+6	Besprechung: mehr Werkzeuge für den Gast
+7	Der Gast startet in Bewegen, um nicht versehentlich zu zeichnen, und bewegt sich selbst auf dem Blatt (Ziehen, Mausrad, Umschalt + Mausrad, Strg + Mausrad, Zwei-Finger-Geste). Neu sind dünner, mittlerer und dicker Stift, Linie, Pfeil, Rechteck, Ellipse, der Stift, der von selbst verschwindet, und der Radierer. Wer geht und wiederkommt, behält dieselbe Farbe.
+8	Besprechung: Steuerung pro Gast und fester Raum
+9	Im Bedienfeld sperrt oder erlaubt der Stift neben jedem Namen nur diese Person, und Löschen löscht die Striche der Gäste, nur die eines Gastes oder alles, einschließlich Ihrer in der Besprechung gemachten Zeichnungen. Ein Klick auf den Namen eines Gastes erlaubt, ihn zu korrigieren. Wenn jemand aufhört zu zeichnen, erscheint der Name 2 Sekunden lang neben dem Strich. Beim Öffnen lässt sich zwischen einer einmaligen Besprechung (neuer Link) und Mein Raum wählen, mit immer gleichem Link.
+10	Über den Pfeil neben Speichern erzeugt Mit Passwort speichern eine Kopie des PDFs, die sich nur mit dem gewählten Passwort öffnen lässt. Das Entfernen des Passworts bleibt wie bisher: mit dem Passwort öffnen und speichern, die Kopie hat kein Passwort.
+11	Die Schaltfläche Besprechung in der oberen Leiste öffnet eine Sitzung und liefert einen Link. Wer den Link erhält, öffnet ihn im Browser (Computer, Tablet oder Handy), sieht das Blatt, das Sie zeigen, mit Ihrem Zoom, und zeichnet oder zeigt live darauf, jeder mit eigenem Namen und eigener Farbe. Am Ende können die Striche im PDF, auf der Ebene Besprechung, gespeichert oder verworfen werden.
+12	Einstellungen passen auf den Bildschirm
+13	Das Fenster Einstellungen passt wieder vollständig auf Notebook-Bildschirme (1366 × 768), ohne Scrollen.
+14	Symbol des installierten Programms
+15	Das Symbol des auf dem Computer installierten Programms folgt jetzt dem der Startseite. Da der Browser eine Bestätigung verlangt, um das Symbol eines schon installierten Programms zu ändern, muss die Aktualisierung eventuell im Drei-Punkte-Menü des Programmfensters angenommen werden.
+16	Liste der zuletzt geöffneten geschützt
+17	Das Programm bittet den Browser, die Liste der zuletzt geöffneten Dateien, die Stempel und die Einstellungen dauerhaft zu speichern. Und eine Datei verschwindet nur aus der Liste, wenn es sie nicht mehr gibt; eine nicht erteilte Leseberechtigung entfernt sie nicht.
+18	Schaltfläche Öffnen nur mit Symbol
+19	In der oberen Leiste zeigt Öffnen nur noch den Ordner. Die Tastenkombination Strg+O gilt weiterhin.
+20	Hygienedusche: Wasser läuft über
+21	Bei Warmwasser, Simulation 3: eine fertige Vorführung, ohne zeichnen zu müssen. Sind beide Ventile der Hygienedusche offen und der Hebel losgelassen, fließt Kaltwasser ins Warmwasserrohr (bei offener Dusche) und Warmwasser ins Kaltwasserrohr (bei offenem Kaltwasserhahn). Man sieht das Wasser in den Rohren fließen, in der Farbe der Temperatur.
+22	Erhitzer am Speicher angeschlossen
+23	Bei Warmwasser sagt die Zeichnung selbst, wie der Gas-Durchlauferhitzer mit dem Speicher arbeitet: ein Rohr vom Erhitzer zum Speicher bedeutet in Reihe, davor; ein Rohr vom Speicher zum Erhitzer, mit den Duschen am Erhitzer, bedeutet in Reihe, danach; zwei Rohre zwischen beiden, mit einer kleinen Pumpe auf einem davon, bedeutet parallel (Gas-Unterstützung). Die Präsentation zeigt in jedem Fall das fließende Wasser.
+24	Mehr als eine Quelle im Plan
+25	Bei zwei Warmwasserbereitungen im selben Plan (zum Beispiel einem Speicher und einem Erhitzer) wird jede Dusche mit der Quelle berechnet und präsentiert, die sie versorgt. Früher galt nur die zuletzt gesetzte Quelle.
+26	Umlaufzeit der Zirkulation
+27	In der Warmwasser-Präsentation, neben der Schaltfläche Mit Zirkulation: die Zeit, die das Wasser bei laufender Pumpe bis zum T-Stück, an dem der Rücklauf beginnt, und bis zur Pumpe braucht. Nur zur Information; der Förderstrom wird an der Pumpe eingestellt.
+28	Rücklauf an zwei Punkten angeschlossen
+29	Bei Warmwasser: Ist der Rücklauf an mehr als einem Punkt mit dem Vorlauf verbunden, kehrt die Zirkulation über die Verbindung zurück, die der Erwärmung am nächsten liegt. Die Präsentation zeigt den Fehler: Beim Abkühlen kühlen Vorlauf und Rücklauf hinter dieser Verbindung ab.
+30	Schlankere obere Leiste
+31	Der Text „Editor de PDF“ neben dem Programmnamen wurde entfernt. Ein Klick auf den Namen oder das Symbol öffnet weiterhin Über.
+32	Maße mit lesbarem Text
+33	Der Text der Maße haftet am Blatt und ist proportional zum Maßstab: Beim Heranzoomen wächst er zusammen mit dem Plan. Das gilt auch für die Maße der Skizze und für die an die Strecken geschriebene Länge.
+34	Kalibrieren ist schon ausgefüllt
+35	Das Feld enthält, was das angeklickte Maß beim aktuellen Maßstab ergibt. Stimmt es, einfach Eingabe drücken; sonst das tatsächliche Maß eingeben.
+36	Revisionen auf der Startseite
+37	Die letzten Versionen und was jede gebracht hat, über dem Schriftfeld, wie auf einem Planblatt.
+38	Neuer Name: {0}
+39	Das Programm heißt jetzt {0}.
+40	Neues Programmsymbol
+41	Das neue Symbol erscheint im installierten Programm, in der Verknüpfung, im Tab und im Schriftfeld der Startseite.
+42	Über den Pfeil neben Speichern. Schlägt 10 MB vor, die Grenze zum Signieren bei Gov.br: komprimiert neu, ohne etwas zu ändern, und verkleinert, falls nötig, Fotos und Bilder nur so weit, bis es passt.
+43	Ein Maßstab für das PDF
+44	Der in einem Werkzeug gewählte oder kalibrierte Maßstab gilt für alle. Die Skizze hat jetzt Mit einem Maß kalibrieren.
+45	Rechte Maustaste beendet das Rohr
+46	Bei Warmwasser gilt beim Zeichnen eines Rohrs die rechte Maustaste als Eingabe.
+47	Bad: Zeitgeschwindigkeit
+48	In der Simulation des Bads Schaltflächen, um die Zeit langsamer oder schneller laufen zu lassen (¼× bis 5×).
+49	Warmwasser: zwei Simulationen
+50	Simulation 1, das Warten auf Warmwasser bis zur Dusche; Simulation 2, das Bad, mit der Zeit nach dem Verstellen des Ventils. Beide sind immer vorhanden.
+51	Vom Ventil zur Dusche: ein Ventil oder zwei, Misch-Y nahe den Ventilen oder Equiper-Lösung, Wand- oder Deckendusche.
+52	Unter Bearbeiten, um die Nennweite nur eines Rohrteils zu ändern.
+53	Duschwechsel behält das Wasser
+54	In der Präsentation bleibt das Warmwasser beim Wechsel der Dusche im Rohr; nur die Schaltfläche Abkühlen kühlt es ab.
+55	Nummerierte Duschen
+56	Jede Zapfstelle wird nummeriert (Dusche 1, 2, 3…), und es lässt sich wählen, welche getestet wird.
+57	Schaltfläche in der Präsentation, um mit kaltem Rohr neu zu starten.
+58	Zwei Equiper-Versionen
+59	Die interne, mit allem, und die für Freunde und Partner.
+60	Echte Erhitzer und Speicher
+61	Normaler und großer Gas-Durchlauferhitzer und Speicher in echter Größe, im Maßstab des Plans.
+62	Zirkulation leichter anzuschließen
+63	Die Zeitentabelle sagt, was fehlt, damit die Zirkulation funktioniert; der Maßstab lässt sich an einem bekannten Maß kalibrieren.
+64	Stempel, Zeichen, Geräte und Bilder lassen sich drehen.
+65	Vorlauf- und Rücklaufrohre im Plan, Zeit bis zum Eintreffen des Warmwassers und Präsentation für den Kunden.
+66	Messen: Offset und Bogen
+67	Parallele Konstruktionslinien und Bögen, im Maßstab des Blatts.
+68	Schaltfläche + für die Startseite
+69	Zeigt die zuletzt geöffneten Dateien, ohne das Geöffnete zu schließen.
+70	Eigene Titelleiste
+71	Im installierten Programm kann die schwarze Leiste des Editors zur Titelleiste werden.
+72	Der Editor kommt nach vorn
+73	Das Öffnen eines PDFs aus Windows holt den Editor nach vorn, mit dem neuen Plan im aktiven Tab. Das ist jetzt der Standard.
+74	Zurück und Alles löschen
+75	Schaltflächen oben im Bedienfeld der Zeichenwerkzeuge, der Stempel, der Skizze und von Messen.
+76	Eine Schaltfläche schließt alle Tabs außer dem aktuellen.
+77	Mehrere Blätter herauslösen
+78	In ein anderes PDF, nach Bereich: 18-35, 18-fim, 3, 5-7.
+79	und {0} weitere
+80	diese Version
+81	Sprachen: Warmwasser und Besprechung
+82	Auch die Warmwasser-Simulationen und das Bedienfeld der Besprechung sind übersetzt. Die Seite, die der Gast öffnet, erscheint in der Sprache seines Browsers.

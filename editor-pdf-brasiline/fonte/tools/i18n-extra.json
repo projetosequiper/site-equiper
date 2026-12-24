@@ -1,0 +1,1421 @@
+{
+ "_nota": "Textos que nem a coleta de tela nem a leitura do código acham sozinhas. 'etapas': nomes das etapas do histórico (o programa também os mostra com a inicial minúscula, depois de 'Desfazer: ').",
+ "etapas": {
+  "Inserir retângulo": {
+   "en": "Insert rectangle",
+   "es": "Insertar rectángulo",
+   "it": "Inserisci rettangolo",
+   "fr": "Insérer un rectangle",
+   "de": "Rechteck einfügen"
+  },
+  "Inserir nuvem de revisão": {
+   "en": "Insert revision cloud",
+   "es": "Insertar nube de revisión",
+   "it": "Inserisci nuvola di revisione",
+   "fr": "Insérer un nuage de révision",
+   "de": "Revisionswolke einfügen"
+  },
+  "Inserir seta": {
+   "en": "Insert arrow",
+   "es": "Insertar flecha",
+   "it": "Inserisci freccia",
+   "fr": "Insérer une flèche",
+   "de": "Pfeil einfügen"
+  },
+  "Inserir marca-texto": {
+   "en": "Insert highlight",
+   "es": "Insertar resaltado",
+   "it": "Inserisci evidenziazione",
+   "fr": "Insérer un surlignage",
+   "de": "Textmarkierung einfügen"
+  },
+  "Inserir texto": {
+   "en": "Insert text",
+   "es": "Insertar texto",
+   "it": "Inserisci testo",
+   "fr": "Insérer du texte",
+   "de": "Text einfügen"
+  },
+  "Inserir nota": {
+   "en": "Insert note",
+   "es": "Insertar nota",
+   "it": "Inserisci nota",
+   "fr": "Insérer une note",
+   "de": "Notiz einfügen"
+  },
+  "Inserir imagem": {
+   "en": "Insert image",
+   "es": "Insertar imagen",
+   "it": "Inserisci immagine",
+   "fr": "Insérer une image",
+   "de": "Bild einfügen"
+  },
+  "Inserir carimbo": {
+   "en": "Insert stamp",
+   "es": "Insertar sello",
+   "it": "Inserisci timbro",
+   "fr": "Insérer un tampon",
+   "de": "Stempel einfügen"
+  },
+  "Inserir desenho": {
+   "en": "Insert drawing",
+   "es": "Insertar dibujo",
+   "it": "Inserisci disegno",
+   "fr": "Insérer un dessin",
+   "de": "Zeichnung einfügen"
+  },
+  "Inserir croqui": {
+   "en": "Insert sketch",
+   "es": "Insertar croquis",
+   "it": "Inserisci schizzo",
+   "fr": "Insérer un croquis",
+   "de": "Skizze einfügen"
+  },
+  "Inserir água quente": {
+   "en": "Insert hot water",
+   "es": "Insertar agua caliente",
+   "it": "Inserisci acqua calda",
+   "fr": "Insérer eau chaude",
+   "de": "Warmwasser einfügen"
+  },
+  "Inserir objeto": {
+   "en": "Insert object",
+   "es": "Insertar objeto",
+   "it": "Inserisci oggetto",
+   "fr": "Insérer un objet",
+   "de": "Objekt einfügen"
+  },
+  "Inserir desenhos": {
+   "en": "Insert drawings",
+   "es": "Insertar dibujos",
+   "it": "Inserisci disegni",
+   "fr": "Insérer des dessins",
+   "de": "Zeichnungen einfügen"
+  },
+  "Excluir desenhos": {
+   "en": "Delete drawings",
+   "es": "Eliminar dibujos",
+   "it": "Elimina disegni",
+   "fr": "Supprimer des dessins",
+   "de": "Zeichnungen löschen"
+  },
+  "Alterar objeto": {
+   "en": "Change object",
+   "es": "Modificar objeto",
+   "it": "Modifica oggetto",
+   "fr": "Modifier l'objet",
+   "de": "Objekt ändern"
+  },
+  "Excluir objetos": {
+   "en": "Delete objects",
+   "es": "Eliminar objetos",
+   "it": "Elimina oggetti",
+   "fr": "Supprimer des objets",
+   "de": "Objekte löschen"
+  },
+  "Excluir objeto": {
+   "en": "Delete object",
+   "es": "Eliminar objeto",
+   "it": "Elimina oggetto",
+   "fr": "Supprimer l'objet",
+   "de": "Objekt löschen"
+  },
+  "Duplicar objeto": {
+   "en": "Duplicate object",
+   "es": "Duplicar objeto",
+   "it": "Duplica oggetto",
+   "fr": "Dupliquer l'objet",
+   "de": "Objekt duplizieren"
+  },
+  "Inserir linha em branco": {
+   "en": "Insert blank line",
+   "es": "Insertar línea en blanco",
+   "it": "Inserisci riga vuota",
+   "fr": "Insérer une ligne vide",
+   "de": "Leerzeile einfügen"
+  },
+  "Remover linhas": {
+   "en": "Remove lines",
+   "es": "Quitar líneas",
+   "it": "Rimuovi righe",
+   "fr": "Retirer des lignes",
+   "de": "Zeilen entfernen"
+  },
+  "Girar páginas": {
+   "en": "Rotate pages",
+   "es": "Girar páginas",
+   "it": "Ruota pagine",
+   "fr": "Pivoter les pages",
+   "de": "Seiten drehen"
+  },
+  "Girar página": {
+   "en": "Rotate page",
+   "es": "Girar página",
+   "it": "Ruota pagina",
+   "fr": "Pivoter la page",
+   "de": "Seite drehen"
+  },
+  "Excluir páginas": {
+   "en": "Delete pages",
+   "es": "Eliminar páginas",
+   "it": "Elimina pagine",
+   "fr": "Supprimer les pages",
+   "de": "Seiten löschen"
+  },
+  "Excluir página": {
+   "en": "Delete page",
+   "es": "Eliminar página",
+   "it": "Elimina pagina",
+   "fr": "Supprimer la page",
+   "de": "Seite löschen"
+  },
+  "Duplicar página": {
+   "en": "Duplicate page",
+   "es": "Duplicar página",
+   "it": "Duplica pagina",
+   "fr": "Dupliquer la page",
+   "de": "Seite duplizieren"
+  },
+  "Reordenar páginas": {
+   "en": "Reorder pages",
+   "es": "Reordenar páginas",
+   "it": "Riordina pagine",
+   "fr": "Réordonner les pages",
+   "de": "Seiten umsortieren"
+  },
+  "Inserir página em branco": {
+   "en": "Insert blank page",
+   "es": "Insertar página en blanco",
+   "it": "Inserisci pagina bianca",
+   "fr": "Insérer une page vierge",
+   "de": "Leere Seite einfügen"
+  },
+  "Juntar PDF": {
+   "en": "Merge PDF",
+   "es": "Unir PDF",
+   "it": "Unisci PDF",
+   "fr": "Fusionner un PDF",
+   "de": "PDF anfügen"
+  },
+  "Substituir texto": {
+   "en": "Replace text",
+   "es": "Sustituir texto",
+   "it": "Sostituisci testo",
+   "fr": "Remplacer le texte",
+   "de": "Text ersetzen"
+  },
+  "Substituir todos": {
+   "en": "Replace all",
+   "es": "Sustituir todos",
+   "it": "Sostituisci tutti",
+   "fr": "Tout remplacer",
+   "de": "Alle ersetzen"
+  },
+  "Apagar": {
+   "en": "Erase",
+   "es": "Borrar",
+   "it": "Cancella",
+   "fr": "Effacer",
+   "de": "Löschen"
+  },
+  "Inserir riscos da reunião": {
+   "en": "Insert meeting strokes",
+   "es": "Insertar trazos de la reunión",
+   "it": "Inserisci tratti della riunione",
+   "fr": "Insérer les traits de la réunion",
+   "de": "Striche der Besprechung einfügen"
+  },
+  "Apagar meus desenhos da reunião": {
+   "en": "Erase my meeting drawings",
+   "es": "Borrar mis dibujos de la reunión",
+   "it": "Cancella i miei disegni della riunione",
+   "fr": "Effacer mes dessins de la réunion",
+   "de": "Meine Zeichnungen der Besprechung löschen"
+  },
+  "Última alteração": {
+   "en": "Last change",
+   "es": "Último cambio",
+   "it": "Ultima modifica",
+   "fr": "Dernière modification",
+   "de": "Letzte Änderung"
+  }
+ },
+ "outros": {
+  "Desfeito: {0}": {
+   "en": "Undone: {0}",
+   "es": "Deshecho: {0}",
+   "it": "Annullato: {0}",
+   "fr": "Annulé : {0}",
+   "de": "Rückgängig gemacht: {0}"
+  },
+  "Refeito: {0}": {
+   "en": "Redone: {0}",
+   "es": "Rehecho: {0}",
+   "it": "Ripetuto: {0}",
+   "fr": "Rétabli : {0}",
+   "de": "Wiederholt: {0}"
+  },
+  "{0} — alterações não salvas": {
+   "en": "{0} — unsaved changes",
+   "es": "{0} — cambios sin guardar",
+   "it": "{0} — modifiche non salvate",
+   "fr": "{0} — modifications non enregistrées",
+   "de": "{0} — ungespeicherte Änderungen"
+  },
+  ".zip com {0} PDF": {
+   "en": ".zip with {0} PDF",
+   "es": ".zip con {0} PDF",
+   "it": ".zip con {0} PDF",
+   "fr": ".zip avec {0} PDF",
+   "de": ".zip mit {0} PDF"
+  },
+  ".zip com {0} PDFs": {
+   "en": ".zip with {0} PDFs",
+   "es": ".zip con {0} PDF",
+   "it": ".zip con {0} PDF",
+   "fr": ".zip avec {0} PDF",
+   "de": ".zip mit {0} PDFs"
+  },
+  "folha {0}": {
+   "en": "sheet {0}",
+   "es": "hoja {0}",
+   "it": "foglio {0}",
+   "fr": "feuille {0}",
+   "de": "Blatt {0}"
+  },
+  "folhas {0}": {
+   "en": "sheets {0}",
+   "es": "hojas {0}",
+   "it": "fogli {0}",
+   "fr": "feuilles {0}",
+   "de": "Blätter {0}"
+  },
+  "seta": {
+   "en": "arrow",
+   "es": "flecha",
+   "it": "freccia",
+   "fr": "flèche",
+   "de": "Pfeil"
+  },
+  "setas": {
+   "en": "arrows",
+   "es": "flechas",
+   "it": "frecce",
+   "fr": "flèches",
+   "de": "Pfeile"
+  },
+  "texto": {
+   "en": "text",
+   "es": "texto",
+   "it": "testo",
+   "fr": "texte",
+   "de": "Text"
+  },
+  "nota": {
+   "en": "note",
+   "es": "nota",
+   "it": "nota",
+   "fr": "note",
+   "de": "Notiz"
+  },
+  "nuvens": {
+   "en": "clouds",
+   "es": "nubes",
+   "it": "nuvole",
+   "fr": "nuages",
+   "de": "Wolken"
+  },
+  "nuvem": {
+   "en": "cloud",
+   "es": "nube",
+   "it": "nuvola",
+   "fr": "nuage",
+   "de": "Wolke"
+  },
+  "sem uso nas folhas": {
+   "en": "not used on the sheets",
+   "es": "sin uso en las hojas",
+   "it": "non usata nei fogli",
+   "fr": "non utilisée sur les feuilles",
+   "de": "auf den Blättern nicht verwendet"
+  },
+  "cor transparente": {
+   "en": "transparent colour",
+   "es": "color transparente",
+   "it": "colore trasparente",
+   "fr": "couleur transparente",
+   "de": "transparente Farbe"
+  },
+  "já está boa": {
+   "en": "already fine",
+   "es": "ya está bien",
+   "it": "già a posto",
+   "fr": "déjà correcte",
+   "de": "bereits in Ordnung"
+  },
+  "cor especial": {
+   "en": "special colour",
+   "es": "color especial",
+   "it": "colore speciale",
+   "fr": "couleur spéciale",
+   "de": "Sonderfarbe"
+  },
+  "não diminui": {
+   "en": "does not shrink",
+   "es": "no se reduce",
+   "it": "non si riduce",
+   "fr": "ne se réduit pas",
+   "de": "wird nicht kleiner"
+  },
+  "Minha sala": {
+   "en": "My room",
+   "es": "Mi sala",
+   "it": "La mia stanza",
+   "fr": "Ma salle",
+   "de": "Mein Raum"
+  },
+  "Gravando, eles entram no PDF como desenhos à mão, na camada <b>{0}</b> (dá para esconder, mover ou apagar depois). Descartando, o PDF fica como está.": {
+   "en": "If you save them, they go into the PDF as freehand drawings, on the <b>{0}</b> layer (you can hide, move or erase them later). If you discard them, the PDF stays as it is.",
+   "es": "Si los guardas, entran en el PDF como dibujos a mano, en la capa <b>{0}</b> (se pueden ocultar, mover o borrar después). Si los descartas, el PDF queda como está.",
+   "it": "Salvandoli, entrano nel PDF come disegni a mano libera, sul livello <b>{0}</b> (si possono nascondere, spostare o cancellare in seguito). Scartandoli, il PDF resta com'è.",
+   "fr": "Si vous les enregistrez, ils entrent dans le PDF comme dessins à main levée, sur le calque <b>{0}</b> (on peut les masquer, les déplacer ou les effacer ensuite). Si vous les abandonnez, le PDF reste tel quel.",
+   "de": "Beim Speichern kommen sie als Freihandzeichnungen ins PDF, auf die Ebene <b>{0}</b> (später lassen sie sich ausblenden, verschieben oder löschen). Beim Verwerfen bleibt das PDF, wie es ist."
+  },
+  "{0} · isolado": {
+   "en": "{0} · insulated",
+   "es": "{0} · aislado",
+   "it": "{0} · isolato",
+   "fr": "{0} · isolé",
+   "de": "{0} · gedämmt"
+  },
+  "mca": {
+   "en": "mwc",
+   "es": "mca",
+   "it": "m c.a.",
+   "fr": "mCE",
+   "de": "mWS"
+  },
+  "Ida": {
+   "en": "Supply",
+   "es": "Ida",
+   "it": "Mandata",
+   "fr": "Aller",
+   "de": "Vorlauf"
+  },
+  "Nenhum PDF aberto.": {
+   "en": "No PDF open.",
+   "es": "Ningún PDF abierto.",
+   "it": "Nessun PDF aperto.",
+   "fr": "Aucun PDF ouvert.",
+   "de": "Kein PDF geöffnet."
+  },
+  "Página inexistente.": {
+   "en": "Page does not exist.",
+   "es": "Página inexistente.",
+   "it": "Pagina inesistente.",
+   "fr": "Page inexistante.",
+   "de": "Seite nicht vorhanden."
+  },
+  "Nenhum PDF aguardando senha.": {
+   "en": "No PDF waiting for a password.",
+   "es": "Ningún PDF esperando contraseña.",
+   "it": "Nessun PDF in attesa di password.",
+   "fr": "Aucun PDF en attente de mot de passe.",
+   "de": "Kein PDF wartet auf ein Passwort."
+  },
+  "Não foi possível abrir este arquivo. Ele pode estar danificado ou não ser um PDF.": {
+   "en": "Could not open this file. It may be damaged or not be a PDF.",
+   "es": "No se pudo abrir este archivo. Puede estar dañado o no ser un PDF.",
+   "it": "Non è stato possibile aprire questo file. Potrebbe essere danneggiato o non essere un PDF.",
+   "fr": "Impossible d'ouvrir ce fichier. Il est peut-être endommagé ou n'est pas un PDF.",
+   "de": "Diese Datei konnte nicht geöffnet werden. Sie ist möglicherweise beschädigt oder kein PDF."
+  },
+  "Este arquivo não é um PDF.": {
+   "en": "This file is not a PDF.",
+   "es": "Este archivo no es un PDF.",
+   "it": "Questo file non è un PDF.",
+   "fr": "Ce fichier n'est pas un PDF.",
+   "de": "Diese Datei ist kein PDF."
+  },
+  "Região grande demais para desenhar.": {
+   "en": "Region too large to draw.",
+   "es": "Región demasiado grande para dibujar.",
+   "it": "Area troppo grande da disegnare.",
+   "fr": "Zone trop grande à dessiner.",
+   "de": "Bereich zu groß zum Zeichnen."
+  },
+  "O croqui está vazio.": {
+   "en": "The sketch is empty.",
+   "es": "El croquis está vacío.",
+   "it": "Lo schizzo è vuoto.",
+   "fr": "Le croquis est vide.",
+   "de": "Die Skizze ist leer."
+  },
+  "O croqui precisa de uma escala.": {
+   "en": "The sketch needs a scale.",
+   "es": "El croquis necesita una escala.",
+   "it": "Lo schizzo ha bisogno di una scala.",
+   "fr": "Le croquis a besoin d'une échelle.",
+   "de": "Die Skizze braucht einen Maßstab."
+  },
+  "O circuito de água quente está vazio.": {
+   "en": "The hot water circuit is empty.",
+   "es": "El circuito de agua caliente está vacío.",
+   "it": "Il circuito di acqua calda è vuoto.",
+   "fr": "Le circuit d'eau chaude est vide.",
+   "de": "Der Warmwasserkreis ist leer."
+  },
+  "Desenho vazio.": {
+   "en": "Empty drawing.",
+   "es": "Dibujo vacío.",
+   "it": "Disegno vuoto.",
+   "fr": "Dessin vide.",
+   "de": "Leere Zeichnung."
+  },
+  "Este objeto não tem desenho para girar.": {
+   "en": "This object has no drawing to rotate.",
+   "es": "Este objeto no tiene dibujo para girar.",
+   "it": "Questo oggetto non ha un disegno da ruotare.",
+   "fr": "Cet objet n'a pas de dessin à faire pivoter.",
+   "de": "Dieses Objekt hat keine Zeichnung zum Drehen."
+  },
+  "Tipo de objeto desconhecido.": {
+   "en": "Unknown object type.",
+   "es": "Tipo de objeto desconocido.",
+   "it": "Tipo di oggetto sconosciuto.",
+   "fr": "Type d'objet inconnu.",
+   "de": "Unbekannter Objekttyp."
+  },
+  "Imagem vazia.": {
+   "en": "Empty image.",
+   "es": "Imagen vacía.",
+   "it": "Immagine vuota.",
+   "fr": "Image vide.",
+   "de": "Leeres Bild."
+  },
+  "Formato de imagem não reconhecido.": {
+   "en": "Image format not recognised.",
+   "es": "Formato de imagen no reconocido.",
+   "it": "Formato immagine non riconosciuto.",
+   "fr": "Format d'image non reconnu.",
+   "de": "Bildformat nicht erkannt."
+  },
+  "Objeto não encontrado.": {
+   "en": "Object not found.",
+   "es": "Objeto no encontrado.",
+   "it": "Oggetto non trovato.",
+   "fr": "Objet introuvable.",
+   "de": "Objekt nicht gefunden."
+  },
+  "Este objeto veio de outro programa e não pode ser alterado aqui.": {
+   "en": "This object came from another program and cannot be changed here.",
+   "es": "Este objeto vino de otro programa y no se puede modificar aquí.",
+   "it": "Questo oggetto proviene da un altro programma e non può essere modificato qui.",
+   "fr": "Cet objet vient d'un autre programme et ne peut pas être modifié ici.",
+   "de": "Dieses Objekt stammt aus einem anderen Programm und kann hier nicht geändert werden."
+  },
+  "Este objeto veio de outro programa e não pode ser duplicado aqui.": {
+   "en": "This object came from another program and cannot be duplicated here.",
+   "es": "Este objeto vino de otro programa y no se puede duplicar aquí.",
+   "it": "Questo oggetto proviene da un altro programma e non può essere duplicato qui.",
+   "fr": "Cet objet vient d'un autre programme et ne peut pas être dupliqué ici.",
+   "de": "Dieses Objekt stammt aus einem anderen Programm und kann hier nicht dupliziert werden."
+  },
+  "Nenhum texto escolhido.": {
+   "en": "No text selected.",
+   "es": "Ningún texto elegido.",
+   "it": "Nessun testo selezionato.",
+   "fr": "Aucun texte sélectionné.",
+   "de": "Kein Text ausgewählt."
+  },
+  "Digite o texto a procurar.": {
+   "en": "Type the text to search for.",
+   "es": "Escribe el texto a buscar.",
+   "it": "Digita il testo da cercare.",
+   "fr": "Saisissez le texte à rechercher.",
+   "de": "Geben Sie den Suchtext ein."
+  },
+  "São {0} ocorrências. Restrinja a busca (no máximo 3000 de uma vez).": {
+   "en": "There are {0} occurrences. Narrow the search (at most 3000 at a time).",
+   "es": "Son {0} apariciones. Restringe la búsqueda (como máximo 3000 a la vez).",
+   "it": "Sono {0} occorrenze. Restringi la ricerca (al massimo 3000 alla volta).",
+   "fr": "Il y a {0} occurrences. Restreignez la recherche (3000 au maximum à la fois).",
+   "de": "Es sind {0} Vorkommen. Schränken Sie die Suche ein (höchstens 3000 auf einmal)."
+  },
+  "Altura inválida.": {
+   "en": "Invalid height.",
+   "es": "Altura no válida.",
+   "it": "Altezza non valida.",
+   "fr": "Hauteur non valide.",
+   "de": "Ungültige Höhe."
+  },
+  "Esta ferramenta não funciona em página girada. Gire a página para 0°, edite e gire de volta.": {
+   "en": "This tool does not work on a rotated page. Rotate the page to 0°, edit and rotate it back.",
+   "es": "Esta herramienta no funciona en una página girada. Gira la página a 0°, edita y gírala de vuelta.",
+   "it": "Questo strumento non funziona su una pagina ruotata. Ruota la pagina a 0°, modifica e ruotala di nuovo.",
+   "fr": "Cet outil ne fonctionne pas sur une page pivotée. Remettez la page à 0°, modifiez puis faites-la pivoter de nouveau.",
+   "de": "Dieses Werkzeug funktioniert nicht auf einer gedrehten Seite. Drehen Sie die Seite auf 0°, bearbeiten Sie und drehen Sie sie zurück."
+  },
+  "O PDF precisa ficar com ao menos uma página.": {
+   "en": "The PDF must keep at least one page.",
+   "es": "El PDF tiene que quedar con al menos una página.",
+   "it": "Il PDF deve restare con almeno una pagina.",
+   "fr": "Le PDF doit conserver au moins une page.",
+   "de": "Das PDF muss mindestens eine Seite behalten."
+  },
+  "Ordem de páginas inválida.": {
+   "en": "Invalid page order.",
+   "es": "Orden de páginas no válido.",
+   "it": "Ordine delle pagine non valido.",
+   "fr": "Ordre des pages non valide.",
+   "de": "Ungültige Seitenreihenfolge."
+  },
+  "Operação de página desconhecida.": {
+   "en": "Unknown page operation.",
+   "es": "Operación de página desconocida.",
+   "it": "Operazione di pagina sconosciuta.",
+   "fr": "Opération de page inconnue.",
+   "de": "Unbekannte Seitenoperation."
+  },
+  "O arquivo escolhido não é um PDF válido.": {
+   "en": "The chosen file is not a valid PDF.",
+   "es": "El archivo elegido no es un PDF válido.",
+   "it": "Il file scelto non è un PDF valido.",
+   "fr": "Le fichier choisi n'est pas un PDF valide.",
+   "de": "Die gewählte Datei ist kein gültiges PDF."
+  },
+  "O PDF escolhido é protegido por senha. Abra-o sozinho primeiro e salve uma cópia.": {
+   "en": "The chosen PDF is password-protected. Open it on its own first and save a copy.",
+   "es": "El PDF elegido está protegido con contraseña. Ábrelo solo primero y guarda una copia.",
+   "it": "Il PDF scelto è protetto da password. Aprilo prima da solo e salva una copia.",
+   "fr": "Le PDF choisi est protégé par mot de passe. Ouvrez-le d'abord seul et enregistrez une copie.",
+   "de": "Das gewählte PDF ist passwortgeschützt. Öffnen Sie es zuerst allein und speichern Sie eine Kopie."
+  },
+  "Senha não aceita: use de 4 a 64 letras sem acento, números ou símbolos, sem espaço e sem vírgula.": {
+   "en": "Password not accepted: use 4 to 64 unaccented letters, numbers or symbols, with no space and no comma.",
+   "es": "Contraseña no aceptada: usa de 4 a 64 letras sin acento, números o símbolos, sin espacio y sin coma.",
+   "it": "Password non accettata: usa da 4 a 64 lettere senza accento, numeri o simboli, senza spazi e senza virgola.",
+   "fr": "Mot de passe refusé : utilisez de 4 à 64 lettres sans accent, chiffres ou symboles, sans espace ni virgule.",
+   "de": "Passwort nicht akzeptiert: Verwenden Sie 4 bis 64 Buchstaben ohne Akzent, Ziffern oder Symbole, ohne Leerzeichen und ohne Komma."
+  },
+  "A procura foi cancelada.": {
+   "en": "The search was cancelled.",
+   "es": "La búsqueda se canceló.",
+   "it": "La ricerca è stata annullata.",
+   "fr": "La recherche a été annulée.",
+   "de": "Die Suche wurde abgebrochen."
+  },
+  "Memória: {0}": {
+   "en": "Memory: {0}",
+   "es": "Memoria: {0}",
+   "it": "Memoria: {0}",
+   "fr": "Mémoire : {0}",
+   "de": "Speicher: {0}"
+  },
+  "Usar este resultado": {
+   "en": "Use this result",
+   "es": "Usar este resultado",
+   "it": "Usa questo risultato",
+   "fr": "Utiliser ce résultat",
+   "de": "Dieses Ergebnis verwenden"
+  },
+  "Limpar histórico": {
+   "en": "Clear history",
+   "es": "Limpiar historial",
+   "it": "Cancella cronologia",
+   "fr": "Effacer l'historique",
+   "de": "Verlauf löschen"
+  },
+  "Nenhuma conta ainda.": {
+   "en": "No calculations yet.",
+   "es": "Ninguna cuenta todavía.",
+   "it": "Ancora nessun calcolo.",
+   "fr": "Aucun calcul pour l'instant.",
+   "de": "Noch keine Rechnung."
+  },
+  "LEVANTAMENTO": {
+   "en": "TAKE-OFF",
+   "es": "MEDICIÓN",
+   "it": "COMPUTO",
+   "fr": "MÉTRÉ",
+   "de": "AUFMASS"
+  },
+  "ARQUIVO": {
+   "en": "FILE",
+   "es": "ARCHIVO",
+   "it": "FILE",
+   "fr": "FICHIER",
+   "de": "DATEI"
+  },
+  "DATA": {
+   "en": "DATE",
+   "es": "FECHA",
+   "it": "DATA",
+   "fr": "DATE",
+   "de": "DATUM"
+  },
+  "ESCALA": {
+   "en": "SCALE",
+   "es": "ESCALA",
+   "it": "SCALA",
+   "fr": "ÉCHELLE",
+   "de": "MASSSTAB"
+  },
+  "Levantamento gerado pelo Editor de PDF": {
+   "en": "Take-off generated by the PDF Editor",
+   "es": "Medición generada por el Editor de PDF",
+   "it": "Computo generato dall'Editor PDF",
+   "fr": "Métré généré par l'Éditeur de PDF",
+   "de": "Aufmaß mit dem PDF-Editor erstellt"
+  },
+  "TOTAL": {
+   "en": "TOTAL",
+   "es": "TOTAL",
+   "it": "TOTALE",
+   "fr": "TOTAL",
+   "de": "SUMME"
+  },
+  "Vezes": {
+   "en": "Times",
+   "es": "Veces",
+   "it": "Volte",
+   "fr": "Fois",
+   "de": "Anzahl"
+  },
+  "Área total": {
+   "en": "Total area",
+   "es": "Área total",
+   "it": "Area totale",
+   "fr": "Surface totale",
+   "de": "Gesamtfläche"
+  },
+  "Folha {0}": {
+   "en": "Sheet {0}",
+   "es": "Hoja {0}",
+   "it": "Foglio {0}",
+   "fr": "Feuille {0}",
+   "de": "Blatt {0}"
+  },
+  "Levantamento": {
+   "en": "Take-off",
+   "es": "Medición",
+   "it": "Computo",
+   "fr": "Métré",
+   "de": "Aufmaß"
+  },
+  "Numerar a nuvem": {
+   "en": "Number the cloud",
+   "es": "Numerar la nube",
+   "it": "Numera la nuvola",
+   "fr": "Numéroter le nuage",
+   "de": "Wolke nummerieren"
+  },
+  "<b>Medir</b> (tecla M) tem cinco modos. <b>Ler áreas</b>: clique em cada ambiente e o editor acha a área escrita (ex.: 40,57 m²), o nome e o pé-direito. <b>Área</b>: clique nos cantos; dá a área e o perímetro, e o <b>recorte</b> desconta pilar ou vazio. Com pé-direito, sai o volume. <b>Distância</b>: dois cliques, como uma régua. <b>Trajeto</b>: clique ao longo do tubo, eletroduto ou cabo; soma os trechos por sistema (água fria, quente, esgoto, pluvial, gás, elétrica, piscina), com acréscimo em %. Se quiser, a linha é desenhada na folha, na cor do sistema e com o comprimento escrito, e dá para inserir a legenda. <b>Contar</b>: clique em cada ponto de água, ralo ou tomada (dá para criar outros itens), ou conte quantas vezes um texto como “TUG” aparece nas folhas. <b>Tirar marcas</b>: botão direito em cima de uma marca tira essa; botão direito fora das marcas tira a última do item escolhido; Shift + arrastar um retângulo tira todas as marcas do item dentro dele (o aviso tem “Pôr de volta”). <b>Achar iguais</b>: arraste um retângulo em volta de um símbolo de exemplo e o editor acha os desenhos iguais na folha aberta, também em pé, de cabeça para baixo e espelhados. Em plantas com alas inclinadas, marque <b>Também desenhos girados em outro ângulo</b> e escreva o ângulo (ex.: 45); o editor já sugere o ângulo das paredes da folha. Um desenho encostado no outro (tomada dupla, uma sobre a outra) conta separado. A cor também conta: um símbolo vermelho não é achado numa grelha cinza. O editor diferencia tomada baixa, média e alta (vazia, meio cheia, cheia) e com ou sem círculo em volta. Símbolos de desenho igual que mudam só pelo texto ao lado (ex.: 20A) se separam em <b>Texto junto do símbolo</b>: “Só com” ou “Só sem” o texto. Confira (clique num quadro para tirar) e confirme. Funciona em plantas exportadas do CAD, não em plantas escaneadas. Enquanto procura, o botão <b>Interromper</b> (ou <kbd>Esc</kbd>) para a procura a qualquer momento. Se a procura passar de 1 minuto, ele pergunta se continua ou interrompe (dá para marcar “Não perguntar de novo nesta procura”). Interrompendo, você confere e conta os que já foram achados.": {
+   "en": "<b>Measure</b> (M key) has five modes. <b>Read areas</b>: click each room and the editor finds the written area (e.g. 40,57 m²), the name and the ceiling height. <b>Area</b>: click the corners; it gives the area and the perimeter, and the <b>cut-out</b> subtracts a column or a void. With a ceiling height, you get the volume. <b>Distance</b>: two clicks, like a ruler. <b>Route</b>: click along the pipe, conduit or cable; it adds up the segments per system (cold water, hot water, sewage, stormwater, gas, electrical, pool), with an allowance in %. If you want, the line is drawn on the sheet, in the system colour and with the length written, and you can insert the legend. <b>Count</b>: click each water point, drain or socket (you can create other items), or count how many times a text such as “TUG” appears on the sheets. <b>Removing marks</b>: right-click on a mark removes that one; right-click outside the marks removes the last one of the chosen item; Shift + dragging a rectangle removes all the marks of the item inside it (the message has “Put back”). <b>Find identical</b>: drag a rectangle around an example symbol and the editor finds the identical drawings on the open sheet, also upright, upside down and mirrored. On plans with slanted wings, tick <b>Also drawings rotated at another angle</b> and write the angle (e.g. 45); the editor already suggests the angle of the walls on the sheet. A drawing touching another (double socket, one on top of the other) counts separately. Colour also counts: a red symbol is not found on a grey grille. The editor tells low, medium and high sockets apart (empty, half filled, filled) and with or without a circle around. Symbols with the same drawing that differ only in the text next to them (e.g. 20A) are separated in <b>Text next to the symbol</b>: “Only with” or “Only without” the text. Check (click a frame to remove it) and confirm. It works on plans exported from CAD, not on scanned plans. While searching, the <b>Stop</b> button (or <kbd>Esc</kbd>) stops the search at any time. If the search takes more than 1 minute, it asks whether to continue or stop (you can tick “Do not ask again in this search”). If you stop, you check and count the ones already found.",
+   "es": "<b>Medir</b> (tecla M) tiene cinco modos. <b>Leer áreas</b>: haz clic en cada ambiente y el editor encuentra el área escrita (p. ej.: 40,57 m²), el nombre y la altura libre. <b>Área</b>: haz clic en las esquinas; da el área y el perímetro, y el <b>recorte</b> descuenta un pilar o un vacío. Con altura libre, sale el volumen. <b>Distancia</b>: dos clics, como una regla. <b>Trayecto</b>: haz clic a lo largo del tubo, conducto o cable; suma los tramos por sistema (agua fría, caliente, saneamiento, pluviales, gas, electricidad, piscina), con incremento en %. Si quieres, la línea se dibuja en la hoja, en el color del sistema y con la longitud escrita, y se puede insertar la leyenda. <b>Contar</b>: haz clic en cada punto de agua, desagüe o toma (se pueden crear otros elementos), o cuenta cuántas veces aparece en las hojas un texto como «TUG». <b>Quitar marcas</b>: el botón derecho sobre una marca quita esa; el botón derecho fuera de las marcas quita la última del elemento elegido; Mayús + arrastrar un rectángulo quita todas las marcas del elemento que estén dentro (el aviso tiene «Recuperar»). <b>Encontrar iguales</b>: arrastra un rectángulo alrededor de un símbolo de ejemplo y el editor encuentra los dibujos iguales en la hoja abierta, también de pie, cabeza abajo y reflejados. En planos con alas inclinadas, marca <b>También dibujos girados en otro ángulo</b> y escribe el ángulo (p. ej.: 45); el editor ya sugiere el ángulo de las paredes de la hoja. Un dibujo pegado a otro (toma doble, una sobre la otra) cuenta por separado. El color también cuenta: un símbolo rojo no se encuentra en una rejilla gris. El editor distingue toma baja, media y alta (vacía, medio llena, llena) y con o sin círculo alrededor. Los símbolos de dibujo igual que cambian solo por el texto de al lado (p. ej.: 20A) se separan en <b>Texto junto al símbolo</b>: «Solo con» o «Solo sin» el texto. Revisa (haz clic en un recuadro para quitarlo) y confirma. Funciona en planos exportados del CAD, no en planos escaneados. Mientras busca, el botón <b>Interrumpir</b> (o <kbd>Esc</kbd>) detiene la búsqueda en cualquier momento. Si la búsqueda pasa de 1 minuto, pregunta si continúa o interrumpe (se puede marcar «No preguntar de nuevo en esta búsqueda»). Al interrumpir, revisas y cuentas los que ya se han encontrado.",
+   "it": "<b>Misura</b> (tasto M) ha cinque modalità. <b>Leggi aree</b>: fai clic su ogni locale e l'editor trova l'area scritta (es.: 40,57 m²), il nome e l'altezza interna. <b>Area</b>: fai clic sugli angoli; dà l'area e il perimetro, e il <b>ritaglio</b> sottrae un pilastro o un vuoto. Con l'altezza interna, si ottiene il volume. <b>Distanza</b>: due clic, come un righello. <b>Percorso</b>: fai clic lungo il tubo, la canalina o il cavo; somma i tratti per sistema (acqua fredda, calda, scarico, piovane, gas, elettrico, piscina), con maggiorazione in %. Se vuoi, la linea viene disegnata sul foglio, nel colore del sistema e con la lunghezza scritta, e si può inserire la legenda. <b>Conta</b>: fai clic su ogni punto acqua, scarico o presa (si possono creare altri elementi), oppure conta quante volte un testo come “TUG” compare sui fogli. <b>Togliere i segni</b>: il tasto destro sopra un segno toglie quello; il tasto destro fuori dai segni toglie l'ultimo dell'elemento scelto; Maiusc + trascinare un rettangolo toglie tutti i segni dell'elemento al suo interno (l'avviso ha “Rimetti”). <b>Trova uguali</b>: trascina un rettangolo intorno a un simbolo di esempio e l'editor trova i disegni uguali sul foglio aperto, anche in piedi, capovolti e specchiati. In piante con ali inclinate, spunta <b>Anche disegni ruotati di un altro angolo</b> e scrivi l'angolo (es.: 45); l'editor suggerisce già l'angolo delle pareti del foglio. Un disegno accostato a un altro (presa doppia, una sopra l'altra) conta separatamente. Anche il colore conta: un simbolo rosso non viene trovato su una griglia grigia. L'editor distingue presa bassa, media e alta (vuota, mezza piena, piena) e con o senza cerchio intorno. I simboli con lo stesso disegno che cambiano solo per il testo accanto (es.: 20A) si separano in <b>Testo accanto al simbolo</b>: “Solo con” o “Solo senza” il testo. Controlla (fai clic su un riquadro per toglierlo) e conferma. Funziona su piante esportate dal CAD, non su piante scansionate. Durante la ricerca, il pulsante <b>Interrompi</b> (o <kbd>Esc</kbd>) ferma la ricerca in qualsiasi momento. Se la ricerca supera 1 minuto, chiede se continuare o interrompere (si può spuntare “Non chiedere di nuovo in questa ricerca”). Interrompendo, controlli e conti quelli già trovati.",
+   "fr": "<b>Mesurer</b> (touche M) a cinq modes. <b>Lire les surfaces</b> : cliquez sur chaque pièce et l'éditeur trouve la surface écrite (ex. : 40,57 m²), le nom et la hauteur sous plafond. <b>Zone</b> : cliquez sur les angles ; on obtient la surface et le périmètre, et la <b>découpe</b> déduit un poteau ou un vide. Avec une hauteur sous plafond, on obtient le volume. <b>Distance</b> : deux clics, comme une règle. <b>Tracé</b> : cliquez le long du tuyau, du conduit ou du câble ; il additionne les tronçons par système (eau froide, eau chaude, eaux usées, eaux pluviales, gaz, électricité, piscine), avec une majoration en %. Si vous le voulez, la ligne est dessinée sur la feuille, dans la couleur du système et avec la longueur écrite, et on peut insérer la légende. <b>Compter</b> : cliquez sur chaque point d'eau, siphon ou prise (on peut créer d'autres éléments), ou comptez combien de fois un texte comme « TUG » apparaît sur les feuilles. <b>Retirer des marques</b> : un clic droit sur une marque retire celle-ci ; un clic droit hors des marques retire la dernière de l'élément choisi ; Maj + faire glisser un rectangle retire toutes les marques de l'élément qui s'y trouvent (le message propose « Remettre »). <b>Trouver les identiques</b> : faites glisser un rectangle autour d'un symbole d'exemple et l'éditeur trouve les dessins identiques sur la feuille ouverte, également debout, à l'envers et en miroir. Sur les plans avec des ailes inclinées, cochez <b>Aussi les dessins tournés d'un autre angle</b> et écrivez l'angle (ex. : 45) ; l'éditeur suggère déjà l'angle des murs de la feuille. Un dessin accolé à un autre (prise double, l'une sur l'autre) compte séparément. La couleur compte aussi : un symbole rouge n'est pas trouvé sur une grille grise. L'éditeur distingue prise basse, moyenne et haute (vide, à moitié pleine, pleine) et avec ou sans cercle autour. Les symboles de même dessin qui ne diffèrent que par le texte à côté (ex. : 20A) se séparent dans <b>Texte à côté du symbole</b> : « Seulement avec » ou « Seulement sans » le texte. Vérifiez (cliquez sur un cadre pour le retirer) et confirmez. Cela fonctionne sur les plans exportés de la CAO, pas sur les plans numérisés. Pendant la recherche, le bouton <b>Interrompre</b> (ou <kbd>Échap</kbd>) arrête la recherche à tout moment. Si la recherche dépasse 1 minute, il demande s'il faut continuer ou interrompre (on peut cocher « Ne plus demander pendant cette recherche »). En interrompant, vous vérifiez et comptez ceux déjà trouvés.",
+   "de": "<b>Messen</b> (Taste M) hat fünf Modi. <b>Flächen lesen</b>: Klicken Sie auf jeden Raum, und der Editor findet die eingetragene Fläche (z. B. 40,57 m²), den Namen und die Raumhöhe. <b>Bereich</b>: Klicken Sie auf die Ecken; das ergibt Fläche und Umfang, und die <b>Aussparung</b> zieht eine Stütze oder einen Luftraum ab. Mit Raumhöhe ergibt sich das Volumen. <b>Abstand</b>: zwei Klicks, wie ein Lineal. <b>Strecke</b>: Klicken Sie entlang von Rohr, Leerrohr oder Kabel; die Abschnitte werden je System summiert (Kaltwasser, Warmwasser, Abwasser, Regenwasser, Gas, Elektro, Pool), mit Zuschlag in %. Auf Wunsch wird die Linie auf dem Blatt gezeichnet, in der Farbe des Systems und mit der Länge beschriftet, und die Legende lässt sich einfügen. <b>Zählen</b>: Klicken Sie auf jeden Wasseranschluss, Ablauf oder jede Steckdose (weitere Elemente lassen sich anlegen), oder zählen Sie, wie oft ein Text wie „TUG“ auf den Blättern vorkommt. <b>Markierungen entfernen</b>: Rechtsklick auf eine Markierung entfernt diese; Rechtsklick außerhalb der Markierungen entfernt die letzte des gewählten Elements; Umschalt + Ziehen eines Rechtecks entfernt alle Markierungen des Elements darin (die Meldung bietet „Zurückholen“). <b>Gleiche finden</b>: Ziehen Sie ein Rechteck um ein Beispielsymbol, und der Editor findet die gleichen Zeichnungen auf dem geöffneten Blatt, auch hochkant, auf dem Kopf und gespiegelt. Bei Plänen mit schrägen Gebäudeflügeln aktivieren Sie <b>Auch in einem anderen Winkel gedrehte Zeichnungen</b> und schreiben den Winkel (z. B. 45); der Editor schlägt den Winkel der Wände des Blatts schon vor. Eine Zeichnung, die an einer anderen anliegt (Doppelsteckdose, eine über der anderen), zählt getrennt. Auch die Farbe zählt: Ein rotes Symbol wird auf einem grauen Gitter nicht gefunden. Der Editor unterscheidet niedrige, mittlere und hohe Steckdose (leer, halb gefüllt, gefüllt) sowie mit oder ohne Kreis darum. Symbole mit gleicher Zeichnung, die sich nur durch den Text daneben unterscheiden (z. B. 20A), werden unter <b>Text neben dem Symbol</b> getrennt: „Nur mit“ oder „Nur ohne“ den Text. Prüfen Sie (Klick auf einen Rahmen entfernt ihn) und bestätigen Sie. Es funktioniert bei aus CAD exportierten Plänen, nicht bei gescannten. Während der Suche beendet die Schaltfläche <b>Abbrechen</b> (oder <kbd>Esc</kbd>) die Suche jederzeit. Dauert die Suche länger als 1 Minute, fragt er, ob fortgesetzt oder abgebrochen wird („In dieser Suche nicht erneut fragen“ lässt sich aktivieren). Beim Abbrechen prüfen und zählen Sie die bereits gefundenen."
+  },
+  "Na primeira vez o navegador pergunta se pode abrir um aplicativo do Windows: marque <b>Sempre permitir</b> e clique em <b>Abrir</b>. <a href=\"ferramentas/Icone_PDF_Equiper.bat\" download=\"\">Baixar o ajuste do ícone</a> · <a href=\"#\" data-icon-now=\"\">Reaplicar agora</a>": {
+   "en": "The first time, the browser asks whether it may open a Windows application: tick <b>Always allow</b> and click <b>Open</b>. <a href=\"ferramentas/Icone_PDF_Equiper.bat\" download=\"\">Download the icon fix</a> · <a href=\"#\" data-icon-now=\"\">Reapply now</a>",
+   "es": "La primera vez el navegador pregunta si puede abrir una aplicación de Windows: marca <b>Permitir siempre</b> y haz clic en <b>Abrir</b>. <a href=\"ferramentas/Icone_PDF_Equiper.bat\" download=\"\">Descargar el ajuste del icono</a> · <a href=\"#\" data-icon-now=\"\">Volver a aplicar ahora</a>",
+   "it": "La prima volta il browser chiede se può aprire un'applicazione di Windows: spunta <b>Consenti sempre</b> e fai clic su <b>Apri</b>. <a href=\"ferramentas/Icone_PDF_Equiper.bat\" download=\"\">Scarica la correzione dell'icona</a> · <a href=\"#\" data-icon-now=\"\">Riapplica ora</a>",
+   "fr": "La première fois, le navigateur demande s'il peut ouvrir une application Windows : cochez <b>Toujours autoriser</b> et cliquez sur <b>Ouvrir</b>. <a href=\"ferramentas/Icone_PDF_Equiper.bat\" download=\"\">Télécharger le correctif de l'icône</a> · <a href=\"#\" data-icon-now=\"\">Réappliquer maintenant</a>",
+   "de": "Beim ersten Mal fragt der Browser, ob er eine Windows-Anwendung öffnen darf: Aktivieren Sie <b>Immer zulassen</b> und klicken Sie auf <b>Öffnen</b>. <a href=\"ferramentas/Icone_PDF_Equiper.bat\" download=\"\">Symbol-Korrektur herunterladen</a> · <a href=\"#\" data-icon-now=\"\">Jetzt erneut anwenden</a>"
+  },
+  "Vaso sanitário": {
+   "en": "Toilet",
+   "es": "Inodoro",
+   "it": "WC",
+   "fr": "WC",
+   "de": "WC"
+  },
+  "Box / chuveiro": {
+   "en": "Shower enclosure",
+   "es": "Plato de ducha",
+   "it": "Box doccia",
+   "fr": "Douche",
+   "de": "Dusche"
+  },
+  "Fogão": {
+   "en": "Cooker",
+   "es": "Cocina",
+   "it": "Cucina",
+   "fr": "Cuisinière",
+   "de": "Herd"
+  },
+  "Geladeira": {
+   "en": "Fridge",
+   "es": "Frigorífico",
+   "it": "Frigorifero",
+   "fr": "Réfrigérateur",
+   "de": "Kühlschrank"
+  },
+  "Máquina de lavar": {
+   "en": "Washing machine",
+   "es": "Lavadora",
+   "it": "Lavatrice",
+   "fr": "Lave-linge",
+   "de": "Waschmaschine"
+  },
+  "Tanque": {
+   "en": "Laundry sink",
+   "es": "Lavadero",
+   "it": "Lavatoio",
+   "fr": "Bac à laver",
+   "de": "Waschtrog"
+  },
+  "Pia de cozinha": {
+   "en": "Kitchen sink",
+   "es": "Fregadero",
+   "it": "Lavello",
+   "fr": "Évier",
+   "de": "Spüle"
+  },
+  "Cama de casal": {
+   "en": "Double bed",
+   "es": "Cama de matrimonio",
+   "it": "Letto matrimoniale",
+   "fr": "Lit double",
+   "de": "Doppelbett"
+  },
+  "Cama de solteiro": {
+   "en": "Single bed",
+   "es": "Cama individual",
+   "it": "Letto singolo",
+   "fr": "Lit simple",
+   "de": "Einzelbett"
+  },
+  "Sofá": {
+   "en": "Sofa",
+   "es": "Sofá",
+   "it": "Divano",
+   "fr": "Canapé",
+   "de": "Sofa"
+  },
+  "Mesa com 4 cadeiras": {
+   "en": "Table with 4 chairs",
+   "es": "Mesa con 4 sillas",
+   "it": "Tavolo con 4 sedie",
+   "fr": "Table avec 4 chaises",
+   "de": "Tisch mit 4 Stühlen"
+  },
+  "Mesa com 6 cadeiras": {
+   "en": "Table with 6 chairs",
+   "es": "Mesa con 6 sillas",
+   "it": "Tavolo con 6 sedie",
+   "fr": "Table avec 6 chaises",
+   "de": "Tisch mit 6 Stühlen"
+  },
+  "Armário / guarda-roupa": {
+   "en": "Cupboard / wardrobe",
+   "es": "Armario / ropero",
+   "it": "Armadio / guardaroba",
+   "fr": "Placard / armoire",
+   "de": "Schrank / Kleiderschrank"
+  },
+  "Armário": {
+   "en": "Cupboard",
+   "es": "Armario",
+   "it": "Armadio",
+   "fr": "Placard",
+   "de": "Schrank"
+  },
+  "Bancada": {
+   "en": "Worktop",
+   "es": "Encimera",
+   "it": "Piano di lavoro",
+   "fr": "Plan de travail",
+   "de": "Arbeitsplatte"
+  },
+  "Escada": {
+   "en": "Stairs",
+   "es": "Escalera",
+   "it": "Scala",
+   "fr": "Escalier",
+   "de": "Treppe"
+  },
+  "Carro": {
+   "en": "Car",
+   "es": "Coche",
+   "it": "Auto",
+   "fr": "Voiture",
+   "de": "Auto"
+  },
+  "Móvel": {
+   "en": "Furniture item",
+   "es": "Mueble",
+   "it": "Mobile",
+   "fr": "Meuble",
+   "de": "Möbelstück"
+  },
+  "{0} ({1} × {2} m)": {
+   "en": "{0} ({1} × {2} m)",
+   "es": "{0} ({1} × {2} m)",
+   "it": "{0} ({1} × {2} m)",
+   "fr": "{0} ({1} × {2} m)",
+   "de": "{0} ({1} × {2} m)"
+  },
+  "m de largura": {
+   "en": "m wide",
+   "es": "m de ancho",
+   "it": "m di larghezza",
+   "fr": "m de largeur",
+   "de": "m Breite"
+  },
+  "m de comprimento": {
+   "en": "m long",
+   "es": "m de largo",
+   "it": "m di lunghezza",
+   "fr": "m de longueur",
+   "de": "m Länge"
+  },
+  "m de profundidade": {
+   "en": "m deep",
+   "es": "m de profundidad",
+   "it": "m di profondità",
+   "fr": "m de profondeur",
+   "de": "m Tiefe"
+  },
+  "Ponto de água": {
+   "en": "Water point",
+   "es": "Punto de agua",
+   "it": "Punto acqua",
+   "fr": "Point d'eau",
+   "de": "Wasseranschluss"
+  },
+  "Ralo": {
+   "en": "Drain",
+   "es": "Desagüe",
+   "it": "Scarico",
+   "fr": "Siphon",
+   "de": "Ablauf"
+  },
+  "Tomada": {
+   "en": "Socket",
+   "es": "Toma",
+   "it": "Presa",
+   "fr": "Prise",
+   "de": "Steckdose"
+  },
+  "Interruptor": {
+   "en": "Switch",
+   "es": "Interruptor",
+   "it": "Interruttore",
+   "fr": "Interrupteur",
+   "de": "Schalter"
+  },
+  "Luminária": {
+   "en": "Light fitting",
+   "es": "Luminaria",
+   "it": "Lampada",
+   "fr": "Luminaire",
+   "de": "Leuchte"
+  },
+  "graus": {
+   "en": "degrees",
+   "es": "grados",
+   "it": "gradi",
+   "fr": "degrés",
+   "de": "Grad"
+  },
+  "% de acréscimo (perdas, subidas e descidas)": {
+   "en": "% allowance (losses, rises and drops)",
+   "es": "% de incremento (pérdidas, subidas y bajadas)",
+   "it": "% di maggiorazione (perdite, salite e discese)",
+   "fr": "% de majoration (pertes, montées et descentes)",
+   "de": "% Zuschlag (Verluste, Steig- und Fallstrecken)"
+  },
+  "nº da revisão": {
+   "en": "revision no.",
+   "es": "n.º de la revisión",
+   "it": "n. della revisione",
+   "fr": "n° de la révision",
+   "de": "Revisionsnr."
+  },
+  "Gatilho": {
+   "en": "Trigger",
+   "es": "Gatillo",
+   "it": "Leva",
+   "fr": "Gâchette",
+   "de": "Hebel"
+  },
+  "fria": {
+   "en": "cold",
+   "es": "fría",
+   "it": "fredda",
+   "fr": "froide",
+   "de": "kalt"
+  },
+  "quente": {
+   "en": "hot",
+   "es": "caliente",
+   "it": "calda",
+   "fr": "chaude",
+   "de": "warm"
+  },
+  "Normal": {
+   "en": "Standard",
+   "es": "Normal",
+   "it": "Normale",
+   "fr": "Normal",
+   "de": "Normal"
+  },
+  "Grande (40 ou 43 L)": {
+   "en": "Large (40 or 43 L)",
+   "es": "Grande (40 o 43 L)",
+   "it": "Grande (40 o 43 L)",
+   "fr": "Grand (40 ou 43 L)",
+   "de": "Groß (40 oder 43 L)"
+  },
+  "Aquecedor": {
+   "en": "Heater",
+   "es": "Calentador",
+   "it": "Scaldabagno",
+   "fr": "Chauffe-eau",
+   "de": "Erhitzer"
+  },
+  "fechada": {
+   "en": "off",
+   "es": "cerrada",
+   "it": "chiusa",
+   "fr": "fermée",
+   "de": "zu"
+  },
+  "baixa": {
+   "en": "low",
+   "es": "baja",
+   "it": "bassa",
+   "fr": "faible",
+   "de": "gering"
+  },
+  "boa": {
+   "en": "good",
+   "es": "buena",
+   "it": "buona",
+   "fr": "bon",
+   "de": "gut"
+  },
+  "muito boa": {
+   "en": "very good",
+   "es": "muy buena",
+   "it": "molto buona",
+   "fr": "très bon",
+   "de": "sehr gut"
+  },
+  "excelente": {
+   "en": "excellent",
+   "es": "excelente",
+   "it": "eccellente",
+   "fr": "excellent",
+   "de": "ausgezeichnet"
+  },
+  "fria demais": {
+   "en": "too cold",
+   "es": "demasiado fría",
+   "it": "troppo fredda",
+   "fr": "trop froide",
+   "de": "zu kalt"
+  },
+  "quente demais": {
+   "en": "too hot",
+   "es": "demasiado caliente",
+   "it": "troppo calda",
+   "fr": "trop chaude",
+   "de": "zu heiß"
+  },
+  "um pouco fria": {
+   "en": "a little cold",
+   "es": "un poco fría",
+   "it": "un po' fredda",
+   "fr": "un peu froide",
+   "de": "etwas kalt"
+  },
+  "um pouco quente": {
+   "en": "a little hot",
+   "es": "un poco caliente",
+   "it": "un po' calda",
+   "fr": "un peu chaude",
+   "de": "etwas warm"
+  },
+  "confortável": {
+   "en": "comfortable",
+   "es": "confortable",
+   "it": "confortevole",
+   "fr": "confortable",
+   "de": "angenehm"
+  },
+  "int. {0}": {
+   "en": "int. {0}",
+   "es": "int. {0}",
+   "it": "int. {0}",
+   "fr": "int. {0}",
+   "de": "innen {0}"
+  },
+  "andares": {
+   "en": "floors",
+   "es": "plantas",
+   "it": "piani",
+   "fr": "étages",
+   "de": "Stockwerke"
+  },
+  "horas": {
+   "en": "hours",
+   "es": "horas",
+   "it": "ore",
+   "fr": "heures",
+   "de": "Stunden"
+  },
+  "mais de 10 min": {
+   "en": "more than 10 min",
+   "es": "más de 10 min",
+   "it": "più di 10 min",
+   "fr": "plus de 10 min",
+   "de": "mehr als 10 min"
+  },
+  "menos de 1 s": {
+   "en": "less than 1 s",
+   "es": "menos de 1 s",
+   "it": "meno di 1 s",
+   "fr": "moins de 1 s",
+   "de": "weniger als 1 s"
+  },
+  "Escolha a escala da folha.": {
+   "en": "Choose the sheet scale.",
+   "es": "Elige la escala de la hoja.",
+   "it": "Scegli la scala del foglio.",
+   "fr": "Choisissez l'échelle de la feuille.",
+   "de": "Wählen Sie den Maßstab des Blatts."
+  },
+  "Ponha o boiler ou o aquecedor (Equipamentos).": {
+   "en": "Place the tank or the heater (Equipment).",
+   "es": "Pon el acumulador o el calentador (Equipos).",
+   "it": "Metti il bollitore o lo scaldabagno (Apparecchi).",
+   "fr": "Posez le ballon ou le chauffe-eau (Équipements).",
+   "de": "Setzen Sie den Speicher oder den Erhitzer (Geräte)."
+  },
+  "Ponha a ducha ou outro ponto de uso (Equipamentos).": {
+   "en": "Place the shower or another point of use (Equipment).",
+   "es": "Pon la ducha u otro punto de consumo (Equipos).",
+   "it": "Metti la doccia o un altro punto di utilizzo (Apparecchi).",
+   "fr": "Posez la douche ou un autre point de puisage (Équipements).",
+   "de": "Setzen Sie die Dusche oder eine andere Zapfstelle (Geräte)."
+  },
+  "Desenhe o tubo de água quente (ida), do boiler até a ducha.": {
+   "en": "Draw the hot water pipe (supply), from the tank to the shower.",
+   "es": "Dibuja el tubo de agua caliente (ida), del acumulador a la ducha.",
+   "it": "Disegna il tubo dell'acqua calda (mandata), dal bollitore alla doccia.",
+   "fr": "Dessinez le tuyau d'eau chaude (aller), du ballon à la douche.",
+   "de": "Zeichnen Sie das Warmwasserrohr (Vorlauf) vom Speicher zur Dusche."
+  },
+  "Ligue o tubo de ida ao {0} (comece o tubo em cima dele).": {
+   "en": "Connect the supply pipe to the {0} (start the pipe on top of it).",
+   "es": "Conecta el tubo de ida al {0} (empieza el tubo encima de él).",
+   "it": "Collega il tubo di mandata a: {0} (inizia il tubo sopra di esso).",
+   "fr": "Reliez le tuyau d'aller à : {0} (commencez le tuyau dessus).",
+   "de": "Verbinden Sie das Vorlaufrohr mit: {0} (das Rohr darauf beginnen)."
+  },
+  "O retorno precisa voltar até o {0}: termine o tubo de retorno em cima dele.": {
+   "en": "The return must go back to the {0}: finish the return pipe on top of it.",
+   "es": "El retorno tiene que volver hasta el {0}: termina el tubo de retorno encima de él.",
+   "it": "Il ritorno deve tornare fino a: {0}. Termina il tubo di ritorno sopra di esso.",
+   "fr": "Le retour doit revenir jusqu'à : {0}. Terminez le tuyau de retour dessus.",
+   "de": "Der Rücklauf muss zurückführen bis: {0}. Das Rücklaufrohr darauf enden lassen."
+  },
+  "retorno solto": {
+   "en": "loose return",
+   "es": "retorno suelto",
+   "it": "ritorno scollegato",
+   "fr": "retour non raccordé",
+   "de": "Rücklauf lose"
+  },
+  "O retorno precisa sair do tubo de ida: comece o retorno em cima da ducha (ou do último ponto de uso).": {
+   "en": "The return must leave the supply pipe: start the return on top of the shower (or the last point of use).",
+   "es": "El retorno tiene que salir del tubo de ida: empieza el retorno encima de la ducha (o del último punto de consumo).",
+   "it": "Il ritorno deve partire dal tubo di mandata: inizia il ritorno sopra la doccia (o l'ultimo punto di utilizzo).",
+   "fr": "Le retour doit partir du tuyau d'aller : commencez le retour sur la douche (ou le dernier point de puisage).",
+   "de": "Der Rücklauf muss vom Vorlaufrohr abgehen: Beginnen Sie den Rücklauf auf der Dusche (oder der letzten Zapfstelle)."
+  },
+  "Falta a bomba de circulação: ponha a bomba em cima do tubo de retorno.": {
+   "en": "The circulation pump is missing: put the pump on the return pipe.",
+   "es": "Falta la bomba de circulación: pon la bomba encima del tubo de retorno.",
+   "it": "Manca la pompa di ricircolo: metti la pompa sopra il tubo di ritorno.",
+   "fr": "Il manque la pompe de bouclage : placez la pompe sur le tuyau de retour.",
+   "de": "Die Zirkulationspumpe fehlt: Setzen Sie die Pumpe auf das Rücklaufrohr."
+  },
+  "sem bomba": {
+   "en": "no pump",
+   "es": "sin bomba",
+   "it": "senza pompa",
+   "fr": "sans pompe",
+   "de": "ohne Pumpe"
+  },
+  "Tem bomba de circulação, mas falta o tubo de retorno: desenhe o retorno (Tubos › Retorno) da ducha até o {0}.": {
+   "en": "There is a circulation pump, but the return pipe is missing: draw the return (Pipes › Return) from the shower to the {0}.",
+   "es": "Hay bomba de circulación, pero falta el tubo de retorno: dibuja el retorno (Tubos › Retorno) de la ducha al {0}.",
+   "it": "C'è la pompa di ricircolo, ma manca il tubo di ritorno: disegna il ritorno (Tubi › Ritorno) dalla doccia fino a: {0}.",
+   "fr": "Il y a une pompe de bouclage, mais le tuyau de retour manque : dessinez le retour (Tuyaux › Retour) de la douche jusqu'à : {0}.",
+   "de": "Es gibt eine Zirkulationspumpe, aber das Rücklaufrohr fehlt: Zeichnen Sie den Rücklauf (Rohre › Rücklauf) von der Dusche bis: {0}."
+  },
+  "Retorno ligado à ida em {0} pontos: a circulação volta pela ligação mais perto do {1} e o que fica depois dela, na ida e no retorno, não circula e esfria.": {
+   "en": "Return connected to the supply at {0} points: the circulation returns through the connection closest to the {1} and what comes after it, on the supply and on the return, does not circulate and cools down.",
+   "es": "Retorno conectado a la ida en {0} puntos: la circulación vuelve por la conexión más cercana al {1} y lo que queda después de ella, en la ida y en el retorno, no circula y se enfría.",
+   "it": "Ritorno collegato alla mandata in {0} punti: il ricircolo torna dal collegamento più vicino a ({1}) e ciò che viene dopo, sulla mandata e sul ritorno, non circola e si raffredda.",
+   "fr": "Retour relié à l'aller en {0} points : le bouclage revient par la liaison la plus proche ({1}) et ce qui se trouve après, sur l'aller et sur le retour, ne circule pas et refroidit.",
+   "de": "Rücklauf an {0} Punkten mit dem Vorlauf verbunden: Die Zirkulation kehrt über die nächstgelegene Verbindung zurück ({1}), und was danach kommt, im Vorlauf und im Rücklauf, zirkuliert nicht und kühlt ab."
+  },
+  "Falta a bomba no circuito entre o boiler e o aquecedor: ponha uma bomba de circulação em cima de um dos dois tubos.": {
+   "en": "The pump is missing in the circuit between the tank and the heater: put a circulation pump on one of the two pipes.",
+   "es": "Falta la bomba en el circuito entre el acumulador y el calentador: pon una bomba de circulación encima de uno de los dos tubos.",
+   "it": "Manca la pompa nel circuito tra il bollitore e lo scaldabagno: metti una pompa di ricircolo sopra uno dei due tubi.",
+   "fr": "Il manque la pompe dans le circuit entre le ballon et le chauffe-eau : placez une pompe de bouclage sur l'un des deux tuyaux.",
+   "de": "Im Kreis zwischen Speicher und Erhitzer fehlt die Pumpe: Setzen Sie eine Zirkulationspumpe auf eines der beiden Rohre."
+  },
+  "Os tubos de ida fecham um anel. Se um deles é o retorno, escolha-o em Editar e troque para Retorno.": {
+   "en": "The supply pipes form a loop. If one of them is the return, select it in Edit and change it to Return.",
+   "es": "Los tubos de ida cierran un anillo. Si uno de ellos es el retorno, elígelo en Editar y cámbialo a Retorno.",
+   "it": "I tubi di mandata chiudono un anello. Se uno di essi è il ritorno, sceglilo in Modifica e cambialo in Ritorno.",
+   "fr": "Les tuyaux d'aller forment une boucle. Si l'un d'eux est le retour, choisissez-le dans Modifier et passez-le en Retour.",
+   "de": "Die Vorlaufrohre bilden einen Ring. Ist eines davon der Rücklauf, wählen Sie es unter Bearbeiten und stellen Sie es auf Rücklauf um."
+  },
+  "sem boiler/aquecedor ligado": {
+   "en": "no tank/heater connected",
+   "es": "sin acumulador/calentador conectado",
+   "it": "senza bollitore/scaldabagno collegato",
+   "fr": "sans ballon/chauffe-eau relié",
+   "de": "kein Speicher/Erhitzer angeschlossen"
+  },
+  "{0} longe dos tubos (ponha em cima da ponta do tubo)": {
+   "en": "{0} far from the pipes (put it on the end of the pipe)",
+   "es": "{0} lejos de los tubos (ponla encima de la punta del tubo)",
+   "it": "{0} lontano dai tubi (mettilo sopra l'estremità del tubo)",
+   "fr": "{0} loin des tuyaux (placez-le sur l'extrémité du tuyau)",
+   "de": "{0} weit von den Rohren (auf das Rohrende setzen)"
+  },
+  "{0} não está ligada ao {1} pelo tubo de ida": {
+   "en": "{0} is not connected to the {1} by the supply pipe",
+   "es": "{0} no está conectada al {1} por el tubo de ida",
+   "it": "{0} non è collegato a ({1}) dal tubo di mandata",
+   "fr": "{0} n'est pas relié ({1}) par le tuyau d'aller",
+   "de": "{0} ist nicht über das Vorlaufrohr angeschlossen ({1})"
+  },
+  "APROVADO": {
+   "en": "APPROVED",
+   "es": "APROBADO",
+   "it": "APPROVATO",
+   "fr": "APPROUVÉ",
+   "de": "GENEHMIGT"
+  },
+  "LIBERADO PARA OBRA": {
+   "en": "RELEASED FOR CONSTRUCTION",
+   "es": "LIBERADO PARA OBRA",
+   "it": "APPROVATO PER L'ESECUZIONE",
+   "fr": "BON POUR EXÉCUTION",
+   "de": "ZUR AUSFÜHRUNG FREIGEGEBEN"
+  },
+  "REVISADO": {
+   "en": "REVIEWED",
+   "es": "REVISADO",
+   "it": "REVISIONATO",
+   "fr": "VÉRIFIÉ",
+   "de": "GEPRÜFT"
+  },
+  "CÓPIA CONTROLADA": {
+   "en": "CONTROLLED COPY",
+   "es": "COPIA CONTROLADA",
+   "it": "COPIA CONTROLLATA",
+   "fr": "COPIE CONTRÔLÉE",
+   "de": "GELENKTE KOPIE"
+  },
+  "PRELIMINAR": {
+   "en": "PRELIMINARY",
+   "es": "PRELIMINAR",
+   "it": "PRELIMINARE",
+   "fr": "PRÉLIMINAIRE",
+   "de": "VORABZUG"
+  },
+  "AS BUILT": {
+   "en": "AS BUILT",
+   "es": "AS BUILT",
+   "it": "AS BUILT",
+   "fr": "CONFORME À EXÉCUTION",
+   "de": "BESTAND"
+  },
+  "NÃO APROVADO": {
+   "en": "NOT APPROVED",
+   "es": "NO APROBADO",
+   "it": "NON APPROVATO",
+   "fr": "NON APPROUVÉ",
+   "de": "NICHT GENEHMIGT"
+  },
+  "CANCELADO": {
+   "en": "CANCELLED",
+   "es": "CANCELADO",
+   "it": "ANNULLATO",
+   "fr": "ANNULÉ",
+   "de": "UNGÜLTIG"
+  },
+  "TABELA DE REVISÕES": {
+   "en": "REVISION TABLE",
+   "es": "TABLA DE REVISIONES",
+   "it": "TABELLA DELLE REVISIONI",
+   "fr": "TABLEAU DES RÉVISIONS",
+   "de": "REVISIONSTABELLE"
+  },
+  "REV.   DATA          DESCRIÇÃO": {
+   "en": "REV.   DATE          DESCRIPTION",
+   "es": "REV.   FECHA         DESCRIPCIÓN",
+   "it": "REV.   DATA          DESCRIZIONE",
+   "fr": "RÉV.   DATE          DESCRIPTION",
+   "de": "REV.   DATUM         BESCHREIBUNG"
+  },
+  "LEGENDA": {
+   "en": "LEGEND",
+   "es": "LEYENDA",
+   "it": "LEGENDA",
+   "fr": "LÉGENDE",
+   "de": "LEGENDE"
+  },
+  "_editado": {
+   "en": "_edited",
+   "es": "_editado",
+   "it": "_modificato",
+   "fr": "_modifié",
+   "de": "_bearbeitet"
+  },
+  "_protegido": {
+   "en": "_protected",
+   "es": "_protegido",
+   "it": "_protetto",
+   "fr": "_protégé",
+   "de": "_geschützt"
+  },
+  "_reduzido": {
+   "en": "_reduced",
+   "es": "_reducido",
+   "it": "_ridotto",
+   "fr": "_réduit",
+   "de": "_verkleinert"
+  },
+  "Levantamento_{0}.xlsx": {
+   "en": "Take-off_{0}.xlsx",
+   "es": "Medicion_{0}.xlsx",
+   "it": "Computo_{0}.xlsx",
+   "fr": "Metre_{0}.xlsx",
+   "de": "Aufmass_{0}.xlsx"
+  },
+  "Comparação - {0} x {1}.pdf": {
+   "en": "Comparison - {0} x {1}.pdf",
+   "es": "Comparación - {0} x {1}.pdf",
+   "it": "Confronto - {0} x {1}.pdf",
+   "fr": "Comparaison - {0} x {1}.pdf",
+   "de": "Vergleich - {0} x {1}.pdf"
+  },
+  "{0} · {1} °C": {
+   "en": "{0} · {1} °C",
+   "es": "{0} · {1} °C",
+   "it": "{0} · {1} °C",
+   "fr": "{0} · {1} °C",
+   "de": "{0} · {1} °C"
+  },
+  "aquecimento": {
+   "en": "heating",
+   "es": "calentamiento",
+   "it": "riscaldamento",
+   "fr": "chauffage",
+   "de": "Erwärmung"
+  },
+  "aquecedor a gás": {
+   "en": "gas water heater",
+   "es": "calentador a gas",
+   "it": "scaldabagno a gas",
+   "fr": "chauffe-eau à gaz",
+   "de": "Gas-Erhitzer"
+  },
+  "aquecedor": {
+   "en": "heater",
+   "es": "calentador",
+   "it": "scaldabagno",
+   "fr": "chauffe-eau",
+   "de": "Erhitzer"
+  },
+  "boiler vertical": {
+   "en": "vertical hot water tank",
+   "es": "acumulador vertical",
+   "it": "bollitore verticale",
+   "fr": "ballon vertical",
+   "de": "Stehender Warmwasserspeicher"
+  },
+  "boiler": {
+   "en": "hot water tank",
+   "es": "acumulador",
+   "it": "bollitore",
+   "fr": "ballon d'eau chaude",
+   "de": "WW-Speicher"
+  },
+  "boiler horizontal": {
+   "en": "horizontal hot water tank",
+   "es": "acumulador horizontal",
+   "it": "bollitore orizzontale",
+   "fr": "ballon horizontal",
+   "de": "Liegender Warmwasserspeicher"
+  },
+  "bomba de circulação": {
+   "en": "circulation pump",
+   "es": "bomba de circulación",
+   "it": "pompa di ricircolo",
+   "fr": "pompe de bouclage",
+   "de": "Zirkulationspumpe"
+  },
+  "bomba": {
+   "en": "pump",
+   "es": "bomba",
+   "it": "pompa",
+   "fr": "pompe",
+   "de": "Pumpe"
+  },
+  "ducha": {
+   "en": "shower",
+   "es": "ducha",
+   "it": "doccia",
+   "fr": "douche",
+   "de": "Dusche"
+  },
+  "lavatório": {
+   "en": "washbasin",
+   "es": "lavabo",
+   "it": "lavabo",
+   "fr": "lavabo",
+   "de": "Waschbecken"
+  },
+  "pia de cozinha": {
+   "en": "kitchen sink",
+   "es": "fregadero de cocina",
+   "it": "lavello da cucina",
+   "fr": "évier de cuisine",
+   "de": "Küchenspüle"
+  },
+  "pia": {
+   "en": "sink",
+   "es": "fregadero",
+   "it": "lavello",
+   "fr": "évier",
+   "de": "Spüle"
+  },
+  "banheira": {
+   "en": "bathtub",
+   "es": "bañera",
+   "it": "vasca da bagno",
+   "fr": "baignoire",
+   "de": "Badewanne"
+  },
+  "Folha {0} — {1}": {
+   "en": "Sheet {0} — {1}",
+   "es": "Hoja {0} — {1}",
+   "it": "Foglio {0} — {1}",
+   "fr": "Feuille {0} — {1}",
+   "de": "Blatt {0} — {1}"
+  }
+ }
+}

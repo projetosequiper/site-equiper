@@ -35,6 +35,17 @@ try {
   const pg = await p.evaluate(() => { const r = document.querySelector("#pages .pv, #pages > *").getBoundingClientRect(); return { x: r.left, y: r.top }; });
   await p.mouse.move(pg.x + 200, pg.y + 260); await p.mouse.down(); await p.mouse.move(pg.x + 330, pg.y + 330, { steps: 5 }); await p.mouse.up(); await idle(p);
   ok((await objects(p, 0)).length === n0 + 1, "desenhar um retângulo funciona com a tela em inglês");
+  // 3.50 (lote 2): avisos e janelas — nomes de etapa do histórico, valores dentro da frase, janela do Salvar com senha
+  const l2 = await p.evaluate(() => ({ undo: document.getElementById("undoBtn").title, msg: document.getElementById("lgMsg").textContent }));
+  ok(l2.undo === "Undo: insert rectangle (Ctrl+Z)" && /^Inserted: rectangle on sheet 1/.test(l2.msg), "aviso do rodapé e dica do Desfazer em inglês, com o nome do que foi feito traduzido dentro da frase", l2);
+  await p.click("#saveMenuBtn"); await p.waitForTimeout(150); await p.click(".menu >> text=Save with password…"); await p.waitForTimeout(250);
+  ok(/only opens with the password/.test(await p.textContent(".dialog")) && /Repeat the password/.test(await p.textContent(".dialog")), "janela do Salvar com senha em inglês");
+  await p.click(".pw-dialog .btn.primary"); await p.waitForTimeout(200);
+  ok((await p.textContent(".pw-err")) === "Type the password.", "o aviso de erro da janela também", await p.textContent(".pw-err"));
+  await p.keyboard.press("Escape"); await p.waitForTimeout(200);
+  await p.keyboard.press("Control+z"); await p.waitForTimeout(350);
+  ok(/^Undone: Insert rectangle/.test(await p.evaluate(() => document.getElementById("lgMsg").textContent)) && (await p.getAttribute("#redoBtn", "title")) === "Redo: insert rectangle (Ctrl+Y)", "Desfazer avisa em inglês o que desfez", await p.evaluate(() => document.getElementById("lgMsg").textContent));
+  await p.keyboard.press("Control+y"); await idle(p);
   await p.screenshot({ path: S + "t47_en.png" });
   // troca para outro idioma sem recarregar, e de volta ao português
   await pick("Deutsch");
@@ -56,6 +67,22 @@ try {
   ok(/Configuración/.test(await p.textContent(".dialog")) && /Restaurar valores predeterminados/.test(await p.textContent(".dialog")), "janelas abertas depois também saem no idioma escolhido");
   await p.keyboard.press("Escape");
   for (const [id, re] of [["it", /Salva con nome/], ["fr", /Enregistrer sous/]]) { await p.evaluate((id) => EQP.setLang(id), id); await p.waitForTimeout(250); ok(re.test((await st()).save), "idioma " + id + " disponível"); }
+  // 3.50: a ajuda inteira, as notas de versão e os textos montados em pedaços
+  await p.evaluate(() => EQP.setLang("de")); await p.waitForTimeout(250);
+  await p.click("#helpBtn"); await p.waitForTimeout(400);
+  const nCards = await p.evaluate(() => document.querySelectorAll(".hp-card").length);
+  let ptLeft = [];
+  for (let i = 0; i < nCards; i++) {
+    await p.evaluate((i) => document.querySelectorAll(".hp-card")[i].click(), i); await p.waitForTimeout(90);
+    const t = await p.evaluate(() => { for (const d of document.querySelectorAll("details.hp-more")) d.open = true; return [...document.querySelectorAll(".hp-steps li, .hp-tip, .hp-more li, .hp-back, .hp-head h3")].map((e) => e.textContent); });
+    for (const x of t) if (/\b(você|clique|arraste|não|também|escolha)\b/i.test(x)) ptLeft.push(x.slice(0, 60));
+    await p.evaluate(() => { const b = document.querySelector(".hp-back"); if (b) b.click(); }); await p.waitForTimeout(70);
+  }
+  ok(nCards >= 12 && !ptLeft.length, "ajuda inteira em alemão: nenhum assunto ficou com texto em português (" + nCards + " assuntos)", ptLeft.slice(0, 4));
+  await p.keyboard.press("Escape"); await p.waitForTimeout(150);
+  ok(await p.evaluate(() => EQP.tr("Nenhum PDF aberto.") === "Kein PDF geöffnet." && /Blatt 2/.test(EQP.tr("Trajeto Esgoto desenhado na folha 2")) && EQP.tr("Vaso sanitário (0,38 × 0,70 m)") === "WC (0,38 × 0,70 m)"), "erros do motor, registro e nomes de móveis têm tradução");
+  const piece = await p.evaluate(() => { const d = document.createElement("div"); d.innerHTML = '<span>Vazão<small>nos registros</small></span><p>Ponto 1: clique num canto ou cruzamento da planta <b style="color:#008c3c">verde</b>.</p><span>Vazão<small>texto sem tradução xyzw</small></span>'; document.body.append(d); return new Promise((res) => setTimeout(() => { const r = [...d.children].map((e) => e.textContent); d.remove(); res(r); }, 150)); });
+  ok(piece[0] === "Durchflussan den Ventilen" && /^Punkt 1: Klicken Sie auf eine Ecke/.test(piece[1]) && /grünen/.test(piece[1]) && piece[2] === "Vazãotexto sem tradução xyzw", "rótulo com observação é traduzido aos pedaços; frase com cor no meio, inteira; meia tradução não acontece", piece);
   await p.evaluate(() => EQP.setLang("pt"));
   ok(!errs.length, "sem erros no console", errs.slice(0, 3));
 } catch (e) { ok(false, "erro: " + e.message); console.log(e.stack); }

@@ -210,7 +210,7 @@ function aqBanDraw() {
   const path = (pts) => { ctx.beginPath(); pts.forEach((q, k) => (k ? ctx.lineTo(X(q[0]), Y(q[1])) : ctx.moveTo(X(q[0]), Y(q[1])))); };
   const line = (pts, color, w) => { path(pts); ctx.strokeStyle = color; ctx.lineWidth = w; ctx.stroke(); };
   const text = (s, x, y, o) => {
-    o = o || {};
+    o = o || {}; s = tr(s);
     ctx.font = `${o.bold ? 700 : 500} ${o.size || 11.5}px ${FONT}`; ctx.textAlign = o.align || "left"; ctx.textBaseline = o.base || "middle";
     if (o.halo !== false) { ctx.lineWidth = 3.5; ctx.strokeStyle = "rgba(255,255,255,.92)"; ctx.strokeText(s, x, y); }
     ctx.fillStyle = o.color || "#5d6673"; ctx.fillText(s, x, y);
@@ -219,6 +219,7 @@ function aqBanDraw() {
   const rrect = (x, y, w, h, r) => { ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x, y, w, h, r); else ctx.rect(x, y, w, h); };
   /** Etiqueta arredondada; a letra fica escura em fundo claro (amarelo). */
   const pill = (x, y, txt, rgb, anchor) => {
+    txt = tr(txt);
     ctx.font = `700 12px ${FONT}`;
     const w = ctx.measureText(txt).width + 16, h = 21, x0 = anchor === "r" ? x - w : anchor === "c" ? x - w / 2 : x;
     ctx.fillStyle = AQUA.cssRgb(rgb); rrect(x0, y - h / 2, w, h, h / 2); ctx.fill();
@@ -347,7 +348,7 @@ function aqBanDraw() {
   if (g.teto) pill(hx0 - 22, hy0 + 22, qTxt, [0.11, 0.11, 0.11], "r"); else pill(hx0 - 6, hy0 - 22, qTxt, [0.11, 0.11, 0.11], "c");
   if (on) pill(X(g.head.x) + (P.out ? 0 : 0.3 * u), Y(0.42), fmt(sim.out, 1) + " °C", AQUA.bathColor(sim.out), P.out ? "c" : "l");
   if (complain) {
-    const msg = P.why === "fria" ? "Tá fria!" : "Tá quente demais!";
+    const msg = tr(P.why === "fria" ? "Tá fria!" : "Tá quente demais!");
     ctx.font = `700 14px ${FONT}`;
     const w = ctx.measureText(msg).width + 22, h = 30;
     // o balão fica acima da pessoa (com os braços para cima, mais alto), sem passar do quadro da direita

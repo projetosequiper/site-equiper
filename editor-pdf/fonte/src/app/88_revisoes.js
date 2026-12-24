@@ -7,6 +7,10 @@
 //            only: "agua" (só onde existe a Água quente) | "interna" (só na versão interna da Equiper) | "equiper" (as duas da Equiper) }
 // Escreva para quem usa o programa: o que dá para fazer agora, sem nomes de arquivo ou de função.
 const REVS = [
+  { v: "3.50", d: "24/12/2026", items: [
+    { t: "Idiomas: programa inteiro traduzido", s: "Espanhol, italiano, francês, alemão e inglês agora cobrem o programa inteiro: avisos, janelas, medições, croqui, comparação, calculadora, a ajuda completa e estas notas de versão. Os carimbos prontos, a tabela de revisões, a legenda e os nomes sugeridos para os arquivos também acompanham o idioma." },
+    { t: "Idiomas: Água quente e Reunião", s: "As simulações da Água quente e o painel da Reunião também estão traduzidos. A página que o convidado abre aparece no idioma do navegador dele.", only: "interna" },
+  ] },
   { v: "3.49", d: "24/12/2026", items: [
     { t: "Idiomas: português, espanhol, italiano, francês, alemão e inglês", s: "O botão com a bandeira, no alto, abre a lista de idiomas. A troca vale na hora e fica guardada neste computador. Nesta primeira etapa estão traduzidos a tela inicial, a barra de cima, as ferramentas e seus painéis, as Configurações, a calculadora e os menus principais; a ajuda, os avisos e as janelas menos usadas continuam em português por enquanto." },
   ] },

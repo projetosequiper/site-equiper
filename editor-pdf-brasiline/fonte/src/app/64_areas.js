@@ -679,11 +679,13 @@ function surveyTables() {
     const ex = S.st.extra || 0;
     T.push({
       title: "Redes (trajetos)", head: ["Sistema", "Trechos", "Comprimento (m)"].concat(ex ? [`Com +${ex}% (m)`] : []),
-      rows: S.bySys.map((g) => [g.sys.label, g.list.length, g.len].concat(ex ? [g.withExtra] : [])),
+      rows: S.bySys.map((g) => [tr(g.sys.label), g.list.length, g.len].concat(ex ? [g.withExtra] : [])),
     });
   }
-  if (S.byCat.length) T.push({ title: "Contagem", head: ["Item", "Quantidade"].concat(S.multi ? ["Folhas"] : []), rows: S.byCat.map((g) => [g.cat.name, g.n].concat(S.multi ? [g.pages.join(", ")] : [])) });
+  if (S.byCat.length) T.push({ title: "Contagem", head: ["Item", "Quantidade"].concat(S.multi ? ["Folhas"] : []), rows: S.byCat.map((g) => [tr(g.cat.name), g.n].concat(S.multi ? [g.pages.join(", ")] : [])) });
   if (S.texts.length) T.push({ title: "Textos contados", head: ["Texto", "Vezes", "Folhas"], rows: S.texts.map((x) => [x.text, x.value, x.pages.join(", ")]) });
+  // idiomas: títulos e cabeçalhos no idioma do programa (valem para Copiar, Excel, relatório e quadro na folha)
+  for (const t of T) { t.title = tr(t.title); t.head = t.head.map((h) => tr(h)); if (t.total) t.total = t.total.map((v) => (typeof v === "string" ? tr(v) : v)); }
   return T;
 }
 const cellTxt = (v) => (typeof v === "number" ? (Number.isInteger(v) ? String(v) : fmt2(v)) : String(v));
@@ -753,10 +755,10 @@ async function areasSetPd(it) {
 function surveyBoardText() {
   const S = surveySummary(), rows = [];
   for (const it of S.areas) rows.push(`${it.name}: ${it.sub ? "− " : ""}${fmtArea(it.value)} m²${S.pdOf(it) ? ` (V = ${fmt2(it.value * S.pdOf(it))} m³)` : ""}`);
-  if (S.areas.length) rows.push(`ÁREA TOTAL: ${fmtArea(S.areaTotal)} m²` + (S.volRows.length ? ` · VOLUME: ${fmt2(S.volTotal)} m³` : ""));
+  if (S.areas.length) rows.push(S.volRows.length ? T("ÁREA TOTAL: {0} m² · VOLUME: {1} m³", fmtArea(S.areaTotal), fmt2(S.volTotal)) : T("ÁREA TOTAL: {0} m²", fmtArea(S.areaTotal)));
   for (const it of S.dists) rows.push(`${it.name}: ${fmtLen(it.value)} m`);
-  for (const g of S.bySys) rows.push(`${g.sys.label}: ${fmtLen(g.len)} m` + (S.st.extra ? ` (+${S.st.extra}% = ${fmtLen(g.withExtra)} m)` : ""));
-  for (const g of S.byCat) rows.push(`${g.cat.name}: ${g.n}`);
+  for (const g of S.bySys) rows.push(`${tr(g.sys.label)}: ${fmtLen(g.len)} m` + (S.st.extra ? ` (+${S.st.extra}% = ${fmtLen(g.withExtra)} m)` : ""));
+  for (const g of S.byCat) rows.push(`${tr(g.cat.name)}: ${g.n}`);
   for (const t of S.texts) rows.push(`“${t.text}”: ${t.value}`);
   return rows.join("\n");
 }
@@ -769,7 +771,7 @@ async function areasPlace(i, x, y) {
   if (id) { setTool("select"); select(i, id); toast("Quadro inserido. Arraste para posicionar; duplo clique para editar."); }
 }
 
-function legendText(g, S) { return g.sys.label + (g.sys.short ? " (" + g.sys.short + ")" : "") + " — " + fmtLen(S.st.extra ? g.withExtra : g.len) + " m"; }
+function legendText(g, S) { return tr(g.sys.label) + (g.sys.short ? " (" + g.sys.short + ")" : "") + " — " + fmtLen(S.st.extra ? g.withExtra : g.len) + " m"; }
 
 /** Legenda das redes: um traço na cor de cada sistema e o nome com o comprimento. */
 async function areasPlaceLegend(i, x, y) {
@@ -782,7 +784,7 @@ async function areasPlaceLegend(i, x, y) {
   const lg = { page: i, rows: [] };
   (S.st.legends = S.st.legends || []).push(lg);
   try {
-    await Engine.call("addObject", i, { kind: "text", text: "LEGENDA", px: x, py: y, size, bold: true, color: [0, 0, 0], layer: "Geral" });
+    await Engine.call("addObject", i, { kind: "text", text: T("LEGENDA"), px: x, py: y, size, bold: true, color: [0, 0, 0], layer: "Geral" });
     let yy = y + gap * 1.1;
     for (const g of S.bySys) {
       await Engine.call("addObject", i, { kind: "ink", strokes: [[[x, yy + size * 0.55], [x + L, yy + size * 0.55]]], color: g.sys.c, width: w * 1.5, layer: g.sys.layer });

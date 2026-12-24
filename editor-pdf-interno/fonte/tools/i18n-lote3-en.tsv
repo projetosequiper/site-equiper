@@ -1,0 +1,378 @@
+0	Hinged
+1	Double
+2	Sliding
+3	Opening only
+4	Hinged door
+5	Double door
+6	Sliding door
+7	Opening
+9	Hover over a wall
+10	Draw the walls first
+11	{0} {1} m · F flips the hinge
+12	{0} · R rotates
+13	{0} m (typed: {1}) · {2}
+14	Choose the sketch scale in the panel.
+15	Click on a wall of the sketch.
+16	Draw the walls first (Wall mode).
+17	level
+18	furniture item
+19	sketch changed
+20	sketch item deleted
+21	sketch scale
+22	Scale 1:{0}.
+23	Scale calibrated: ≈ 1:{0}.
+24	Click the start and the end of a known measurement (e.g. a dimension).
+25	start of the measurement · {0}
+26	start of the measurement
+27	Change the scale?
+28	The sketch stays the same size on the sheet; the measurements (dimensions, areas) and the wall thickness change. There is one scale for the PDF: Measure, the scaled equipment and the other tools follow it.
+29	Change the scale
+30	Click the 2 points…
+31	another scale
+32	Measure is at {0} and this sketch at ≈ 1:{1}.
+33	Use Measure's
+34	Use the sketch's
+35	Hover over a wall and click: the door opens the gap by itself. It opens towards the side where the mouse is; <kbd>F</kbd> flips the hinge.
+36	Hover over a wall and click to place the window.
+37	Single
+38	Chained
+39	Click the points in sequence; finish with <kbd>Enter</kbd> or a double-click and then move the mouse to offset the dimension and click.
+40	Click the first and the second point, move the mouse to offset the dimension and click. Points snap to the ends and corners of walls and to the lines of the plan.
+41	Write the level (e.g. +0,15 or −0,30) and click where it goes.
+42	Room name
+43	E.g.: Living room, Kitchen, Suite
+44	Click the corners of the room (they snap to wall corners) and finish with <kbd>Enter</kbd>, a double-click or by clicking the first corner. The name and the area (m²) go in the middle.
+45	Furniture and fixtures
+46	Click to place, at real size. <kbd>R</kbd> rotates 90°. Afterwards, in <b>Edit</b> mode, you can move, rotate and change the measurements.
+47	sketch appearance
+48	Export the sketch as DXF (AutoCAD)
+49	Erase the sketch from this sheet
+50	Erase the sketch from sheet {0}{1}?
+51	Walls, doors, dimensions and everything in the sketch on this sheet are removed. You can bring it back with Ctrl+Z.
+52	Click a wall, door, window, dimension, level, room or furniture item to select it. Drag to move: the wall moves sideways and its neighbours follow; drag the <b>end</b> of the wall to stretch it. <kbd>Delete</kbd> deletes the selected item.
+53	Length
+54	The length changes at the far end; the walls connected to it follow.
+55	Open to the other side
+56	Flip the hinge
+57	Opening
+58	Drag to change the position on the wall.
+59	Depth
+60	Rotate 90° (R)
+61	Drag the dimension to move it away or closer.
+62	DXF drawing (AutoCAD)
+63	Sketch exported as DXF (in metres, with layers: walls, hatch, frames, dimensions…).
+64	Cold water
+65	Sewage
+66	Stormwater
+67	GAS
+68	Other
+70	calibrated ({0})
+71	Choose the sheet scale (or calibrate on a dimension) in the panel before measuring.
+72	Cut-out
+73	Measurement
+74	Route {0} drawn on sheet {1}
+75	There are no “{0}” marks to remove.
+76	(it was on sheet {0})
+77	Mark removed{0}. “{1}”: {2}.
+78	No “{0}” mark inside the rectangle.
+79	{0} mark removed from “{1}”.
+80	{0} marks removed from “{1}”.
+81	“{0}” appears {1} time.
+82	“{0}” appears {1} times.
+83	“{2}” does not appear in the text of this PDF.
+84	Drag a rectangle around an example drawing.
+85	less than 1 minute
+86	about 1 minute
+87	about {0} minutes
+88	I have been searching for {0} minute.
+89	I have been searching for {0} minutes.
+90	{0} I have checked {1}% of the sheet and found {2} identical drawing so far. {3} left.
+91	{0} I have checked {1}% of the sheet and found {2} identical drawings so far. {3} left.
+92	If you stop, you can check and count the ones already found.
+93	Do not ask again in this search
+94	The search is taking long
+95	Stop
+96	Keep searching
+97	Drag a rectangle around the drawing (clicking is not enough).
+98	Stopping the search…
+99	Reading the sheet…
+100	Search stopped.
+101	I found no lines inside the rectangle. If the plan is scanned (an image), this search does not work; count by clicking.
+102	The drawing inside the rectangle is too small. Zoom in more and drag around the whole symbol.
+103	The rectangle caught too much drawing. Drag around one symbol only.
+104	This sheet has too many lines to search. Count by clicking.
+105	Could not search.
+106	Searching for identical drawings… {0}% · {1} found
+107	Searching for identical drawings… {0}% · {1} found
+108	Search stopped at {0}% of the sheet, with no new identical drawings up to there.
+109	The identical drawings on this sheet are already counted in this item.
+110	I found no identical drawings.
+111	{0} drawing counted as “{1}”. Any mistake? Right-click on the mark removes it.
+112	{0} drawings counted as “{1}”. Any mistake? Right-click on the mark removes it.
+113	Undo all
+114	Count: {0} identical drawings on sheet {1}
+116	Find identical drawings on this sheet
+117	Find identical
+118	Drag around an example drawing and the editor finds the identical ones on the sheet
+119	Drag a rectangle around <b>one</b> example drawing, tightly, without catching text next to it. The editor finds the identical ones on this sheet, also upright, upside down and mirrored.
+120	Also drawings rotated at another angle
+121	For plans with slanted wings. The search takes longer.
+122	Angles:
+123	E.g.: 45 or 30, 60
+124	Angles of the rotated drawings
+125	Searches at {0} (and at the 90° turns of each).
+126	Write at least one angle between 1 and 89 degrees.
+127	On this sheet there are walls at {0}.
+128	Text next to the symbol
+129	Ignore
+130	Only with
+131	Only those with this text next to them (e.g. 20A)
+132	Only without
+133	Leaves out those with this text next to them
+134	E.g.: 20A
+135	For symbols with the same drawing that differ only in the text next to them, such as the 20A socket.
+136	<b>Search stopped</b> at {0}% of the sheet: there may be more identical ones that were not checked.
+137	I found <b>{0}</b> identical drawing not yet counted in this item (another {1} already were). Check on the sheet: click a frame to remove it or put it back. Choose above which item to count them in.
+138	I found <b>{0}</b> identical drawing (counting the example). Check on the sheet: click a frame to remove it or put it back. Choose above which item to count them in.
+139	I found <b>{0}</b> identical drawings not yet counted in this item (another {1} already were). Check on the sheet: click a frame to remove it or put it back. Choose above which item to count them in.
+140	I found <b>{0}</b> identical drawings (counting the example). Check on the sheet: click a frame to remove it or put it back. Choose above which item to count them in.
+141	Count {0} as “{1}”
+143	area read
+144	areas read
+145	area measured
+146	areas measured
+147	distance
+148	distances
+149	“{0}” mark
+150	“{0}” marks
+151	Arc in progress cancelled.
+152	Drawing in progress cancelled.
+153	There are no {0} to go back.
+154	Went back: {1}{2}.
+155	offset lines and arcs
+156	offset line or arc
+157	Only what was done in this mode on this sheet is removed. The other measurements, counts and sheets stay as they are, and you can put it back right afterwards.
+158	Sheet {0}: {1} {2} erased.
+159	Sheet {0}: {1} {2} erased.
+160	Area (m²)
+161	Perimeter (m)
+162	Ceiling height (m)
+163	Volume (m³)
+164	Areas
+165	Distances
+166	Measurement
+167	Length (m)
+168	Networks (routes)
+169	System
+170	Segments
+171	With +{0}% (m)
+172	Count
+173	Item
+174	Quantity
+175	Texts counted
+177	Take-off copied. Paste into Excel, an e-mail or WhatsApp.
+178	Ceiling height of {0}
+179	Default ceiling height
+180	Ceiling height (m), for the volume
+181	E.g.: 2,60. Leave empty to remove.
+182	TOTAL AREA: {0} m² · VOLUME: {1} m³
+183	TOTAL AREA: {0} m²
+184	take-off table
+185	Table inserted. Drag to position it; double-click to edit.
+186	Inserting the legend…
+187	Could not insert the legend: {0}
+188	Network legend inserted on sheet {0}{1}
+189	Legend inserted.
+190	Calibrate the scale
+191	Real length of this measurement (in metres)
+192	Calibrate
+193	At the current scale, {0}, this measurement is {1} m. If that is right, just press Enter. If not, type the real measurement.
+194	E.g.: 3,50
+195	Scale checked: {0} is right.
+196	Adjusting what is on the sheet…
+197	Part of what is on the sheet could not be adjusted: {0}
+198	{0} measurement recalculated
+199	{0} measurements recalculated
+200	{0} text on the sheet updated
+201	{0} texts on the sheet updated
+202	{0} equipment item resized
+203	{0} equipment items resized
+204	sketch redone at the new scale (1 sheet)
+205	sketch redone at the new scale ({0} sheets)
+206	hot water redone at the new scale (1 sheet)
+207	hot water redone at the new scale ({0} sheets)
+208	Click the corners of the room.
+209	Check the scale in the panel on the right and click the corners of the room.
+210	Click to change the name
+211	Remove from the list
+212	Ceiling height for the volume
+213	Total
+214	Perimeter (measured)
+215	Volume
+216	Default ceiling height: {0} m
+217	Default ceiling height for the volume…
+218	Remove from the list and erase the line from the sheet
+219	Allowance
+220	Insert legend on the sheet
+221	Click the sheet where the legend should go.
+222	Networks
+223	Reset this count
+224	Add
+225	Cut-out (subtract)
+226	Click the corners of the room. To close, click the first point, <b>right-click</b>, double-click or press <kbd>Enter</kbd>. <kbd>Shift</kbd> keeps the side straight; <kbd>Backspace</kbd> goes back one point. The <b>cut-out</b> is subtracted from the total (column, shaft, void).
+227	Click the start and the end (or drag). The measurement shows while you move the mouse. <kbd>Shift</kbd> keeps it straight.
+228	Draw the line on the sheet
+229	In the system colour, on the “{0}” layer.
+230	Write the length next to the line
+231	Click along the path of the pipe, conduit or cable. Finish with a <b>right-click</b>, a double-click or <kbd>Enter</kbd>. <kbd>Shift</kbd> keeps the segment straight; <kbd>Backspace</kbd> goes back one point.
+232	Another item
+233	E.g.: TUG, RG, AF 25
+234	Text to count
+235	Choose the item and click each symbol on the plan.<br><b>Removing marks:</b> right-click on a mark removes that one; right-click outside the marks removes the last one. To remove several at once, hold <b>Shift</b> and drag a rectangle around them.
+236	Count a text on all sheets
+237	Whole word only
+238	That way “RG” is not counted inside “RGB”.
+239	New item to count
+240	E.g.: Gas point, Pool light
+241	Undoes the last offset line or arc, one per click (Ctrl+Z)
+242	Clears the offset lines and arcs from this sheet (Construction layer)
+243	Read from the sheet (1:{0})
+244	Choose…
+245	Calibrated {0}
+246	Scale read from the sheet.
+247	Using {0}.
+248	No scale: choose above or calibrate on a dimension.
+250	Report in the {0} standard, with the marked sheets, to attach to the quotation
+251	Click the sheet where the table should go.
+252	Clear the list
+253	Clear the take-off?
+254	The list in this tab becomes empty. The lines already drawn on the sheet stay there.
+255	The take-off includes more than one sheet.
+256	Click inside a frame to remove it or put it back. To finish, use the buttons in the panel.
+257	There are no areas written on this sheet to read. You can measure by clicking the corners of the room.
+258	Measure now
+259	I found no written area near that point. Click on the area number, or measure by clicking the corners.
+260	Mark at least 3 corners.
+261	Mark at least 2 points.
+262	{0} m · total {1} m
+264	Construction
+267	To use Offset, the sheet needs a scale: choose it in the panel or calibrate on a dimension.
+268	Click near a line, on the side where the copy should go.
+269	offset line of {0} m
+270	Now click where the arc starts.
+271	Turn the mouse in the direction of the arc and click where it ends.
+272	Turn the mouse to open the arc before clicking.
+273	arc of radius {0} m
+274	Offset distance in metres
+275	Radius (the same distance as the Offset)
+276	Offset distance
+277	No scale on this sheet: choose the scale below or <b>calibrate</b> on a dimension.
+278	Move the mouse near a line (from the plan or drawn here): the parallel copy appears. <b>Click on the side</b> where it should go. You can repeat on other lines and offset the offset.
+279	Click the <b>centre</b> (it snaps to the ends of lines), then where the arc <b>starts</b>, turn the mouse in the direction you want and click where it <b>ends</b>. <kbd>Esc</kbd> cancels.
+280	The lines come out dashed, in pink, on the “{0}” layer: you can hide it in Layers, or move or erase them with Select.
+281	Excel spreadsheet
+283	Take-off — {0}
+284	Date: {0} · Scale: {1}
+291	Could not build the spreadsheet: {0}
+293	Spreadsheet saved: {0}
+294	Take-off saved to {0}
+306	Building the report…
+307	Could not build the report: {0}
+308	Report
+309	In the print window, choose “Save as PDF” to keep the report.
+310	Take-off report opened for printing
+311	Scale of the new one
+312	Scale of the old one
+313	1:{0} (read from the sheet)
+314	Reading the scale…
+315	I don't know (does not change the size)
+317	Removed (only in the old one)
+318	Added (only in the new one)
+319	Same
+327	Choose two different versions.
+328	Comparing… sheet {0} of {1}
+329	Comparing the two versions…
+330	Could not compare: {0}
+332	Comparison: {0} × {1}
+333	I found no difference between the two versions.
+334	Comparison ready: in red what was removed, in green what was added. The old one (1:{0}) was enlarged to the scale of the new one (1:{1}). The sheets were shifted and have been aligned.
+335	Comparison ready: in red what was removed, in green what was added. The old one (1:{0}) was enlarged to the scale of the new one (1:{1}).
+336	Comparison ready: in red what was removed, in green what was added. The old one (1:{0}) was reduced to the scale of the new one (1:{1}). The sheets were shifted and have been aligned.
+337	Comparison ready: in red what was removed, in green what was added. The old one (1:{0}) was reduced to the scale of the new one (1:{1}).
+338	Comparison ready: in red what was removed, in green what was added. The sheets were shifted and have been aligned.
+339	Comparison ready: in red what was removed, in green what was added.
+341	New version
+342	Sheet of the new one
+343	Old version
+344	Sheet of the old one
+345	Different scales: the old one (1:{0}) will be <b>enlarged {1}×</b> to match the size of the new one (1:{2}).
+346	Different scales: the old one (1:{0}) will be <b>reduced {1}×</b> to match the size of the new one (1:{2}).
+347	Compare all sheets (1 with 1, 2 with 2…)
+348	Align automatically if one version comes shifted
+349	Align by hand and compare…
+350	Move the old version over the new one until you find a common point
+352	Works best with PDFs exported from the same project (same sheet size). Markups made in the editor are not part of the comparison.
+353	Preparing the two versions…
+354	Could not prepare: {0}
+355	Size of the old one (%)
+356	Rotation of the old one (degrees)
+357	Mark points
+358	Align the versions
+359	Drawing scale of each version. Choosing here fixes the size of the old one.
+360	New
+361	Old
+362	Size of the old one. Keys + and − (Shift: larger step); Alt + mouse wheel.
+363	Shrink the old one (− key)
+364	Enlarge the old one (+ key)
+365	Rotation
+366	Automatic
+367	Reset
+368	Compare like this
+370	Old one shifted {0} mm × {1} mm
+371	Drag the <b>red</b> plan until the lines match (arrows: 1 pixel; <kbd>Shift</kbd>+arrows: 10). <b>Size</b>: − and + buttons, <kbd>+</kbd> and <kbd>−</kbd> keys or <kbd>Alt</kbd>+wheel (at the mouse position). Mouse wheel: zoom; middle button or <kbd>Space</kbd>+drag: pan. Where it is the same, the lines turn dark.
+374	Done: 2 pairs of points fixed position, scale and rotation. Fine-tune by dragging, or click <b>Compare like this</b>.
+375	Looking for the fit…
+376	Automatic fit applied. Check and adjust if needed.
+377	The automatic fit found nothing better. Adjust by hand.
+378	Cannot divide by zero
+379	Outside the function's domain
+380	Factorial only of an integer from 0 to 170
+381	Number too large
+382	Incomplete calculation
+383	Error
+384	Invalid calculation
+386	{0}% of {1}
+387	Δ% from {0} to {1}
+388	{2} in {3} (%T)
+389	Recalls the value in memory to X
+390	Adds X to memory
+391	Subtracts X from memory
+392	Y × X ÷ 100 (Y stays on the stack)
+393	Square root of X
+394	1 divided by X
+395	Clears the last number (CLx)
+396	Clears the whole stack
+397	Swaps X and Y
+398	Rolls the stack down
+399	Changes the sign of X
+400	Puts X on the stack
+401	Angles in degrees (DEG) or radians (RAD)
+402	Rolls the stack up
+403	Recalls the X from before the last calculation
+404	Y raised to X
+405	Raised to
+406	Difference in % from Y to X
+407	X-th root of Y
+408	Root: 27 ʸ√x 3 = 3
+409	How much X is of Y, in %
+410	× 10 raised to
+415	The browser did not allow the calculator window to open: it opened here on the page. To take it to another screen, allow windows (pop-ups) for this site.
+417	Calculator · Equiper
+441	Puts the result in: {0}
+443	Copied: {0}
+444	First click the editor field where you want the value.
+445	{0} inserted into “{1}”.
+340	Overlays two versions of the same plan and creates a new PDF, in a tab: <b style="color:#d71a1f">red</b> is what was removed, <b style="color:#008c3c">green</b> is what was added and grey is what stayed the same.
+351	Using the alignment made by hand (size of the old one {0}%, rotation {1}°). <a href="#" data-cmp-clear="">Back to automatic</a>
+372	Point {0}: click a corner or crossing on the <b style="color:#008c3c">green</b> plan.
+373	Now click the <b>same</b> point on the <b style="color:#d71a1f">red</b> plan.

@@ -121,11 +121,11 @@ function cfgDialog() {
     secs.value = String(Cfg.get("burstSec"));
     secs.addEventListener("change", () => { const v = clamp(Math.round(+secs.value || 6), 2, 600); secs.value = String(v); Cfg.set("burstSec", v); });
     const suf = el("input", { class: "field", type: "text", maxlength: "40", placeholder: "(nada)", "aria-label": "Texto acrescentado ao nome" });
-    suf.value = Cfg.get("saveSuffix");
+    suf.value = cfgSuffix();
     const sufHint = el("small", { class: "hint" });
     const sufShow = () => { const x = String(suf.value).replace(/[\\/:*?"<>|]/g, ""); sufHint.textContent = "Exemplo: PEDIDO_010980.pdf vira PEDIDO_010980" + x + ".pdf" + (x ? "" : " (mesmo nome: o Windows pergunta antes de substituir)"); };
     suf.addEventListener("input", sufShow);
-    suf.addEventListener("change", () => { Cfg.set("saveSuffix", suf.value); suf.value = Cfg.get("saveSuffix"); sufShow(); });
+    suf.addEventListener("change", () => { Cfg.set("saveSuffix", suf.value); suf.value = cfgSuffix(); sufShow(); });
     sufShow();
     const seg = (key, opts, onChange) => {
       const cur = key === "theme" ? (prefs.get("theme", null) || "auto") : String(Cfg.get(key));
@@ -342,6 +342,7 @@ async function boot() {
   const bar = $("bootBar"), msg = $("bootMsg");
   try {
     await Engine.boot((m, f) => { msg.textContent = m; bar.style.width = Math.round(f * 100) + "%"; });
+    i18nAqua();                    // idiomas: o motor recebe os nomes da Água quente no idioma do programa
   } catch (e) {
     console.error(e);
     $("boot").classList.add("err");

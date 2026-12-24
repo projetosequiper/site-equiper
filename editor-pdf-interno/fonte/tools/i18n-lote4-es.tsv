@@ -1,0 +1,424 @@
+4	Ida (agua caliente)
+5	Retorno
+8	agua caliente
+9	circuitos de agua caliente
+10	circuito de agua caliente
+11	{0} · R gira · {1}
+12	dividir aquí · {0}
+13	dividir aquí
+14	haz clic en la llave · {0}
+15	haz clic en la llave{0}
+16	llave → ducha: {0} m
+17	{0} (escrito: {1}) · {2}
+18	Para dibujar, vuelve a la pestaña Dibujar.
+19	Elige la escala de la hoja en el panel.
+20	trayecto del baño {0}
+21	tubo de retorno
+22	tubo de agua caliente
+23	equipo movido
+24	tubo modificado
+25	Para dividir, haz clic en el medio del tubo, no en la punta.
+26	tubo dividido
+27	Tubo dividido. El tramo después del punto está elegido: cambia su diámetro en el panel.
+28	agua caliente modificada
+29	equipo eliminado
+30	tubo eliminado
+31	datos del equipo
+32	{0} {1} · exterior {2} mm, pared {3} mm
+33	Volumen (línea Solis)
+34	Temperatura almacenada
+35	Temperatura del acumulador
+36	Temperatura de salida
+37	Temperatura de salida del calentador
+38	Tiempo para encender
+39	Tiempo para que el calentador encienda
+40	sin acumulador y sin circulación
+41	Vuelve a arrancar por debajo de
+42	Temperatura a la que la bomba vuelve a arrancar
+43	temperatura del retorno
+44	Caudal de la bomba
+45	Caudal de trabajo de la bomba de circulación
+46	solo informa el tiempo de la vuelta, en la presentación
+47	Número
+48	Número de {0}
+49	si ya existe, los dos se intercambian
+50	Caudal
+51	Caudal de {0}
+52	número de {0}
+53	Ø {0} mm · {1} mm de tubo a tubo
+54	equipo girado
+55	Al colocar: {0}
+56	Baño: trayecto de la llave a la ducha
+57	Haz clic en la <b>llave</b> y sigue hasta la <b>ducha</b>, punto a punto (termina encima de la ducha). El programa mide la distancia a la escala de la hoja. Termina con <kbd>Intro</kbd>, botón derecho o doble clic. Después, <b>Simular el baño</b> abre la ventana con las llaves, el mezclador y la ducha. Esta es la segunda simulación: no cambia los tubos de ida y de retorno ni la espera del agua caliente.
+58	Diámetro del tubo hasta la ducha
+59	Diámetro del tramo
+60	cámbialo antes del próximo clic
+61	Tubo con aislamiento térmico
+62	Haz clic desde el acumulador (o el calentador) hasta la ducha, punto a punto. Para cambiar el diámetro a mitad de camino, como 28 → 22 en el lavabo, elige el nuevo antes del próximo clic. Escribe la longitud (p. ej.: 3,20) e <kbd>Intro</kbd> para dar la medida. <kbd>Mayús</kbd> bloquea en 0°/45°/90°. Termina con <kbd>Intro</kbd>, <b>botón derecho del ratón</b>, doble clic o <kbd>Esc</kbd>; <kbd>Retroceso</kbd> vuelve un punto atrás. El retorno sale del último punto de consumo y vuelve al acumulador.
+63	Aspecto
+64	Etiquetas (diámetro, longitud, equipos)
+65	etiquetas del agua caliente
+66	Símbolos
+67	tamaño de los símbolos
+68	Borrar el circuito de esta hoja
+69	¿Borrar el agua caliente de la hoja {0}{1}?
+70	Salen los tubos, equipos y datos de esta hoja. Se puede recuperar con Ctrl+Z.
+71	Medir está en {0} y este circuito en ≈ 1:{1}.
+72	Usar la del circuito
+73	escala del agua caliente
+74	Haz clic en un tubo o equipo para elegirlo. Arrastra un equipo o la esquina de un tubo para mover: los tubos unidos lo acompañan. Para cambiar el diámetro solo de una parte del tubo, haz <b>doble clic</b> en el punto donde cambia: el tubo se divide ahí. <kbd>R</kbd> gira el equipo; <kbd>Supr</kbd> elimina lo elegido.
+75	Baño {0}
+76	De la llave a la ducha: <b>{0} m</b> en el plano · alimenta la <b>{1}</b>.
+77	De la llave a la ducha: <b>{0} m</b> en el plano.
+78	Simular el baño
+79	Número del baño
+80	material del tubo
+81	diámetro del tubo
+82	Arrastra las puntas para ajustar el trayecto. Las opciones (llave única o dobles, Y, ducha de pared o de techo) están en la ventana de la simulación.
+83	Tubo de retorno
+84	Tubo de agua caliente (ida)
+85	aislamiento del tubo
+86	Longitud <b>{0} m</b> · diámetro interior {1} mm · <b>{2} L</b> de agua dentro.
+87	Haz clic en el tubo donde dividir…
+88	Dividir el tubo en un punto
+89	Para cambiar el diámetro solo de una parte: divide el tubo en el punto donde cambia (el botón y un clic en el tubo, o doble clic directamente en el tubo). El tramo después del punto queda elegido para cambiar el diámetro. Se puede dividir en varios puntos; <kbd>Esc</kbd> sale.
+90	Baño {0} · {1}{2}
+91	Baño {0}{2}
+92	Retorno · {1}{2}
+93	Retorno{2}
+94	Ida · {1}{2}
+95	Ida{2}
+96	Elegir este tubo
+97	Ningún tubo todavía.
+98	{0} m de la llave a la ducha · {1}
+99	{0} m de la llave a la ducha
+100	Simular
+101	Haz clic en la llave y sigue hasta la ducha…
+102	Simulación 2 · Baño
+103	ajuste de la temperatura
+104	Simulación 3 · Ducha higiénica
+105	demostración lista
+106	número del baño
+107	Presentar
+108	Simulación 1 · Espera del agua caliente
+109	sin → con circulación
+110	del calentador a la ducha
+111	datos del agua caliente
+112	Apartamento
+113	Plantas por encima del apartamento
+114	Plantas por encima
+115	plantas por encima
+116	Sin presurización: {0} × {1} mca = <b>{2} mca</b>
+117	Presión por planta
+118	presión por planta
+119	Con grupo de presión
+120	Presión con grupo de presión
+121	presión con grupo de presión
+122	0 = sin grupo de presión
+123	Los caudales valen con
+124	Presión de los caudales indicados
+125	presión de los caudales
+126	presión del caudal de la ducha
+127	Ambiente y agua fría
+128	Temperatura ambiente
+129	temperatura ambiente
+130	falso techo, pared
+131	«Caliente» a partir de
+132	Temperatura de agua caliente
+133	temperatura de agua caliente
+134	Tubo parado desde hace
+135	Tiempo con el tubo parado
+136	tiempo parado
+137	Dibuja el circuito en la pestaña <b>Dibujar</b> para ver el resultado.
+138	Equipos en el plano
+139	Punto de consumo de la prueba
+140	Probar
+141	Ver la prueba de {0}
+142	Presentar al cliente · {0}
+143	Presentar al cliente
+144	La presentación no cambia el PDF. Para presentar de nuevo después de guardar y reabrir, guarda con <b>Mantener textos y marcas editables</b>.
+145	Dibuja el tubo de retorno (Tubos › Retorno) de la ducha al acumulador y pon la bomba encima de él.
+146	Calentador a gas en serie, antes del acumulador
+147	El agua fría pasa primero por el calentador y entra ya caliente en el acumulador. El acumulador alimenta los puntos de consumo.
+148	Calentador a gas en serie, después del acumulador
+149	El agua sale del acumulador y pasa por el calentador, que completa la temperatura cuando hace falta, antes de seguir hacia los puntos de consumo.
+150	Calentador a gas en paralelo con el acumulador (apoyo a gas)
+151	Una bomba pequeña hace que el agua del acumulador pase por el calentador y vuelva más caliente; la resistencia eléctrica queda apagada. El acumulador alimenta los puntos de consumo.
+152	Acumulador y calentador conectados en serie
+153	Los dos alimentan puntos de consumo: cada punto recibe el agua de la fuente que está más cerca de él.
+154	Varias fuentes conectadas entre sí
+155	Cada punto de consumo recibe el agua de la fuente que está más cerca de él.
+156	calentador a gas en serie, antes
+157	acumulador en serie, antes
+158	calentador a gas en paralelo
+159	en serie
+160	varias fuentes
+161	Sin presurización
+162	Con presurización
+163	Sin circulación
+164	Con circulación
+165	Alimentada por
+166	Caudal sin / con presurización
+167	Presión en la salida
+168	Velocidad del agua
+169	Agua en el tubo hasta aquí
+170	Agua fría al desagüe por ducha, sin circulación
+171	El acumulador lleno da
+172	~{0} min de ducha a 40 °C
+173	Velocidad por encima de 3 m/s (NBR 5626): aumenta el diámetro.
+174	Conecta la ducha al acumulador o al calentador con el tubo de ida antes de presentar.
+175	la circulación vuelve por aquí
+176	calentador encendido
+177	calentador en espera
+178	agua caliente llegando · {0} °C
+180	Circulación de agua caliente
+181	Salir de la presentación
+182	El agua que quedó en el tubo se enfría hasta el tiempo elegido en «Tubo parado desde hace»
+183	Tubo parado desde hace (horas)
+184	{0} min {1} s
+185	te del retorno en
+186	bomba en
+187	(a {0} L/min)
+188	Tiempo de recorrido del agua con la bomba encendida (volumen del tubo ÷ caudal de la bomba): {0} desde el {1} hasta la te donde empieza el retorno; {2} hasta la bomba, por el retorno. La vuelta entera tiene {3} ({4}). Es solo información: no cambia la simulación. El caudal se ajusta en la bomba, en Dibujar › Editar.
+189	Tiempo de recorrido del agua con la bomba encendida (volumen del tubo ÷ caudal de la bomba): {0} desde el {1} hasta la te donde empieza el retorno; {2} hasta la bomba. La vuelta entera tiene {3} ({4}). Es solo información: no cambia la simulación. El caudal se ajusta en la bomba, en Dibujar › Editar.
+190	Tiempo de recorrido del agua con la bomba encendida (volumen del tubo ÷ caudal de la bomba): {0} desde el {1} hasta la te donde empieza el retorno. La vuelta entera tiene {3} ({4}). Es solo información: no cambia la simulación. El caudal se ajusta en la bomba, en Dibujar › Editar.
+191	Abrir la ducha
+192	Pausar
+193	Continuar
+194	Enfriando…
+195	Enfriar el agua del tubo
+196	Tubo parado desde hace {0}
+197	Al enfriar: {1} parado
+198	0 min
+199	0 min (justo después de una ducha)
+200	el agua parada en el tubo se está enfriando
+201	el agua caliente no llega (¿sin presión?)
+202	el agua ya sale caliente
+203	el agua caliente va a tardar {0}
+204	el agua caliente llegó en menos de 1 s
+205	el agua caliente llegó en {0} s
+206	el agua caliente llega en ~{0} s
+207	esperando…
+208	Ducha cerrada
+209	Ducha abierta desde hace
+214	Agua en la {0}
+216	Agua fría desperdiciada
+217	Caudal · presión
+220	Ahorro por ducha
+222	<b>Retorno conectado a la ida en {0} puntos.</b> La circulación vuelve por la conexión más cercana al calentamiento; lo que queda después de ella no circula y se enfría.
+223	caliente · {0} °C o más
+224	Comprueba la escala de la hoja: el trayecto del baño quedó sin longitud.
+225	Simulación del baño
+226	Cerrar la simulación
+227	Única
+228	Dobles
+229	Y en las llaves
+230	Y mezcladora cerca de las llaves: el agua mezclada recorre todo el tubo hasta la ducha
+231	Solución Equiper
+232	Caliente y fría siguen separadas y la Y queda cerca de la ducha
+233	De pared
+234	De techo
+235	36 a 40 °C: confortable
+236	Medidas y temperaturas
+237	Mezclador (llaves)
+238	Altura del mezclador
+239	altura en la pared
+240	Tramo horizontal
+241	Altura del tramo horizontal
+242	Altura de la ducha
+243	Falso techo
+244	Altura del falso techo
+245	Caudal de la ducha
+246	con {0} mca
+247	Temperatura del agua caliente en las llaves
+248	en las llaves
+249	la de Datos › Ambiente y agua fría
+250	La persona sale por debajo de
+251	La persona sale por encima de
+252	Mezcla
+253	Con llave única, la mezcla se hace en ella misma.
+254	Desde que se mueve la llave hasta la ducha
+255	Agua en la ducha
+256	Presión
+257	Agua mezclada en el tubo
+258	4 veces más despacio
+259	2 veces más despacio
+260	En tiempo real
+261	2 veces más rápido
+262	5 veces más rápido
+263	Indica la presión con grupo de presión en Datos y resultado
+264	Velocidad del tiempo
+265	Vuelve las llaves a una ducha a 38 °C, con el tubo ya lleno de esa agua
+266	Reiniciar
+267	Apertura de la llave
+268	Temperatura
+269	Llave de caliente
+270	Llave de fría
+272	tramo horizontal
+273	{0} m de la llave a la ducha (medido en el plano)
+274	caliente {0} °C
+275	fría {0} °C
+276	Y mezcladora
+277	llave única · {0}%
+278	2 codos de 45° + 1 de 90°
+279	{0} L/min · {1}
+280	ducha cerrada
+281	¡Está fría!
+282	¡Está demasiado caliente!
+283	demostración lista · no usa el plano
+284	Cerrar la demostración
+285	Situaciones para mostrar
+286	El calentador instantáneo retiene más el agua: entra más agua fría en el tubo de caliente
+287	Presiones y temperaturas
+288	Presión del agua caliente
+289	en la entrada del calentamiento
+290	Presión del agua fría
+291	en la entrada del baño
+292	Temperatura del agua caliente
+293	Temperatura del agua fría
+294	Ducha ajustada a
+295	Temperatura de la ducha
+296	con las llaves cerradas
+297	Caudal de la ducha
+298	Con presiones iguales, el agua solo pasa de un tubo al otro mientras un punto está abierto. Con presiones diferentes, pasa todo el tiempo.
+299	Mostrar al cliente
+300	Por el mezclador
+301	Ducha
+302	Grifo de fría
+303	Saliendo del acumulador
+304	Pasando por el calentador
+305	fría · {0} °C
+306	caliente · {0} °C
+307	Fría pasando a la caliente
+308	La ducha está a {0} °C; las llaves de la ducha higiénica quedan abiertas con el gatillo suelto
+309	Caliente pasando a la fría
+310	Las llaves de la ducha higiénica quedan abiertas y alguien abre el grifo de fría del lavabo
+311	Cerrar las llaves de la ducha higiénica
+312	La forma correcta: después de usarla, cerrar las dos llaves de la pared
+313	Cerrar: {0}
+314	Abrir: {0}
+315	Cierra todo y vuelve los tubos al principio: caliente en el de caliente, fría en el de fría
+316	Ducha higiénica (mezclador en la pared)
+317	En el mismo baño
+318	Tiempo
+319	Las presiones son diferentes: el agua pasa todo el tiempo, incluso con todo cerrado.
+320	Agua fría entrando en el tubo de agua caliente
+321	{0} L/min de agua fría pasan por el mezclador de la ducha higiénica al tubo de caliente, sin pasar por el {1}. La ducha, ajustada a {2} °C, pasa a {3} °C.{4}
+322	{0} L/min de agua fría pasan por el mezclador de la ducha higiénica al tubo de caliente, sin pasar por el {1}.{4}
+323	Agua caliente entrando en el tubo de agua fría
+324	{0} L/min de agua caliente pasan por el mezclador de la ducha higiénica al tubo de fría. Del grifo de fría va a salir agua a {1} °C.{2}
+325	{0} L/min de agua caliente pasan por el mezclador de la ducha higiénica al tubo de fría.{2}
+326	Ducha higiénica en uso
+327	Con el gatillo apretado, la caliente y la fría llegan al mezclador y salen juntas por la ducha. Nada pasa de un tubo al otro.
+328	Caliente y fría conectadas por el mezclador
+329	Llaves abiertas y gatillo suelto: el mezclador conecta el tubo de caliente con el de fría. Abre la ducha o el grifo de fría para ver el agua pasar de uno al otro.
+330	Caliente y fría separadas
+331	Una de las llaves está cerrada: el agua no puede pasar de un tubo al otro.
+332	Con las llaves de la ducha higiénica cerradas, cada agua se queda en su tubo.
+334	Inodoro con ducha higiénica
+335	agua caliente · {0} °C · {1} mca
+336	agua fría · {0} °C · {1} mca
+337	alimentación del acumulador
+338	alimentación del calentador
+339	{0} °C en el tubo de caliente
+340	{0} °C en el tubo de fría
+341	Cerrar la llave de caliente de la ducha higiénica
+342	Abrir la llave de caliente de la ducha higiénica
+343	Cerrar la llave de fría de la ducha higiénica
+344	Abrir la llave de fría de la ducha higiénica
+345	Mezclador de la ducha higiénica
+346	las dos llaves abiertas
+347	llaves cerradas
+348	solo la de caliente abierta
+349	solo la de fría abierta
+350	fría → caliente · {0} L/min
+351	caliente → fría · {0} L/min
+352	caliente y fría conectadas
+353	Cerrar la ducha
+354	Soltar el gatillo
+355	Apretar el gatillo
+356	gatillo apretado · {0} °C
+357	gatillo apretado
+358	gatillo suelto
+359	Cerrar el grifo de fría
+360	Abrir el grifo de fría
+361	grifo de fría · {0} °C
+362	grifo de fría · cerrado
+363	¡Se enfrió!
+364	¡No calienta!
+365	¡Se calentó!
+366	ducha · {0} °C
+367	ducha · abriendo
+368	ducha · cerrada
+369	Abre un PDF para empezar una reunión.
+370	El servicio que conecta a los invitados aún no está configurado en esta versión del programa.
+371	Enlace de la sala cambiado: el antiguo ya no vale
+372	Enlace nuevo, que solo vale para esta reunión. Es el indicado con gente de fuera.
+373	El enlace es siempre el mismo: quien ya lo tiene entra de nuevo en las próximas reuniones, cuando abras la sala.
+374	Presentador
+375	No se pudo abrir la sesión: el servicio no respondió. Comprueba la conexión a internet e inténtalo de nuevo.
+376	Reunión abierta (mi sala)
+377	Reunión abierta
+378	El archivo de la reunión se cerró: la reunión ha terminado.
+379	Reunión: el servicio rechazó el guardado. Puede que la sesión haya terminado.
+380	Reunión: sin respuesta del servicio. Comprueba la conexión a internet.
+381	Sin nombre
+382	Reunión abierta: mostrar u ocultar el panel
+383	Copiado
+384	Copia a mano
+385	Corregir el nombre de {0}
+386	sin señal
+387	El dibujo está bloqueado para todos
+388	{0} no puede dibujar. Haz clic para permitirlo.
+389	{1} puede dibujar. Haz clic para bloquear solo a esta persona.
+390	Permitir el dibujo de {0}
+391	Bloquear el dibujo de {0}
+392	Sacar a {0} de la reunión
+393	Nadie ha entrado todavía. Envía el enlace.
+394	Reunión en pausa
+395	Ocultar el panel (el botón Reunión, en la barra de arriba, lo muestra de nuevo)
+396	Ocultar el panel
+397	Estás en otro archivo. Los invitados ven un aviso de pausa; vuelve a la pestaña de la reunión para continuar.
+398	Enlace de tu sala (siempre el mismo)
+399	Enlace para los invitados
+400	Los invitados pueden dibujar
+401	{0} en la reunión
+402	1 trazo
+403	Limpiar ▾
+404	Borrar los trazos de los invitados, los de un invitado o todo, incluidos tus dibujos
+405	Finalizar…
+406	¿Sacar a {0} de la reunión?
+407	Deja de ver la hoja y de dibujar. Los trazos que ya hizo se mantienen.
+408	Sacar
+409	Nombre del invitado
+410	El nombre nuevo aparece para todos, también en la pantalla del propio invitado.
+411	Trazos de los invitados ({0})
+412	Trazos de los invitados
+413	Solo los de {0} ({1})
+414	Todo, incluidos mis dibujos
+415	¿Borrar los trazos de {0}?
+416	¿Borrar los trazos de los invitados?
+417	Desaparecen de la pantalla de todos. Tu PDF no cambia.
+418	¿Borrar todo?
+419	Desaparecen los trazos de los invitados y lo que dibujaste en la hoja desde que abriste la reunión (lápiz, flecha, rectángulo, nube y resaltador). Los textos, notas y sellos se quedan. Tus dibujos vuelven con Deshacer; los de los invitados, no.
+420	Borrar todo
+421	Los trazos de los invitados se borraron. Vuelve a la pestaña de la reunión para borrar tus dibujos.
+422	Reunión: 1 dibujo mío borrado
+423	Reunión: {0} dibujos míos borrados
+424	Todo borrado. Tus dibujos vuelven con Deshacer.
+425	Trazos de los invitados borrados. No tenías dibujos hechos en esta reunión.
+426	Finalizar la reunión
+427	Los invitados hicieron <b>1 trazo</b>.
+428	Los invitados hicieron <b>{0} trazos</b>.
+429	Continuar la reunión
+430	Descartar los trazos
+431	Guardar en el PDF
+432	¿Finalizar la reunión?
+433	Los invitados dejan de ver la hoja y lo que estaba en el servicio se borra.
+434	Finalizar
+435	Reunión finalizada. Los trazos se guardaron en la capa {0}.
+436	Reunión finalizada.
+437	Vuelve a la pestaña de la reunión para guardar los trazos.
+438	Reunión: 1 trazo guardado en la capa {1}
+439	Reunión: {0} trazos guardados en la capa {1}
+440	Reunión finalizada

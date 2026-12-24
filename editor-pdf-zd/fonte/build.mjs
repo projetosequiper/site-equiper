@@ -11,7 +11,7 @@ const SRC = path.join(ROOT, "src");
 const STATIC = path.join(ROOT, "static");
 const MUPDF = path.join(ROOT, "node_modules", "mupdf");
 
-const VERSION = "3.49";
+const VERSION = "3.50";
 // carimbo da montagem (horário de Brasília): é por ele que o programa sabe que há versão nova
 const BUILD = new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 16).replace("T", " ");
 const MUPDF_VERSION = JSON.parse(fs.readFileSync(path.join(MUPDF, "package.json"), "utf8")).version;
@@ -46,7 +46,11 @@ const app = "// ===== plan.js =====\n" + read(path.join(SRC, "plan.js")) + "\n\n
 const I18N_LANGS = ["es", "it", "fr", "de", "en"], i18nData = {};
 for (const l of I18N_LANGS) { const f = path.join(SRC, "i18n", l + ".json"); if (fs.existsSync(f)) i18nData[l] = JSON.parse(read(f)); }
 if (!app.includes("/*__I18N__*/{}")) throw new Error("marcador dos idiomas ausente em 01_i18n.js");
-const appI18n = app.split("/*__I18N__*/{}").join(JSON.stringify(i18nData));
+// as chaves (o texto em português) vão uma vez só, em "#"; cada idioma leva só as traduções, na mesma ordem
+const i18nKeys = [...new Set(Object.values(i18nData).flatMap((d) => Object.keys(d)))].sort();
+const i18nPack = { "#": i18nKeys };
+for (const l of Object.keys(i18nData)) i18nPack[l] = i18nKeys.map((k) => i18nData[l][k] || "");
+const appI18n = app.split("/*__I18N__*/{}").join(JSON.stringify(i18nPack));
 let html = read(path.join(SRC, "index.template.html"));
 const put = (mark, value) => {
   if (!html.includes(mark)) throw new Error("marcador ausente no modelo: " + mark);
@@ -136,7 +140,8 @@ if (comReuniao) {
   const gput = (mark, value) => { if (!g.includes(mark)) throw new Error("marcador ausente na página da reunião: " + mark); g = g.split(mark).join(value); };
   gput("/*__CSS__*/", read(path.join(RDIR, "guest.css")));
   gput("/*__MEET__*/", safeScript(read(path.join(SRC, "meet.js"))));
-  gput("/*__GUEST__*/", safeScript(read(path.join(RDIR, "guest.js")).split("/*__CFG__*/{}").join(JSON.stringify({ db: B.meet.db || "", product: B.product || "Editor de PDF", promo: B.meet.promo || "", promoName: B.meet.promoName || "", version: VERSION }))));
+  gput("/*__GUEST__*/", safeScript(read(path.join(RDIR, "guest.js")).split("/*__CFG__*/{}").join(JSON.stringify({ db: B.meet.db || "", product: B.product || "Editor de PDF", promo: B.meet.promo || "", promoName: B.meet.promoName || "", version: VERSION }))
+    .split("/*__GI18N__*/{}").join(read(path.join(RDIR, "i18n.json")).trim())));       // idiomas da página do convidado (src/reuniao/i18n.json)
   gput("__PRODUCT__", B.product || "Editor de PDF");
   fs.mkdirSync(path.join(DIST, "reuniao"), { recursive: true });
   fs.writeFileSync(path.join(DIST, "reuniao", "index.html"), g);

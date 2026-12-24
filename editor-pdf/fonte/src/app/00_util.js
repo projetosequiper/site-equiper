@@ -222,7 +222,11 @@ function manifestSync() {
   if (link.getAttribute("href") !== want) link.setAttribute("href", want);
 }
 /** Sufixo do nome ao salvar, limpo de caracteres que o Windows não aceita. */
-function cfgSuffix() { return String(Cfg.get("saveSuffix") || "").replace(/[\\/:*?"<>|]/g, "").slice(0, 40); }
+function cfgSuffix() {
+  let v = String(Cfg.get("saveSuffix") || "");
+  if (i18nAllOf("_editado").includes(v)) v = T("_editado");        // o padrão acompanha o idioma do programa; o que o usuário escreveu fica como está
+  return v.replace(/[\\/:*?"<>|]/g, "").slice(0, 40);
+}
 const reEsc = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 /** Banco local (IndexedDB) para os carimbos/imagens guardados e os arquivos recentes. */

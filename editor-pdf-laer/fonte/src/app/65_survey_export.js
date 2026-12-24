@@ -31,8 +31,8 @@ async function surveyXlsxBytes() {
       return `<c r="${ref}" t="inlineStr" s="${s}"><is><t xml:space="preserve">${xmlEsc(v)}</t></is></c>`;
     }).join("") + "</row>");
   };
-  row([{ v: "Levantamento — " + m.doc, s: 4 }]);
-  row([{ v: `Data: ${m.date}  ·  Escala: ${m.scale}`, s: 0 }]);
+  row([{ v: i18nT("Levantamento — {0}", m.doc), s: 4 }]);
+  row([{ v: i18nT("Data: {0} · Escala: {1}", m.date, m.scale), s: 0 }]);
   for (const t of T) {
     row([]);
     row([{ v: t.title, s: 1 }]);
@@ -58,7 +58,7 @@ async function surveyXlsxBytes() {
     { name: "_rels/.rels", data: enc(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`) },
     { name: "xl/workbook.xml", data: enc(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Levantamento" sheetId="1" r:id="rId1"/></sheets></workbook>`) },
+<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="${xmlEsc(tr("Levantamento"))}" sheetId="1" r:id="rId1"/></sheets></workbook>`) },
     { name: "xl/_rels/workbook.xml.rels", data: enc(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`) },
     { name: "xl/worksheets/sheet1.xml", data: enc(sheet) },
@@ -70,7 +70,7 @@ async function surveyXlsxBytes() {
 async function surveyXlsx() {
   let bytes;
   try { bytes = await surveyXlsxBytes(); } catch (e) { toast("Não foi possível montar a planilha: " + e.message, { kind: "warn" }); return; }
-  const h = await saveBytesAs(bytes, "Levantamento_" + baseName() + ".xlsx", XLSX_TYPES);
+  const h = await saveBytesAs(bytes, T("Levantamento_{0}.xlsx", baseName()), XLSX_TYPES);
   if (h) { toast("Planilha salva: " + h.name); logAction("Levantamento salvo em " + h.name); }
 }
 
@@ -197,6 +197,7 @@ async function surveyReport() {
   document.body.append(fr);
   fr.srcdoc = html;
   await new Promise((res) => fr.addEventListener("load", res, { once: true }));
+  i18nAdopt(fr.contentDocument);                       // idiomas: o relatório sai no idioma do programa
   const imgs = [...fr.contentDocument.images];
   await Promise.all(imgs.map((im) => (im.complete ? null : new Promise((r) => { im.onload = im.onerror = r; }))));
   toast("Na janela de impressão, escolha “Salvar como PDF” para guardar o relatório.", { ms: 7000 });

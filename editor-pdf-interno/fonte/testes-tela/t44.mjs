@@ -8,7 +8,7 @@ const { browser, ctx, page: p, errs } = await start();
 const base = (process.env.EQP_URL || "http://localhost:8765/");
 const allErrs = [["apresentador", errs]];
 const guest = async (viewport, touch) => {
-  const c = await browser.newContext({ viewport, hasTouch: !!touch, isMobile: !!touch });
+  const c = await browser.newContext({ viewport, hasTouch: !!touch, isMobile: !!touch, locale: "pt-BR" });
   const g = await c.newPage(), e = [];
   g.on("console", (m) => { if (m.type() === "error") e.push(m.text()); });
   g.on("pageerror", (x) => e.push("pageerror: " + x.message));

@@ -1,0 +1,437 @@
+1	Letter
+2	Legal
+4	Bestätigen
+5	Fehler beim Starten der Engine
+6	Die PDF-Engine reagiert nicht mehr. Laden Sie die Seite neu.
+7	PDF-Engine wird geladen
+8	letzte Änderung
+9	„{0}“ ist bereits geöffnet.
+10	Höchstens {0} Dateien gleichzeitig geöffnet. Schließen Sie eine, um eine andere zu öffnen.
+11	Passwortgeschütztes PDF
+12	Öffnen
+13	Passwort
+14	Das Passwort stimmt nicht. Versuchen Sie es erneut. ({0})
+15	Geben Sie das Passwort ein, um diese Datei zu öffnen. ({0})
+16	Öffnen abgebrochen.
+17	{0} geöffnet — {1} Seite, {2}
+18	Die Dateistruktur war beschädigt und wurde beim Öffnen repariert.
+19	Geschütztes PDF: Die Kopie, die Sie speichern, hat kein Passwort.
+20	„{0}“ schließen?
+21	Es gibt Änderungen, die noch nicht gespeichert wurden. Sie gehen verloren.
+22	Ohne Speichern schließen
+23	„{0}“ ohne Speichern schließen?
+24	{1} Dateien haben ungespeicherte Änderungen
+25	Die ungespeicherten Änderungen gehen verloren.
+26	{0} schließen
+27	In einem anderen Fenster öffnen
+28	Die anderen schließen
+29	Alle schließen
+30	Rückgängig: {0} (Strg+Z)
+31	Wiederholen: {0} (Strg+Y)
+32	Zum Drehen ziehen (Umschalt: in 15°-Schritten)
+36	Es gibt nichts zurückzunehmen.
+37	Löscht von diesem Blatt nur, was mit diesem Werkzeug gemacht wurde ({0})
+39	Auf Blatt {1} gibt es keine {0}.
+40	{0} {1} von Blatt {2} löschen?
+41	Entfernt wird nur, was mit diesem Werkzeug auf diesem Blatt gemacht wurde. Der Rest des Plans bleibt, wie er ist, und lässt sich gleich danach zurückholen.
+42	Blatt {0}: {1} {2} gelöscht.
+43	Blatt {0}: {1} {2} gelöscht.
+44	Zurückholen
+45	Objekte gelöscht
+46	Objekt gelöscht
+47	Eingefügt: {0} auf Blatt {1}{2}
+48	Text bearbeiten
+49	Anwenden
+50	Serifen
+51	Serifenschrift (Times)
+52	Kleinere Schrift
+53	Größere Schrift
+54	Fertig
+55	Beenden (Strg+Eingabe)
+56	Um 90° nach links drehen (Umschalt+R)
+57	Drehen
+58	Winkel in Grad, im Uhrzeigersinn (negativ dreht in die andere Richtung)
+59	z. B.: 45
+60	Geben Sie eine Zahl ein, zum Beispiel 45 oder -30.
+61	Auf {0} gedreht auf Blatt {1}
+62	Duplizieren (Strg+D)
+63	Löschen (Entf)
+64	Anmerkung aus einem anderen Programm
+65	Text bearbeiten (Doppelklick)
+66	Dünnerer Strich
+67	Dickerer Strich
+68	Name
+69	Name am Strich: {0}
+70	Einen Namen an den Strich setzen
+71	Erscheint in der Mitte der Linie (leer lassen, um ihn zu entfernen)
+72	z. B.: KW 25 mm
+74	Text bearbeiten
+75	Ebene: {0}…
+76	Ausgewählten Text kopieren
+77	Markiertes löschen
+78	{0} markierte löschen
+79	Endgültig löschen (Eingabe)
+80	Leeren
+81	Alle Markierungen aufheben
+82	Wird gelöscht…
+83	Aus der Datei gelöscht: {0} Stelle auf {1} Blatt
+84	Aus der Datei gelöscht: {0} Stelle auf {1} Blättern
+85	Aus der Datei gelöscht: {0} Stellen auf {1} Blatt
+86	Aus der Datei gelöscht: {0} Stellen auf {1} Blättern
+87	Blatt {0}{1}:
+88	Ein Teil des Textes ist noch da
+89	Das Markierte wurde gelöscht, aber in diesen Bereichen steht noch Text. Es kann überlagerter Text sein oder Text, den das PDF getrennt speichert.
+90	Markieren Sie das Verbliebene erneut und löschen Sie noch einmal, oder verwenden Sie den Modus Bereich über der Stelle.
+91	Aus der Datei gelöscht, mit schwarzem Balken.
+92	Aus der Datei gelöscht.
+93	Rückgängig
+94	Markierung aufheben
+95	Ziehen Sie ein Rechteck. Alles darin verschwindet aus der Datei: Text, Zeichnungslinien und Bildteile.
+96	Markiert
+97	Endgültig löschen ({0})
+100	Anfang an der Stelle halten (der Text wächst nach rechts)
+101	Ende an der Stelle halten (gut für Zahlen in Spalten)
+102	Ersetzen
+103	Ersetzen (Eingabe)
+104	"{0}" durch "{1}" ersetzt auf Blatt {2}
+105	"{3}" gelöscht auf Blatt {4}
+108	Suche läuft…
+109	{0} von {1}…
+110	nichts gefunden
+111	1 Treffer
+112	{0} Treffer
+113	Alle ersetzen?
+114	1 Vorkommen von „{1}“ durch „{2}“ ersetzen, auf allen Blättern. Schrift und Größe jeder Stelle bleiben erhalten.
+115	{0} Vorkommen von „{1}“ durch „{2}“ ersetzen, auf allen Blättern. Schrift und Größe jeder Stelle bleiben erhalten.
+116	Wird ersetzt…
+117	Nichts zu ersetzen.
+118	„{0}“ durch „{1}“ ersetzt: {2}-mal
+119	„{0}“ durch „{1}“ ersetzt: {2}-mal
+120	{0} ersetzt. {1} blieben aus, weil sie über einen Zeilenumbruch gehen.
+121	{2} Vorkommen ersetzt.
+122	{2} Vorkommen ersetzt.
+123	Nichts ausgewählt: Ziehen Sie über den Text auf dem Blatt.
+124	Text kopiert ({0} Zeichen). Mit Strg+V einfügen.
+125	Text kopiert ({0} Zeichen). Mit Strg+V einfügen.
+126	Kopieren nicht möglich. Versuchen Sie es erneut.
+127	Dieses Blatt enthält keinen Text zum Kopieren (es kann ein gescanntes Bild sein).
+128	Text von Blatt {0} kopiert. Mit Strg+V einfügen.
+129	Kopieren (Strg+C)
+130	Ziehen Sie einen Rahmen um das Gewünschte. Gut für Pläne und Tabellen: Jede Zeile des Blatts wird eine Zeile, und die Spalten bleiben getrennt, zum Einfügen in Excel.
+131	{0} Zeichen kopieren
+132	{0} Zeichen kopieren
+133	Revisionswolke
+134	Rechteck
+135	Rechtecke
+136	Ziehen Sie, um den Pfeil zu zeichnen.
+137	Freihandstriche
+138	Freihandstrich
+139	Zeichnen Sie, um auf etwas am Bildschirm zu zeigen: Der Strich <b>verschwindet von selbst</b> nach einigen Sekunden und kommt nicht ins PDF. Gut für Besprechungen und um etwas am Bildschirm zu zeigen.
+140	Kürzlich verwendet
+141	Kürzlich verwendete Farbe
+142	Verschwindet nach
+143	Strich gelöscht. Strg+Z holt ihn zurück.
+146	Textmarkierungen
+147	Textmarkierung
+152	Zurück auf 0°
+153	Winkel in Grad, im Uhrzeigersinn
+154	{0} in diesem PDF (Blatt {1})
+155	{0} in diesem PDF (Blätter {1})
+158	Zählung kopiert. In Excel, eine E-Mail oder WhatsApp einfügen.
+159	Kopieren nicht möglich.
+160	Bereits in diesem PDF platziert
+161	Zählung kopieren
+164	Dieses Bild konnte nicht gelesen werden. Verwenden Sie PNG oder JPG.
+165	Das Bild wurde geladen, konnte aber nicht auf diesem Computer gespeichert werden.
+166	Bild gespeichert. Klicken Sie auf das Blatt, um es zu platzieren.
+167	Aus der Bibliothek entfernen?
+168	„{0}“ erscheint nicht mehr in der Liste. Was schon in PDFs platziert wurde, ändert sich nicht.
+169	Entfernen
+170	Schreiben Sie den Text des Stempels.
+171	Bild „{0}“
+172	Bild
+173	Aus der Bibliothek entfernen
+174	Stempel, Zeichen und Geräte
+175	Stempel, Zeichen oder Gerät
+176	Klicken Sie jetzt auf das Blatt, um zu platzieren. Ziehen Sie, um die Größe zu wählen.
+177	Klicken Sie beliebig oft auf das Blatt: Die Auswahl bleibt. Ziehen Sie, um die Größe zu wählen. Esc zum Beenden; um ein schon platziertes Element zu verschieben, verwenden Sie Auswählen.
+178	Die Drehung gilt für die nächsten platzierten Elemente. <kbd>R</kbd> und <kbd>Umschalt</kbd>+<kbd>R</kbd> drehen um 90°, während Sie die Stelle wählen.
+179	Wählen Sie im Bereich einen Stempel oder ein Bild.
+180	Das Symbol konnte nicht gezeichnet werden.
+181	Wirkliche Größe im Maßstab des Blatts ({0}). Beim Platzieren ziehen, um die Größe zu ändern.
+182	Das Zeichen konnte nicht gezeichnet werden.
+183	Alle in der gewählten Farbe. Klicken Sie erneut auf dieselbe Farbe, um zu den Farben der einzelnen Zeichen zurückzukehren.
+184	Noch keine Revision markiert.
+187	Revisionstabelle
+188	Revisionstabelle eingefügt. Doppelklick (mit Auswählen) zum Bearbeiten.
+189	Was sich geändert hat (kommt in die Tabelle)
+190	Beschreibung der Revision
+191	Nummer der Revision
+192	(ohne Beschreibung)
+193	Aus der Tabelle entfernen
+194	Klicken Sie auf das Blatt, wo die Tabelle stehen soll.
+195	Wolke der Revision {0} auf Blatt {1}
+196	Dieses Werkzeug funktioniert nicht auf einem gedrehten Blatt. Drehen Sie das Blatt in die normale Lage, bearbeiten Sie es und drehen Sie es zurück.
+197	Abstand wird geöffnet…
+198	Streifen wird entfernt…
+199	Abstand von {0} mm auf Blatt {1} eingefügt
+200	Streifen von {2} mm von Blatt {3} entfernt
+201	({0} Zeichen Text wurden entfernt)
+202	Abstand eingefügt.
+203	Streifen entfernt{0}.
+204	Ziehen Sie von oben nach unten über den Streifen, der entfallen soll. Was darunter liegt, rückt nach oben und schließt die Lücke.
+206	Ohne diese Option behält das Blatt seine Größe, und unten bleibt leerer Platz.
+208	Ziehen Sie über den Streifen, der entfallen soll.
+209	Gedreht: {0}
+210	Gedreht: {0}
+211	Das PDF muss mindestens ein Blatt behalten.
+212	{0} Blätter löschen?
+213	Blatt {1} löschen?
+214	Solange die Datei geöffnet ist, lässt es sich mit Strg+Z rückgängig machen.
+215	Gelöscht: {0}
+216	Gelöscht: {0}
+217	Blatt {0} dupliziert
+218	Leeres Blatt an Position {0} eingefügt
+219	Verschoben: {0}
+220	Verschoben: {0}
+221	Blatt {0}{1} in ein anderes PDF herausgelöst
+222	{2} Blätter ({3}) in ein anderes PDF herausgelöst
+223	{0} wird angefügt…
+224	{0} angefügt ({1} Blatt)
+225	{0} angefügt ({1} Blätter)
+226	{0} Blatt angefügt.
+227	{0} Blätter angefügt.
+228	{2} Blätter gewählt
+229	Nur zum aktuellen Blatt zurück
+230	Ich habe die Blätter nicht verstanden. Schreiben Sie zum Beispiel 18-35, 18-fim oder 3, 5-7 (das PDF hat {0}).
+232	Es entsteht ein neues PDF mit {1} Blatt ({2}). Die geöffnete Datei ändert sich nicht.
+233	Es entsteht ein neues PDF mit {1} Blättern ({2}). Die geöffnete Datei ändert sich nicht.
+234	Nicht verstanden. Beispiele: 18-35 · 18-fim · 3, 5-7 (das PDF hat {3}).
+235	Die gewählten
+236	Blatt {0} — {1}
+237	{0} Blätter löschen
+238	Erstellen
+239	z. B.: Klimaanlage, Kunde
+240	Diese Markierung auf die Ebene verschieben:
+241	Markierung auf die Ebene {0} verschoben
+242	Die Ebene {0} ist ausgeblendet: Die Markierung ist vom Bildschirm verschwunden.
+243	Ausgeblendete Ebenen
+244	Ausgeblendet: <b>{0}</b> ({1} Markierung).
+245	Ausgeblendet: <b>{0}</b> ({1} Markierungen).
+246	Die Datei ohne sie speichern (gut, um dem Kunden nur einen Teil zu schicken) oder mit allem?
+247	Mit allem speichern
+248	Ohne die ausgeblendeten speichern
+250	Die .zip-Datei ist beschädigt oder unvollständig.
+251	Diese .zip-Datei ist zu groß, um sie hier zu öffnen (ZIP64-Format). Entpacken Sie sie in Windows und öffnen Sie die PDFs.
+252	Die .zip-Datei ist beschädigt.
+253	Diese .zip-Datei ist passwortgeschützt. Entpacken Sie sie in Windows (mit dem Passwort) und öffnen Sie die PDFs.
+254	Die Datei „{0}“ verwendet eine Komprimierung, die der Editor nicht lesen kann. Entpacken Sie sie in Windows und öffnen Sie die PDFs.
+255	Der Inhalt dieser .zip-Datei ist zu groß, um ihn auf einmal zu öffnen. Entpacken Sie sie in Windows und öffnen Sie die PDFs.
+256	Dieser Browser entpackt keine .zip-Dateien. Verwenden Sie ein aktuelles Edge oder Chrome.
+257	„{0}“ konnte nicht entpackt werden. Die .zip-Datei ist möglicherweise beschädigt.
+258	Der Satz ist zu groß für eine gewöhnliche .zip-Datei (mehr als 4 GB).
+259	Lupe · Z schaltet aus
+260	Lupe eingeschaltet: Bewegen Sie die Maus über das Blatt. Z schaltet aus.
+261	PDF-Dokument
+262	PDF oder .zip mit PDFs
+263	Komprimierte Datei (.zip)
+264	Keine Berechtigung, „{0}“ zu lesen.
+265	„{0}“ wurde nicht gefunden. Die Datei wurde möglicherweise verschoben oder gelöscht.
+266	„{1}“ konnte gerade nicht gelesen werden. Klicken Sie erneut darauf, damit der Browser um die Berechtigung bittet.
+267	{0} von {1} wird geöffnet: {2}
+268	{0} von {1} geöffnet. Nicht geöffnet: {2}.
+269	{0} Dateien geöffnet.
+270	„{0}“ konnte nicht gelesen werden. Die Datei ist möglicherweise in einem anderen Programm geöffnet oder wurde verschoben.
+271	„{0}“ ist weder ein PDF noch eine .zip-Datei mit PDFs.
+272	{0} wird entpackt…
+273	„{0}“ enthält kein PDF.
+274	{0} geöffnet: {1} PDF
+275	{0} geöffnet: {1} PDFs
+276	{0} PDF aus „{1}“ geöffnet. {2} wurde nicht geöffnet.{4}
+277	{0} PDF aus „{1}“ geöffnet. {2} wurden nicht geöffnet.{4}
+278	{0} PDF aus „{1}“ geöffnet.{4}
+279	{0} PDFs aus „{1}“ geöffnet. {2} wurde nicht geöffnet.{4}
+280	{0} PDFs aus „{1}“ geöffnet. {2} wurden nicht geöffnet.{4}
+281	{0} PDFs aus „{1}“ geöffnet.{4}
+282	PDF wird vorbereitet…
+283	Keine Berechtigung, die Datei zu schreiben.
+284	Die Datei ist in einem anderen Programm geöffnet oder schreibgeschützt. Schließen Sie sie und versuchen Sie es erneut.
+285	Die Datei konnte nicht geschrieben werden: {0}
+286	Als .zip speichern
+287	Was kommt in die .zip-Datei?
+288	<b>Nur diese Datei:</b> {0}
+289	<b>Alle Tabs:</b> die {0} in diesem Fenster geöffneten PDFs.
+290	Nur diese Datei
+291	Alle {0} Tabs
+292	.zip wird vorbereitet… {0} von {1}
+293	.zip wird vorbereitet…
+294	Wird komprimiert…
+296	{0} mit {1} PDF gespeichert
+297	{0} mit {1} PDFs gespeichert
+298	Gespeichert: {0} ({1} PDF, {2})
+299	Gespeichert: {0} ({1} PDFs, {2})
+300	({0} Objekt in das Blatt eingebettet)
+301	({0} Objekte in das Blatt eingebettet)
+302	— ohne {0} ausgeblendete Markierung
+303	— ohne {0} ausgeblendete Markierungen
+304	{0}{1} gespeichert
+305	Gespeichert: {0}
+307	Druckqualität
+309	sehr gute Qualität
+311	gut zum Lesen am Bildschirm und zum Drucken
+313	gut zum Lesen am Bildschirm
+315	Fotos sichtbar einfacher
+317	Fotos deutlich einfacher
+318	Maximale Größe in MB
+319	PDF-Größe verringern
+320	Die Datei bleibt ein normales PDF und kommt in eine neue Datei; die geöffnete ändert sich nicht.
+321	Maximale Größe
+322	10 MB ist die Grenze für das Signieren bei Gov.br.
+323	Zuerst komprimiert der Editor neu, ohne etwas zu verändern. Reicht das nicht, verringert er nach und nach die Auflösung von Fotos und Bildern, nur bis es passt. Texte und Strichzeichnungen bleiben gleich.
+324	<b>Dieses PDF hat bereits eine digitale Signatur.</b> Das Verkleinern macht die Signatur ungültig: zuerst verkleinern, dann signieren.
+325	Verringern
+326	Neukomprimierung ohne Veränderung…
+327	Fotos und Bilder werden verkleinert ({0})…
+328	Verkleinerung abgebrochen.
+329	Das PDF konnte nicht verkleinert werden: {0}
+330	Nur neu komprimiert: An den Blättern hat sich nichts geändert.
+331	Fotos und Bilder mit bis zu {1} ({2}): {3} Bild verkleinert. Texte und Strichzeichnungen sind gleich geblieben.
+332	Fotos und Bilder mit bis zu {1} ({2}): {3} Bilder verkleinert. Texte und Strichzeichnungen sind gleich geblieben.
+333	<b>{0}</b> → <b>{1}</b> — passt in {2} MB
+334	<b>{0}</b> → <b>{1}</b> — noch über {3} MB
+335	Was noch Gewicht hat, sind Strichzeichnungen, Texte oder Bilder, die der Editor nicht verändert (Schwarz-Weiß-Scans, Sonderfarben). Damit es passt, teilen Sie die Datei unter Speichern › Blätter herauslösen in Teile.
+336	Das Gewicht dieses PDFs liegt in den Strichzeichnungen und Texten, die der Editor nicht verändert. Damit es passt, teilen Sie die Datei unter Speichern › Blätter herauslösen in Teile.
+337	PDF verkleinert
+338	Passt nicht in die Grenze
+339	Verkleinertes PDF speichern
+340	Trotzdem speichern
+341	{0} verkleinert gespeichert: {1} → {2} (Bilder mit bis zu {3} dpi)
+342	{0} verkleinert gespeichert: {1} → {2} (nur neu komprimiert)
+343	Gespeichert: {0} ({1})
+344	Geben Sie das Passwort ein.
+345	Das Passwort braucht mindestens 4 Zeichen.
+346	Das Passwort darf höchstens 64 Zeichen haben.
+347	Verwenden Sie Buchstaben ohne Akzent, Zahlen und Symbole, ohne Leerzeichen und ohne Komma.
+348	Die beiden Passwörter stimmen nicht überein.
+349	Der Editor speichert eine Kopie, die sich nur mit dem Passwort öffnen lässt. Das gilt in jedem PDF-Reader.
+350	Passwort wiederholen
+351	Passwort anzeigen
+352	Bewahren Sie das Passwort auf: Ohne es lässt sich die Datei nicht öffnen, und der Editor kann es nicht wiederherstellen.
+353	{0} mit Passwort gespeichert
+354	Mit Passwort gespeichert: {0}
+355	Über das Original speichern?
+356	„{0}“ wird durch die bearbeitete Version ersetzt. Was gelöscht wurde, lässt sich aus dieser Datei nicht wiederherstellen.
+357	Überschreiben
+358	In {0} speichern (Strg+S)
+359	In {0} speichern
+360	Als .zip speichern (dieser Tab oder alle)…
+361	Texte und Markierungen bearbeitbar lassen
+362	Sie bleiben PDF-Anmerkungen; dieser Editor öffnet und ändert sie später wieder.
+363	Autor, Titel und andere Daten entfernen
+364	Entfernt die Dateiinformationen, die nicht auf dem Blatt erscheinen.
+365	Ziehen Sie eine PDF-Datei oder eine .zip-Datei mit PDFs hierher.
+366	{0} PDFs abgelegt
+367	Was soll mit diesen Dateien geschehen?
+368	Was soll mit dieser Datei geschehen?
+369	Am Ende von „{0}“ anfügen
+370	In Tabs öffnen
+371	In einem anderen Tab öffnen
+372	Von Windows angekommen: „{0}“ (Tab geöffnet).
+374	Windows wollte PDFs öffnen, während der Editor noch lud. Fehlt eines, öffnen Sie es erneut: Bei geöffnetem Editor kommen alle an.
+375	Das Laden wurde durch Dateien von Windows unterbrochen; {0} wiederhergestellt
+376	Das Laden wurde durch Dateien von Windows unterbrochen; {0} wiederhergestellt
+377	Das Laden wurde durch Dateien von Windows unterbrochen
+378	Der Editor wurde geöffnet, ohne eine Anfrage von Windows zu erhalten (Anfragen beim Laden verloren)
+379	{1} Dateien werden geöffnet…
+380	Der Browser hat das neue Fenster blockiert. Erlauben Sie Pop-up-Fenster für diese Website und versuchen Sie es erneut.
+381	Wird in einem anderen Fenster geöffnet…
+382	Der Tab konnte nicht abgetrennt werden: {0}
+383	Das neue Fenster hat nicht reagiert. Der Tab bleibt hier.
+384	„{0}“ in ein anderes Fenster abgetrennt
+385	Ich habe die Datei aus dem anderen Fenster nicht gefunden.
+386	Version {0} vom {1}
+387	Version {0}
+388	Editor installiert. Er erscheint im Startmenü und lässt sich an die Taskleiste anheften.
+389	Aktualisieren
+390	Es gibt eine neue Version des Editors
+391	Installiert
+392	Der Editor ist auf diesem Computer bereits installiert
+393	Version {0} vom {1} — klicken, um nach einem Update zu suchen
+394	Installiertes Programm aktualisieren
+395	Suche nach Update…
+396	Der Editor ist aktuell
+397	Keine Verbindung zur Website
+398	Dies ist die neueste Version: {0}.
+399	Die Website konnte gerade nicht abgefragt werden (kein Internet?). Sie haben die {1}.
+400	Der Editor sucht auch selbst nach neuen Versionen, wann immer er mit Internet geöffnet wird.
+401	Trotzdem aktualisieren
+402	Sie haben die {0}. Es gibt bereits die {1}.
+403	<b>Achtung:</b> Im geöffneten PDF gibt es ungespeicherte Änderungen. Speichern Sie vorher, sonst gehen sie verloren.
+404	Das Update dauert wenige Sekunden, und der Editor öffnet sich von selbst wieder.
+405	Später
+406	Jetzt aktualisieren
+407	Jetzt aktualisieren?
+408	Die ungespeicherten Änderungen des geöffneten PDFs gehen verloren.
+409	Editor wird aktualisiert…
+410	Aktualisieren gerade nicht möglich: {0}
+411	Das installierte Programm ist veraltet
+412	Auf diesem Computer ist die {0} installiert. Diese Seite ist bereits die {1}.
+413	Nach dem Aktualisieren öffnet sich das Programm im Startmenü in der neuen Version.
+414	Programm aktualisieren
+415	Editor installieren
+416	Der Editor ist bereits installiert und als Programm geöffnet.
+417	Klicken Sie in <b>Edge</b> oder <b>Chrome</b> auf das Installationssymbol am Ende der Adressleiste (ein Monitor mit einem Pfeil) oder öffnen Sie das Menü <b>⋯</b> und wählen Sie <b>Apps → Diese Website als App installieren</b>.
+418	Nach der Installation
+419	Er öffnet sich in einem eigenen Fenster, über das Startmenü, und lässt sich an die Taskleiste anheften.
+420	Funktioniert ohne Internet: Die PDF-Engine bleibt auf diesem Computer gespeichert.
+421	Um PDFs direkt darin zu öffnen, klicken Sie mit der rechten Maustaste auf ein PDF → Öffnen mit → {0}.
+422	Gibt es eine neue Version, meldet er das beim Öffnen und fragt, ob aktualisiert werden soll.
+423	Helles Design verwenden
+424	Öffnen · Speichern · Speichern unter
+425	<kbd>Strg</kbd>+<kbd>O</kbd> · <kbd>Strg</kbd>+<kbd>S</kbd> · <kbd>Strg</kbd>+<kbd>Umschalt</kbd>+<kbd>S</kbd>
+426	Rückgängig · Wiederholen
+427	<kbd>Strg</kbd>+<kbd>Z</kbd> · <kbd>Strg</kbd>+<kbd>Y</kbd>
+428	<kbd>Strg</kbd>+<kbd>F</kbd>, dann <kbd>Eingabe</kbd> und <kbd>Umschalt</kbd>+<kbd>Eingabe</kbd>
+429	Vergrößern · Verkleinern
+430	<kbd>Strg</kbd> + Mausrad, <kbd>+</kbd> und <kbd>−</kbd>
+431	Blattbreite · Ganzes Blatt · 100%
+432	<kbd>Strg</kbd>+<kbd>0</kbd> · <kbd>Strg</kbd>+<kbd>9</kbd> · <kbd>Strg</kbd>+<kbd>1</kbd>
+433	Vorheriges · nächstes Blatt
+434	<kbd>Bild↑</kbd> · <kbd>Bild↓</kbd> (<kbd>Pos1</kbd> und <kbd>Ende</kbd> gehen zum Anfang und zum Ende)
+435	Auf dem Blatt bewegen
+436	<kbd>Leertaste</kbd> + Ziehen oder die mittlere Maustaste
+437	Lupe ein/aus
+438	Löschen · Duplizieren · Verschieben
+439	<kbd>Entf</kbd> · <kbd>Strg</kbd>+<kbd>D</kbd> · Pfeiltasten (mit <kbd>Umschalt</kbd> 10×)
+440	Einen Text beenden
+441	<kbd>Strg</kbd>+<kbd>Eingabe</kbd> oder außerhalb klicken; <kbd>Esc</kbd> bricht ab
+442	Zurück zu Auswählen
+443	Tab wechseln
+444	<kbd>Strg</kbd>+<kbd>Tab</kbd> · <kbd>Strg</kbd>+<kbd>Bild↓</kbd> / <kbd>Bild↑</kbd>
+445	Hilfe
+447	Allgemein
+449	Überlassen an
+450	Freunde und Partner
+451	<b>Programm für den internen Gebrauch von {0}.</b>
+452	<b>Ein Geschenk von Equiper Engenharia an Freunde und Partner.</b> Von unserem Team gemacht, um den Alltag aller zu erleichtern, die mit Projekten arbeiten. Verbesserungen kommen von selbst: einfach auf Aktualisieren klicken, wenn der Editor es meldet.
+453	Ein Geschenk von <b>Equiper Engenharia</b> an <b>{0}</b>. Der Editor erhält dieselben Verbesserungen, die Equiper verwendet.
+454	Die PDFs werden auf diesem Computer geöffnet, geändert und gespeichert. Keine Datei wird ins Internet gesendet; die Verbindung dient nur dazu, das Programm selbst und die Updates herunterzuladen.
+455	Verwendet <b>MuPDF</b> (Artifex Software) unter der Lizenz AGPL-3.0. Der Quellcode dieses Editors liegt dem Programm bei, im Ordner <b>fonte</b> der Adresse, unter der es veröffentlicht ist. Schriften Figtree und Barlow unter der SIL Open Font License.
+456	Sekunden
+457	Beispiel: Aus PEDIDO_010980.pdf wird PEDIDO_010980{0}.pdf
+458	Beispiel: Aus PEDIDO_010980.pdf wird PEDIDO_010980{0}.pdf (gleicher Name: Windows fragt vor dem Ersetzen)
+460	„Gemeinsam“ = bis zu
+461	Sekunden Abstand
+462	Alle PDFs erhalten den obigen Text.
+463	Alle behalten ihren ursprünglichen Namen.
+464	Beim Ausschalten wird die Liste gelöscht. Sie ist dauerhaft gespeichert.
+465	Beim Ausschalten wird die Liste auf der Startseite gelöscht.
+466	Symbolanpassung gestartet. Ist nichts passiert, laden Sie die Anpassung herunter und führen Sie sie erneut aus.
+467	Standardwerte wiederherstellen?
+468	Alle Einstellungen dieses Fensters gehen auf die Werkseinstellungen zurück.
+469	Wiederherstellen
+470	Einstellungen wiederhergestellt.
+471	Noch nichts.
+472	Der Editor konnte nicht gestartet werden
+473	Direkt aus der Datei geöffnet, blockiert der Browser die PDF-Engine. Öffnen Sie ihn über die Adresse, unter der der Editor veröffentlicht wurde.
+474	Prüfen Sie beim ersten Öffnen das Internet (die PDF-Engine wird einmal heruntergeladen) und laden Sie die Seite neu. Detail: {0}

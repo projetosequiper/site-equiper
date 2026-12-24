@@ -1,0 +1,424 @@
+4	Supply (hot water)
+5	Return
+8	hot water
+9	hot water circuits
+10	hot water circuit
+11	{0} · R rotates · {1}
+12	split here · {0}
+13	split here
+14	click the valve · {0}
+15	click the valve{0}
+16	valve → shower: {0} m
+17	{0} (typed: {1}) · {2}
+18	To draw, go back to the Draw tab.
+19	Choose the sheet scale in the panel.
+20	bathroom route {0}
+21	return pipe
+22	hot water pipe
+23	equipment moved
+24	pipe changed
+25	To split, click the middle of the pipe, not the end.
+26	pipe split
+27	Pipe split. The section after the point is selected: change its size in the panel.
+28	hot water changed
+29	equipment deleted
+30	pipe deleted
+31	equipment data
+32	{0} {1} · outer {2} mm, wall {3} mm
+33	Volume (Solis range)
+34	Stored temperature
+35	Tank temperature
+36	Outlet temperature
+37	Heater outlet temperature
+38	Time to ignite
+39	Time for the heater to ignite
+40	no tank and no circulation
+41	Restarts below
+42	Temperature at which the pump restarts
+43	return temperature
+44	Pump flow
+45	Working flow of the circulation pump
+46	only shows the loop time, in the presentation
+47	Number
+48	Number of {0}
+49	if it already exists, the two swap
+50	Flow
+51	Flow of {0}
+52	number of {0}
+53	Ø {0} mm · {1} mm pipe to pipe
+54	equipment rotated
+55	When placing: {0}
+56	Bathroom: route from the valve to the shower
+57	Click the <b>valve</b> and go on to the <b>shower</b>, point by point (finish on top of the shower). The program measures the distance at the sheet scale. Finish with <kbd>Enter</kbd>, a right-click or a double-click. Then <b>Simulate the bathroom</b> opens the window with the valves, the mixer and the shower. This is the second simulation: it does not change the supply and return pipes or the wait for hot water.
+58	Size of the pipe to the shower
+59	Size of the section
+60	change it before the next click
+61	Pipe with thermal insulation
+62	Click from the tank (or the heater) to the shower, point by point. To change the size along the way, such as 28 → 22 at the washbasin, choose the new one before the next click. Type the length (e.g. 3,20) and <kbd>Enter</kbd> to set the measurement. <kbd>Shift</kbd> locks to 0°/45°/90°. Finish with <kbd>Enter</kbd>, the <b>right mouse button</b>, a double-click or <kbd>Esc</kbd>; <kbd>Backspace</kbd> goes back one point. The return leaves the last point of use and goes back to the tank.
+63	Appearance
+64	Labels (size, length, equipment)
+65	hot water labels
+66	Symbols
+67	symbol size
+68	Erase the circuit from this sheet
+69	Erase the hot water from sheet {0}{1}?
+70	Pipes, equipment and data on this sheet are removed. You can bring them back with Ctrl+Z.
+71	Measure is at {0} and this circuit at ≈ 1:{1}.
+72	Use the circuit's
+73	hot water scale
+74	Click a pipe or equipment item to select it. Drag an equipment item or the corner of a pipe to move it: the connected pipes follow. To change the size of only part of the pipe, <b>double-click</b> the point where it changes: the pipe is split there. <kbd>R</kbd> rotates the equipment; <kbd>Delete</kbd> deletes the selected item.
+75	Bathroom {0}
+76	From the valve to the shower: <b>{0} m</b> on the plan · feeds <b>{1}</b>.
+77	From the valve to the shower: <b>{0} m</b> on the plan.
+78	Simulate the bathroom
+79	Bathroom number
+80	pipe material
+81	pipe size
+82	Drag the ends to adjust the route. The options (single or double valves, Y, wall or ceiling shower) are in the simulation window.
+83	Return pipe
+84	Hot water pipe (supply)
+85	pipe insulation
+86	Length <b>{0} m</b> · inner diameter {1} mm · <b>{2} L</b> of water inside.
+87	Click the pipe where to split…
+88	Split the pipe at a point
+89	To change the size of only one part: split the pipe at the point where it changes (the button and a click on the pipe, or a double-click directly on the pipe). The section after the point is selected so you can change its size. You can split at several points; <kbd>Esc</kbd> exits.
+90	Bathroom {0} · {1}{2}
+91	Bathroom {0}{2}
+92	Return · {1}{2}
+93	Return{2}
+94	Supply · {1}{2}
+95	Supply{2}
+96	Select this pipe
+97	No pipes yet.
+98	{0} m from the valve to the shower · {1}
+99	{0} m from the valve to the shower
+100	Simulate
+101	Click the valve and go on to the shower…
+102	Simulation 2 · Bathroom
+103	temperature adjustment
+104	Simulation 3 · Bidet sprayer
+105	ready-made demonstration
+106	bathroom number
+107	Present
+108	Simulation 1 · Waiting for hot water
+109	without → with circulation
+110	from the heater to the shower
+111	hot water data
+112	Apartment
+113	Floors above the apartment
+114	Floors above
+115	floors above
+116	Without booster: {0} × {1} mwc = <b>{2} mwc</b>
+117	Pressure per floor
+118	pressure per floor
+119	With booster pump
+120	Pressure with booster pump
+121	pressure with booster pump
+122	0 = no booster pump
+123	The flows apply at
+124	Pressure for the flows entered
+125	pressure for the flows
+126	pressure for the shower flow
+127	Room and cold water
+128	Room temperature
+129	room temperature
+130	ceiling, wall
+131	“Hot” from
+132	Hot water temperature
+133	hot water temperature
+134	Pipe idle for
+135	Time with the pipe idle
+136	idle time
+137	Draw the circuit in the <b>Draw</b> tab to see the result.
+138	Equipment on the plan
+139	Point of use for the test
+140	Test
+141	See the test for {0}
+142	Present to the client · {0}
+143	Present to the client
+144	The presentation does not change the PDF. To present again after saving and reopening, save with <b>Keep texts and markups editable</b>.
+145	Draw the return pipe (Pipes › Return) from the shower to the tank and put the pump on it.
+146	Gas water heater in series, before the tank
+147	The cold water goes through the heater first and enters the tank already hot. The tank feeds the points of use.
+148	Gas water heater in series, after the tank
+149	The water leaves the tank and goes through the heater, which tops up the temperature when needed, before going on to the points of use.
+150	Gas water heater in parallel with the tank (gas backup)
+151	A small pump makes the water from the tank go through the heater and come back hotter; the electric element stays off. The tank feeds the points of use.
+152	Tank and heater connected in series
+153	Both feed points of use: each point gets water from the source closest to it.
+154	Several sources connected to each other
+155	Each point of use gets water from the source closest to it.
+156	gas water heater in series, before
+157	tank in series, before
+158	gas water heater in parallel
+159	in series
+160	several sources
+161	Without booster
+162	With booster
+163	Without circulation
+164	With circulation
+165	Fed by
+166	Flow without / with booster
+167	Pressure at the outlet
+168	Water velocity
+169	Water in the pipe up to here
+170	Cold water down the drain per shower, without circulation
+171	A full tank gives
+172	~{0} min of shower at 40 °C
+173	Velocity above 3 m/s (NBR 5626): increase the pipe size.
+174	Connect the shower to the tank or the heater with the supply pipe before presenting.
+175	the circulation returns through here
+176	heater on
+177	heater on standby
+178	hot water arriving · {0} °C
+180	Hot water circulation
+181	Exit the presentation
+182	The water left in the pipe cools down for the time chosen in “Pipe idle for”
+183	Pipe idle for (hours)
+184	{0} min {1} s
+185	return tee in
+186	pump in
+187	(at {0} L/min)
+188	Travel time of the water with the pump on (pipe volume ÷ pump flow): {0} from the {1} to the tee where the return starts; {2} to the pump, through the return. The whole loop takes {3} ({4}). This is information only: it does not change the simulation. The flow is set on the pump, in Draw › Edit.
+189	Travel time of the water with the pump on (pipe volume ÷ pump flow): {0} from the {1} to the tee where the return starts; {2} to the pump. The whole loop takes {3} ({4}). This is information only: it does not change the simulation. The flow is set on the pump, in Draw › Edit.
+190	Travel time of the water with the pump on (pipe volume ÷ pump flow): {0} from the {1} to the tee where the return starts. The whole loop takes {3} ({4}). This is information only: it does not change the simulation. The flow is set on the pump, in Draw › Edit.
+191	Turn on the shower
+192	Pause
+193	Continue
+194	Cooling…
+195	Cool the water in the pipe
+196	Pipe idle for {0}
+197	When cooling: {1} idle
+198	0 min
+199	0 min (right after a shower)
+200	the water standing in the pipe is cooling down
+201	the hot water does not arrive (no pressure?)
+202	the water already comes out hot
+203	the hot water will take {0}
+204	hot water arrived in less than 1 s
+205	hot water arrived in {0} s
+206	the hot water arrives in ~{0} s
+207	waiting…
+208	Shower off
+209	Shower on for
+214	Water at the {0}
+216	Cold water wasted
+217	Flow · pressure
+220	Saving per shower
+222	<b>Return connected to the supply at {0} points.</b> The circulation returns through the connection closest to the heating; what comes after it does not circulate and cools down.
+223	hot · {0} °C or more
+224	Check the sheet scale: the bathroom route has no length.
+225	Bathroom simulation
+226	Close the simulation
+227	Single
+228	Double
+229	Y at the valves
+230	Mixing Y near the valves: the mixed water travels the whole pipe to the shower
+231	Equiper solution
+232	Hot and cold run separately and the Y is near the shower
+233	Wall
+234	Ceiling
+235	36 to 40 °C: comfortable
+236	Measurements and temperatures
+237	Mixer (valves)
+238	Mixer height
+239	height on the wall
+240	Horizontal section
+241	Height of the horizontal section
+242	Shower height
+243	Ceiling
+244	Ceiling height
+245	Shower flow
+246	at {0} mwc
+247	Hot water temperature at the valves
+248	at the valves
+249	the one in Data › Room and cold water
+250	The person leaves below
+251	The person leaves above
+252	Mix
+253	With a single valve, the mixing is done in the valve itself.
+254	From moving the valve to the shower
+255	Water at the shower
+256	Pressure
+257	Mixed water in the pipe
+258	4 times slower
+259	2 times slower
+260	In real time
+261	2 times faster
+262	5 times faster
+263	Enter the pressure with booster pump in Data and result
+264	Time speed
+265	Sets the valves back to a shower at 38 °C, with the pipe already full of that water
+266	Restart
+267	Valve opening
+268	Temperature
+269	Hot valve
+270	Cold valve
+272	horizontal section
+273	{0} m from the valve to the shower (measured on the plan)
+274	hot {0} °C
+275	cold {0} °C
+276	Mixing Y
+277	single valve · {0}%
+278	2 elbows of 45° + 1 of 90°
+279	{0} L/min · {1}
+280	shower off
+281	It's cold!
+282	It's too hot!
+283	ready-made demonstration · does not use the plan
+284	Close the demonstration
+285	Situations to show
+286	A tankless heater holds the water back more: more cold water enters the hot pipe
+287	Pressures and temperatures
+288	Hot water pressure
+289	at the heating inlet
+290	Cold water pressure
+291	at the bathroom inlet
+292	Hot water temperature
+293	Cold water temperature
+294	Shower set to
+295	Shower temperature
+296	with the valves closed
+297	Shower flow
+298	With equal pressures, water only passes from one pipe to the other while a point is open. With different pressures, it passes all the time.
+299	Show the client
+300	Through the mixer
+301	Shower
+302	Cold tap
+303	Leaving the tank
+304	Going through the heater
+305	cold · {0} °C
+306	hot · {0} °C
+307	Cold passing into the hot
+308	The shower is at {0} °C; the bidet sprayer valves are left open with the trigger released
+309	Hot passing into the cold
+310	The bidet sprayer valves are left open and someone opens the cold tap of the washbasin
+311	Close the bidet sprayer valves
+312	The right way: after use, close both valves on the wall
+313	Close: {0}
+314	Open: {0}
+315	Closes everything and returns the pipes to the start: hot in the hot pipe, cold in the cold pipe
+316	Bidet sprayer (mixer on the wall)
+317	In the same bathroom
+318	Time
+319	The pressures are different: the water passes all the time, even with everything closed.
+320	Cold water entering the hot water pipe
+321	{0} L/min of cold water pass through the bidet sprayer mixer into the hot pipe, without going through the {1}. The shower, set to {2} °C, goes to {3} °C.{4}
+322	{0} L/min of cold water pass through the bidet sprayer mixer into the hot pipe, without going through the {1}.{4}
+323	Hot water entering the cold water pipe
+324	{0} L/min of hot water pass through the bidet sprayer mixer into the cold pipe. The cold tap will deliver water at {1} °C.{2}
+325	{0} L/min of hot water pass through the bidet sprayer mixer into the cold pipe.{2}
+326	Bidet sprayer in use
+327	With the trigger pressed, hot and cold reach the mixer and come out together through the sprayer. Nothing passes from one pipe to the other.
+328	Hot and cold connected by the mixer
+329	Valves open and trigger released: the mixer connects the hot pipe to the cold one. Turn on the shower or the cold tap to see the water pass from one to the other.
+330	Hot and cold separate
+331	One of the valves is closed: the water cannot pass from one pipe to the other.
+332	With the bidet sprayer valves closed, each water stays in its own pipe.
+334	Toilet with bidet sprayer
+335	hot water · {0} °C · {1} mwc
+336	cold water · {0} °C · {1} mwc
+337	tank supply
+338	heater supply
+339	{0} °C in the hot pipe
+340	{0} °C in the cold pipe
+341	Close the hot valve of the bidet sprayer
+342	Open the hot valve of the bidet sprayer
+343	Close the cold valve of the bidet sprayer
+344	Open the cold valve of the bidet sprayer
+345	Bidet sprayer mixer
+346	both valves open
+347	valves closed
+348	only the hot one open
+349	only the cold one open
+350	cold → hot · {0} L/min
+351	hot → cold · {0} L/min
+352	hot and cold connected
+353	Turn off the shower
+354	Release the trigger
+355	Press the trigger
+356	trigger pressed · {0} °C
+357	trigger pressed
+358	trigger released
+359	Close the cold tap
+360	Open the cold tap
+361	cold tap · {0} °C
+362	cold tap · closed
+363	It got cold!
+364	It won't heat up!
+365	It got hot!
+366	shower · {0} °C
+367	shower · turning on
+368	shower · off
+369	Open a PDF to start a meeting.
+370	The service that connects the guests has not been set up yet in this version of the program.
+371	Room link changed: the old one is no longer valid
+372	New link, valid only for this meeting. Recommended with outside people.
+373	The link is always the same: whoever already has it joins again in the next meetings, when you open the room.
+374	Presenter
+375	Could not open the session: the service did not respond. Check the internet and try again.
+376	Meeting open (my room)
+377	Meeting open
+378	The meeting file was closed: the meeting has ended.
+379	Meeting: the service refused to save. The session may have been ended.
+380	Meeting: no response from the service. Check the internet.
+381	No name
+382	Meeting open: show or collapse the panel
+383	Copied
+384	Copy by hand
+385	Correct the name of {0}
+386	no signal
+387	Drawing is locked for everyone
+388	{0} cannot draw. Click to allow.
+389	{1} can draw. Click to lock only this guest.
+390	Allow {0} to draw
+391	Lock drawing for {0}
+392	Remove {0} from the meeting
+393	Nobody has joined yet. Send the link.
+394	Meeting paused
+395	Collapse the panel (the Meeting button, in the top bar, shows it again)
+396	Collapse the panel
+397	You are in another file. The guests see a pause notice; go back to the meeting tab to continue.
+398	Link to your room (always the same)
+399	Link for the guests
+400	Guests can draw
+401	{0} in the meeting
+402	1 stroke
+403	Clear ▾
+404	Erase the guests' strokes, those of one guest or everything, including your drawings
+405	End…
+406	Remove {0} from the meeting?
+407	They stop seeing the sheet and drawing. The strokes already made remain.
+408	Remove
+409	Guest name
+410	The new name appears for everyone, including on the guest's own screen.
+411	Guests' strokes ({0})
+412	Guests' strokes
+413	Only those of {0} ({1})
+414	Everything, including my drawings
+415	Erase the strokes of {0}?
+416	Erase the guests' strokes?
+417	They disappear from everyone's screen. Your PDF does not change.
+418	Erase everything?
+419	The guests' strokes and what you have drawn on the sheet since opening the meeting (pen, arrow, rectangle, cloud and highlighter) disappear. Texts, notes and stamps stay. Your drawings come back with Undo; the guests' do not.
+420	Erase everything
+421	The guests' strokes were erased. Go back to the meeting tab to erase your drawings.
+422	Meeting: 1 drawing of mine erased
+423	Meeting: {0} drawings of mine erased
+424	Everything erased. Your drawings come back with Undo.
+425	Guests' strokes erased. You had no drawings made in this meeting.
+426	End the meeting
+427	The guests made <b>1 stroke</b>.
+428	The guests made <b>{0} strokes</b>.
+429	Continue the meeting
+430	Discard the strokes
+431	Save to the PDF
+432	End the meeting?
+433	The guests stop seeing the sheet and what was on the service is erased.
+434	End
+435	Meeting ended. The strokes were saved on the {0} layer.
+436	Meeting ended.
+437	Go back to the meeting tab to save the strokes.
+438	Meeting: 1 stroke saved on the {1} layer
+439	Meeting: {0} strokes saved on the {1} layer
+440	Meeting ended

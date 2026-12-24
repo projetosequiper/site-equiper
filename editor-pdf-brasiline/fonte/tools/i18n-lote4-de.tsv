@@ -1,0 +1,424 @@
+4	Vorlauf (Warmwasser)
+5	Rücklauf
+8	Warmwasser
+9	Warmwasserkreise
+10	Warmwasserkreis
+11	{0} · R dreht · {1}
+12	hier teilen · {0}
+13	hier teilen
+14	auf das Ventil klicken · {0}
+15	auf das Ventil klicken{0}
+16	Ventil → Dusche: {0} m
+17	{0} (eingegeben: {1}) · {2}
+18	Zum Zeichnen zurück zum Tab Zeichnen wechseln.
+19	Wählen Sie den Maßstab des Blatts im Bedienfeld.
+20	Leitungsweg Bad {0}
+21	Rücklaufrohr
+22	Warmwasserrohr
+23	Gerät verschoben
+24	Rohr geändert
+25	Zum Teilen in die Mitte des Rohrs klicken, nicht auf das Ende.
+26	Rohr geteilt
+27	Rohr geteilt. Der Abschnitt nach dem Punkt ist ausgewählt: Ändern Sie seine Nennweite im Bedienfeld.
+28	Warmwasser geändert
+29	Gerät gelöscht
+30	Rohr gelöscht
+31	Gerätedaten
+32	{0} {1} · außen {2} mm, Wand {3} mm
+33	Volumen (Solis-Reihe)
+34	Speichertemperatur
+35	Temperatur des Speichers
+36	Austrittstemperatur
+37	Austrittstemperatur des Erhitzers
+38	Zündzeit
+39	Zeit, bis der Erhitzer zündet
+40	ohne Speicher und ohne Zirkulation
+41	Schaltet wieder ein unter
+42	Temperatur, bei der die Pumpe wieder einschaltet
+43	Rücklauftemperatur
+44	Förderstrom der Pumpe
+45	Betriebsförderstrom der Zirkulationspumpe
+46	zeigt nur die Umlaufzeit, in der Präsentation
+47	Nummer
+48	Nummer von {0}
+49	falls schon vorhanden, tauschen die beiden
+50	Durchfluss
+51	Durchfluss von {0}
+52	Nummer von {0}
+53	Ø {0} mm · {1} mm von Rohr zu Rohr
+54	Gerät gedreht
+55	Beim Setzen: {0}
+56	Bad: Leitungsweg vom Ventil zur Dusche
+57	Klicken Sie auf das <b>Ventil</b> und weiter bis zur <b>Dusche</b>, Punkt für Punkt (auf der Dusche enden). Das Programm misst die Strecke im Maßstab des Blatts. Beenden Sie mit <kbd>Eingabe</kbd>, Rechtsklick oder Doppelklick. Danach öffnet <b>Bad simulieren</b> das Fenster mit den Ventilen, dem Mischer und der Dusche. Das ist die zweite Simulation: Sie ändert weder die Vorlauf- und Rücklaufrohre noch die Wartezeit auf Warmwasser.
+58	Nennweite des Rohrs bis zur Dusche
+59	Nennweite des Abschnitts
+60	vor dem nächsten Klick ändern
+61	Rohr mit Wärmedämmung
+62	Klicken Sie vom Speicher (oder vom Erhitzer) bis zur Dusche, Punkt für Punkt. Um die Nennweite unterwegs zu ändern, etwa 28 → 22 am Waschbecken, wählen Sie die neue vor dem nächsten Klick. Geben Sie die Länge ein (z. B. 3,20) und <kbd>Eingabe</kbd>, um das Maß festzulegen. <kbd>Umschalt</kbd> rastet bei 0°/45°/90° ein. Beenden Sie mit <kbd>Eingabe</kbd>, der <b>rechten Maustaste</b>, Doppelklick oder <kbd>Esc</kbd>; <kbd>Rücktaste</kbd> nimmt einen Punkt zurück. Der Rücklauf geht von der letzten Zapfstelle aus und zurück zum Speicher.
+63	Aussehen
+64	Beschriftungen (Nennweite, Länge, Geräte)
+65	Warmwasser-Beschriftungen
+66	Symbole
+67	Symbolgröße
+68	Kreis von diesem Blatt löschen
+69	Warmwasser von Blatt {0}{1} löschen?
+70	Rohre, Geräte und Daten dieses Blatts werden entfernt. Mit Strg+Z lässt es sich zurückholen.
+71	Messen steht auf {0} und dieser Kreis auf ≈ 1:{1}.
+72	Den des Kreises verwenden
+73	Maßstab des Warmwassers
+74	Klicken Sie auf ein Rohr oder Gerät, um es auszuwählen. Ziehen Sie ein Gerät oder die Ecke eines Rohrs zum Verschieben: Die angeschlossenen Rohre folgen. Um die Nennweite nur eines Rohrteils zu ändern, <b>doppelklicken</b> Sie auf die Stelle, an der sie wechselt: Das Rohr wird dort geteilt. <kbd>R</kbd> dreht das Gerät; <kbd>Entf</kbd> löscht die Auswahl.
+75	Bad {0}
+76	Vom Ventil zur Dusche: <b>{0} m</b> im Plan · versorgt die <b>{1}</b>.
+77	Vom Ventil zur Dusche: <b>{0} m</b> im Plan.
+78	Bad simulieren
+79	Nummer des Bads
+80	Rohrmaterial
+81	Nennweite des Rohrs
+82	Ziehen Sie die Enden, um den Leitungsweg anzupassen. Die Optionen (ein Ventil oder zwei, Y, Wand- oder Deckendusche) stehen im Simulationsfenster.
+83	Rücklaufrohr
+84	Warmwasserrohr (Vorlauf)
+85	Rohrdämmung
+86	Länge <b>{0} m</b> · Innendurchmesser {1} mm · <b>{2} L</b> Wasser im Rohr.
+87	Auf das Rohr an der Teilungsstelle klicken…
+88	Rohr an einem Punkt teilen
+89	Um die Nennweite nur eines Teils zu ändern: Teilen Sie das Rohr an der Stelle, an der sie wechselt (die Schaltfläche und ein Klick auf das Rohr, oder Doppelklick direkt auf das Rohr). Der Abschnitt nach dem Punkt bleibt ausgewählt, um die Nennweite zu ändern. Es lässt sich an mehreren Punkten teilen; <kbd>Esc</kbd> beendet.
+90	Bad {0} · {1}{2}
+91	Bad {0}{2}
+92	Rücklauf · {1}{2}
+93	Rücklauf{2}
+94	Vorlauf · {1}{2}
+95	Vorlauf{2}
+96	Dieses Rohr auswählen
+97	Noch kein Rohr.
+98	{0} m vom Ventil zur Dusche · {1}
+99	{0} m vom Ventil zur Dusche
+100	Simulieren
+101	Auf das Ventil klicken und weiter bis zur Dusche…
+102	Simulation 2 · Bad
+103	Einstellen der Temperatur
+104	Simulation 3 · Hygienedusche
+105	fertige Vorführung
+106	Nummer des Bads
+107	Präsentieren
+108	Simulation 1 · Warten auf Warmwasser
+109	ohne → mit Zirkulation
+110	vom Erhitzer bis zur Dusche
+111	Warmwasserdaten
+112	Wohnung
+113	Stockwerke über der Wohnung
+114	Stockwerke darüber
+115	Stockwerke darüber
+116	Ohne Druckerhöhung: {0} × {1} mWS = <b>{2} mWS</b>
+117	Druck pro Stockwerk
+118	Druck pro Stockwerk
+119	Mit Druckerhöhung
+120	Druck mit Druckerhöhung
+121	Druck mit Druckerhöhung
+122	0 = ohne Druckerhöhung
+123	Die Durchflüsse gelten bei
+124	Druck der angegebenen Durchflüsse
+125	Druck der Durchflüsse
+126	Druck des Duschdurchflusses
+127	Umgebung und Kaltwasser
+128	Umgebungstemperatur
+129	Umgebungstemperatur
+130	Decke, Wand
+131	„Warm“ ab
+132	Warmwassertemperatur
+133	Warmwassertemperatur
+134	Rohr steht seit
+135	Standzeit des Rohrs
+136	Standzeit
+137	Zeichnen Sie den Kreis im Tab <b>Zeichnen</b>, um das Ergebnis zu sehen.
+138	Geräte im Plan
+139	Zapfstelle des Tests
+140	Testen
+141	Test von {0} ansehen
+142	Dem Kunden präsentieren · {0}
+143	Dem Kunden präsentieren
+144	Die Präsentation ändert das PDF nicht. Um nach dem Speichern und erneuten Öffnen wieder zu präsentieren, speichern Sie mit <b>Texte und Markierungen bearbeitbar lassen</b>.
+145	Zeichnen Sie das Rücklaufrohr (Rohre › Rücklauf) von der Dusche zum Speicher und setzen Sie die Pumpe darauf.
+146	Gas-Durchlauferhitzer in Reihe, vor dem Speicher
+147	Das Kaltwasser fließt zuerst durch den Erhitzer und kommt schon warm im Speicher an. Der Speicher versorgt die Zapfstellen.
+148	Gas-Durchlauferhitzer in Reihe, nach dem Speicher
+149	Das Wasser verlässt den Speicher und fließt durch den Erhitzer, der bei Bedarf nachheizt, bevor es zu den Zapfstellen weitergeht.
+150	Gas-Durchlauferhitzer parallel zum Speicher (Gas-Unterstützung)
+151	Eine kleine Pumpe lässt das Wasser des Speichers durch den Erhitzer fließen und wärmer zurückkommen; der Elektroheizstab bleibt aus. Der Speicher versorgt die Zapfstellen.
+152	Speicher und Erhitzer in Reihe verbunden
+153	Beide versorgen Zapfstellen: Jede Zapfstelle erhält das Wasser von der nächstgelegenen Quelle.
+154	Mehrere Quellen miteinander verbunden
+155	Jede Zapfstelle erhält das Wasser von der nächstgelegenen Quelle.
+156	Gas-Durchlauferhitzer in Reihe, davor
+157	Speicher in Reihe, davor
+158	Gas-Durchlauferhitzer parallel
+159	in Reihe
+160	mehrere Quellen
+161	Ohne Druckerhöhung
+162	Mit Druckerhöhung
+163	Ohne Zirkulation
+164	Mit Zirkulation
+165	Versorgt von
+166	Durchfluss ohne / mit Druckerhöhung
+167	Druck am Auslauf
+168	Fließgeschwindigkeit
+169	Wasser im Rohr bis hierher
+170	Kaltwasser in den Abfluss pro Dusche, ohne Zirkulation
+171	Ein voller Speicher reicht für
+172	~{0} min Duschen bei 40 °C
+173	Geschwindigkeit über 3 m/s (NBR 5626): Nennweite vergrößern.
+174	Verbinden Sie die Dusche vor dem Präsentieren über das Vorlaufrohr mit dem Speicher oder dem Erhitzer.
+175	die Zirkulation kehrt hier zurück
+176	Erhitzer in Betrieb
+177	Erhitzer in Bereitschaft
+178	Warmwasser kommt an · {0} °C
+180	Warmwasserzirkulation
+181	Präsentation beenden
+182	Das im Rohr verbliebene Wasser kühlt über die unter „Rohr steht seit“ gewählte Zeit ab
+183	Rohr steht seit (Stunden)
+184	{0} min {1} s
+185	Rücklauf-T-Stück in
+186	Pumpe in
+187	(bei {0} L/min)
+188	Laufzeit des Wassers bei laufender Pumpe (Rohrvolumen ÷ Förderstrom der Pumpe): {0} vom {1} bis zum T-Stück, an dem der Rücklauf beginnt; {2} bis zur Pumpe, über den Rücklauf. Der ganze Umlauf dauert {3} ({4}). Nur zur Information: Die Simulation ändert sich nicht. Der Förderstrom wird an der Pumpe eingestellt, unter Zeichnen › Bearbeiten.
+189	Laufzeit des Wassers bei laufender Pumpe (Rohrvolumen ÷ Förderstrom der Pumpe): {0} vom {1} bis zum T-Stück, an dem der Rücklauf beginnt; {2} bis zur Pumpe. Der ganze Umlauf dauert {3} ({4}). Nur zur Information: Die Simulation ändert sich nicht. Der Förderstrom wird an der Pumpe eingestellt, unter Zeichnen › Bearbeiten.
+190	Laufzeit des Wassers bei laufender Pumpe (Rohrvolumen ÷ Förderstrom der Pumpe): {0} vom {1} bis zum T-Stück, an dem der Rücklauf beginnt. Der ganze Umlauf dauert {3} ({4}). Nur zur Information: Die Simulation ändert sich nicht. Der Förderstrom wird an der Pumpe eingestellt, unter Zeichnen › Bearbeiten.
+191	Dusche aufdrehen
+192	Pause
+193	Fortsetzen
+194	Kühlt ab…
+195	Wasser im Rohr abkühlen
+196	Rohr steht seit {0}
+197	Beim Abkühlen: {1} Standzeit
+198	0 min
+199	0 min (direkt nach einer Dusche)
+200	das im Rohr stehende Wasser kühlt ab
+201	das Warmwasser kommt nicht an (kein Druck?)
+202	das Wasser kommt schon warm
+203	das Warmwasser braucht {0}
+204	Warmwasser kam in weniger als 1 s an
+205	Warmwasser kam in {0} s an
+206	das Warmwasser kommt in ~{0} s an
+207	warten…
+208	Dusche zu
+209	Dusche offen seit
+214	Wasser an der {0}
+216	Verschwendetes Kaltwasser
+217	Durchfluss · Druck
+220	Ersparnis pro Dusche
+222	<b>Rücklauf an {0} Punkten mit dem Vorlauf verbunden.</b> Die Zirkulation kehrt über die Verbindung zurück, die der Erwärmung am nächsten liegt; was danach kommt, zirkuliert nicht und kühlt ab.
+223	warm · {0} °C oder mehr
+224	Prüfen Sie den Maßstab des Blatts: Der Leitungsweg des Bads hat keine Länge.
+225	Simulation des Bads
+226	Simulation schließen
+227	Eines
+228	Zwei
+229	Y an den Ventilen
+230	Misch-Y nahe den Ventilen: Das gemischte Wasser läuft durch das ganze Rohr bis zur Dusche
+231	Equiper-Lösung
+232	Warm und Kalt laufen getrennt, und das Y sitzt nahe der Dusche
+233	Wand
+234	Decke
+235	36 bis 40 °C: angenehm
+236	Maße und Temperaturen
+237	Mischer (Ventile)
+238	Höhe des Mischers
+239	Höhe an der Wand
+240	Waagerechter Abschnitt
+241	Höhe des waagerechten Abschnitts
+242	Höhe der Dusche
+243	Decke
+244	Deckenhöhe
+245	Durchfluss der Dusche
+246	bei {0} mWS
+247	Warmwassertemperatur an den Ventilen
+248	an den Ventilen
+249	die aus Daten › Umgebung und Kaltwasser
+250	Die Person geht unter
+251	Die Person geht über
+252	Mischung
+253	Mit nur einem Ventil wird im Ventil selbst gemischt.
+254	Vom Verstellen des Ventils bis zur Dusche
+255	Wasser an der Dusche
+256	Druck
+257	Gemischtes Wasser im Rohr
+258	4-mal langsamer
+259	2-mal langsamer
+260	In Echtzeit
+261	2-mal schneller
+262	5-mal schneller
+263	Geben Sie den Druck mit Druckerhöhung unter Daten und Ergebnis an
+264	Zeitgeschwindigkeit
+265	Stellt die Ventile zurück auf eine Dusche bei 38 °C, das Rohr schon mit diesem Wasser gefüllt
+266	Neu starten
+267	Öffnung des Ventils
+268	Temperatur
+269	Warmwasserventil
+270	Kaltwasserventil
+272	waagerechter Abschnitt
+273	{0} m vom Ventil zur Dusche (im Plan gemessen)
+274	warm {0} °C
+275	kalt {0} °C
+276	Misch-Y
+277	ein Ventil · {0} %
+278	2 Bögen 45° + 1 Bogen 90°
+279	{0} L/min · {1}
+280	Dusche zu
+281	Zu kalt!
+282	Viel zu heiß!
+283	fertige Vorführung · nutzt den Plan nicht
+284	Vorführung schließen
+285	Situationen zum Zeigen
+286	Der Durchlauferhitzer bremst das Wasser stärker: Es gelangt mehr Kaltwasser ins Warmwasserrohr
+287	Drücke und Temperaturen
+288	Warmwasserdruck
+289	am Eintritt der Erwärmung
+290	Kaltwasserdruck
+291	am Eintritt ins Bad
+292	Warmwassertemperatur
+293	Kaltwassertemperatur
+294	Dusche eingestellt auf
+295	Duschtemperatur
+296	bei geschlossenen Ventilen
+297	Durchfluss der Dusche
+298	Bei gleichen Drücken fließt Wasser nur von einem Rohr ins andere, solange eine Zapfstelle offen ist. Bei unterschiedlichen Drücken fließt es ständig.
+299	Dem Kunden zeigen
+300	Über den Mischer
+301	Dusche
+302	Kaltwasserhahn
+303	Aus dem Speicher
+304	Über den Erhitzer
+305	kalt · {0} °C
+306	warm · {0} °C
+307	Kalt fließt ins Warme
+308	Die Dusche hat {0} °C; die Ventile der Hygienedusche bleiben bei losgelassenem Hebel offen
+309	Warm fließt ins Kalte
+310	Die Ventile der Hygienedusche bleiben offen und jemand öffnet den Kaltwasserhahn am Waschbecken
+311	Ventile der Hygienedusche schließen
+312	So ist es richtig: nach Gebrauch beide Ventile an der Wand schließen
+313	Schließen: {0}
+314	Öffnen: {0}
+315	Schließt alles und setzt die Rohre auf den Anfang zurück: Warm im Warmwasserrohr, Kalt im Kaltwasserrohr
+316	Hygienedusche (Mischer an der Wand)
+317	Im selben Bad
+318	Zeit
+319	Die Drücke sind unterschiedlich: Das Wasser fließt ständig, auch wenn alles geschlossen ist.
+320	Kaltwasser gelangt ins Warmwasserrohr
+321	{0} L/min Kaltwasser fließen über den Mischer der Hygienedusche ins Warmwasserrohr, ohne durch den {1} zu gehen. Die auf {2} °C eingestellte Dusche geht auf {3} °C.{4}
+322	{0} L/min Kaltwasser fließen über den Mischer der Hygienedusche ins Warmwasserrohr, ohne durch den {1} zu gehen.{4}
+323	Warmwasser gelangt ins Kaltwasserrohr
+324	{0} L/min Warmwasser fließen über den Mischer der Hygienedusche ins Kaltwasserrohr. Aus dem Kaltwasserhahn kommt Wasser mit {1} °C.{2}
+325	{0} L/min Warmwasser fließen über den Mischer der Hygienedusche ins Kaltwasserrohr.{2}
+326	Hygienedusche in Gebrauch
+327	Bei gedrücktem Hebel kommen Warm und Kalt am Mischer an und treten gemeinsam aus der Brause aus. Nichts fließt von einem Rohr ins andere.
+328	Warm und Kalt über den Mischer verbunden
+329	Ventile offen und Hebel losgelassen: Der Mischer verbindet das Warmwasserrohr mit dem Kaltwasserrohr. Drehen Sie die Dusche oder den Kaltwasserhahn auf, um zu sehen, wie das Wasser von einem ins andere fließt.
+330	Warm und Kalt getrennt
+331	Eines der Ventile ist geschlossen: Das Wasser kann nicht von einem Rohr ins andere fließen.
+332	Bei geschlossenen Ventilen der Hygienedusche bleibt jedes Wasser in seinem Rohr.
+334	WC mit Hygienedusche
+335	Warmwasser · {0} °C · {1} mWS
+336	Kaltwasser · {0} °C · {1} mWS
+337	Zulauf des Speichers
+338	Zulauf des Erhitzers
+339	{0} °C im Warmwasserrohr
+340	{0} °C im Kaltwasserrohr
+341	Warmwasserventil der Hygienedusche schließen
+342	Warmwasserventil der Hygienedusche öffnen
+343	Kaltwasserventil der Hygienedusche schließen
+344	Kaltwasserventil der Hygienedusche öffnen
+345	Mischer der Hygienedusche
+346	beide Ventile offen
+347	Ventile geschlossen
+348	nur das Warmwasserventil offen
+349	nur das Kaltwasserventil offen
+350	kalt → warm · {0} L/min
+351	warm → kalt · {0} L/min
+352	Warm und Kalt verbunden
+353	Dusche zudrehen
+354	Hebel loslassen
+355	Hebel drücken
+356	Hebel gedrückt · {0} °C
+357	Hebel gedrückt
+358	Hebel losgelassen
+359	Kaltwasserhahn schließen
+360	Kaltwasserhahn öffnen
+361	Kaltwasserhahn · {0} °C
+362	Kaltwasserhahn · zu
+363	Kalt geworden!
+364	Wird nicht warm!
+365	Heiß geworden!
+366	Dusche · {0} °C
+367	Dusche · öffnet
+368	Dusche · zu
+369	Öffnen Sie ein PDF, um eine Besprechung zu starten.
+370	Der Dienst, der die Gäste verbindet, ist in dieser Programmversion noch nicht eingerichtet.
+371	Link des Raums geändert: Der alte gilt nicht mehr
+372	Neuer Link, der nur für diese Besprechung gilt. Empfohlen mit externen Personen.
+373	Der Link ist immer derselbe: Wer ihn schon hat, kommt bei den nächsten Besprechungen wieder herein, sobald Sie den Raum öffnen.
+374	Präsentierender
+375	Die Sitzung konnte nicht geöffnet werden: Der Dienst hat nicht geantwortet. Prüfen Sie die Internetverbindung und versuchen Sie es erneut.
+376	Besprechung offen (mein Raum)
+377	Besprechung offen
+378	Die Datei der Besprechung wurde geschlossen: Die Besprechung ist beendet.
+379	Besprechung: Der Dienst hat das Speichern abgelehnt. Die Sitzung wurde möglicherweise beendet.
+380	Besprechung: keine Antwort vom Dienst. Prüfen Sie die Internetverbindung.
+381	Ohne Namen
+382	Besprechung offen: Bedienfeld ein- oder ausblenden
+383	Kopiert
+384	Von Hand kopieren
+385	Namen von {0} korrigieren
+386	kein Signal
+387	Das Zeichnen ist für alle gesperrt
+388	{0} darf nicht zeichnen. Klicken zum Freigeben.
+389	{1} darf zeichnen. Klicken, um nur diese Person zu sperren.
+390	Zeichnen für {0} freigeben
+391	Zeichnen für {0} sperren
+392	{0} aus der Besprechung entfernen
+393	Noch niemand ist beigetreten. Senden Sie den Link.
+394	Besprechung pausiert
+395	Bedienfeld ausblenden (die Schaltfläche Besprechung in der oberen Leiste zeigt es wieder)
+396	Bedienfeld ausblenden
+397	Sie sind in einer anderen Datei. Die Gäste sehen einen Pausenhinweis; wechseln Sie zurück zum Tab der Besprechung, um fortzufahren.
+398	Link Ihres Raums (immer derselbe)
+399	Link für die Gäste
+400	Gäste dürfen zeichnen
+401	{0} in der Besprechung
+402	1 Strich
+403	Löschen ▾
+404	Die Striche der Gäste löschen, die eines Gastes oder alles, einschließlich Ihrer Zeichnungen
+405	Beenden…
+406	{0} aus der Besprechung entfernen?
+407	Die Person sieht das Blatt nicht mehr und kann nicht mehr zeichnen. Die schon gemachten Striche bleiben.
+408	Entfernen
+409	Name des Gastes
+410	Der neue Name erscheint bei allen, auch auf dem Bildschirm des Gastes selbst.
+411	Striche der Gäste ({0})
+412	Striche der Gäste
+413	Nur die von {0} ({1})
+414	Alles, einschließlich meiner Zeichnungen
+415	Striche von {0} löschen?
+416	Striche der Gäste löschen?
+417	Sie verschwinden vom Bildschirm aller. Ihr PDF ändert sich nicht.
+418	Alles löschen?
+419	Es verschwinden die Striche der Gäste und das, was Sie seit Beginn der Besprechung auf dem Blatt gezeichnet haben (Stift, Pfeil, Rechteck, Wolke und Textmarker). Texte, Notizen und Stempel bleiben. Ihre Zeichnungen kommen mit Rückgängig zurück; die der Gäste nicht.
+420	Alles löschen
+421	Die Striche der Gäste wurden gelöscht. Wechseln Sie zurück zum Tab der Besprechung, um Ihre Zeichnungen zu löschen.
+422	Besprechung: 1 eigene Zeichnung gelöscht
+423	Besprechung: {0} eigene Zeichnungen gelöscht
+424	Alles gelöscht. Ihre Zeichnungen kommen mit Rückgängig zurück.
+425	Striche der Gäste gelöscht. Sie hatten in dieser Besprechung keine Zeichnungen gemacht.
+426	Besprechung beenden
+427	Die Gäste haben <b>1 Strich</b> gemacht.
+428	Die Gäste haben <b>{0} Striche</b> gemacht.
+429	Besprechung fortsetzen
+430	Striche verwerfen
+431	Im PDF speichern
+432	Besprechung beenden?
+433	Die Gäste sehen das Blatt nicht mehr, und was beim Dienst lag, wird gelöscht.
+434	Beenden
+435	Besprechung beendet. Die Striche wurden auf der Ebene {0} gespeichert.
+436	Besprechung beendet.
+437	Wechseln Sie zurück zum Tab der Besprechung, um die Striche zu speichern.
+438	Besprechung: 1 Strich auf der Ebene {1} gespeichert
+439	Besprechung: {0} Striche auf der Ebene {1} gespeichert
+440	Besprechung beendet

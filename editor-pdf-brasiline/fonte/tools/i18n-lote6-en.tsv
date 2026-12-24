@@ -1,0 +1,83 @@
+0	Languages: whole program translated
+1	Spanish, Italian, French, German and English now cover the whole program: messages, windows, measurements, sketch, comparison, calculator, the complete help and these release notes. The ready-made stamps, the revision table, the legend and the suggested file names also follow the language.
+2	Languages: Portuguese, Spanish, Italian, French, German and English
+3	The button with the flag, at the top, opens the list of languages. The change takes effect immediately and is stored on this computer. In this first stage the home screen, the top bar, the tools and their panels, Settings, the calculator and the main menus are translated; the help, the messages and the less used windows remain in Portuguese for now.
+4	Meeting: Follow the presenter easier to see
+5	On the guest's screen, the button is back in the bottom bar. While the guest moves around the sheet on their own, it turns red, with the text Follow the presenter: one click goes back to what you are showing.
+6	Meeting: more tools for the guest
+7	The guest joins in Move, so as not to draw by accident, and moves around the sheet on their own (drag, wheel, Shift + wheel, Ctrl + wheel, pinch). Added thin, medium and thick pen, line, arrow, rectangle, ellipse, the pen that fades by itself and the eraser. Whoever leaves and comes back keeps the same colour.
+8	Meeting: control per guest and fixed room
+9	In the panel, the pen next to each name locks or allows only that person, and Clear erases the guests' strokes, only those of one guest, or everything, including your drawings made in the meeting. Clicking a guest's name lets you correct it. When someone stops drawing, the name appears next to the stroke for 2 seconds. When opening, you can choose between a single meeting (new link) and My room, with the link always the same.
+10	In the arrow next to Save, Save with password creates a copy of the PDF that only opens with the password you choose. Removing the password from a PDF works as before: open it with the password and save, and the copy comes out without a password.
+11	The Meeting button, in the top bar, opens a session and gives a link. Whoever receives the link opens it in the browser (computer, tablet or phone), sees the sheet you are showing, following your zoom, and draws or points on it live, each with their own name and colour. At the end, the strokes can be saved to the PDF, on the Meeting layer, or discarded.
+12	Settings fit on the screen
+13	The Settings window fits entirely on notebook screens again (1366 × 768), without scrolling.
+14	Icon of the installed program
+15	The icon of the program installed on the computer now follows the one on the home screen. As the browser asks for confirmation to change the icon of a program already installed, you may need to accept the update in the three-dot menu of the program window.
+16	Recent list protected
+17	The program asks the browser to permanently keep the list of recent files, the stamps and the preferences. And a file only leaves the list when it no longer exists; not granting read permission does not remove it.
+18	Open button with the icon only
+19	In the top bar, Open now shows only the folder. The Ctrl+O shortcut still works.
+20	Bidet sprayer: water crossing over
+21	In Hot water, Simulation 3: a ready-made demonstration, with no need to draw. With both valves of the bidet sprayer open and the trigger released, the cold water passes into the hot pipe (with the shower on) and the hot water passes into the cold pipe (with the cold tap open). The water is shown moving in the pipes, in the colour of the temperature.
+22	Heater connected to the tank
+23	In Hot water, the drawing itself says how the gas water heater works with the tank: a pipe from the heater to the tank is in series, before; a pipe from the tank to the heater, with the showers leaving the heater, is in series, after; two pipes between the two, with a small pump on one of them, is in parallel (gas backup). The presentation shows the water moving in each case.
+24	More than one source on the plan
+25	With two heating sources on the same plan (for example, a tank and a heater), each shower is calculated and presented with the source that feeds it. Before, only the last source placed counted.
+26	Circulation loop time
+27	In the Hot water presentation, next to the With circulation button: the time the water takes, with the pump on, to the tee where the return starts and to the pump. It is information only; the pump flow is set on the pump.
+28	Return connected at two points
+29	In Hot water, when the return connects to the supply at more than one point, the circulation returns through the connection closest to the heating. The presentation shows the error: when cooling, the supply and the return after that connection cool down.
+30	Leaner top bar
+31	The text “Editor de PDF” next to the program name was removed. Clicking the name or the icon still opens About.
+32	Measurements with readable text
+33	The text of the measurements is attached to the sheet and proportional to the scale: when you zoom in, it grows together with the plan. It also applies to the dimensions in the Sketch and to the length written on routes.
+34	Calibrate comes already filled in
+35	The field shows what the clicked measurement gives at the current scale. If it is right, just press Enter; if not, type the real measurement.
+36	Revisions on the home screen
+37	The latest versions and what each one brought, above the title block, as on a drawing sheet.
+38	New name: {0}
+39	The program is now called {0}.
+40	New program icon
+41	The new icon appears in the installed program, in the shortcut, in the tab and in the title block of the home screen.
+42	In the arrow next to Save. It suggests 10 MB, the limit for signing on Gov.br: it recompresses without changing anything and, if it does not fit, reduces photos and images only until it fits.
+43	One scale for the PDF
+44	The scale chosen or calibrated in one tool applies to all of them. The Sketch gained Calibrate with a measurement.
+45	Right button finishes the pipe
+46	In Hot water, when drawing a pipe, the right mouse button works as Enter.
+47	Bathroom: time speed
+48	In the bathroom simulation, buttons to make time slower or faster (¼× to 5×).
+49	Hot water: two simulations
+50	Simulation 1, the wait for hot water at the shower; Simulation 2, the bathroom, with the time after moving the valve. Both are always present.
+51	From the valve to the shower: single or double valves, mixing Y near the valves or Equiper solution, wall or ceiling shower.
+52	In Edit, to change the size of only part of the pipe.
+53	Switching shower keeps the water
+54	In the presentation, the hot water stays in the pipe when you switch shower; only the Cool button cools it.
+55	Numbered showers
+56	Each point of use is numbered (Shower 1, 2, 3…) and you can choose which one to test.
+57	Button in the presentation to restart with the pipe cold.
+58	Two Equiper versions
+59	The internal one, with everything, and the one given to friends and partners.
+60	Real heaters and tanks
+61	Standard and large gas water heater and tanks at real size, at the scale of the plan.
+62	Circulation easier to connect
+63	The times table says what is missing for the circulation to work; the scale can be calibrated on a known measurement.
+64	Stamps, marks, equipment and images can be rotated.
+65	Supply and return pipes on the plan, time until the hot water arrives and presentation for the client.
+66	Measure: Offset and Arc
+67	Parallel construction lines and arcs, at the sheet scale.
+68	+ button for the home screen
+69	Shows the recent files without closing what is open.
+70	Own title bar
+71	In the installed program, the editor's black bar can become the title bar.
+72	The editor comes to the front
+73	Opening a PDF from Windows brings the editor to the front, with the new plan in the active tab. It is now the default.
+74	Back and Clear all
+75	Buttons at the top of the panel of the drawing tools, Stamps, the Sketch and Measure.
+76	One button closes all tabs except the current one.
+77	Extract several sheets
+78	To another PDF, by range: 18-35, 18-fim, 3, 5-7.
+79	and {0} more
+80	this version
+81	Languages: Hot water and Meeting
+82	The Hot water simulations and the Meeting panel are also translated. The page the guest opens appears in the language of their browser.

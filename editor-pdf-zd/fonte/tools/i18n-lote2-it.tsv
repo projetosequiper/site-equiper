@@ -1,0 +1,437 @@
+1	Lettera
+2	Legale
+4	Conferma
+5	errore nell'avvio del motore
+6	Il motore PDF ha smesso di rispondere. Ricarica la pagina.
+7	Caricamento del motore PDF
+8	ultima modifica
+9	“{0}” è già aperto.
+10	Al massimo {0} file aperti contemporaneamente. Chiudine uno per aprirne un altro.
+11	PDF protetto da password
+12	Apri
+13	Password
+14	La password non corrisponde. Riprova. ({0})
+15	Scrivi la password per aprire questo file. ({0})
+16	Apertura annullata.
+17	Aperto {0} — {1} pagina, {2}
+18	Il file aveva la struttura danneggiata ed è stato riparato all'apertura.
+19	PDF protetto: la copia che salverai sarà senza password.
+20	Chiudere “{0}”?
+21	Ci sono modifiche non ancora salvate. Andranno perse.
+22	Chiudi senza salvare
+23	Chiudere “{0}” senza salvare?
+24	{1} file hanno modifiche non salvate
+25	Le modifiche non salvate andranno perse.
+26	Chiudi {0}
+27	Apri in un'altra finestra
+28	Chiudi le altre
+29	Chiudi tutte
+30	Annulla: {0} (Ctrl+Z)
+31	Ripeti: {0} (Ctrl+Y)
+32	Trascina per ruotare (Maiusc: di 15° in 15°)
+36	Non c'è niente da annullare.
+37	Cancella da questo foglio solo ciò che è stato fatto con questo strumento ({0})
+39	Non ci sono {0} nel foglio {1}.
+40	Cancellare {0} {1} dal foglio {2}?
+41	Esce solo ciò che è stato fatto con questo strumento su questo foglio. Il resto della pianta resta com'è, e si può rimettere subito dopo.
+42	Foglio {0}: {1} {2} cancellato.
+43	Foglio {0}: {1} {2} cancellati.
+44	Rimetti
+45	Oggetti eliminati
+46	Oggetto eliminato
+47	Inserito: {0} nel foglio {1}{2}
+48	Modifica testo
+49	Applica
+50	Con grazie
+51	Carattere con grazie (Times)
+52	Carattere più piccolo
+53	Carattere più grande
+54	Fatto
+55	Termina (Ctrl+Invio)
+56	Ruota di 90° a sinistra (Maiusc+R)
+57	Ruota
+58	Angolo in gradi, in senso orario (negativo ruota dall'altra parte)
+59	Es.: 45
+60	Scrivi un numero, per esempio 45 o -30.
+61	Ruotato a {0} nel foglio {1}
+62	Duplica (Ctrl+D)
+63	Elimina (Canc)
+64	Annotazione di un altro programma
+65	Modifica il testo (doppio clic)
+66	Tratto più sottile
+67	Tratto più spesso
+68	Nome
+69	Nome sul tratto: {0}
+70	Metti un nome sul tratto
+71	Compare al centro della linea (lascia vuoto per toglierlo)
+72	Es.: AF 25 mm
+74	Modifica il testo
+75	Livello: {0}…
+76	Copia il testo selezionato
+77	Cancella il selezionato
+78	Cancella {0} selezionati
+79	Cancella definitivamente (Invio)
+80	Pulisci
+81	Deseleziona tutto
+82	Cancellazione…
+83	Cancellato dal file: {0} brano in {1} foglio
+84	Cancellato dal file: {0} brano in {1} fogli
+85	Cancellato dal file: {0} brani in {1} foglio
+86	Cancellato dal file: {0} brani in {1} fogli
+87	Foglio {0}{1}:
+88	Parte del testo è ancora lì
+89	Ciò che era selezionato è stato cancellato, ma in queste aree c'è ancora del testo. Può essere un testo sovrapposto o disegnato in un modo che il PDF conserva a parte.
+90	Seleziona di nuovo ciò che è rimasto e cancella ancora, oppure usa la modalità Area sopra il brano.
+91	Cancellato dal file, con barra nera.
+92	Cancellato dal file.
+93	Annulla
+94	Deseleziona
+95	Trascina un rettangolo. Tutto ciò che sta dentro sparisce dal file: testo, linee del disegno e parti di immagine.
+96	Selezionati
+97	Cancella definitivamente ({0})
+100	Mantieni fermo l'inizio (il testo cresce verso destra)
+101	Mantieni ferma la fine (utile per i numeri in colonna)
+102	Sostituisci
+103	Sostituisci (Invio)
+104	Sostituito "{0}" con "{1}" nel foglio {2}
+105	Cancellato "{3}" nel foglio {4}
+108	ricerca…
+109	{0} di {1}…
+110	nessun risultato
+111	1 occorrenza
+112	{0} occorrenze
+113	Sostituire tutti?
+114	Sostituire 1 occorrenza di “{1}” con “{2}”, su tutti i fogli. Il carattere e la dimensione di ogni punto vengono mantenuti.
+115	Sostituire {0} occorrenze di “{1}” con “{2}”, su tutti i fogli. Il carattere e la dimensione di ogni punto vengono mantenuti.
+116	Sostituzione…
+117	Niente da sostituire.
+118	Sostituito “{0}” con “{1}”: {2} volta
+119	Sostituito “{0}” con “{1}”: {2} volte
+120	{0} sostituite. {1} sono rimaste fuori perché vanno a capo.
+121	{2} occorrenza sostituita.
+122	{2} occorrenze sostituite.
+123	Niente di selezionato: trascina sul testo del foglio.
+124	Testo copiato ({0} carattere). Incolla con Ctrl+V.
+125	Testo copiato ({0} caratteri). Incolla con Ctrl+V.
+126	Impossibile copiare. Riprova.
+127	Questo foglio non ha testo da copiare (può essere un'immagine scansionata).
+128	Testo del foglio {0} copiato. Incolla con Ctrl+V.
+129	Copia (Ctrl+C)
+130	Trascina un riquadro attorno a ciò che vuoi. Utile per piante e tabelle: ogni riga del foglio diventa una riga, e le colonne restano separate per incollare in Excel.
+131	Copia {0} carattere
+132	Copia {0} caratteri
+133	nuvola di revisione
+134	rettangolo
+135	rettangoli
+136	Trascina per disegnare la freccia.
+137	tratti a mano
+138	tratto a mano
+139	Disegna per indicare qualcosa sullo schermo: il tratto <b>scompare da solo</b> dopo qualche secondo e non entra nel PDF. Utile nelle riunioni e per mostrare qualcosa sullo schermo.
+140	Usato di recente
+141	Colore usato di recente
+142	Scompare dopo
+143	Tratto cancellato. Ctrl+Z lo riporta.
+146	evidenziazioni di testo
+147	evidenziazione di testo
+152	Torna a 0°
+153	Angolo in gradi, in senso orario
+154	{0} in questo PDF (foglio {1})
+155	{0} in questo PDF (fogli {1})
+158	Conteggio copiato. Incollalo in Excel, in un'e-mail o su WhatsApp.
+159	Impossibile copiare.
+160	Già inseriti in questo PDF
+161	Copia il conteggio
+164	Impossibile leggere questa immagine. Usa PNG o JPG.
+165	L'immagine è stata caricata, ma non è stato possibile salvarla su questo computer.
+166	Immagine salvata. Fai clic sul foglio per posizionarla.
+167	Rimuovere dalla libreria?
+168	“{0}” non compare più nell'elenco. Ciò che è già stato inserito nei PDF non cambia.
+169	Rimuovi
+170	Scrivi il testo del timbro.
+171	immagine “{0}”
+172	Immagine
+173	Rimuovi dalla libreria
+174	timbri, simboli e apparecchi
+175	timbro, simbolo o apparecchio
+176	Ora fai clic sul foglio per posizionare. Trascina per scegliere la dimensione.
+177	Fai clic sul foglio quante volte vuoi: resta selezionato. Trascina per scegliere la dimensione. Esc per fermarti; per spostarne uno già inserito, usa Seleziona.
+178	La rotazione vale per i prossimi elementi inseriti. <kbd>R</kbd> e <kbd>Maiusc</kbd>+<kbd>R</kbd> ruotano di 90° mentre scegli il punto.
+179	Scegli un timbro o un'immagine nel pannello.
+180	Impossibile disegnare il simbolo.
+181	Grandezza reale nella scala del foglio ({0}). Trascina durante il posizionamento per cambiare la dimensione.
+182	Impossibile disegnare il simbolo.
+183	Tutti nel colore scelto. Fai di nuovo clic sullo stesso colore per tornare ai colori di ogni simbolo.
+184	Nessuna revisione segnata finora.
+187	tabella delle revisioni
+188	Tabella delle revisioni inserita. Doppio clic (con Seleziona) per modificarla.
+189	Cosa è cambiato (va nella tabella)
+190	Descrizione della revisione
+191	Numero della revisione
+192	(senza descrizione)
+193	Togli dalla tabella
+194	Fai clic sul foglio dove deve stare la tabella.
+195	Nuvola della revisione {0} nel foglio {1}
+196	Questo strumento non funziona su un foglio ruotato. Ruota il foglio nella posizione normale, modifica e ruotalo di nuovo.
+197	Apertura dello spazio…
+198	Rimozione della fascia…
+199	Spazio di {0} mm inserito nel foglio {1}
+200	Fascia di {2} mm rimossa dal foglio {3}
+201	(sono usciti {0} caratteri di testo)
+202	Spazio inserito.
+203	Fascia rimossa{0}.
+204	Trascina dall'alto verso il basso sulla fascia da togliere. Ciò che sta sotto sale per chiudere il vuoto.
+206	Senza questa opzione il foglio mantiene la dimensione e in basso resta dello spazio bianco.
+208	Trascina sulla fascia da togliere.
+209	Ruotati {0}
+210	Ruotato {0}
+211	Il PDF deve restare con almeno un foglio.
+212	Eliminare {0} fogli?
+213	Eliminare il foglio {1}?
+214	Si può annullare con Ctrl+Z finché il file è aperto.
+215	Eliminati {0}
+216	Eliminato {0}
+217	Duplicato il foglio {0}
+218	Foglio bianco inserito nella posizione {0}
+219	Spostati {0}
+220	Spostato {0}
+221	Estratto il foglio {0}{1} in un altro PDF
+222	Estratti {2} fogli ({3}) in un altro PDF
+223	Unione di {0}…
+224	Unito {0} ({1} foglio)
+225	Unito {0} ({1} fogli)
+226	{0} foglio unito.
+227	{0} fogli uniti.
+228	{2} fogli scelti
+229	Torna solo al foglio attuale
+230	Non ho capito i fogli. Scrivi, per esempio, 18-35, 18-fim o 3, 5-7 (il PDF ne ha {0}).
+232	Uscirà un nuovo PDF con {1} foglio ({2}). Il file aperto non cambia.
+233	Uscirà un nuovo PDF con {1} fogli ({2}). Il file aperto non cambia.
+234	Non ho capito. Esempi: 18-35 · 18-fim · 3, 5-7 (il PDF ne ha {3}).
+235	Quelli scelti
+236	Foglio {0} — {1}
+237	Elimina {0} fogli
+238	Crea
+239	Es.: Climatizzazione, Cliente
+240	Sposta questa annotazione nel livello:
+241	Annotazione spostata nel livello {0}
+242	Il livello {0} è nascosto: l'annotazione è sparita dallo schermo.
+243	Livelli nascosti
+244	Sono nascosti: <b>{0}</b> ({1} annotazione).
+245	Sono nascosti: <b>{0}</b> ({1} annotazioni).
+246	Salvare il file senza di essi (utile per mandare solo una parte al cliente) o con tutto?
+247	Salva con tutto
+248	Salva senza quelli nascosti
+250	Il file .zip è danneggiato o incompleto.
+251	Questo .zip è troppo grande per aprirlo qui (formato ZIP64). Decomprimilo in Windows e apri i PDF.
+252	Il file .zip è danneggiato.
+253	Questo .zip è protetto da password. Decomprimilo in Windows (con la password) e apri i PDF.
+254	Il file “{0}” usa un tipo di compressione che l'editor non legge. Decomprimilo in Windows e apri i PDF.
+255	Il contenuto di questo .zip è troppo grande per aprirlo in una volta. Decomprimilo in Windows e apri i PDF.
+256	Questo browser non decomprime gli .zip. Usa Edge o Chrome aggiornati.
+257	Impossibile decomprimere “{0}”. Lo .zip può essere danneggiato.
+258	L'insieme è troppo grande per uno .zip normale (più di 4 GB).
+259	Lente · Z la spegne
+260	Lente attiva: passa il mouse sul foglio. Z la spegne.
+261	Documento PDF
+262	PDF o .zip con PDF
+263	File compresso (.zip)
+264	Nessun permesso per leggere “{0}”.
+265	“{0}” non è stato trovato. Può essere stato spostato o cancellato.
+266	Impossibile leggere “{1}” ora. Fai di nuovo clic su di esso perché il browser chieda il permesso.
+267	Apertura di {0} di {1}: {2}
+268	Aperti {0} di {1}. Non si sono aperti: {2}.
+269	{0} file aperti.
+270	Impossibile leggere “{0}”. Può essere aperto in un altro programma o essere stato spostato.
+271	“{0}” non è un PDF né uno .zip con PDF.
+272	Decompressione di {0}…
+273	“{0}” non contiene nessun PDF.
+274	Aperto {0}: {1} PDF
+275	Aperto {0}: {1} PDF
+276	{0} PDF aperto da “{1}”. {2} non si è aperto.{4}
+277	{0} PDF aperto da “{1}”. {2} non si sono aperti.{4}
+278	{0} PDF aperto da “{1}”.{4}
+279	{0} PDF aperti da “{1}”. {2} non si è aperto.{4}
+280	{0} PDF aperti da “{1}”. {2} non si sono aperti.{4}
+281	{0} PDF aperti da “{1}”.{4}
+282	Preparazione del PDF…
+283	Nessun permesso per scrivere il file.
+284	Il file è aperto in un altro programma o è di sola lettura. Chiudilo e riprova.
+285	Impossibile scrivere il file: {0}
+286	Salva in .zip
+287	Cosa va dentro lo .zip?
+288	<b>Solo questo file:</b> {0}
+289	<b>Tutte le schede:</b> i {0} PDF aperti in questa finestra.
+290	Solo questo file
+291	Tutte le {0} schede
+292	Preparazione dello .zip… {0} di {1}
+293	Preparazione dello .zip…
+294	Compressione…
+296	Salvato {0} con {1} PDF
+297	Salvato {0} con {1} PDF
+298	Salvato: {0} ({1} PDF, {2})
+299	Salvato: {0} ({1} PDF, {2})
+300	({0} oggetto incorporato nel foglio)
+301	({0} oggetti incorporati nel foglio)
+302	— senza {0} annotazione nascosta
+303	— senza {0} annotazioni nascoste
+304	Salvato {0}{1}
+305	Salvato: {0}
+307	qualità di stampa
+309	qualità molto buona
+311	buona per leggere a schermo e stampare
+313	buona per leggere a schermo
+315	foto visibilmente più semplici
+317	foto molto più semplici
+318	Dimensione massima in MB
+319	Riduci la dimensione del PDF
+320	Il file resta un normale PDF ed esce in un nuovo file; quello aperto non cambia.
+321	Dimensione massima
+322	10 MB è il limite per firmare su Gov.br.
+323	Prima l'editor ricomprime senza alterare niente. Se non basta, riduce la risoluzione di foto e immagini a poco a poco, solo finché ci sta. Testi e disegni al tratto restano uguali.
+324	<b>Questo PDF ha già una firma digitale.</b> Ridurre invalida la firma: riduci prima e firma dopo.
+325	Riduci
+326	Ricompressione senza alterare niente…
+327	Riduzione di foto e immagini ({0})…
+328	Riduzione interrotta.
+329	Impossibile ridurre il PDF: {0}
+330	Solo ricompresso: nei fogli non è cambiato niente.
+331	Foto e immagini fino a {1} ({2}): {3} immagine ridotta. Testi e disegni al tratto sono rimasti uguali.
+332	Foto e immagini fino a {1} ({2}): {3} immagini ridotte. Testi e disegni al tratto sono rimasti uguali.
+333	<b>{0}</b> → <b>{1}</b> — sta in {2} MB
+334	<b>{0}</b> → <b>{1}</b> — ancora sopra {3} MB
+335	Ciò che pesa ancora sono disegni al tratto, testi o immagini che l'editor non altera (scansioni in bianco e nero, colori speciali). Per farlo stare, dividi il file in parti in Salva › Estrai fogli.
+336	Il peso di questo PDF sta nei disegni al tratto e nei testi, che l'editor non altera. Per farlo stare, dividi il file in parti in Salva › Estrai fogli.
+337	PDF ridotto
+338	Non è rientrato nel limite
+339	Salva il PDF ridotto
+340	Salva comunque
+341	Salvato {0} ridotto: {1} → {2} (immagini fino a {3} dpi)
+342	Salvato {0} ridotto: {1} → {2} (solo ricompresso)
+343	Salvato: {0} ({1})
+344	Scrivi la password.
+345	La password deve avere almeno 4 caratteri.
+346	La password può avere al massimo 64 caratteri.
+347	Usa lettere senza accento, numeri e simboli, senza spazi e senza virgole.
+348	Le due password non sono uguali.
+349	L'editor salva una copia che si apre solo con la password. Vale in qualsiasi lettore PDF.
+350	Ripeti la password
+351	Mostra la password
+352	Conserva la password: senza di essa il file non si apre, e l'editor non può recuperarla.
+353	Salvato {0} con password
+354	Salvato con password: {0}
+355	Salvare sopra l'originale?
+356	“{0}” sarà sostituito dalla versione modificata. Ciò che è stato cancellato non potrà essere recuperato da questo file.
+357	Salva sopra
+358	Salva in {0} (Ctrl+S)
+359	Salva in {0}
+360	Salva in .zip (questa scheda o tutte)…
+361	Mantieni testi e annotazioni modificabili
+362	Restano come annotazioni del PDF; questo editor le riapre e le modifica in seguito.
+363	Cancella autore, titolo e altri dati
+364	Toglie le informazioni del file che non compaiono sul foglio.
+365	Trascina qui un file PDF o uno .zip con PDF.
+366	{0} PDF trascinati
+367	Cosa fare con questi file?
+368	Cosa fare con questo file?
+369	Unisci alla fine di “{0}”
+370	Apri in schede
+371	Apri in un'altra scheda
+372	Arrivato da Windows: “{0}” (scheda aperta).
+374	Windows ha chiesto di aprire dei PDF mentre l'editor stava ancora caricando. Se ne manca qualcuno, aprilo di nuovo: con l'editor aperto, arrivano tutti.
+375	Il caricamento è stato interrotto da file in arrivo da Windows; {0} recuperato
+376	Il caricamento è stato interrotto da file in arrivo da Windows; {0} recuperati
+377	Il caricamento è stato interrotto da file in arrivo da Windows
+378	L'editor si è aperto senza ricevere nessuna richiesta da Windows (richieste perse durante il caricamento)
+379	Apertura di {1} file…
+380	Il browser ha bloccato la nuova finestra. Consenti le finestre pop-up per questo sito e riprova.
+381	Apertura in un'altra finestra…
+382	Impossibile separare la scheda: {0}
+383	La nuova finestra non ha risposto. La scheda resta qui.
+384	“{0}” separato in un'altra finestra
+385	Non ho trovato il file arrivato dall'altra finestra.
+386	versione {0} del {1}
+387	versione {0}
+388	Editor installato. Compare nel menu Start e si può aggiungere alla barra delle applicazioni.
+389	Aggiorna
+390	C'è una nuova versione dell'editor
+391	Installato
+392	L'editor è già installato su questo computer
+393	Versione {0} del {1} — fai clic per cercare un aggiornamento
+394	Aggiorna il programma installato
+395	Ricerca di aggiornamenti…
+396	L'editor è aggiornato
+397	Nessuna connessione con il sito
+398	Questa è la versione più recente: {0}.
+399	Impossibile consultare il sito ora (senza internet?). Hai la {1}.
+400	L'editor cerca nuove versioni anche da solo ogni volta che si apre con internet.
+401	Aggiorna comunque
+402	Hai la {0}. Esiste già la {1}.
+403	<b>Attenzione:</b> ci sono modifiche non salvate nel PDF aperto. Salva prima, altrimenti andranno perse.
+404	L'aggiornamento richiede pochi secondi e l'editor si riapre da solo.
+405	Dopo
+406	Aggiorna ora
+407	Aggiornare ora?
+408	Le modifiche non salvate del PDF aperto andranno perse.
+409	Aggiornamento dell'editor…
+410	Impossibile aggiornare ora: {0}
+411	Il programma installato non è aggiornato
+412	Su questo computer è installata la {0}. Questa pagina è già la {1}.
+413	Aggiornando, il programma del menu Start si aprirà già nella nuova versione.
+414	Aggiorna il programma
+415	Installa l'editor
+416	L'editor è già installato e aperto come programma.
+417	In <b>Edge</b> o in <b>Chrome</b>, fai clic sull'icona di installazione alla fine della barra degli indirizzi (un monitor con una freccia) oppure apri il menu <b>⋯</b> e scegli <b>App → Installa questo sito come app</b>.
+418	Dopo l'installazione
+419	Si apre in una finestra propria, dal menu Start, e si può aggiungere alla barra delle applicazioni.
+420	Funziona senza internet: il motore PDF resta salvato su questo computer.
+421	Per aprire i PDF direttamente con esso, fai clic con il tasto destro su un PDF → Apri con → {0}.
+422	Quando c'è una nuova versione, avvisa all'apertura e chiede se aggiornare.
+423	Usa il tema chiaro
+424	Apri · Salva · Salva con nome
+425	<kbd>Ctrl</kbd>+<kbd>O</kbd> · <kbd>Ctrl</kbd>+<kbd>S</kbd> · <kbd>Ctrl</kbd>+<kbd>Maiusc</kbd>+<kbd>S</kbd>
+426	Annulla · Ripeti
+427	<kbd>Ctrl</kbd>+<kbd>Z</kbd> · <kbd>Ctrl</kbd>+<kbd>Y</kbd>
+428	<kbd>Ctrl</kbd>+<kbd>F</kbd>, poi <kbd>Invio</kbd> e <kbd>Maiusc</kbd>+<kbd>Invio</kbd>
+429	Ingrandisci · Riduci
+430	<kbd>Ctrl</kbd> + rotellina, <kbd>+</kbd> e <kbd>−</kbd>
+431	Larghezza del foglio · Foglio intero · 100%
+432	<kbd>Ctrl</kbd>+<kbd>0</kbd> · <kbd>Ctrl</kbd>+<kbd>9</kbd> · <kbd>Ctrl</kbd>+<kbd>1</kbd>
+433	Foglio precedente · successivo
+434	<kbd>Pag↑</kbd> · <kbd>Pag↓</kbd> (<kbd>Home</kbd> e <kbd>Fine</kbd> vanno all'inizio e alla fine)
+435	Muoversi nel foglio
+436	<kbd>Spazio</kbd> + trascina, o il tasto centrale del mouse
+437	Lente attiva/disattiva
+438	Elimina · Duplica · Sposta
+439	<kbd>Canc</kbd> · <kbd>Ctrl</kbd>+<kbd>D</kbd> · frecce (con <kbd>Maiusc</kbd>, 10×)
+440	Terminare un testo
+441	<kbd>Ctrl</kbd>+<kbd>Invio</kbd> o un clic fuori; <kbd>Esc</kbd> annulla
+442	Torna a Seleziona
+443	Cambia scheda
+444	<kbd>Ctrl</kbd>+<kbd>Tab</kbd> · <kbd>Ctrl</kbd>+<kbd>Pag↓</kbd> / <kbd>Pag↑</kbd>
+445	Guida
+447	Generali
+449	Concesso a
+450	Amici e partner
+451	<b>Programma per uso interno di {0}.</b>
+452	<b>Un regalo di Equiper Engenharia per amici e partner.</b> Fatto dal nostro team per semplificare il lavoro quotidiano di chi lavora con i progetti. I miglioramenti arrivano da soli: basta fare clic su Aggiorna quando l'editor avvisa.
+453	Un regalo di <b>Equiper Engenharia</b> per <b>{0}</b>. L'editor riceve gli stessi miglioramenti che usa Equiper.
+454	I PDF vengono aperti, modificati e salvati su questo computer. Nessun file viene inviato a internet; la connessione serve solo a scaricare il programma stesso e gli aggiornamenti.
+455	Usa <b>MuPDF</b> (Artifex Software), con licenza AGPL-3.0. Il codice sorgente di questo editor accompagna il programma, nella cartella <b>fonte</b> dell'indirizzo in cui è pubblicato. Caratteri Figtree e Barlow, con licenza SIL Open Font.
+456	Secondi
+457	Esempio: PEDIDO_010980.pdf diventa PEDIDO_010980{0}.pdf
+458	Esempio: PEDIDO_010980.pdf diventa PEDIDO_010980{0}.pdf (stesso nome: Windows chiede prima di sostituire)
+460	“Insieme” = fino a
+461	secondi di differenza
+462	Tutti i PDF ricevono il testo qui sopra.
+463	Tutti restano con il nome originale.
+464	Disattivando si cancella l'elenco. È salvato in modo permanente.
+465	Disattivando si cancella l'elenco della schermata iniziale.
+466	Correzione dell'icona avviata. Se non è successo niente, scarica ed esegui di nuovo la correzione.
+467	Ripristinare i predefiniti?
+468	Tutte le impostazioni di questa schermata tornano ai valori di fabbrica.
+469	Ripristina
+470	Impostazioni ripristinate.
+471	Ancora niente.
+472	Impossibile avviare l'editor
+473	Aperto direttamente dal file, il browser blocca il motore PDF. Aprilo dall'indirizzo in cui l'editor è stato pubblicato.
+474	Controlla internet alla prima apertura (il motore PDF viene scaricato una volta) e ricarica la pagina. Dettaglio: {0}

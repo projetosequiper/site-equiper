@@ -11,6 +11,29 @@
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const q = new URLSearchParams(location.search), code = q.get("s") || "";
+  // Idioma da página: o do navegador do convidado (ou ?lang=xx no link). O texto do código é o português; os outros vêm do dicionário.
+  const GI18N = /*__GI18N__*/{};
+  const LANG = (() => {
+    const ok = ["pt", "es", "it", "fr", "de", "en"], want = (q.get("lang") || "").toLowerCase();
+    if (ok.includes(want)) return want;
+    const ls = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || "pt"];
+    for (const l of ls) { const c = String(l).slice(0, 2).toLowerCase(); if (ok.includes(c)) return c; }
+    return "en";
+  })();
+  const DIC = LANG === "pt" ? null : GI18N[LANG] || null;
+  /** Texto no idioma da página, com as partes {0}, {1}… preenchidas. */
+  const L = (text, ...a) => ((DIC && DIC[text]) || text).replace(/\{(\d)\}/g, (m, n) => (a[+n] == null ? m : String(a[+n])));
+  /** Traduz o que já veio escrito na página (textos e dicas dos botões). */
+  function pageLang() {
+    document.documentElement.lang = { pt: "pt-BR", es: "es", it: "it", fr: "fr", de: "de", en: "en" }[LANG];
+    if (!DIC) return;
+    document.title = document.title.replace(/^Reunião/, L("Reunião"));
+    const one = (v) => { const k = v.replace(/\s+/g, " ").trim(); return k && DIC[k] ? v.replace(v.trim(), DIC[k]) : v; };
+    const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    for (let n = w.nextNode(); n; n = w.nextNode()) { const p = n.parentElement; if (p && (p.tagName === "SCRIPT" || p.tagName === "STYLE")) continue; const o = one(n.data); if (o !== n.data) n.data = o; }
+    for (const e of document.body.querySelectorAll("[title],[aria-label],[alt],[placeholder]")) for (const a of ["title", "aria-label", "alt", "placeholder"]) { const v = e.getAttribute(a); if (v) { const o = one(v); if (o !== v) e.setAttribute(a, o); } }
+  }
+  pageLang();
   const ROOM = q.get("sala") === "1";                 // link fixo ("minha sala"): pode abrir antes de a reunião começar
   const store = (k, v) => { try { if (v === undefined) return sessionStorage.getItem(k); sessionStorage.setItem(k, v); } catch (e) { /* sem armazenamento: segue */ } return null; };
   const SIZES = { f: 1.5, m: 3, g: 7 };               // espessura do traço, em pixels na tela de quem risca
@@ -60,7 +83,7 @@
 
   function start() {
     const cfg = chanCfg();
-    if (!MEET.isCode(code) || !cfg) { finish("Link incompleto", "Peça ao apresentador para mandar o link de novo."); return; }
+    if (!MEET.isCode(code) || !cfg) { finish(L("Link incompleto"), L("Peça ao apresentador para mandar o link de novo.")); return; }
     const id = idLoad();
     G.uid = (id && id.uid) || store("eqp.meet.uid." + code) || MEET.code(10);
     G.savedColor = id && MEET.isColor(id.color) ? id.color.toLowerCase() : "";
@@ -120,15 +143,15 @@
     const meta = G.room.get("/meta"), root = path === "/" || path === "";
     if (!G.got) {
       if (!meta || typeof meta !== "object" || meta.end) {
-        if (ROOM) { state("waiting"); hint("A reunião ainda não começou. Deixe esta página aberta: ela entra sozinha quando o apresentador abrir a sala."); return; }
-        if (root) finish("Esta reunião não existe mais", "Ela já foi encerrada, ou o link está incompleto.");
+        if (ROOM) { state("waiting"); hint(L("A reunião ainda não começou. Deixe esta página aberta: ela entra sozinha quando o apresentador abrir a sala.")); return; }
+        if (root) finish(L("Esta reunião não existe mais"), L("Ela já foi encerrada, ou o link está incompleto."));
         return;
       }
       // primeira leitura da sessão
       G.got = true;
       hint("");
       const me = G.room.get("/users/" + G.uid);
-      if (me && me.out) { finish("Você saiu da reunião", "O apresentador encerrou a sua participação."); return; }
+      if (me && me.out) { finish(L("Você saiu da reunião"), L("O apresentador encerrou a sua participação.")); return; }
       if (me && me.name) { G.name = MEET.cleanName(me.name); G.color = MEET.isColor(me.color) ? me.color : (G.savedColor || MEET.colorFor([])); G.joined = true; idSave(); }
       $("gJoin").hidden = G.joined;
       if (!G.joined) setTimeout(() => $("gName").focus(), 80);
@@ -137,7 +160,7 @@
     if (!meta || typeof meta !== "object" || meta.end) { finish(); return; }
     if (meta.hb !== G.hbVal) { G.hbVal = meta.hb; G.hbAt = performance.now(); }
     const me = G.room.get("/users/" + G.uid);
-    if (G.joined && me && me.out) { finish("Você saiu da reunião", "O apresentador encerrou a sua participação."); return; }
+    if (G.joined && me && me.out) { finish(L("Você saiu da reunião"), L("O apresentador encerrou a sua participação.")); return; }
     // o apresentador corrigiu o meu nome: passo a usar o novo (só nesta reunião; o nome que eu digito ao entrar continua o meu)
     if (G.joined && me && MEET.cleanName(me.name) && MEET.cleanName(me.name) !== G.name) { G.name = MEET.cleanName(me.name); idSave(); }
     if (path.startsWith("/users")) {
@@ -154,12 +177,12 @@
   }
 
   function head(meta) {
-    const title = MEET.cleanName(String(meta.title || "").replace(/\.pdf$/i, "")) || "Reunião", host = MEET.cleanName(meta.host);
+    const title = MEET.cleanName(String(meta.title || "").replace(/\.pdf$/i, "")) || L("Reunião"), host = MEET.cleanName(meta.host);
     $("gFile").textContent = title;
-    $("gHost").textContent = (host ? "com " + host + " · " : "") + (MEET.cleanName(meta.brand) || CFG.product || "");
+    $("gHost").textContent = (host ? L("com {0}", host) + " · " : "") + (MEET.cleanName(meta.brand) || CFG.product || "");
     $("gJoinTitle").textContent = title;
-    $("gJoinText").textContent = (host || "O apresentador") + " convidou você a desenhar na folha que está mostrando.";
-    document.title = "Reunião · " + title;
+    $("gJoinText").textContent = (host ? L("{0} convidou você a desenhar na folha que está mostrando.", host) : L("O apresentador convidou você a desenhar na folha que está mostrando."));
+    document.title = L("Reunião") + " · " + title;
   }
 
   // ------------------------------------------------------------------ a folha na tela
@@ -214,9 +237,9 @@
   /** Posição e tamanho da folha na tela: a parte que o apresentador vê (seguindo) ou onde o convidado deixou. */
   function layout(snap) {
     const v = G.view = curView(), raw = G.room.get("/view");
-    if (!v) { sheet.hidden = true; hint(G.got ? (raw && raw.pause ? "O apresentador está em outro arquivo. A folha volta quando ele voltar." : "Esperando o apresentador mostrar uma folha…") : $("gHint").textContent); ui(); return; }
+    if (!v) { sheet.hidden = true; hint(G.got ? (raw && raw.pause ? L("O apresentador está em outro arquivo. A folha volta quando ele voltar.") : L("Esperando o apresentador mostrar uma folha…")) : $("gHint").textContent); ui(); return; }
     const img = G.room.get("/img"), el = $("gImg"), key = v.p + ":" + (img ? img.rev : "-");
-    if (!img || typeof img.d !== "string" || (img.p | 0) !== v.p) { sheet.hidden = true; hint("Carregando a folha " + (v.p + 1) + (v.n ? " de " + v.n : "") + "…"); ui(); return; }
+    if (!img || typeof img.d !== "string" || (img.p | 0) !== v.p) { sheet.hidden = true; hint(v.n ? L("Carregando a folha {0} de {1}…", v.p + 1, v.n) : L("Carregando a folha {0}…", v.p + 1)); ui(); return; }
     if (G.imgFor !== key) { G.imgFor = key; el.src = /^data:image\/(webp|jpeg|png);base64,/.test(img.d) ? img.d : ""; snap = true; }
     hint("");
     const sw = stage.clientWidth, sh = stage.clientHeight;
@@ -514,8 +537,8 @@
     const shown = live && !!G.view && !sheet.hidden;
     $("gFollow").hidden = !shown; $("gZoom").hidden = !shown;
     $("gFollow").setAttribute("aria-pressed", String(G.follow));
-    $("gFollow").querySelector("span").textContent = G.follow ? (small ? "Seguindo" : "Seguindo o apresentador") : "Seguir o apresentador";
-    $("gFollow").title = G.follow ? "Você está vendo o que o apresentador mostra. Mexer na folha deixa de seguir." : "Voltar a acompanhar o zoom e a posição do apresentador";
+    $("gFollow").querySelector("span").textContent = G.follow ? (small ? L("Seguindo") : L("Seguindo o apresentador")) : L("Seguir o apresentador");
+    $("gFollow").title = G.follow ? L("Você está vendo o que o apresentador mostra. Mexer na folha deixa de seguir.") : L("Voltar a acompanhar o zoom e a posição do apresentador");
     stage.className = "g-stage t-" + G.tool + (G.drag ? " grab" : "");
     const me = $("gMe");
     if (me.dataset.k !== G.name + G.color) { me.dataset.k = G.name + G.color; me.innerHTML = G.joined ? `<i style="background:${G.color}"></i>${esc(G.name)}` : ""; }
@@ -525,7 +548,7 @@
     if (G.ended) k = "off";
     else if (k === "live" && G.got && performance.now() - G.hbAt > 40000) k = "host";
     const s = STATE[k] || STATE.connecting, n = $("gState");
-    n.dataset.s = s[0]; n.textContent = s[1];
+    n.dataset.s = s[0]; n.textContent = L(s[1]);
   }
   function beat() { if (G.joined && !G.ended) { G.chan.patch("/users/" + G.uid, { t: Date.now() }); idSave(); } }
   function tick() {
@@ -542,8 +565,8 @@
     if (G.chan) G.chan.close();
     sheet.hidden = true; hint("");
     for (const id of ["gBar", "gJoin", "gOpts", "gNote", "gFollow", "gZoom"]) $(id).hidden = true;
-    $("gEndTitle").textContent = title || "A reunião foi encerrada";
-    $("gEndText").textContent = text || (ROOM ? "Obrigado por participar. Este é o link fixo da sala: na próxima reunião, é só abrir de novo." : "Obrigado por participar.");
+    $("gEndTitle").textContent = title || L("A reunião foi encerrada");
+    $("gEndText").textContent = text || (ROOM ? L("Obrigado por participar. Este é o link fixo da sala: na próxima reunião, é só abrir de novo.") : L("Obrigado por participar."));
     if (CFG.promo && !title) { $("gPromoLink").href = CFG.promo; $("gPromoName").textContent = CFG.promoName || CFG.product || "editor"; $("gPromo").hidden = false; }
     $("gEnd").hidden = false;
     state("off");

@@ -1,0 +1,437 @@
+1	Lettre
+2	Légal
+4	Confirmer
+5	échec du démarrage du moteur
+6	Le moteur PDF ne répond plus. Rechargez la page.
+7	Chargement du moteur PDF
+8	dernière modification
+9	« {0} » est déjà ouvert.
+10	Au maximum {0} fichiers ouverts en même temps. Fermez-en un pour en ouvrir un autre.
+11	PDF protégé par mot de passe
+12	Ouvrir
+13	Mot de passe
+14	Le mot de passe ne correspond pas. Réessayez. ({0})
+15	Saisissez le mot de passe pour ouvrir ce fichier. ({0})
+16	Ouverture annulée.
+17	Ouvert {0} — {1} page, {2}
+18	La structure du fichier était endommagée et a été réparée à l'ouverture.
+19	PDF protégé : la copie que vous enregistrerez sera sans mot de passe.
+20	Fermer « {0} » ?
+21	Des modifications n'ont pas encore été enregistrées. Elles seront perdues.
+22	Fermer sans enregistrer
+23	Fermer « {0} » sans enregistrer ?
+24	{1} fichiers ont des modifications non enregistrées
+25	Les modifications non enregistrées seront perdues.
+26	Fermer {0}
+27	Ouvrir dans une autre fenêtre
+28	Fermer les autres
+29	Tout fermer
+30	Annuler : {0} (Ctrl+Z)
+31	Rétablir : {0} (Ctrl+Y)
+32	Faites glisser pour pivoter (Maj : par pas de 15°)
+36	Il n'y a rien à annuler.
+37	Efface de cette feuille seulement ce qui a été fait avec cet outil ({0})
+39	Il n'y a pas de {0} sur la feuille {1}.
+40	Effacer {0} {1} de la feuille {2} ?
+41	Seul ce qui a été fait avec cet outil sur cette feuille est retiré. Le reste du plan reste tel quel, et vous pouvez le remettre juste après.
+42	Feuille {0} : {1} {2} effacé.
+43	Feuille {0} : {1} {2} effacés.
+44	Remettre
+45	Objets supprimés
+46	Objet supprimé
+47	Inséré : {0} sur la feuille {1}{2}
+48	Modifier le texte
+49	Appliquer
+50	Empattement
+51	Police avec empattement (Times)
+52	Police plus petite
+53	Police plus grande
+54	Terminé
+55	Terminer (Ctrl+Entrée)
+56	Pivoter de 90° vers la gauche (Maj+R)
+57	Pivoter
+58	Angle en degrés, dans le sens des aiguilles d'une montre (négatif tourne dans l'autre sens)
+59	Ex. : 45
+60	Saisissez un nombre, par exemple 45 ou -30.
+61	Pivoté à {0} sur la feuille {1}
+62	Dupliquer (Ctrl+D)
+63	Supprimer (Suppr)
+64	Annotation d'un autre programme
+65	Modifier le texte (double-clic)
+66	Trait plus fin
+67	Trait plus épais
+68	Nom
+69	Nom sur le trait : {0}
+70	Mettre un nom sur le trait
+71	Apparaît au milieu de la ligne (laissez vide pour le retirer)
+72	Ex. : EF 25 mm
+74	Modifier le texte
+75	Calque : {0}…
+76	Copier le texte sélectionné
+77	Effacer ce qui est marqué
+78	Effacer {0} marqués
+79	Effacer définitivement (Entrée)
+80	Effacer
+81	Tout démarquer
+82	Effacement…
+83	Effacé du fichier : {0} passage sur {1} feuille
+84	Effacé du fichier : {0} passage sur {1} feuilles
+85	Effacé du fichier : {0} passages sur {1} feuille
+86	Effacé du fichier : {0} passages sur {1} feuilles
+87	Feuille {0}{1} :
+88	Une partie du texte est toujours là
+89	Ce qui était marqué a été effacé, mais il reste du texte dans ces zones. Il peut s'agir d'un texte superposé ou dessiné d'une manière que le PDF conserve à part.
+90	Marquez de nouveau ce qui reste et effacez encore, ou utilisez le mode Zone sur le passage.
+91	Effacé du fichier, avec une bande noire.
+92	Effacé du fichier.
+93	Annuler
+94	Démarquer
+95	Faites glisser un rectangle. Tout ce qui se trouve dedans disparaît du fichier : texte, traits du dessin et parties d'image.
+96	Marqués
+97	Effacer définitivement ({0})
+100	Garder le début en place (le texte s'étend vers la droite)
+101	Garder la fin en place (pratique pour les nombres en colonnes)
+102	Remplacer
+103	Remplacer (Entrée)
+104	Remplacé "{0}" par "{1}" sur la feuille {2}
+105	Effacé "{3}" sur la feuille {4}
+108	recherche…
+109	{0} sur {1}…
+110	rien trouvé
+111	1 occurrence
+112	{0} occurrences
+113	Tout remplacer ?
+114	Remplacer 1 occurrence de « {1} » par « {2} », sur toutes les feuilles. La police et la taille de chaque endroit sont conservées.
+115	Remplacer {0} occurrences de « {1} » par « {2} », sur toutes les feuilles. La police et la taille de chaque endroit sont conservées.
+116	Remplacement…
+117	Rien à remplacer.
+118	Remplacé « {0} » par « {1} » : {2} fois
+119	Remplacé « {0} » par « {1} » : {2} fois
+120	{0} remplacées. {1} ont été laissées de côté car elles passent à la ligne.
+121	{2} occurrence remplacée.
+122	{2} occurrences remplacées.
+123	Rien de sélectionné : faites glisser sur le texte de la feuille.
+124	Texte copié ({0} caractère). Collez avec Ctrl+V.
+125	Texte copié ({0} caractères). Collez avec Ctrl+V.
+126	Impossible de copier. Réessayez.
+127	Cette feuille n'a pas de texte à copier (il peut s'agir d'une image numérisée).
+128	Texte de la feuille {0} copié. Collez avec Ctrl+V.
+129	Copier (Ctrl+C)
+130	Faites glisser un cadre autour de ce que vous voulez. Pratique pour les plans et les tableaux : chaque ligne de la feuille devient une ligne, et les colonnes restent séparées pour coller dans Excel.
+131	Copier {0} caractère
+132	Copier {0} caractères
+133	nuage de révision
+134	rectangle
+135	rectangles
+136	Faites glisser pour dessiner la flèche.
+137	traits à main levée
+138	trait à main levée
+139	Dessinez pour montrer quelque chose à l'écran : le trait <b>disparaît tout seul</b> après quelques secondes et n'entre pas dans le PDF. Pratique en réunion et pour montrer quelque chose à l'écran.
+140	Utilisée récemment
+141	Couleur utilisée récemment
+142	Disparaît après
+143	Trait effacé. Ctrl+Z le fait revenir.
+146	surlignages de texte
+147	surlignage de texte
+152	Revenir à 0°
+153	Angle en degrés, dans le sens des aiguilles d'une montre
+154	{0} dans ce PDF (feuille {1})
+155	{0} dans ce PDF (feuilles {1})
+158	Comptage copié. Collez-le dans Excel, un e-mail ou WhatsApp.
+159	Impossible de copier.
+160	Déjà posés dans ce PDF
+161	Copier le comptage
+164	Impossible de lire cette image. Utilisez PNG ou JPG.
+165	L'image a été chargée, mais n'a pas pu être conservée sur cet ordinateur.
+166	Image conservée. Cliquez sur la feuille pour la poser.
+167	Retirer de la bibliothèque ?
+168	« {0} » n'apparaît plus dans la liste. Ce qui a déjà été posé dans les PDF ne change pas.
+169	Retirer
+170	Écrivez le texte du tampon.
+171	image « {0} »
+172	Image
+173	Retirer de la bibliothèque
+174	tampons, marques et équipements
+175	tampon, marque ou équipement
+176	Cliquez maintenant sur la feuille pour poser. Faites glisser pour choisir la taille.
+177	Cliquez sur la feuille autant de fois que vous voulez : l'élément reste choisi. Faites glisser pour choisir la taille. Échap pour arrêter ; pour déplacer un élément déjà posé, utilisez Sélectionner.
+178	La rotation s'applique aux prochains éléments posés. <kbd>R</kbd> et <kbd>Maj</kbd>+<kbd>R</kbd> pivotent de 90° pendant que vous choisissez l'endroit.
+179	Choisissez un tampon ou une image dans le panneau.
+180	Impossible de dessiner le symbole.
+181	Taille réelle à l'échelle de la feuille ({0}). Faites glisser à la pose pour changer la taille.
+182	Impossible de dessiner la marque.
+183	Toutes dans la couleur choisie. Cliquez de nouveau sur la même couleur pour revenir aux couleurs de chaque marque.
+184	Aucune révision marquée pour l'instant.
+187	tableau des révisions
+188	Tableau des révisions inséré. Double-clic (avec Sélectionner) pour le modifier.
+189	Ce qui a changé (va dans le tableau)
+190	Description de la révision
+191	Numéro de la révision
+192	(sans description)
+193	Retirer du tableau
+194	Cliquez sur la feuille à l'endroit où le tableau doit se placer.
+195	Nuage de la révision {0} sur la feuille {1}
+196	Cet outil ne fonctionne pas sur une feuille pivotée. Remettez la feuille en position normale, modifiez, puis pivotez-la de nouveau.
+197	Ouverture de l'espace…
+198	Retrait de la bande…
+199	Espace de {0} mm inséré sur la feuille {1}
+200	Bande de {2} mm retirée de la feuille {3}
+201	({0} caractères de texte ont été retirés)
+202	Espace inséré.
+203	Bande retirée{0}.
+204	Faites glisser de haut en bas sur la bande à retirer. Ce qui est en dessous remonte pour fermer le vide.
+206	Sans cette option, la feuille garde sa taille et il reste du blanc en bas.
+208	Faites glisser sur la bande à retirer.
+209	Pivotées {0}
+210	Pivotée {0}
+211	Le PDF doit garder au moins une feuille.
+212	Supprimer {0} feuilles ?
+213	Supprimer la feuille {1} ?
+214	Vous pouvez annuler avec Ctrl+Z tant que le fichier est ouvert.
+215	Supprimées {0}
+216	Supprimée {0}
+217	Feuille {0} dupliquée
+218	Feuille vierge insérée à la position {0}
+219	Déplacées {0}
+220	Déplacée {0}
+221	Feuille {0}{1} extraite vers un autre PDF
+222	{2} feuilles ({3}) extraites vers un autre PDF
+223	Fusion de {0}…
+224	Fusionné {0} ({1} feuille)
+225	Fusionné {0} ({1} feuilles)
+226	{0} feuille fusionnée.
+227	{0} feuilles fusionnées.
+228	{2} feuilles choisies
+229	Revenir à la feuille actuelle seulement
+230	Je n'ai pas compris les feuilles. Écrivez, par exemple, 18-35, 18-fim ou 3, 5-7 (le PDF en a {0}).
+232	Un nouveau PDF sera créé avec {1} feuille ({2}). Le fichier ouvert ne change pas.
+233	Un nouveau PDF sera créé avec {1} feuilles ({2}). Le fichier ouvert ne change pas.
+234	Je n'ai pas compris. Exemples : 18-35 · 18-fim · 3, 5-7 (le PDF en a {3}).
+235	Celles choisies
+236	Feuille {0} — {1}
+237	Supprimer {0} feuilles
+238	Créer
+239	Ex. : Climatisation, Client
+240	Déplacer cette annotation vers le calque :
+241	Annotation déplacée vers le calque {0}
+242	Le calque {0} est masqué : l'annotation a disparu de l'écran.
+243	Calques masqués
+244	Sont masqués : <b>{0}</b> ({1} annotation).
+245	Sont masqués : <b>{0}</b> ({1} annotations).
+246	Enregistrer le fichier sans eux (pratique pour n'envoyer qu'une partie au client) ou avec tout ?
+247	Enregistrer avec tout
+248	Enregistrer sans les masqués
+250	Le fichier .zip est endommagé ou incomplet.
+251	Ce .zip est trop volumineux pour être ouvert ici (format ZIP64). Décompressez-le dans Windows et ouvrez les PDF.
+252	Le fichier .zip est endommagé.
+253	Ce .zip est protégé par mot de passe. Décompressez-le dans Windows (avec le mot de passe) et ouvrez les PDF.
+254	Le fichier « {0} » utilise un type de compression que l'éditeur ne lit pas. Décompressez-le dans Windows et ouvrez les PDF.
+255	Le contenu de ce .zip est trop volumineux pour être ouvert en une fois. Décompressez-le dans Windows et ouvrez les PDF.
+256	Ce navigateur ne décompresse pas les .zip. Utilisez Edge ou Chrome à jour.
+257	Impossible de décompresser « {0} ». Le .zip est peut-être endommagé.
+258	L'ensemble est trop volumineux pour un .zip ordinaire (plus de 4 Go).
+259	Loupe · Z l'éteint
+260	Loupe activée : passez la souris sur la feuille. Z l'éteint.
+261	Document PDF
+262	PDF ou .zip avec des PDF
+263	Fichier compressé (.zip)
+264	Pas d'autorisation pour lire « {0} ».
+265	« {0} » est introuvable. Il a peut-être été déplacé ou supprimé.
+266	Impossible de lire « {1} » pour l'instant. Cliquez de nouveau dessus pour que le navigateur demande l'autorisation.
+267	Ouverture de {0} sur {1} : {2}
+268	{0} ouverts sur {1}. Ne se sont pas ouverts : {2}.
+269	{0} fichiers ouverts.
+270	Impossible de lire « {0} ». Il est peut-être ouvert dans un autre programme ou a été déplacé.
+271	« {0} » n'est ni un PDF ni un .zip avec des PDF.
+272	Décompression de {0}…
+273	« {0} » ne contient aucun PDF.
+274	Ouvert {0} : {1} PDF
+275	Ouvert {0} : {1} PDF
+276	{0} PDF ouvert depuis « {1} ». {2} ne s'est pas ouvert.{4}
+277	{0} PDF ouvert depuis « {1} ». {2} ne se sont pas ouverts.{4}
+278	{0} PDF ouvert depuis « {1} ».{4}
+279	{0} PDF ouverts depuis « {1} ». {2} ne s'est pas ouvert.{4}
+280	{0} PDF ouverts depuis « {1} ». {2} ne se sont pas ouverts.{4}
+281	{0} PDF ouverts depuis « {1} ».{4}
+282	Préparation du PDF…
+283	Pas d'autorisation pour écrire le fichier.
+284	Le fichier est ouvert dans un autre programme ou est en lecture seule. Fermez-le et réessayez.
+285	Impossible d'écrire le fichier : {0}
+286	Enregistrer en .zip
+287	Que mettre dans le .zip ?
+288	<b>Ce fichier seulement :</b> {0}
+289	<b>Tous les onglets :</b> les {0} PDF ouverts dans cette fenêtre.
+290	Ce fichier seulement
+291	Les {0} onglets
+292	Préparation du .zip… {0} sur {1}
+293	Préparation du .zip…
+294	Compression…
+296	Enregistré {0} avec {1} PDF
+297	Enregistré {0} avec {1} PDF
+298	Enregistré : {0} ({1} PDF, {2})
+299	Enregistré : {0} ({1} PDF, {2})
+300	({0} objet intégré à la feuille)
+301	({0} objets intégrés à la feuille)
+302	— sans {0} annotation masquée
+303	— sans {0} annotations masquées
+304	Enregistré {0}{1}
+305	Enregistré : {0}
+307	qualité d'impression
+309	très bonne qualité
+311	bonne pour lire à l'écran et imprimer
+313	bonne pour lire à l'écran
+315	photos visiblement plus simples
+317	photos nettement plus simples
+318	Taille maximale en Mo
+319	Réduire la taille du PDF
+320	Le fichier reste un PDF normal et sort dans un nouveau fichier ; celui qui est ouvert ne change pas.
+321	Taille maximale
+322	10 Mo est la limite pour signer sur Gov.br.
+323	L'éditeur recompresse d'abord sans rien modifier. Si cela ne suffit pas, il diminue peu à peu la résolution des photos et des images, juste assez pour que cela rentre. Les textes et les dessins au trait restent identiques.
+324	<b>Ce PDF a déjà une signature numérique.</b> Le réduire invalide la signature : réduisez d'abord et signez ensuite.
+325	Réduire
+326	Recompression sans rien modifier…
+327	Réduction des photos et des images ({0})…
+328	Réduction interrompue.
+329	Impossible de réduire le PDF : {0}
+330	Seulement recompressé : rien n'a changé sur les feuilles.
+331	Photos et images jusqu'à {1} ({2}) : {3} image réduite. Les textes et les dessins au trait sont restés identiques.
+332	Photos et images jusqu'à {1} ({2}) : {3} images réduites. Les textes et les dessins au trait sont restés identiques.
+333	<b>{0}</b> → <b>{1}</b> — tient dans {2} Mo
+334	<b>{0}</b> → <b>{1}</b> — encore au-dessus de {3} Mo
+335	Ce qui pèse encore, ce sont des dessins au trait, des textes ou des images que l'éditeur ne modifie pas (numérisation en noir et blanc, couleurs spéciales). Pour que cela rentre, divisez le fichier en parties dans Enregistrer › Extraire des feuilles.
+336	Le poids de ce PDF vient des dessins au trait et des textes, que l'éditeur ne modifie pas. Pour que cela rentre, divisez le fichier en parties dans Enregistrer › Extraire des feuilles.
+337	PDF réduit
+338	Ne tient pas dans la limite
+339	Enregistrer le PDF réduit
+340	Enregistrer quand même
+341	Enregistré {0} réduit : {1} → {2} (images jusqu'à {3} dpi)
+342	Enregistré {0} réduit : {1} → {2} (seulement recompressé)
+343	Enregistré : {0} ({1})
+344	Saisissez le mot de passe.
+345	Le mot de passe doit avoir au moins 4 caractères.
+346	Le mot de passe peut avoir au maximum 64 caractères.
+347	Utilisez des lettres sans accent, des chiffres et des symboles, sans espace ni virgule.
+348	Les deux mots de passe ne sont pas identiques.
+349	L'éditeur enregistre une copie qui ne s'ouvre qu'avec le mot de passe. Valable dans n'importe quel lecteur PDF.
+350	Répétez le mot de passe
+351	Afficher le mot de passe
+352	Conservez le mot de passe : sans lui, le fichier ne s'ouvre pas, et l'éditeur ne peut pas le récupérer.
+353	Enregistré {0} avec mot de passe
+354	Enregistré avec mot de passe : {0}
+355	Enregistrer par-dessus l'original ?
+356	« {0} » sera remplacé par la version modifiée. Ce qui a été effacé ne pourra pas être récupéré à partir de ce fichier.
+357	Enregistrer par-dessus
+358	Enregistrer dans {0} (Ctrl+S)
+359	Enregistrer dans {0}
+360	Enregistrer en .zip (cet onglet ou tous)…
+361	Garder les textes et annotations modifiables
+362	Ils restent des annotations du PDF ; cet éditeur les rouvre et les modifie plus tard.
+363	Effacer l'auteur, le titre et les autres données
+364	Retire les informations du fichier qui n'apparaissent pas sur la feuille.
+365	Déposez un fichier PDF ou un .zip avec des PDF.
+366	{0} PDF déposés
+367	Que faire de ces fichiers ?
+368	Que faire de ce fichier ?
+369	Fusionner à la fin de « {0} »
+370	Ouvrir en onglets
+371	Ouvrir dans un autre onglet
+372	Arrivé de Windows : « {0} » (onglet ouvert).
+374	Windows a demandé d'ouvrir des PDF pendant que l'éditeur se chargeait encore. S'il en manque, ouvrez-les de nouveau : éditeur ouvert, ils arrivent tous.
+375	Le chargement a été interrompu par des fichiers arrivant de Windows ; {0} récupéré
+376	Le chargement a été interrompu par des fichiers arrivant de Windows ; {0} récupérés
+377	Le chargement a été interrompu par des fichiers arrivant de Windows
+378	L'éditeur s'est ouvert sans recevoir aucune demande de Windows (demandes perdues pendant le chargement)
+379	Ouverture de {1} fichiers…
+380	Le navigateur a bloqué la nouvelle fenêtre. Autorisez les fenêtres pop-up pour ce site et réessayez.
+381	Ouverture dans une autre fenêtre…
+382	Impossible de détacher l'onglet : {0}
+383	La nouvelle fenêtre n'a pas répondu. L'onglet reste ici.
+384	« {0} » détaché dans une autre fenêtre
+385	Je n'ai pas trouvé le fichier venu de l'autre fenêtre.
+386	version {0} du {1}
+387	version {0}
+388	Éditeur installé. Il apparaît dans le menu Démarrer et peut être épinglé à la barre des tâches.
+389	Mettre à jour
+390	Une nouvelle version de l'éditeur est disponible
+391	Installé
+392	L'éditeur est déjà installé sur cet ordinateur
+393	Version {0} du {1} — cliquez pour rechercher une mise à jour
+394	Mettre à jour le programme installé
+395	Recherche de mise à jour…
+396	L'éditeur est à jour
+397	Pas de connexion au site
+398	C'est la version la plus récente : {0}.
+399	Impossible de consulter le site pour l'instant (pas d'internet ?). Vous avez la {1}.
+400	L'éditeur recherche aussi les nouvelles versions tout seul chaque fois qu'il s'ouvre avec internet.
+401	Mettre à jour quand même
+402	Vous avez la {0}. La {1} existe déjà.
+403	<b>Attention :</b> le PDF ouvert a des modifications non enregistrées. Enregistrez d'abord, sinon elles seront perdues.
+404	La mise à jour prend quelques secondes et l'éditeur se rouvre tout seul.
+405	Plus tard
+406	Mettre à jour maintenant
+407	Mettre à jour maintenant ?
+408	Les modifications non enregistrées du PDF ouvert seront perdues.
+409	Mise à jour de l'éditeur…
+410	Impossible de mettre à jour pour l'instant : {0}
+411	Le programme installé n'est pas à jour
+412	La {0} est installée sur cet ordinateur. Cette page est déjà la {1}.
+413	Après la mise à jour, le programme du menu Démarrer s'ouvrira dans la nouvelle version.
+414	Mettre à jour le programme
+415	Installer l'éditeur
+416	L'éditeur est déjà installé et ouvert en tant que programme.
+417	Dans <b>Edge</b> ou <b>Chrome</b>, cliquez sur l'icône d'installation au bout de la barre d'adresse (un écran avec une flèche) ou ouvrez le menu <b>⋯</b> et choisissez <b>Applications → Installer ce site en tant qu'application</b>.
+418	Une fois installé
+419	Il s'ouvre dans sa propre fenêtre, depuis le menu Démarrer, et peut être épinglé à la barre des tâches.
+420	Il fonctionne sans internet : le moteur PDF est conservé sur cet ordinateur.
+421	Pour ouvrir des PDF directement avec lui, faites un clic droit sur un PDF → Ouvrir avec → {0}.
+422	Quand une nouvelle version existe, il prévient à l'ouverture et demande s'il faut mettre à jour.
+423	Utiliser le thème clair
+424	Ouvrir · Enregistrer · Enregistrer sous
+425	<kbd>Ctrl</kbd>+<kbd>O</kbd> · <kbd>Ctrl</kbd>+<kbd>S</kbd> · <kbd>Ctrl</kbd>+<kbd>Maj</kbd>+<kbd>S</kbd>
+426	Annuler · Rétablir
+427	<kbd>Ctrl</kbd>+<kbd>Z</kbd> · <kbd>Ctrl</kbd>+<kbd>Y</kbd>
+428	<kbd>Ctrl</kbd>+<kbd>F</kbd>, puis <kbd>Entrée</kbd> et <kbd>Maj</kbd>+<kbd>Entrée</kbd>
+429	Zoom avant · Zoom arrière
+430	<kbd>Ctrl</kbd> + molette, <kbd>+</kbd> et <kbd>−</kbd>
+431	Largeur de la feuille · Feuille entière · 100%
+432	<kbd>Ctrl</kbd>+<kbd>0</kbd> · <kbd>Ctrl</kbd>+<kbd>9</kbd> · <kbd>Ctrl</kbd>+<kbd>1</kbd>
+433	Feuille précédente · suivante
+434	<kbd>Pg préc</kbd> · <kbd>Pg suiv</kbd> (<kbd>Début</kbd> et <kbd>Fin</kbd> vont au début et à la fin)
+435	Se déplacer sur la feuille
+436	<kbd>Espace</kbd> + glisser, ou le bouton du milieu de la souris
+437	Activer ou désactiver la loupe
+438	Supprimer · Dupliquer · Décaler
+439	<kbd>Suppr</kbd> · <kbd>Ctrl</kbd>+<kbd>D</kbd> · flèches (avec <kbd>Maj</kbd>, 10×)
+440	Terminer un texte
+441	<kbd>Ctrl</kbd>+<kbd>Entrée</kbd> ou un clic à l'extérieur ; <kbd>Échap</kbd> annule
+442	Revenir à Sélectionner
+443	Changer d'onglet
+444	<kbd>Ctrl</kbd>+<kbd>Tab</kbd> · <kbd>Ctrl</kbd>+<kbd>Pg suiv</kbd> / <kbd>Pg préc</kbd>
+445	Aide
+447	Généraux
+449	Mis à disposition de
+450	Amis et partenaires
+451	<b>Programme à usage interne de {0}.</b>
+452	<b>Un cadeau d'Equiper Engenharia pour ses amis et partenaires.</b> Conçu par notre équipe pour faciliter le quotidien de ceux qui travaillent sur des projets. Les améliorations arrivent toutes seules : il suffit de cliquer sur Mettre à jour quand l'éditeur le signale.
+453	Un cadeau d'<b>Equiper Engenharia</b> pour <b>{0}</b>. L'éditeur reçoit les mêmes améliorations que celles qu'utilise Equiper.
+454	Les PDF sont ouverts, modifiés et enregistrés sur cet ordinateur. Aucun fichier n'est envoyé sur internet ; la connexion ne sert qu'à télécharger le programme lui-même et ses mises à jour.
+455	Utilise <b>MuPDF</b> (Artifex Software), sous licence AGPL-3.0. Le code source de cet éditeur accompagne le programme, dans le dossier <b>fonte</b> de l'adresse où il est publié. Polices Figtree et Barlow, sous licence SIL Open Font.
+456	Secondes
+457	Exemple : PEDIDO_010980.pdf devient PEDIDO_010980{0}.pdf
+458	Exemple : PEDIDO_010980.pdf devient PEDIDO_010980{0}.pdf (même nom : Windows demande avant de remplacer)
+460	« Ensemble » = jusqu'à
+461	secondes d'écart
+462	Tous les PDF reçoivent le texte ci-dessus.
+463	Tous gardent leur nom d'origine.
+464	Désactiver efface la liste. Elle est conservée de façon permanente.
+465	Désactiver efface la liste de l'écran d'accueil.
+466	Réglage de l'icône lancé. S'il ne s'est rien passé, téléchargez et exécutez de nouveau le réglage.
+467	Rétablir les valeurs par défaut ?
+468	Tous les paramètres de cet écran reviennent aux valeurs d'usine.
+469	Rétablir
+470	Paramètres rétablis.
+471	Rien pour l'instant.
+472	Impossible de démarrer l'éditeur
+473	Ouvert directement depuis le fichier, le navigateur bloque le moteur PDF. Ouvrez-le depuis l'adresse où l'éditeur a été publié.
+474	Vérifiez internet à la première ouverture (le moteur PDF est téléchargé une fois) et rechargez la page. Détail : {0}

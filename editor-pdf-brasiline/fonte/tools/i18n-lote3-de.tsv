@@ -1,0 +1,378 @@
+0	Drehtür
+1	Doppelt
+2	Schiebetür
+3	Nur Öffnung
+4	Drehtür
+5	Doppeltür
+6	Schiebetür
+7	Öffnung
+9	Über eine Wand fahren
+10	Zuerst die Wände zeichnen
+11	{0} {1} m · F wechselt die Bandseite
+12	{0} · R dreht
+13	{0} m (eingegeben: {1}) · {2}
+14	Wählen Sie den Maßstab der Skizze im Bedienfeld.
+15	Klicken Sie auf eine Wand der Skizze.
+16	Zeichnen Sie zuerst die Wände (Modus Wand).
+17	Höhenkote
+18	Möbelstück
+19	Skizze geändert
+20	Skizzenelement gelöscht
+21	Maßstab der Skizze
+22	Maßstab 1:{0}.
+23	Maßstab kalibriert: ≈ 1:{0}.
+24	Klicken Sie auf Anfang und Ende eines bekannten Maßes (z. B. einer Maßkette).
+25	Anfang des Maßes · {0}
+26	Anfang des Maßes
+27	Maßstab ändern?
+28	Die Skizze bleibt auf dem Blatt gleich groß; es ändern sich die Maße (Bemaßung, Flächen) und die Wandstärke. Für das PDF gibt es nur einen Maßstab: Messen, die maßstäblichen Geräte und die anderen Werkzeuge folgen ihm.
+29	Maßstab ändern
+30	Klicken Sie auf die 2 Punkte…
+31	anderer Maßstab
+32	Messen steht auf {0} und diese Skizze auf ≈ 1:{1}.
+33	Den von Messen verwenden
+34	Den der Skizze verwenden
+35	Fahren Sie über eine Wand und klicken Sie: Die Tür öffnet die Wandöffnung selbst. Sie öffnet zu der Seite, auf der die Maus steht; <kbd>F</kbd> wechselt die Bandseite.
+36	Fahren Sie über eine Wand und klicken Sie, um das Fenster zu setzen.
+37	Einzeln
+38	Kette
+39	Klicken Sie die Punkte der Reihe nach an; beenden Sie mit <kbd>Eingabe</kbd> oder Doppelklick, ziehen Sie dann die Maus, um die Maßlinie abzurücken, und klicken Sie.
+40	Klicken Sie auf den ersten und den zweiten Punkt, ziehen Sie die Maus, um die Maßlinie abzurücken, und klicken Sie. Die Punkte rasten an Enden und Ecken der Wände und an den Linien des Plans ein.
+41	Schreiben Sie die Höhe (z. B. +0,15 oder −0,30) und klicken Sie an die gewünschte Stelle.
+42	Name des Raums
+43	Z. B.: Wohnzimmer, Küche, Suite
+44	Klicken Sie auf die Ecken des Raums (sie rasten an den Wandecken ein) und beenden Sie mit <kbd>Eingabe</kbd>, Doppelklick oder einem Klick auf die erste Ecke. Name und Fläche (m²) stehen in der Mitte.
+45	Möbel und Sanitärobjekte
+46	Klicken zum Setzen, in echter Größe. <kbd>R</kbd> dreht um 90°. Danach lassen sich im Modus <b>Bearbeiten</b> Position, Drehung und Maße ändern.
+47	Aussehen der Skizze
+48	Skizze als DXF exportieren (AutoCAD)
+49	Skizze von diesem Blatt löschen
+50	Skizze von Blatt {0}{1} löschen?
+51	Wände, Türen, Maße und alles andere der Skizze auf diesem Blatt werden entfernt. Mit Strg+Z lässt es sich zurückholen.
+52	Klicken Sie auf eine Wand, Tür, Bemaßung, Höhenkote, ein Fenster, einen Raum oder ein Möbelstück, um es auszuwählen. Ziehen zum Verschieben: Die Wand wandert seitlich und die Nachbarn folgen; ziehen Sie das <b>Ende</b> der Wand, um sie zu verlängern. <kbd>Entf</kbd> löscht die Auswahl.
+53	Länge
+54	Die Länge ändert sich am Endpunkt; die dort angeschlossenen Wände folgen.
+55	Zur anderen Seite öffnen
+56	Bandseite wechseln
+57	Öffnung
+58	Ziehen, um die Position in der Wand zu ändern.
+59	Tiefe
+60	Um 90° drehen (R)
+61	Ziehen Sie die Maßlinie, um sie abzurücken oder heranzuholen.
+62	DXF-Zeichnung (AutoCAD)
+63	Skizze als DXF exportiert (in Metern, mit Ebenen: Wände, Schraffur, Fenster und Türen, Maße…).
+64	Kaltwasser
+65	Abwasser
+66	Regenwasser
+67	GAS
+68	Andere
+70	kalibriert ({0})
+71	Wählen Sie vor dem Messen im Bedienfeld den Maßstab des Blatts (oder kalibrieren Sie an einem Maß).
+72	Aussparung
+73	Messung
+74	Trasse {0} auf Blatt {1} gezeichnet
+75	Es gibt keine Markierungen von „{0}“ zum Entfernen.
+76	(war auf Blatt {0})
+77	Markierung entfernt{0}. „{1}“: {2}.
+78	Keine Markierung von „{0}“ im Rechteck.
+79	{0} Markierung aus „{1}“ entfernt.
+80	{0} Markierungen aus „{1}“ entfernt.
+81	„{0}“ kommt {1}-mal vor.
+82	„{0}“ kommt {1}-mal vor.
+83	„{2}“ kommt im Text dieses PDFs nicht vor.
+84	Ziehen Sie ein Rechteck um eine Beispielzeichnung.
+85	weniger als 1 Minute
+86	etwa 1 Minute
+87	etwa {0} Minuten
+88	Ich suche seit {0} Minute.
+89	Ich suche seit {0} Minuten.
+90	{0} Ich habe {1} % des Blatts geprüft und bisher {2} gleiche Zeichnung gefunden. Noch {3}.
+91	{0} Ich habe {1} % des Blatts geprüft und bisher {2} gleiche Zeichnungen gefunden. Noch {3}.
+92	Wenn Sie abbrechen, prüfen und zählen Sie die bereits gefundenen.
+93	In dieser Suche nicht erneut fragen
+94	Die Suche dauert länger
+95	Abbrechen
+96	Weitersuchen
+97	Ziehen Sie ein Rechteck um die Zeichnung (Klicken reicht nicht).
+98	Suche wird abgebrochen…
+99	Blatt wird gelesen…
+100	Suche abgebrochen.
+101	Im Rechteck wurden keine Linien gefunden. Bei einem gescannten Plan (einem Bild) funktioniert diese Suche nicht; zählen Sie durch Klicken.
+102	Die Zeichnung im Rechteck ist zu klein. Zoomen Sie näher heran und ziehen Sie um das ganze Symbol.
+103	Das Rechteck hat zu viel Zeichnung erfasst. Ziehen Sie nur um ein Symbol.
+104	Dieses Blatt hat zu viele Linien für die Suche. Zählen Sie durch Klicken.
+105	Die Suche war nicht möglich.
+106	Suche nach gleichen Zeichnungen… {0} % · {1} gefunden
+107	Suche nach gleichen Zeichnungen… {0} % · {1} gefunden
+108	Suche bei {0} % des Blatts abgebrochen, bis dahin ohne neue gleiche Zeichnungen.
+109	Die gleichen Zeichnungen dieses Blatts sind in diesem Element schon gezählt.
+110	Keine gleichen Zeichnungen gefunden.
+111	{0} Zeichnung als „{1}“ gezählt. Ein Fehler dabei? Rechtsklick auf die Markierung entfernt sie.
+112	{0} Zeichnungen als „{1}“ gezählt. Ein Fehler dabei? Rechtsklick auf die Markierung entfernt sie.
+113	Alles rückgängig
+114	Zählen: {0} gleiche Zeichnungen auf Blatt {1}
+116	Gleiche Zeichnungen auf diesem Blatt finden
+117	Gleiche finden
+118	Ziehen Sie um eine Beispielzeichnung, und der Editor findet die gleichen auf dem Blatt
+119	Ziehen Sie ein Rechteck eng um <b>eine</b> Beispielzeichnung, ohne Text daneben zu erfassen. Der Editor findet die gleichen auf diesem Blatt, auch hochkant, auf dem Kopf und gespiegelt.
+120	Auch in einem anderen Winkel gedrehte Zeichnungen
+121	Für Pläne mit schrägen Gebäudeflügeln. Die Suche dauert länger.
+122	Winkel:
+123	Z. B.: 45 oder 30, 60
+124	Winkel der gedrehten Zeichnungen
+125	Sucht bei {0} (und bei den 90°-Drehungen davon).
+126	Schreiben Sie mindestens einen Winkel zwischen 1 und 89 Grad.
+127	Auf diesem Blatt gibt es Wände bei {0}.
+128	Text neben dem Symbol
+129	Nicht beachten
+130	Nur mit
+131	Nur die mit diesem Text daneben (z. B. 20A)
+132	Nur ohne
+133	Lässt die mit diesem Text daneben weg
+134	Z. B.: 20A
+135	Für Symbole mit gleicher Zeichnung, die sich nur durch den Text daneben unterscheiden, wie die Steckdose 20A.
+136	<b>Suche abgebrochen</b> bei {0} % des Blatts: Es kann weitere gleiche geben, die nicht geprüft wurden.
+137	<b>{0}</b> gleiche Zeichnung gefunden, die in diesem Element noch nicht gezählt war (weitere {1} waren es schon). Prüfen Sie auf dem Blatt: Ein Klick auf einen Rahmen entfernt ihn oder holt ihn zurück. Wählen Sie oben, in welchem Element gezählt wird.
+138	<b>{0}</b> gleiche Zeichnung gefunden (das Beispiel mitgezählt). Prüfen Sie auf dem Blatt: Ein Klick auf einen Rahmen entfernt ihn oder holt ihn zurück. Wählen Sie oben, in welchem Element gezählt wird.
+139	<b>{0}</b> gleiche Zeichnungen gefunden, die in diesem Element noch nicht gezählt waren (weitere {1} waren es schon). Prüfen Sie auf dem Blatt: Ein Klick auf einen Rahmen entfernt ihn oder holt ihn zurück. Wählen Sie oben, in welchem Element gezählt wird.
+140	<b>{0}</b> gleiche Zeichnungen gefunden (das Beispiel mitgezählt). Prüfen Sie auf dem Blatt: Ein Klick auf einen Rahmen entfernt ihn oder holt ihn zurück. Wählen Sie oben, in welchem Element gezählt wird.
+141	{0} als „{1}“ zählen
+143	gelesene Fläche
+144	gelesene Flächen
+145	gemessene Fläche
+146	gemessene Flächen
+147	Strecke
+148	Strecken
+149	Markierung von „{0}“
+150	Markierungen von „{0}“
+151	Laufender Bogen abgebrochen.
+152	Laufende Zeichnung abgebrochen.
+153	Es gibt keine {0} zum Zurücknehmen.
+154	Zurückgenommen: {1}{2}.
+155	Offset-Linien und Bögen
+156	Offset-Linie oder Bogen
+157	Entfernt wird nur, was in diesem Modus auf diesem Blatt gemacht wurde. Die anderen Maße, Zählungen und Blätter bleiben, wie sie sind, und es lässt sich gleich danach zurückholen.
+158	Blatt {0}: {1} {2} gelöscht.
+159	Blatt {0}: {1} {2} gelöscht.
+160	Fläche (m²)
+161	Umfang (m)
+162	Raumhöhe (m)
+163	Volumen (m³)
+164	Flächen
+165	Strecken
+166	Maß
+167	Länge (m)
+168	Netze (Trassen)
+169	System
+170	Abschnitte
+171	Mit +{0} % (m)
+172	Zählung
+173	Element
+174	Menge
+175	Gezählte Texte
+177	Aufmaß kopiert. In Excel, eine E-Mail oder WhatsApp einfügen.
+178	Raumhöhe von {0}
+179	Standard-Raumhöhe
+180	Raumhöhe (m), für das Volumen
+181	Z. B.: 2,60. Leer lassen, um sie zu entfernen.
+182	GESAMTFLÄCHE: {0} m² · VOLUMEN: {1} m³
+183	GESAMTFLÄCHE: {0} m²
+184	Aufmaßtabelle
+185	Tabelle eingefügt. Ziehen zum Platzieren; Doppelklick zum Bearbeiten.
+186	Legende wird eingefügt…
+187	Die Legende konnte nicht eingefügt werden: {0}
+188	Legende der Netze auf Blatt {0}{1} eingefügt
+189	Legende eingefügt.
+190	Maßstab kalibrieren
+191	Tatsächliche Länge dieses Maßes (in Metern)
+192	Kalibrieren
+193	Beim aktuellen Maßstab, {0}, ergibt dieses Maß {1} m. Wenn das stimmt, einfach Eingabe drücken. Sonst das tatsächliche Maß eingeben.
+194	Z. B.: 3,50
+195	Maßstab geprüft: {0} stimmt.
+196	Inhalt des Blatts wird angepasst…
+197	Ein Teil des Blattinhalts konnte nicht angepasst werden: {0}
+198	{0} Maß neu berechnet
+199	{0} Maße neu berechnet
+200	{0} Text auf dem Blatt aktualisiert
+201	{0} Texte auf dem Blatt aktualisiert
+202	{0} Gerät in der Größe angepasst
+203	{0} Geräte in der Größe angepasst
+204	Skizze im neuen Maßstab neu erstellt (1 Blatt)
+205	Skizze im neuen Maßstab neu erstellt ({0} Blätter)
+206	Warmwasser im neuen Maßstab neu erstellt (1 Blatt)
+207	Warmwasser im neuen Maßstab neu erstellt ({0} Blätter)
+208	Klicken Sie auf die Ecken des Raums.
+209	Prüfen Sie den Maßstab im Bedienfeld rechts und klicken Sie auf die Ecken des Raums.
+210	Klicken, um den Namen zu ändern
+211	Aus der Liste entfernen
+212	Raumhöhe für das Volumen
+213	Summe
+214	Umfang (gemessene)
+215	Volumen
+216	Standard-Raumhöhe: {0} m
+217	Standard-Raumhöhe für das Volumen…
+218	Aus der Liste entfernen und die Linie vom Blatt löschen
+219	Zuschlag
+220	Legende auf dem Blatt einfügen
+221	Klicken Sie auf dem Blatt an die Stelle für die Legende.
+222	Netze
+223	Diese Zählung auf null setzen
+224	Addieren
+225	Aussparung (abziehen)
+226	Klicken Sie auf die Ecken des Raums. Zum Schließen klicken Sie auf den ersten Punkt, klicken mit der <b>rechten Maustaste</b>, doppelklicken oder drücken <kbd>Eingabe</kbd>. <kbd>Umschalt</kbd> hält die Seite gerade; <kbd>Rücktaste</kbd> nimmt einen Punkt zurück. Die <b>Aussparung</b> wird von der Summe abgezogen (Stütze, Schacht, Luftraum).
+227	Klicken Sie auf Anfang und Ende (oder ziehen Sie). Das Maß erscheint, während Sie die Maus bewegen. <kbd>Umschalt</kbd> hält es gerade.
+228	Linie auf dem Blatt zeichnen
+229	In der Farbe des Systems, auf der Ebene „{0}“.
+230	Länge neben die Linie schreiben
+231	Klicken Sie entlang des Wegs von Rohr, Leerrohr oder Kabel. Beenden Sie mit der <b>rechten Maustaste</b>, Doppelklick oder <kbd>Eingabe</kbd>. <kbd>Umschalt</kbd> hält den Abschnitt gerade; <kbd>Rücktaste</kbd> nimmt einen Punkt zurück.
+232	Anderes Element
+233	Z. B.: TUG, RG, AF 25
+234	Zu zählender Text
+235	Wählen Sie das Element und klicken Sie auf jedes Symbol im Plan.<br><b>Markierungen entfernen:</b> Rechtsklick auf eine Markierung entfernt diese; Rechtsklick außerhalb der Markierungen entfernt die letzte. Um mehrere auf einmal zu entfernen, halten Sie <b>Umschalt</b> und ziehen ein Rechteck darum.
+236	Einen Text auf allen Blättern zählen
+237	Nur ganzes Wort
+238	So wird „RG“ nicht in „RGB“ mitgezählt.
+239	Neues Element zum Zählen
+240	Z. B.: Gasanschluss, Poolleuchte
+241	Nimmt die letzte Offset-Linie oder den letzten Bogen zurück, eine pro Klick (Strg+Z)
+242	Löscht die Offset-Linien und Bögen von diesem Blatt (Ebene Konstruktion)
+243	Vom Blatt gelesen (1:{0})
+244	Auswählen…
+245	Kalibriert {0}
+246	Maßstab vom Blatt gelesen.
+247	Verwendet wird {0}.
+248	Kein Maßstab: oben wählen oder an einem Maß kalibrieren.
+250	Bericht im {0}-Layout, mit den markierten Blättern, als Anlage zum Angebot
+251	Klicken Sie auf dem Blatt an die Stelle für die Tabelle.
+252	Liste leeren
+253	Aufmaß leeren?
+254	Die Liste dieses Tabs wird leer. Die schon auf dem Blatt gezeichneten Linien bleiben dort.
+255	Das Aufmaß umfasst mehr als ein Blatt.
+256	Klicken Sie in einen Rahmen, um ihn zu entfernen oder zurückzuholen. Zum Beenden die Schaltflächen im Bedienfeld verwenden.
+257	Auf diesem Blatt stehen keine Flächen zum Lesen. Sie können messen, indem Sie auf die Ecken des Raums klicken.
+258	Jetzt messen
+259	In der Nähe dieses Punkts steht keine Fläche. Klicken Sie auf die Flächenzahl oder messen Sie durch Klicken auf die Ecken.
+260	Markieren Sie mindestens 3 Ecken.
+261	Markieren Sie mindestens 2 Punkte.
+262	{0} m · gesamt {1} m
+264	Konstruktion
+267	Für den Offset braucht das Blatt einen Maßstab: im Bedienfeld wählen oder an einem Maß kalibrieren.
+268	Klicken Sie nahe einer Linie auf die Seite, auf der die Kopie entstehen soll.
+269	Offset-Linie von {0} m
+270	Klicken Sie jetzt dorthin, wo der Bogen beginnt.
+271	Drehen Sie die Maus in Richtung des Bogens und klicken Sie dort, wo er endet.
+272	Drehen Sie die Maus, um den Bogen zu öffnen, bevor Sie klicken.
+273	Bogen mit Radius {0} m
+274	Offset-Abstand in Metern
+275	Radius (derselbe Abstand wie beim Offset)
+276	Offset-Abstand
+277	Kein Maßstab auf diesem Blatt: unten den Maßstab wählen oder an einem Maß <b>kalibrieren</b>.
+278	Fahren Sie mit der Maus nahe an eine Linie (aus dem Plan oder hier gezeichnet): Die parallele Kopie erscheint. <b>Klicken Sie auf die Seite</b>, auf der sie entstehen soll. Das lässt sich an anderen Linien wiederholen, auch als Offset vom Offset.
+279	Klicken Sie auf den <b>Mittelpunkt</b> (rastet an Linienenden ein), dann dorthin, wo der Bogen <b>beginnt</b>, drehen Sie die Maus in die gewünschte Richtung und klicken Sie dort, wo er <b>endet</b>. <kbd>Esc</kbd> bricht ab.
+280	Die Linien erscheinen gestrichelt, in Rosa, auf der Ebene „{0}“: Sie lässt sich unter Ebenen ausblenden, die Linien mit Auswählen verschieben oder löschen.
+281	Excel-Tabelle
+283	Aufmaß — {0}
+284	Datum: {0} · Maßstab: {1}
+291	Die Tabelle konnte nicht erstellt werden: {0}
+293	Tabelle gespeichert: {0}
+294	Aufmaß gespeichert in {0}
+306	Bericht wird erstellt…
+307	Der Bericht konnte nicht erstellt werden: {0}
+308	Bericht
+309	Wählen Sie im Druckfenster „Als PDF speichern“, um den Bericht aufzubewahren.
+310	Aufmaßbericht zum Drucken geöffnet
+311	Maßstab der neuen
+312	Maßstab der alten
+313	1:{0} (vom Blatt gelesen)
+314	Maßstab wird gelesen…
+315	Weiß nicht (ändert die Größe nicht)
+317	Entfallen (nur in der alten)
+318	Neu (nur in der neuen)
+319	Gleich
+327	Wählen Sie zwei verschiedene Versionen.
+328	Vergleich… Blatt {0} von {1}
+329	Die beiden Versionen werden verglichen…
+330	Der Vergleich war nicht möglich: {0}
+332	Vergleich: {0} × {1}
+333	Kein Unterschied zwischen den beiden Versionen gefunden.
+334	Vergleich fertig: in Rot, was entfallen ist, in Grün, was neu ist. Die alte (1:{0}) wurde auf den Maßstab der neuen (1:{1}) vergrößert. Die Blätter waren verschoben und wurden ausgerichtet.
+335	Vergleich fertig: in Rot, was entfallen ist, in Grün, was neu ist. Die alte (1:{0}) wurde auf den Maßstab der neuen (1:{1}) vergrößert.
+336	Vergleich fertig: in Rot, was entfallen ist, in Grün, was neu ist. Die alte (1:{0}) wurde auf den Maßstab der neuen (1:{1}) verkleinert. Die Blätter waren verschoben und wurden ausgerichtet.
+337	Vergleich fertig: in Rot, was entfallen ist, in Grün, was neu ist. Die alte (1:{0}) wurde auf den Maßstab der neuen (1:{1}) verkleinert.
+338	Vergleich fertig: in Rot, was entfallen ist, in Grün, was neu ist. Die Blätter waren verschoben und wurden ausgerichtet.
+339	Vergleich fertig: in Rot, was entfallen ist, in Grün, was neu ist.
+340	Legt zwei Versionen desselben Plans übereinander und erzeugt ein neues PDF in einem Tab: <b style="color:#d71a1f">Rot</b> ist, was entfallen ist, <b style="color:#008c3c">Grün</b>, was neu ist, und Grau, was gleich geblieben ist.
+341	Neue Version
+342	Blatt der neuen
+343	Alte Version
+344	Blatt der alten
+345	Unterschiedliche Maßstäbe: Die alte (1:{0}) wird <b>{1}× vergrößert</b>, damit sie so groß ist wie die neue (1:{2}).
+346	Unterschiedliche Maßstäbe: Die alte (1:{0}) wird <b>{1}× verkleinert</b>, damit sie so groß ist wie die neue (1:{2}).
+347	Alle Blätter vergleichen (1 mit 1, 2 mit 2…)
+348	Selbst ausrichten, wenn eine Version verschoben ist
+349	Von Hand ausrichten und vergleichen…
+350	Verschieben Sie die alte Version über die neue, bis ein gemeinsamer Punkt gefunden ist
+351	Verwendet wird die Ausrichtung von Hand (Größe der alten {0} %, Drehung {1}°). <a href="#" data-cmp-clear="">Zurück zur Automatik</a>
+352	Funktioniert am besten mit PDFs, die aus demselben Projekt exportiert wurden (gleiche Blattgröße). Im Editor gemachte Markierungen gehen nicht in den Vergleich ein.
+353	Die beiden Versionen werden vorbereitet…
+354	Die Vorbereitung war nicht möglich: {0}
+355	Größe der alten (%)
+356	Drehung der alten (Grad)
+357	Punkte markieren
+358	Versionen ausrichten
+359	Zeichnungsmaßstab jeder Version. Die Wahl hier korrigiert die Größe der alten.
+360	Neue
+361	Alte
+362	Größe der alten. Tasten + und − (Umschalt: größerer Schritt); Alt + Mausrad.
+363	Alte verkleinern (Taste −)
+364	Alte vergrößern (Taste +)
+365	Drehung
+366	Automatisch
+367	Zurücksetzen
+368	So vergleichen
+370	Alte um {0} mm × {1} mm verschoben
+371	Ziehen Sie den <b>roten</b> Plan, bis die Linien übereinstimmen (Pfeile: 1 Pixel; <kbd>Umschalt</kbd>+Pfeile: 10). <b>Größe</b>: Schaltflächen − und +, Tasten <kbd>+</kbd> und <kbd>−</kbd> oder <kbd>Alt</kbd>+Mausrad (am Mauspunkt). Mausrad: Zoom; mittlere Taste oder <kbd>Leertaste</kbd>+Ziehen: verschieben. Wo es gleich ist, werden die Linien dunkel.
+372	Punkt {0}: Klicken Sie auf eine Ecke oder Kreuzung des <b style="color:#008c3c">grünen</b> Plans.
+373	Klicken Sie jetzt auf <b>denselben</b> Punkt im <b style="color:#d71a1f">roten</b> Plan.
+374	Fertig: 2 Punktpaare haben Position, Maßstab und Drehung eingestellt. Feinabstimmung durch Ziehen, oder klicken Sie auf <b>So vergleichen</b>.
+375	Passung wird gesucht…
+376	Automatische Passung angewendet. Prüfen und bei Bedarf anpassen.
+377	Die Automatik hat keine bessere Passung gefunden. Von Hand anpassen.
+378	Division durch null ist nicht möglich
+379	Außerhalb des Definitionsbereichs der Funktion
+380	Fakultät nur von ganzen Zahlen von 0 bis 170
+381	Zahl zu groß
+382	Unvollständige Rechnung
+383	Fehler
+384	Ungültige Rechnung
+386	{0} % von {1}
+387	Δ% von {0} auf {1}
+388	{2} von {3} (%T)
+389	Holt den Speicherwert nach X
+390	Addiert X zum Speicher
+391	Zieht X vom Speicher ab
+392	Y × X ÷ 100 (Y bleibt im Stapel)
+393	Quadratwurzel aus X
+394	1 geteilt durch X
+395	Löscht die letzte Zahl (CLx)
+396	Leert den ganzen Stapel
+397	Tauscht X und Y
+398	Rollt den Stapel nach unten
+399	Wechselt das Vorzeichen von X
+400	Legt X auf den Stapel
+401	Winkel in Grad (DEG) oder Bogenmaß (RAD)
+402	Rollt den Stapel nach oben
+403	Holt das X von vor der letzten Rechnung zurück
+404	Y hoch X
+405	Hoch
+406	Unterschied in % von Y zu X
+407	X-te Wurzel aus Y
+408	Wurzel: 27 ʸ√x 3 = 3
+409	Wie viel X von Y ist, in %
+410	× 10 hoch
+415	Der Browser hat das Fenster des Rechners nicht geöffnet: Er wurde hier auf der Seite geöffnet. Um ihn auf einen anderen Bildschirm zu legen, erlauben Sie Fenster (Pop-ups) für diese Website.
+417	Rechner · Equiper
+441	Setzt das Ergebnis in: {0}
+443	Kopiert: {0}
+444	Klicken Sie zuerst in das Feld des Editors, in das der Wert soll.
+445	{0} in „{1}“ eingefügt.

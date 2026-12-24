@@ -161,7 +161,11 @@ var AQUA = (function () {
     return out;
   }
   /** Nome com o número, para os pontos de uso: "Ducha 2". */
-  const eqName = (e, long) => (long ? EQ[e.type].name : EQ[e.type].label) + (EQ[e.type].cat === "use" && e.n ? " " + e.n : "");
+  // Idiomas: quem usa o núcleo pode dar os nomes no idioma do programa (na tela, o tradutor; no motor, a lista que o programa manda).
+  let NAME = (s) => s;
+  const setNames = (fn) => { NAME = typeof fn === "function" ? fn : (s) => s; };
+  const names = () => [...new Set(Object.keys(EQ).flatMap((k) => [EQ[k].name, EQ[k].label]))];
+  const eqName = (e, long) => NAME(long ? EQ[e.type].name : EQ[e.type].label) + (EQ[e.type].cat === "use" && e.n ? " " + e.n : "");
   /** Próximo número livre para um ponto de uso deste tipo. */
   function nextNum(m, type) {
     const u = new Set(((m && m.eq) || []).filter((e) => e.type === type).map((e) => Math.round(+e.n)));
@@ -1635,7 +1639,7 @@ var AQUA = (function () {
 
   return {
     MM, MATS, EQ, EQ_ORDER, DEF_PAR, BOILERS, HEATERS, boilerSize, RED, ORANGE, BLUE, BLACK, GRAY,
-    fmt, fmtTime, newId, dims, equiv, pipeW, empty, norm, isEmpty, newEq, eqName, nextNum, eqRadius, eqHalf, eqGeom,
+    fmt, fmtTime, newId, dims, equiv, pipeW, empty, norm, isEmpty, newEq, eqName, setNames, names, nextNum, eqRadius, eqHalf, eqGeom,
     pipeLen, polyLenPt, dashed, geom, svg, cssRgb, moveAll, hit, snapPoints, nearPipe, removeItem, splitPipe, distToSeg, projOnSeg,
     analyze, sysOf, pieceTherm, coolTau, headLoss, solveFlow, makeSlots, makeSim, makeField, standingTemp, results, tempColor, T_MIX,
     GREEN, DEF_BATH, bathCfg, nextBath, bathInfo, bathGeom, bathColor, flowRating, bathFeel, makeBath,

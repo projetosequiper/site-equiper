@@ -208,7 +208,7 @@ async function revPlaceTable(i, x, y) {
   const s = revState();
   if (!s.list.length) { toast("Nenhuma revisão marcada ainda."); return; }
   const pg = Doc.pages[i], size = Math.round(clamp(Math.min(pg.w, pg.h) / 80, 6, 12) * 2) / 2;
-  const rows = ["TABELA DE REVISÕES", "REV.   DATA          DESCRIÇÃO"].concat(s.list.slice().sort((a, b) => a.n - b.n).map((r) => `${String(r.n).padEnd(6)} ${r.date}    ${r.desc || "—"}`));
+  const rows = [T("TABELA DE REVISÕES"), T("REV.   DATA          DESCRIÇÃO")].concat(s.list.slice().sort((a, b) => a.n - b.n).map((r) => `${String(r.n).padEnd(6)} ${r.date}    ${r.desc || "—"}`));
   const id = await objAdd(i, { kind: "text", text: rows.join("\n"), px: x, py: y, font: "mono", size, color: [0, 0, 0], layer: "Revisões" }, "tabela de revisões");
   if (id) toast("Tabela de revisões inserida. Duplo clique (com Selecionar) para editar.");
 }

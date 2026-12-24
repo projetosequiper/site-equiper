@@ -178,7 +178,7 @@ async function cmpPage(newTab, newPage, oldTab, oldPage, pageW, pageH, oldPg) {
   // legenda no canto
   const fs = Math.max(14, Math.round(W / 95)), pad = fs * 0.7;
   g.font = `600 ${fs}px Arial, Helvetica, sans-serif`;
-  const items = [["#d71a1f", "Saiu (só na antiga)"], ["#008c3c", "Entrou (só na nova)"], ["#9a9a9a", "Igual"]];
+  const items = [["#d71a1f", tr("Saiu (só na antiga)")], ["#008c3c", tr("Entrou (só na nova)")], ["#9a9a9a", tr("Igual")]];
   const tw = items.reduce((a, it) => a + g.measureText(it[1]).width + fs * 2.2, 0) + pad;
   g.fillStyle = "rgba(255,255,255,.94)"; g.strokeStyle = "#333"; g.lineWidth = Math.max(1, fs / 12);
   g.fillRect(pad, pad, tw, fs * 2); g.strokeRect(pad, pad, tw, fs * 2);
@@ -275,7 +275,7 @@ async function cmpRun() {
   }
   busyDone();
   const bytes = jpegPdf(out);
-  const name = `Comparação - ${nw.name.replace(/\.pdf$/i, "")} x ${od.name.replace(/\.pdf$/i, "")}.pdf`;
+  const name = T("Comparação - {0} x {1}.pdf", nw.name.replace(/\.pdf$/i, ""), od.name.replace(/\.pdf$/i, ""));
   const ok = await openPdfBytes(bytes, name, null);
   if (!ok) return;
   logAction(`Comparação: ${nw.name} × ${od.name}`);

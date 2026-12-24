@@ -241,7 +241,7 @@ function tabsRender() {
     const dirty = st.changeId !== st.savedChangeId;
     const x = el("button", { class: "tab-x", title: "Fechar", "aria-label": "Fechar " + st.name }, [ic("x", 14)]);
     x.addEventListener("click", (e) => { e.stopPropagation(); closeDoc(t.id); });
-    const tab = el("div", { class: "tab" + (on ? " on" : "") + (dirty ? " dirty" : ""), role: "tab", "aria-selected": String(on), tabindex: "0", title: st.name + (dirty ? " — alterações não salvas" : "") }, [
+    const tab = el("div", { class: "tab" + (on ? " on" : "") + (dirty ? " dirty" : ""), role: "tab", "aria-selected": String(on), tabindex: "0", title: dirty ? T("{0} — alterações não salvas", st.name) : st.name }, [
       el("span", { class: "tab-n", text: st.name.replace(/\.pdf$/i, "") }), el("span", { class: "tab-dot" }), x,
     ]);
     tab.addEventListener("click", () => { homePeek(false); tabSwitch(t.id); });

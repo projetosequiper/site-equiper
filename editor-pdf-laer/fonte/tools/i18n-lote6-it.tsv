@@ -1,0 +1,83 @@
+0	Lingue: intero programma tradotto
+1	Spagnolo, italiano, francese, tedesco e inglese coprono ora l'intero programma: avvisi, finestre, misurazioni, schizzo, confronto, calcolatrice, la guida completa e queste note di versione. Anche i timbri pronti, la tabella delle revisioni, la legenda e i nomi suggeriti per i file seguono la lingua.
+2	Lingue: portoghese, spagnolo, italiano, francese, tedesco e inglese
+3	Il pulsante con la bandiera, in alto, apre l'elenco delle lingue. Il cambio vale subito e resta memorizzato su questo computer. In questa prima fase sono tradotti la schermata iniziale, la barra in alto, gli strumenti e i loro pannelli, le Impostazioni, la calcolatrice e i menu principali; la guida, gli avvisi e le finestre meno usate restano in portoghese per ora.
+4	Riunione: Segui il presentatore più in vista
+5	Sullo schermo dell'ospite, il pulsante è tornato nella barra in basso. Mentre l'ospite si muove sul foglio per conto proprio, diventa rosso, con il testo Segui il presentatore: un clic torna a ciò che stai mostrando.
+6	Riunione: più strumenti per l'ospite
+7	L'ospite entra in Sposta, per non disegnare per sbaglio, e si muove sul foglio per conto proprio (trascinamento, rotellina, Maiusc + rotellina, Ctrl + rotellina, pizzico). Aggiunti penna sottile, media e spessa, linea, freccia, rettangolo, ellisse, la penna che scompare da sola e la gomma. Chi esce e torna mantiene lo stesso colore.
+8	Riunione: controllo per ospite e sala fissa
+9	Nel pannello, la penna accanto a ogni nome blocca o consente solo quella persona, e Pulisci cancella i tratti degli ospiti, solo quelli di un ospite, o tutto, compresi i tuoi disegni fatti nella riunione. Fare clic sul nome di un ospite permette di correggerlo. Quando qualcuno smette di disegnare, il nome compare accanto al tratto per 2 secondi. All'apertura, si può scegliere tra una riunione singola (link nuovo) e La mia sala, con il link sempre uguale.
+10	Nella freccia accanto a Salva, Salva con password genera una copia del PDF che si apre solo con la password che scegli. Togliere la password da un PDF resta com'era: aprilo con la password e salva, la copia esce senza password.
+11	Il pulsante Riunione, nella barra in alto, apre una sessione e fornisce un link. Chi riceve il link lo apre nel browser (computer, tablet o telefono), vede il foglio che stai mostrando, seguendo il tuo zoom, e ci disegna o indica dal vivo, ognuno con il proprio nome e colore. Alla fine, i tratti possono essere salvati nel PDF, sul livello Riunione, o scartati.
+12	Le Impostazioni entrano nello schermo
+13	La finestra delle Impostazioni è tornata a entrare per intero negli schermi dei portatili (1366 × 768), senza scorrere.
+14	Icona del programma installato
+15	L'icona del programma installato sul computer segue ora quella della schermata iniziale. Poiché il browser chiede conferma per cambiare l'icona di un programma già installato, può essere necessario accettare l'aggiornamento nel menu con i tre puntini della finestra del programma.
+16	Elenco dei recenti protetto
+17	Il programma chiede al browser di conservare in modo permanente l'elenco dei file recenti, i timbri e le preferenze. E un file esce dall'elenco solo quando non esiste più; non concedere il permesso di lettura non lo toglie.
+18	Pulsante Apri solo con l'icona
+19	Nella barra in alto, Apri è rimasto solo con la cartella. La scorciatoia Ctrl+O continua a valere.
+20	Doccetta igienica: acqua che si incrocia
+21	In Acqua calda, Simulazione 3: una dimostrazione pronta, senza bisogno di disegnare. Con le due valvole della doccetta igienica aperte e la leva rilasciata, l'acqua fredda passa nel tubo della calda (con la doccia aperta) e la calda passa nel tubo della fredda (con il rubinetto della fredda aperto). L'acqua si vede muoversi nei tubi, con il colore della temperatura.
+22	Scaldabagno collegato al bollitore
+23	In Acqua calda, è il disegno stesso a dire come lo scaldabagno a gas lavora con il bollitore: un tubo dallo scaldabagno al bollitore è in serie, prima; un tubo dal bollitore allo scaldabagno, con le docce in uscita dallo scaldabagno, è in serie, dopo; due tubi tra i due, con una piccola pompa su uno di essi, è in parallelo (integrazione a gas). La presentazione mostra l'acqua che si muove in ogni caso.
+24	Più di una fonte in pianta
+25	Con due sistemi di riscaldamento nella stessa pianta (per esempio, un bollitore e uno scaldabagno), ogni doccia è calcolata e presentata con la fonte che la alimenta. Prima valeva solo l'ultima fonte inserita.
+26	Tempo del giro del ricircolo
+27	Nella presentazione di Acqua calda, accanto al pulsante Con ricircolo: il tempo che l'acqua impiega, con la pompa accesa, fino al T dove inizia il ritorno e fino alla pompa. È solo un'informazione; la portata della pompa si regola sulla pompa.
+28	Ritorno collegato in due punti
+29	In Acqua calda, quando il ritorno si collega alla mandata in più di un punto, il ricircolo torna dal collegamento più vicino al riscaldamento. La presentazione mostra l'errore: raffreddando, la mandata e il ritorno dopo quel collegamento si raffreddano.
+30	Barra in alto più essenziale
+31	È stato tolto il testo “Editor de PDF” accanto al nome del programma. Fare clic sul nome o sull'icona continua ad aprire le Informazioni.
+32	Misure con testo leggibile
+33	Il testo delle misure resta fissato al foglio ed è proporzionale alla scala: ingrandendo la vista, cresce insieme alla pianta. Vale anche per le quote dello Schizzo e per la lunghezza scritta sui percorsi.
+34	Calibra arriva già compilato
+35	Il campo riporta ciò che la misura scelta dà alla scala attuale. Se è giusto, basta premere Invio; altrimenti, digita la misura reale.
+36	Revisioni nella schermata iniziale
+37	Le ultime versioni e ciò che ognuna ha portato, sopra il cartiglio, come in una tavola.
+38	Nuovo nome: {0}
+39	Il programma si chiama ora {0}.
+40	Nuova icona del programma
+41	La nuova icona compare nel programma installato, nel collegamento, nella scheda e nel cartiglio della schermata iniziale.
+42	Nella freccia accanto a Salva. Suggerisce 10 MB, il limite per firmare su Gov.br: ricomprime senza cambiare nulla e, se non basta, riduce foto e immagini solo finché ci sta.
+43	Scala unica per il PDF
+44	La scala scelta o calibrata in uno strumento vale per tutti. Lo Schizzo ha ora Calibra con una misura.
+45	Il tasto destro termina il tubo
+46	In Acqua calda, disegnando un tubo, il tasto destro del mouse vale come Invio.
+47	Bagno: velocità del tempo
+48	Nella simulazione del bagno, pulsanti per rendere il tempo più lento o più veloce (da ¼× a 5×).
+49	Acqua calda: due simulazioni
+50	Simulazione 1, l'attesa dell'acqua calda fino alla doccia; Simulazione 2, il bagno, con il tempo dopo aver mosso la valvola. Le due sono sempre presenti.
+51	Dalla valvola alla doccia: valvola singola o doppie, Y miscelatore vicino alle valvole o soluzione Equiper, doccia a parete o a soffitto.
+52	In Modifica, per cambiare il diametro solo di una parte del tubo.
+53	Cambiare doccia mantiene l'acqua
+54	Nella presentazione, l'acqua calda resta nel tubo cambiando doccia; solo il pulsante Raffredda la raffredda.
+55	Docce numerate
+56	Ogni punto di utilizzo entra numerato (Doccia 1, 2, 3…) e si può scegliere quale provare.
+57	Pulsante nella presentazione per ricominciare con il tubo freddo.
+58	Due versioni Equiper
+59	Quella interna, con tutto, e quella concessa ad amici e partner.
+60	Scaldabagni e bollitori reali
+61	Scaldabagno a gas normale e grande e bollitori a grandezza reale, alla scala della pianta.
+62	Ricircolo più facile da collegare
+63	La tabella dei tempi dice cosa manca perché il ricircolo funzioni; la scala può essere calibrata su una misura nota.
+64	Timbri, simboli, apparecchi e immagini possono essere ruotati.
+65	Tubi di mandata e ritorno in pianta, tempo fino all'arrivo dell'acqua calda e presentazione per il cliente.
+66	Misura: Offset e Arco
+67	Linee di costruzione parallele e archi, alla scala del foglio.
+68	Pulsante + per la schermata iniziale
+69	Mostra i file recenti senza chiudere ciò che è aperto.
+70	Barra del titolo propria
+71	Nel programma installato, la barra nera dell'editor può diventare la barra del titolo.
+72	L'editor viene in primo piano
+73	Aprire un PDF da Windows porta l'editor in primo piano, con la nuova pianta nella scheda attiva. È diventato il comportamento predefinito.
+74	Indietro e Cancella tutto
+75	Pulsanti in cima al pannello degli strumenti di disegno, dei Timbri, dello Schizzo e di Misura.
+76	Un pulsante chiude tutte le schede tranne quella attuale.
+77	Estrai più fogli
+78	In un altro PDF, per intervallo: 18-35, 18-fim, 3, 5-7.
+79	e altri {0}
+80	questa versione
+81	Lingue: Acqua calda e Riunione
+82	Anche le simulazioni di Acqua calda e il pannello della Riunione sono tradotti. La pagina che l'ospite apre compare nella lingua del suo browser.

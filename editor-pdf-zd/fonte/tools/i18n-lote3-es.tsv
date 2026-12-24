@@ -1,0 +1,378 @@
+0	Abatible
+1	Doble
+2	Corredera
+3	Solo el hueco
+4	Puerta abatible
+5	Puerta doble
+6	Puerta corredera
+7	Hueco
+9	Pasa sobre una pared
+10	Dibuja primero las paredes
+11	{0} {1} m · F cambia la bisagra
+12	{0} · R gira
+13	{0} m (escrito: {1}) · {2}
+14	Elige la escala del croquis en el panel.
+15	Haz clic encima de una pared del croquis.
+16	Dibuja primero las paredes (modo Pared).
+17	nivel
+18	mueble
+19	croquis modificado
+20	elemento del croquis eliminado
+21	escala del croquis
+22	Escala 1:{0}.
+23	Escala calibrada: ≈ 1:{0}.
+24	Haz clic en el principio y en el final de una medida conocida (p. ej.: una cota).
+25	principio de la medida · {0}
+26	principio de la medida
+27	¿Cambiar la escala?
+28	El croquis sigue del mismo tamaño en la hoja; cambian las medidas (cotas, áreas) y el espesor de las paredes. La escala es una sola para el PDF: Medir, los equipos a escala y las otras herramientas la siguen.
+29	Cambiar la escala
+30	Haz clic en los 2 puntos…
+31	otra escala
+32	Medir está en {0} y este croquis en ≈ 1:{1}.
+33	Usar la de Medir
+34	Usar la del croquis
+35	Pasa sobre una pared y haz clic: la puerta abre el hueco sola. Se abre hacia el lado donde está el ratón; <kbd>F</kbd> cambia la bisagra.
+36	Pasa sobre una pared y haz clic para poner la ventana.
+37	Simple
+38	En cadena
+39	Haz clic en los puntos en secuencia; termina con <kbd>Intro</kbd> o doble clic y, después, lleva el ratón para separar la cota y haz clic.
+40	Haz clic en el primer y en el segundo punto, lleva el ratón para separar la cota y haz clic. Los puntos se ajustan a las puntas y esquinas de las paredes y a las líneas del plano.
+41	Escribe el nivel (p. ej.: +0,15 o −0,30) y haz clic donde va.
+42	Nombre del ambiente
+43	P. ej.: Salón, Cocina, Suite
+44	Haz clic en las esquinas del ambiente (se ajustan a las esquinas de las paredes) y termina con <kbd>Intro</kbd>, doble clic o haciendo clic en la primera esquina. El nombre y el área (m²) entran en el medio.
+45	Muebles y sanitarios
+46	Haz clic para poner, a tamaño real. <kbd>R</kbd> gira 90°. Después, en el modo <b>Editar</b>, se puede mover, girar y cambiar las medidas.
+47	aspecto del croquis
+48	Exportar el croquis en DXF (AutoCAD)
+49	Borrar el croquis de esta hoja
+50	¿Borrar el croquis de la hoja {0}{1}?
+51	Salen las paredes, puertas, cotas y todo el croquis de esta hoja. Se puede recuperar con Ctrl+Z.
+52	Haz clic en una pared, puerta, ventana, cota, nivel, ambiente o mueble para elegirlo. Arrastra para mover: la pared se desplaza de lado y las vecinas la acompañan; arrastra la <b>punta</b> de la pared para estirarla. <kbd>Supr</kbd> elimina lo elegido.
+53	Longitud
+54	La longitud cambia por la punta final; las paredes unidas a ella la acompañan.
+55	Abrir hacia el otro lado
+56	Cambiar la bisagra
+57	Abertura
+58	Arrastra para cambiar la posición en la pared.
+59	Profundidad
+60	Girar 90° (R)
+61	Arrastra la cota para alejarla o acercarla.
+62	Dibujo DXF (AutoCAD)
+63	Croquis exportado en DXF (en metros, con capas: paredes, rayado, carpinterías, cotas…).
+64	Agua fría
+65	Saneamiento
+66	Aguas pluviales
+67	GAS
+68	Otro
+70	calibrada ({0})
+71	Elige la escala de la hoja (o calibra en una cota) en el panel antes de medir.
+72	Recorte
+73	Medición
+74	Trayecto {0} dibujado en la hoja {1}
+75	No hay marcas de «{0}» que quitar.
+76	(estaba en la hoja {0})
+77	Marca quitada{0}. «{1}»: {2}.
+78	Ninguna marca de «{0}» dentro del rectángulo.
+79	{0} marca quitada de «{1}».
+80	{0} marcas quitadas de «{1}».
+81	«{0}» aparece {1} vez.
+82	«{0}» aparece {1} veces.
+83	«{2}» no aparece en el texto de este PDF.
+84	Arrastra un rectángulo alrededor de un dibujo de ejemplo.
+85	menos de 1 minuto
+86	cerca de 1 minuto
+87	cerca de {0} minutos
+88	Llevo {0} minuto buscando.
+89	Llevo {0} minutos buscando.
+90	{0} He revisado el {1}% de la hoja y he encontrado {2} dibujo igual hasta ahora. Faltan {3}.
+91	{0} He revisado el {1}% de la hoja y he encontrado {2} dibujos iguales hasta ahora. Faltan {3}.
+92	Si interrumpes, revisas y cuentas los que ya se han encontrado.
+93	No preguntar de nuevo en esta búsqueda
+94	La búsqueda está tardando
+95	Interrumpir
+96	Seguir buscando
+97	Arrastra un rectángulo alrededor del dibujo (no basta con hacer clic).
+98	Interrumpiendo la búsqueda…
+99	Leyendo la hoja…
+100	Búsqueda interrumpida.
+101	No encontré líneas dentro del rectángulo. Si el plano está escaneado (una imagen), esta búsqueda no funciona; cuenta haciendo clic.
+102	El dibujo dentro del rectángulo es demasiado pequeño. Acerca más y arrastra alrededor del símbolo entero.
+103	El rectángulo tomó demasiado dibujo. Arrastra solo alrededor de un símbolo.
+104	Esta hoja tiene demasiadas líneas para buscar. Cuenta haciendo clic.
+105	No se pudo buscar.
+106	Buscando dibujos iguales… {0}% · {1} encontrado
+107	Buscando dibujos iguales… {0}% · {1} encontrados
+108	Búsqueda interrumpida en el {0}% de la hoja, sin dibujos iguales nuevos hasta ahí.
+109	Los dibujos iguales de esta hoja ya están contados en este elemento.
+110	No encontré dibujos iguales.
+111	{0} dibujo contado como «{1}». ¿Algún error? El botón derecho sobre la marca la quita.
+112	{0} dibujos contados como «{1}». ¿Algún error? El botón derecho sobre la marca la quita.
+113	Deshacer todo
+114	Contar: {0} dibujos iguales en la hoja {1}
+116	Encontrar dibujos iguales en esta hoja
+117	Encontrar iguales
+118	Arrastra alrededor de un dibujo de ejemplo y el editor encuentra los iguales en la hoja
+119	Arrastra un rectángulo alrededor de <b>un</b> dibujo de ejemplo, bien ajustado, sin tomar texto de al lado. El editor encuentra los iguales en esta hoja, también de pie, cabeza abajo y reflejados.
+120	También dibujos girados en otro ángulo
+121	Para planos con alas inclinadas. La búsqueda tarda más.
+122	Ángulos:
+123	P. ej.: 45 o 30, 60
+124	Ángulos de los dibujos girados
+125	Busca en {0} (y en los giros de 90° de cada uno).
+126	Escribe al menos un ángulo entre 1 y 89 grados.
+127	En esta hoja hay paredes a {0}.
+128	Texto junto al símbolo
+129	No mirar
+130	Solo con
+131	Solo los que tienen este texto al lado (p. ej.: 20A)
+132	Solo sin
+133	Quita los que tienen este texto al lado
+134	P. ej.: 20A
+135	Para símbolos con el mismo dibujo que cambian solo por el texto de al lado, como la toma 20A.
+136	<b>Búsqueda interrumpida</b> en el {0}% de la hoja: puede haber más iguales que no se revisaron.
+137	Encontré <b>{0}</b> dibujo igual que aún no estaba contado en este elemento (otros {1} ya lo estaban). Revisa en la hoja: haz clic en un recuadro para quitarlo o recuperarlo. Elige arriba en qué elemento contar.
+138	Encontré <b>{0}</b> dibujo igual (contando el ejemplo). Revisa en la hoja: haz clic en un recuadro para quitarlo o recuperarlo. Elige arriba en qué elemento contar.
+139	Encontré <b>{0}</b> dibujos iguales que aún no estaban contados en este elemento (otros {1} ya lo estaban). Revisa en la hoja: haz clic en un recuadro para quitarlo o recuperarlo. Elige arriba en qué elemento contar.
+140	Encontré <b>{0}</b> dibujos iguales (contando el ejemplo). Revisa en la hoja: haz clic en un recuadro para quitarlo o recuperarlo. Elige arriba en qué elemento contar.
+141	Contar {0} como «{1}»
+143	área leída
+144	áreas leídas
+145	área medida
+146	áreas medidas
+147	distancia
+148	distancias
+149	marca de «{0}»
+150	marcas de «{0}»
+151	Arco en curso cancelado.
+152	Dibujo en curso cancelado.
+153	No hay {0} que deshacer.
+154	Volvió: {1}{2}.
+155	líneas de offset y arcos
+156	línea de offset o arco
+157	Sale solo lo hecho en este modo en esta hoja. Las otras medidas, recuentos y hojas quedan como están, y se puede recuperar justo después.
+158	Hoja {0}: {1} {2} borrada.
+159	Hoja {0}: {1} {2} borradas.
+160	Área (m²)
+161	Perímetro (m)
+162	Altura libre (m)
+163	Volumen (m³)
+164	Áreas
+165	Distancias
+166	Medida
+167	Longitud (m)
+168	Redes (trayectos)
+169	Sistema
+170	Tramos
+171	Con +{0}% (m)
+172	Recuento
+173	Elemento
+174	Cantidad
+175	Textos contados
+177	Medición copiada. Pégala en Excel, en el correo o en WhatsApp.
+178	Altura libre de {0}
+179	Altura libre predeterminada
+180	Altura libre (m), para el volumen
+181	P. ej.: 2,60. Déjalo vacío para quitarla.
+182	ÁREA TOTAL: {0} m² · VOLUMEN: {1} m³
+183	ÁREA TOTAL: {0} m²
+184	cuadro de la medición
+185	Cuadro insertado. Arrastra para colocarlo; doble clic para editarlo.
+186	Insertando la leyenda…
+187	No se pudo insertar la leyenda: {0}
+188	Leyenda de las redes insertada en la hoja {0}{1}
+189	Leyenda insertada.
+190	Calibrar la escala
+191	Longitud real de esta medida (en metros)
+192	Calibrar
+193	Con la escala actual, {0}, esta medida da {1} m. Si es correcto, basta con pulsar Intro. Si no, escribe la medida real.
+194	P. ej.: 3,50
+195	Escala comprobada: {0} es correcta.
+196	Ajustando lo que está en la hoja…
+197	Parte de lo que está en la hoja no se pudo ajustar: {0}
+198	{0} medida recalculada
+199	{0} medidas recalculadas
+200	{0} texto de la hoja actualizado
+201	{0} textos de la hoja actualizados
+202	{0} equipo redimensionado
+203	{0} equipos redimensionados
+204	croquis rehecho a la escala nueva (1 hoja)
+205	croquis rehecho a la escala nueva ({0} hojas)
+206	agua caliente rehecha a la escala nueva (1 hoja)
+207	agua caliente rehecha a la escala nueva ({0} hojas)
+208	Haz clic en las esquinas del ambiente.
+209	Comprueba la escala en el panel de la derecha y haz clic en las esquinas del ambiente.
+210	Haz clic para cambiar el nombre
+211	Quitar de la lista
+212	Altura libre para el volumen
+213	Total
+214	Perímetro (medidos)
+215	Volumen
+216	Altura libre predeterminada: {0} m
+217	Altura libre predeterminada para el volumen…
+218	Quitar de la lista y borrar la línea de la hoja
+219	Incremento
+220	Insertar leyenda en la hoja
+221	Haz clic en la hoja donde debe quedar la leyenda.
+222	Redes
+223	Poner a cero este recuento
+224	Sumar
+225	Recorte (descontar)
+226	Haz clic en las esquinas del ambiente. Para cerrar, haz clic en el primer punto, haz clic con el <b>botón derecho</b>, haz doble clic o pulsa <kbd>Intro</kbd>. <kbd>Mayús</kbd> deja el lado recto; <kbd>Retroceso</kbd> vuelve un punto atrás. El <b>recorte</b> se descuenta de la suma (pilar, patinillo, vacío).
+227	Haz clic en el principio y en el final (o arrastra). La medida aparece mientras mueves el ratón. <kbd>Mayús</kbd> la deja recta.
+228	Dibujar la línea en la hoja
+229	En el color del sistema, en la capa «{0}».
+230	Escribir la longitud junto a la línea
+231	Haz clic a lo largo del recorrido del tubo, conducto o cable. Termina con el <b>botón derecho</b>, doble clic o <kbd>Intro</kbd>. <kbd>Mayús</kbd> deja el tramo recto; <kbd>Retroceso</kbd> vuelve un punto atrás.
+232	Otro elemento
+233	P. ej.: TUG, RG, AF 25
+234	Texto para contar
+235	Elige el elemento y haz clic en cada símbolo del plano.<br><b>Quitar marcas:</b> el botón derecho sobre una marca quita esa; el botón derecho fuera de las marcas quita la última. Para quitar varias a la vez, mantén <b>Mayús</b> y arrastra un rectángulo alrededor de ellas.
+236	Contar un texto en todas las hojas
+237	Solo la palabra entera
+238	Así «RG» no se cuenta dentro de «RGB».
+239	Nuevo elemento para contar
+240	P. ej.: Punto de gas, Luminaria de piscina
+241	Deshace la última línea de offset o arco, una por clic (Ctrl+Z)
+242	Borra de esta hoja las líneas de offset y los arcos (capa Construcción)
+243	Leída de la hoja (1:{0})
+244	Elige…
+245	Calibrada {0}
+246	Escala leída de la hoja.
+247	Usando {0}.
+248	Sin escala: elige arriba o calibra en una cota.
+250	Informe en el formato {0}, con las hojas marcadas, para adjuntar al presupuesto
+251	Haz clic en la hoja donde debe quedar el cuadro.
+252	Limpiar la lista
+253	¿Limpiar la medición?
+254	La lista de esta pestaña queda vacía. Las líneas ya dibujadas en la hoja siguen ahí.
+255	La medición incluye más de una hoja.
+256	Haz clic dentro de un recuadro para quitarlo o recuperarlo. Para terminar, usa los botones del panel.
+257	No hay áreas escritas en esta hoja para leer. Se puede medir haciendo clic en las esquinas del ambiente.
+258	Medir ahora
+259	No encontré un área escrita cerca de ese punto. Haz clic encima del número del área, o mide haciendo clic en las esquinas.
+260	Marca al menos 3 esquinas.
+261	Marca al menos 2 puntos.
+262	{0} m · total {1} m
+264	Construcción
+267	Para usar el Offset, la hoja necesita escala: elígela en el panel o calibra en una cota.
+268	Haz clic cerca de una línea, del lado por el que debe salir la copia.
+269	línea de offset de {0} m
+270	Ahora haz clic donde empieza el arco.
+271	Gira el ratón en el sentido del arco y haz clic donde termina.
+272	Gira el ratón para abrir el arco antes de hacer clic.
+273	arco de radio {0} m
+274	Distancia del offset en metros
+275	Radio (la misma distancia del Offset)
+276	Distancia del offset
+277	Sin escala en esta hoja: elige la escala abajo o <b>calibra</b> en una cota.
+278	Pasa el ratón cerca de una línea (del plano o dibujada aquí): aparece la copia paralela. <b>Haz clic del lado</b> por el que debe salir. Se puede repetir en otras líneas y hacer offset del offset.
+279	Haz clic en el <b>centro</b> (se ajusta a las puntas de las líneas), después donde el arco <b>empieza</b>, gira el ratón en el sentido que quieras y haz clic donde <b>termina</b>. <kbd>Esc</kbd> cancela.
+280	Las líneas salen discontinuas, en rosa, en la capa «{0}»: se pueden ocultar en Capas, mover o borrar con Seleccionar.
+281	Hoja de cálculo de Excel
+283	Medición — {0}
+284	Fecha: {0} · Escala: {1}
+291	No se pudo montar la hoja de cálculo: {0}
+293	Hoja de cálculo guardada: {0}
+294	Medición guardada en {0}
+306	Montando el informe…
+307	No se pudo montar el informe: {0}
+308	Informe
+309	En la ventana de impresión, elige «Guardar como PDF» para guardar el informe.
+310	Informe de la medición abierto para imprimir
+311	Escala de la nueva
+312	Escala de la antigua
+313	1:{0} (leída de la hoja)
+314	Leyendo la escala…
+315	No lo sé (no cambia el tamaño)
+317	Salió (solo en la antigua)
+318	Entró (solo en la nueva)
+319	Igual
+327	Elige dos versiones diferentes.
+328	Comparando… hoja {0} de {1}
+329	Comparando las dos versiones…
+330	No se pudo comparar: {0}
+332	Comparación: {0} × {1}
+333	No encontré diferencias entre las dos versiones.
+334	Comparación lista: en rojo lo que salió, en verde lo que entró. La antigua (1:{0}) se amplió a la escala de la nueva (1:{1}). Las hojas estaban desplazadas y se alinearon.
+335	Comparación lista: en rojo lo que salió, en verde lo que entró. La antigua (1:{0}) se amplió a la escala de la nueva (1:{1}).
+336	Comparación lista: en rojo lo que salió, en verde lo que entró. La antigua (1:{0}) se redujo a la escala de la nueva (1:{1}). Las hojas estaban desplazadas y se alinearon.
+337	Comparación lista: en rojo lo que salió, en verde lo que entró. La antigua (1:{0}) se redujo a la escala de la nueva (1:{1}).
+338	Comparación lista: en rojo lo que salió, en verde lo que entró. Las hojas estaban desplazadas y se alinearon.
+339	Comparación lista: en rojo lo que salió, en verde lo que entró.
+341	Versión nueva
+342	Hoja de la nueva
+343	Versión antigua
+344	Hoja de la antigua
+345	Escalas diferentes: la antigua (1:{0}) se va a <b>ampliar {1}×</b> para quedar del tamaño de la nueva (1:{2}).
+346	Escalas diferentes: la antigua (1:{0}) se va a <b>reducir {1}×</b> para quedar del tamaño de la nueva (1:{2}).
+347	Comparar todas las hojas (1 con 1, 2 con 2…)
+348	Alinear solo si una versión viene desplazada
+349	Alinear a mano y comparar…
+350	Mueve la versión antigua sobre la nueva hasta encontrar un punto en común
+352	Funciona mejor con PDF exportados del mismo proyecto (mismo tamaño de hoja). Las marcas hechas en el editor no entran en la comparación.
+353	Preparando las dos versiones…
+354	No se pudo preparar: {0}
+355	Tamaño de la antigua (%)
+356	Giro de la antigua (grados)
+357	Marcar puntos
+358	Alinear las versiones
+359	Escala del dibujo de cada versión. Elegir aquí ajusta el tamaño de la antigua.
+360	Nueva
+361	Antigua
+362	Tamaño de la antigua. Teclas + y − (Mayús: paso mayor); Alt + rueda del ratón.
+363	Reducir la antigua (tecla −)
+364	Ampliar la antigua (tecla +)
+365	Giro
+366	Automático
+367	Poner a cero
+368	Comparar así
+370	Antigua desplazada {0} mm × {1} mm
+371	Arrastra el plano <b>rojo</b> hasta que coincidan las líneas (flechas: 1 píxel; <kbd>Mayús</kbd>+flechas: 10). <b>Tamaño</b>: botones − y +, teclas <kbd>+</kbd> y <kbd>−</kbd> o <kbd>Alt</kbd>+rueda (en el punto del ratón). Rueda del ratón: zoom; botón central o <kbd>Espacio</kbd>+arrastrar: desplazar. Donde quedó igual, las líneas se ven oscuras.
+374	Listo: 2 pares de puntos ajustaron posición, escala y giro. Afina arrastrando, o haz clic en <b>Comparar así</b>.
+375	Buscando el encaje…
+376	Encaje automático aplicado. Revisa y ajusta si hace falta.
+377	El automático no encontró un encaje mejor. Ajusta a mano.
+378	No se puede dividir entre cero
+379	Fuera del dominio de la función
+380	Factorial solo de un entero de 0 a 170
+381	Número demasiado grande
+382	Cuenta incompleta
+383	Error
+384	Cuenta no válida
+386	{0}% de {1}
+387	Δ% de {0} a {1}
+388	{2} en {3} (%T)
+389	Trae el valor de la memoria a X
+390	Suma X a la memoria
+391	Resta X de la memoria
+392	Y × X ÷ 100 (Y sigue en la pila)
+393	Raíz cuadrada de X
+394	1 dividido entre X
+395	Borra el último número (CLx)
+396	Limpia toda la pila
+397	Intercambia X e Y
+398	Gira la pila hacia abajo
+399	Cambia el signo de X
+400	Pone X en la pila
+401	Ángulos en grados (DEG) o radianes (RAD)
+402	Gira la pila hacia arriba
+403	Trae el X de antes de la última cuenta
+404	Y elevado a X
+405	Elevado a
+406	Diferencia en % de Y a X
+407	Raíz X de Y
+408	Raíz: 27 ʸ√x 3 = 3
+409	Cuánto es X de Y, en %
+410	× 10 elevado a
+415	El navegador no dejó abrir la ventana de la calculadora: se abrió aquí en la página. Para llevarla a otra pantalla, permite las ventanas (emergentes) de este sitio.
+417	Calculadora · Equiper
+441	Pone el resultado en: {0}
+443	Copiado: {0}
+444	Haz clic antes en el campo del editor donde quieres poner el valor.
+445	{0} insertado en «{1}».
+340	Superpone dos versiones del mismo plano y genera un PDF nuevo, en una pestaña: <b style="color:#d71a1f">rojo</b> es lo que salió, <b style="color:#008c3c">verde</b> es lo que entró y gris es lo que quedó igual.
+351	Usando la alineación hecha a mano (tamaño de la antigua {0}%, giro {1}°). <a href="#" data-cmp-clear="">Volver al automático</a>
+372	Punto {0}: haz clic en una esquina o cruce del plano <b style="color:#008c3c">verde</b>.
+373	Ahora haz clic en el <b>mismo</b> punto del plano <b style="color:#d71a1f">rojo</b>.

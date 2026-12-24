@@ -39,6 +39,8 @@ function createEngine(mupdf, options) {
   // ------------------------------------------------------------------ utilidades
 
   function fail(msg) { const e = new Error(msg); e.userMessage = msg; throw e; }
+  /** Idiomas: nomes dos equipamentos da Água quente no idioma do programa, para as etiquetas escritas na folha (o motor não tem o dicionário). */
+  function aquaNames(map) { const A = typeof AQUA !== "undefined" ? AQUA : null; if (A && A.setNames) A.setNames(map && typeof map === "object" ? (s) => map[s] || s : null); return true; }
   function need() { if (!pdf) fail("Nenhum PDF aberto."); }
 
   const normRect = (r) => [Math.min(r[0], r[2]), Math.min(r[1], r[3]), Math.max(r[0], r[2]), Math.max(r[1], r[3])];
@@ -2903,7 +2905,7 @@ function createEngine(mupdf, options) {
     open, unlock, close, info, undo, redo, journal: journalState,
     renderRegion, renderObject,
     words, lines, searchPages, textInAreas, findSimilar, segsNear, similarBegin, similarStep, similarEnd, pageAngles,
-    objects, addObject, addPens, annotIds, deleteNewer, updateObject, deleteObjects, duplicateObject, countOurs, countPlaced,
+    aquaNames, objects, addObject, addPens, annotIds, deleteNewer, updateObject, deleteObjects, duplicateObject, countOurs, countPlaced,
     erase, replaceText, replaceAll, shiftContent,
     pageOp, merge, extract, exportDoc,
     shrinkInfo, shrinkStart, shrinkStep, shrinkTake, shrinkCancel,

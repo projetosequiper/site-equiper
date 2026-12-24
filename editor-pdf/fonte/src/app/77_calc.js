@@ -357,6 +357,7 @@ async function calcSolta(){
   CALC.casa = el.parentNode; CALC.win = win;
   el.classList.add('fora', 'enche'); el.style.left = el.style.top = el.style.right = '';
   d.body.appendChild(el);
+  if(typeof i18nAdopt === 'function'){ d.documentElement.lang = document.documentElement.lang; d.title = tr(d.title); i18nAdopt(d); }   // idiomas: a janela própria acompanha o programa
   win.addEventListener('pagehide', () => calcVolta());
   try{ el.focus({ preventScroll: true }); }catch(e){}
   return true;

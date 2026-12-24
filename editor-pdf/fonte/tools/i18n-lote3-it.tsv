@@ -1,0 +1,378 @@
+0	A battente
+1	Doppia
+2	Scorrevole
+3	Solo il vano
+4	Porta a battente
+5	Porta doppia
+6	Porta scorrevole
+7	Vano
+9	Passa sopra una parete
+10	Disegna prima le pareti
+11	{0} {1} m · F cambia la cerniera
+12	{0} · R ruota
+13	{0} m (digitato: {1}) · {2}
+14	Scegli la scala dello schizzo nel pannello.
+15	Fai clic sopra una parete dello schizzo.
+16	Disegna prima le pareti (modalità Parete).
+17	livello
+18	mobile
+19	schizzo modificato
+20	elemento dello schizzo eliminato
+21	scala dello schizzo
+22	Scala 1:{0}.
+23	Scala calibrata: ≈ 1:{0}.
+24	Fai clic sull'inizio e sulla fine di una misura nota (es.: una quota).
+25	inizio della misura · {0}
+26	inizio della misura
+27	Cambiare la scala?
+28	Lo schizzo resta della stessa dimensione sul foglio; cambiano le misure (quote, aree) e lo spessore delle pareti. La scala è una sola per il PDF: Misura, gli apparecchi in scala e gli altri strumenti la seguono.
+29	Cambia la scala
+30	Fai clic sui 2 punti…
+31	altra scala
+32	Misura è a {0} e questo schizzo a ≈ 1:{1}.
+33	Usa quella di Misura
+34	Usa quella dello schizzo
+35	Passa sopra una parete e fai clic: la porta apre il vano da sola. Si apre verso il lato dove si trova il mouse; <kbd>F</kbd> cambia la cerniera.
+36	Passa sopra una parete e fai clic per mettere la finestra.
+37	Singola
+38	In catena
+39	Fai clic sui punti in sequenza; termina con <kbd>Invio</kbd> o doppio clic e poi sposta il mouse per allontanare la quota e fai clic.
+40	Fai clic sul primo e sul secondo punto, sposta il mouse per allontanare la quota e fai clic. I punti si agganciano alle estremità e agli angoli delle pareti e alle linee della pianta.
+41	Scrivi il livello (es.: +0,15 o −0,30) e fai clic dove va messo.
+42	Nome dell'ambiente
+43	Es.: Soggiorno, Cucina, Suite
+44	Fai clic sugli angoli dell'ambiente (si agganciano agli angoli delle pareti) e termina con <kbd>Invio</kbd>, doppio clic o facendo clic sul primo angolo. Il nome e l'area (m²) vanno al centro.
+45	Mobili e sanitari
+46	Fai clic per mettere, a grandezza reale. <kbd>R</kbd> ruota di 90°. Poi, in modalità <b>Modifica</b>, si può spostare, ruotare e cambiare le misure.
+47	aspetto dello schizzo
+48	Esporta lo schizzo in DXF (AutoCAD)
+49	Cancella lo schizzo da questo foglio
+50	Cancellare lo schizzo dal foglio {0}{1}?
+51	Pareti, porte, quote e tutto lo schizzo di questo foglio vengono tolti. Si può tornare indietro con Ctrl+Z.
+52	Fai clic su una parete, porta, finestra, quota, livello, ambiente o mobile per sceglierlo. Trascina per spostare: la parete si sposta di lato e le vicine la seguono; trascina l'<b>estremità</b> della parete per allungarla. <kbd>Canc</kbd> elimina l'elemento scelto.
+53	Lunghezza
+54	La lunghezza cambia dall'estremità finale; le pareti collegate la seguono.
+55	Apri verso l'altro lato
+56	Cambia la cerniera
+57	Apertura
+58	Trascina per cambiare la posizione sulla parete.
+59	Profondità
+60	Ruota di 90° (R)
+61	Trascina la quota per allontanarla o avvicinarla.
+62	Disegno DXF (AutoCAD)
+63	Schizzo esportato in DXF (in metri, con livelli: pareti, tratteggio, serramenti, quote…).
+64	Acqua fredda
+65	Scarico
+66	Acque piovane
+67	GAS
+68	Altro
+70	calibrata ({0})
+71	Scegli la scala del foglio (o calibra su una quota) nel pannello prima di misurare.
+72	Ritaglio
+73	Misurazione
+74	Percorso {0} disegnato sul foglio {1}
+75	Non ci sono segni di “{0}” da togliere.
+76	(era sul foglio {0})
+77	Segno tolto{0}. “{1}”: {2}.
+78	Nessun segno di “{0}” dentro il rettangolo.
+79	{0} segno tolto da “{1}”.
+80	{0} segni tolti da “{1}”.
+81	“{0}” compare {1} volta.
+82	“{0}” compare {1} volte.
+83	“{2}” non compare nel testo di questo PDF.
+84	Trascina un rettangolo intorno a un disegno di esempio.
+85	meno di 1 minuto
+86	circa 1 minuto
+87	circa {0} minuti
+88	Sto cercando da {0} minuto.
+89	Sto cercando da {0} minuti.
+90	{0} Ho controllato il {1}% del foglio e ho trovato {2} disegno uguale finora. Mancano {3}.
+91	{0} Ho controllato il {1}% del foglio e ho trovato {2} disegni uguali finora. Mancano {3}.
+92	Se interrompi, controlli e conti quelli già trovati.
+93	Non chiedere di nuovo in questa ricerca
+94	La ricerca sta richiedendo tempo
+95	Interrompi
+96	Continua a cercare
+97	Trascina un rettangolo intorno al disegno (non basta fare clic).
+98	Interruzione della ricerca…
+99	Lettura del foglio…
+100	Ricerca interrotta.
+101	Non ho trovato linee dentro il rettangolo. Se la pianta è scansionata (un'immagine), questa ricerca non funziona; conta facendo clic.
+102	Il disegno dentro il rettangolo è troppo piccolo. Ingrandisci di più e trascina intorno al simbolo intero.
+103	Il rettangolo ha preso troppo disegno. Trascina solo intorno a un simbolo.
+104	Questo foglio ha troppe linee per la ricerca. Conta facendo clic.
+105	Non è stato possibile cercare.
+106	Ricerca di disegni uguali… {0}% · {1} trovato
+107	Ricerca di disegni uguali… {0}% · {1} trovati
+108	Ricerca interrotta al {0}% del foglio, senza nuovi disegni uguali fino a lì.
+109	I disegni uguali di questo foglio sono già contati in questo elemento.
+110	Non ho trovato disegni uguali.
+111	{0} disegno contato come “{1}”. Qualche errore? Il tasto destro sopra il segno lo toglie.
+112	{0} disegni contati come “{1}”. Qualche errore? Il tasto destro sopra il segno lo toglie.
+113	Annulla tutto
+114	Conta: {0} disegni uguali sul foglio {1}
+116	Trova disegni uguali su questo foglio
+117	Trova uguali
+118	Trascina intorno a un disegno di esempio e l'editor trova quelli uguali sul foglio
+119	Trascina un rettangolo intorno a <b>un</b> disegno di esempio, ben stretto, senza prendere il testo accanto. L'editor trova quelli uguali su questo foglio, anche in piedi, capovolti e specchiati.
+120	Anche disegni ruotati di un altro angolo
+121	Per piante con ali inclinate. La ricerca richiede più tempo.
+122	Angoli:
+123	Es.: 45 o 30, 60
+124	Angoli dei disegni ruotati
+125	Cerca a {0} (e alle rotazioni di 90° di ciascuno).
+126	Scrivi almeno un angolo tra 1 e 89 gradi.
+127	Su questo foglio ci sono pareti a {0}.
+128	Testo accanto al simbolo
+129	Non guardare
+130	Solo con
+131	Solo quelli che hanno questo testo accanto (es.: 20A)
+132	Solo senza
+133	Toglie quelli che hanno questo testo accanto
+134	Es.: 20A
+135	Per simboli con lo stesso disegno che cambiano solo per il testo accanto, come la presa 20A.
+136	<b>Ricerca interrotta</b> al {0}% del foglio: possono esserci altri uguali non controllati.
+137	Ho trovato <b>{0}</b> disegno uguale non ancora contato in questo elemento (altri {1} lo erano già). Controlla sul foglio: fai clic su un riquadro per toglierlo o rimetterlo. Scegli sopra in quale elemento contare.
+138	Ho trovato <b>{0}</b> disegno uguale (contando l'esempio). Controlla sul foglio: fai clic su un riquadro per toglierlo o rimetterlo. Scegli sopra in quale elemento contare.
+139	Ho trovato <b>{0}</b> disegni uguali non ancora contati in questo elemento (altri {1} lo erano già). Controlla sul foglio: fai clic su un riquadro per toglierlo o rimetterlo. Scegli sopra in quale elemento contare.
+140	Ho trovato <b>{0}</b> disegni uguali (contando l'esempio). Controlla sul foglio: fai clic su un riquadro per toglierlo o rimetterlo. Scegli sopra in quale elemento contare.
+141	Conta {0} come “{1}”
+143	area letta
+144	aree lette
+145	area misurata
+146	aree misurate
+147	distanza
+148	distanze
+149	segno di “{0}”
+150	segni di “{0}”
+151	Arco in corso annullato.
+152	Disegno in corso annullato.
+153	Non ci sono {0} da annullare.
+154	Annullato: {1}{2}.
+155	linee di offset e archi
+156	linea di offset o arco
+157	Viene tolto solo ciò che è stato fatto in questa modalità su questo foglio. Le altre misure, i conteggi e i fogli restano come sono, e si può rimettere subito dopo.
+158	Foglio {0}: {1} {2} cancellata.
+159	Foglio {0}: {1} {2} cancellate.
+160	Area (m²)
+161	Perimetro (m)
+162	Altezza interna (m)
+163	Volume (m³)
+164	Aree
+165	Distanze
+166	Misura
+167	Lunghezza (m)
+168	Reti (percorsi)
+169	Sistema
+170	Tratti
+171	Con +{0}% (m)
+172	Conteggio
+173	Elemento
+174	Quantità
+175	Testi contati
+177	Computo copiato. Incollalo in Excel, nell'e-mail o su WhatsApp.
+178	Altezza interna di {0}
+179	Altezza interna predefinita
+180	Altezza interna (m), per il volume
+181	Es.: 2,60. Lascia vuoto per toglierla.
+182	AREA TOTALE: {0} m² · VOLUME: {1} m³
+183	AREA TOTALE: {0} m²
+184	tabella del computo
+185	Tabella inserita. Trascina per posizionarla; doppio clic per modificarla.
+186	Inserimento della legenda…
+187	Non è stato possibile inserire la legenda: {0}
+188	Legenda delle reti inserita sul foglio {0}{1}
+189	Legenda inserita.
+190	Calibra la scala
+191	Lunghezza reale di questa misura (in metri)
+192	Calibra
+193	Con la scala attuale, {0}, questa misura è di {1} m. Se è giusto, basta premere Invio. Altrimenti, digita la misura reale.
+194	Es.: 3,50
+195	Scala verificata: {0} è giusta.
+196	Adattamento di ciò che è sul foglio…
+197	Parte di ciò che è sul foglio non ha potuto essere adattata: {0}
+198	{0} misura ricalcolata
+199	{0} misure ricalcolate
+200	{0} testo del foglio aggiornato
+201	{0} testi del foglio aggiornati
+202	{0} apparecchio ridimensionato
+203	{0} apparecchi ridimensionati
+204	schizzo rifatto alla nuova scala (1 foglio)
+205	schizzo rifatto alla nuova scala ({0} fogli)
+206	acqua calda rifatta alla nuova scala (1 foglio)
+207	acqua calda rifatta alla nuova scala ({0} fogli)
+208	Fai clic sugli angoli dell'ambiente.
+209	Controlla la scala nel pannello a destra e fai clic sugli angoli dell'ambiente.
+210	Fai clic per cambiare il nome
+211	Togli dall'elenco
+212	Altezza interna per il volume
+213	Totale
+214	Perimetro (misurati)
+215	Volume
+216	Altezza interna predefinita: {0} m
+217	Altezza interna predefinita per il volume…
+218	Togli dall'elenco e cancella la linea dal foglio
+219	Maggiorazione
+220	Inserisci legenda sul foglio
+221	Fai clic sul foglio dove deve stare la legenda.
+222	Reti
+223	Azzera questo conteggio
+224	Somma
+225	Ritaglio (sottrarre)
+226	Fai clic sugli angoli dell'ambiente. Per chiudere, fai clic sul primo punto, fai clic con il <b>tasto destro</b>, fai doppio clic o premi <kbd>Invio</kbd>. <kbd>Maiusc</kbd> tiene il lato dritto; <kbd>Backspace</kbd> torna indietro di un punto. Il <b>ritaglio</b> viene sottratto dalla somma (pilastro, cavedio, vuoto).
+227	Fai clic sull'inizio e sulla fine (o trascina). La misura compare mentre muovi il mouse. <kbd>Maiusc</kbd> la tiene dritta.
+228	Disegna la linea sul foglio
+229	Nel colore del sistema, sul livello “{0}”.
+230	Scrivi la lunghezza accanto alla linea
+231	Fai clic lungo il percorso del tubo, della canalina o del cavo. Termina con il <b>tasto destro</b>, doppio clic o <kbd>Invio</kbd>. <kbd>Maiusc</kbd> tiene il tratto dritto; <kbd>Backspace</kbd> torna indietro di un punto.
+232	Altro elemento
+233	Es.: TUG, RG, AF 25
+234	Testo da contare
+235	Scegli l'elemento e fai clic su ogni simbolo della pianta.<br><b>Togliere i segni:</b> il tasto destro sopra un segno toglie quello; il tasto destro fuori dai segni toglie l'ultimo. Per toglierne diversi insieme, tieni premuto <b>Maiusc</b> e trascina un rettangolo intorno.
+236	Conta un testo su tutti i fogli
+237	Solo la parola intera
+238	Così “RG” non viene contato dentro “RGB”.
+239	Nuovo elemento da contare
+240	Es.: Punto gas, Faro da piscina
+241	Annulla l'ultima linea di offset o arco, una per clic (Ctrl+Z)
+242	Cancella da questo foglio le linee di offset e gli archi (livello Costruzione)
+243	Letta dal foglio (1:{0})
+244	Scegli…
+245	Calibrata {0}
+246	Scala letta dal foglio.
+247	In uso {0}.
+248	Senza scala: scegli sopra o calibra su una quota.
+250	Rapporto nel formato {0}, con i fogli segnati, da allegare al preventivo
+251	Fai clic sul foglio dove deve stare la tabella.
+252	Svuota l'elenco
+253	Svuotare il computo?
+254	L'elenco di questa scheda resta vuoto. Le linee già disegnate sul foglio rimangono.
+255	Il computo comprende più di un foglio.
+256	Fai clic dentro un riquadro per toglierlo o rimetterlo. Per terminare, usa i pulsanti del pannello.
+257	Non ci sono aree scritte su questo foglio da leggere. Si può misurare facendo clic sugli angoli dell'ambiente.
+258	Misura ora
+259	Non ho trovato un'area scritta vicino a quel punto. Fai clic sopra il numero dell'area, oppure misura facendo clic sugli angoli.
+260	Segna almeno 3 angoli.
+261	Segna almeno 2 punti.
+262	{0} m · totale {1} m
+264	Costruzione
+267	Per usare l'Offset, il foglio ha bisogno della scala: sceglila nel pannello o calibra su una quota.
+268	Fai clic vicino a una linea, dal lato in cui deve uscire la copia.
+269	linea di offset di {0} m
+270	Ora fai clic dove inizia l'arco.
+271	Ruota il mouse nel senso dell'arco e fai clic dove finisce.
+272	Ruota il mouse per aprire l'arco prima di fare clic.
+273	arco di raggio {0} m
+274	Distanza dell'offset in metri
+275	Raggio (la stessa distanza dell'Offset)
+276	Distanza dell'offset
+277	Senza scala su questo foglio: scegli la scala qui sotto o <b>calibra</b> su una quota.
+278	Passa il mouse vicino a una linea (della pianta o disegnata qui): compare la copia parallela. <b>Fai clic dal lato</b> in cui deve uscire. Si può ripetere su altre linee e fare l'offset dell'offset.
+279	Fai clic sul <b>centro</b> (si aggancia alle estremità delle linee), poi dove l'arco <b>inizia</b>, ruota il mouse nel senso che vuoi e fai clic dove <b>finisce</b>. <kbd>Esc</kbd> annulla.
+280	Le linee escono tratteggiate, in rosa, sul livello “{0}”: si può nasconderlo in Livelli, oppure spostarle o cancellarle con Seleziona.
+281	Foglio di calcolo Excel
+283	Computo — {0}
+284	Data: {0} · Scala: {1}
+291	Non è stato possibile creare il foglio di calcolo: {0}
+293	Foglio di calcolo salvato: {0}
+294	Computo salvato in {0}
+306	Creazione del rapporto…
+307	Non è stato possibile creare il rapporto: {0}
+308	Rapporto
+309	Nella finestra di stampa, scegli “Salva come PDF” per conservare il rapporto.
+310	Rapporto del computo aperto per la stampa
+311	Scala della nuova
+312	Scala della vecchia
+313	1:{0} (letta dal foglio)
+314	Lettura della scala…
+315	Non lo so (non cambia la dimensione)
+317	Tolto (solo nella vecchia)
+318	Aggiunto (solo nella nuova)
+319	Uguale
+327	Scegli due versioni diverse.
+328	Confronto… foglio {0} di {1}
+329	Confronto delle due versioni…
+330	Non è stato possibile confrontare: {0}
+332	Confronto: {0} × {1}
+333	Non ho trovato differenze tra le due versioni.
+334	Confronto pronto: in rosso ciò che è stato tolto, in verde ciò che è stato aggiunto. La vecchia (1:{0}) è stata ingrandita alla scala della nuova (1:{1}). I fogli erano spostati e sono stati allineati.
+335	Confronto pronto: in rosso ciò che è stato tolto, in verde ciò che è stato aggiunto. La vecchia (1:{0}) è stata ingrandita alla scala della nuova (1:{1}).
+336	Confronto pronto: in rosso ciò che è stato tolto, in verde ciò che è stato aggiunto. La vecchia (1:{0}) è stata ridotta alla scala della nuova (1:{1}). I fogli erano spostati e sono stati allineati.
+337	Confronto pronto: in rosso ciò che è stato tolto, in verde ciò che è stato aggiunto. La vecchia (1:{0}) è stata ridotta alla scala della nuova (1:{1}).
+338	Confronto pronto: in rosso ciò che è stato tolto, in verde ciò che è stato aggiunto. I fogli erano spostati e sono stati allineati.
+339	Confronto pronto: in rosso ciò che è stato tolto, in verde ciò che è stato aggiunto.
+340	Sovrappone due versioni della stessa pianta e genera un nuovo PDF, in una scheda: <b style="color:#d71a1f">rosso</b> è ciò che è stato tolto, <b style="color:#008c3c">verde</b> è ciò che è stato aggiunto e grigio è ciò che è rimasto uguale.
+341	Versione nuova
+342	Foglio della nuova
+343	Versione vecchia
+344	Foglio della vecchia
+345	Scale diverse: la vecchia (1:{0}) verrà <b>ingrandita {1}×</b> per avere la dimensione della nuova (1:{2}).
+346	Scale diverse: la vecchia (1:{0}) verrà <b>ridotta {1}×</b> per avere la dimensione della nuova (1:{2}).
+347	Confronta tutti i fogli (1 con 1, 2 con 2…)
+348	Allinea da solo se una versione arriva spostata
+349	Allinea a mano e confronta…
+350	Sposta la versione vecchia sopra la nuova fino a trovare un punto in comune
+351	In uso l'allineamento fatto a mano (dimensione della vecchia {0}%, rotazione {1}°). <a href="#" data-cmp-clear="">Torna all'automatico</a>
+352	Funziona meglio con PDF esportati dallo stesso progetto (stessa dimensione del foglio). Le annotazioni fatte nell'editor non entrano nel confronto.
+353	Preparazione delle due versioni…
+354	Non è stato possibile preparare: {0}
+355	Dimensione della vecchia (%)
+356	Rotazione della vecchia (gradi)
+357	Segna punti
+358	Allinea le versioni
+359	Scala del disegno di ogni versione. Scegliere qui sistema la dimensione della vecchia.
+360	Nuova
+361	Vecchia
+362	Dimensione della vecchia. Tasti + e − (Maiusc: passo maggiore); Alt + rotellina del mouse.
+363	Riduci la vecchia (tasto −)
+364	Ingrandisci la vecchia (tasto +)
+365	Rotazione
+366	Automatico
+367	Azzera
+368	Confronta così
+370	Vecchia spostata di {0} mm × {1} mm
+371	Trascina la pianta <b>rossa</b> finché le linee coincidono (frecce: 1 pixel; <kbd>Maiusc</kbd>+frecce: 10). <b>Dimensione</b>: pulsanti − e +, tasti <kbd>+</kbd> e <kbd>−</kbd> o <kbd>Alt</kbd>+rotellina (nel punto del mouse). Rotellina del mouse: zoom; tasto centrale o <kbd>Spazio</kbd>+trascinamento: spostamento. Dove è rimasto uguale, le linee diventano scure.
+372	Punto {0}: fai clic su un angolo o un incrocio della pianta <b style="color:#008c3c">verde</b>.
+373	Ora fai clic sullo <b>stesso</b> punto nella pianta <b style="color:#d71a1f">rossa</b>.
+374	Fatto: 2 coppie di punti hanno sistemato posizione, scala e rotazione. Rifinisci trascinando, oppure fai clic su <b>Confronta così</b>.
+375	Ricerca dell'incastro…
+376	Incastro automatico applicato. Controlla e sistema se serve.
+377	L'automatico non ha trovato un incastro migliore. Sistema a mano.
+378	Non si può dividere per zero
+379	Fuori dal dominio della funzione
+380	Fattoriale solo di un intero da 0 a 170
+381	Numero troppo grande
+382	Calcolo incompleto
+383	Errore
+384	Calcolo non valido
+386	{0}% di {1}
+387	Δ% da {0} a {1}
+388	{2} su {3} (%T)
+389	Richiama in X il valore della memoria
+390	Somma X alla memoria
+391	Sottrae X dalla memoria
+392	Y × X ÷ 100 (Y resta nella pila)
+393	Radice quadrata di X
+394	1 diviso X
+395	Cancella l'ultimo numero (CLx)
+396	Svuota tutta la pila
+397	Scambia X e Y
+398	Ruota la pila verso il basso
+399	Cambia il segno di X
+400	Mette X nella pila
+401	Angoli in gradi (DEG) o radianti (RAD)
+402	Ruota la pila verso l'alto
+403	Richiama l'X di prima dell'ultimo calcolo
+404	Y elevato a X
+405	Elevato a
+406	Differenza in % da Y a X
+407	Radice X-esima di Y
+408	Radice: 27 ʸ√x 3 = 3
+409	Quanto è X di Y, in %
+410	× 10 elevato a
+415	Il browser non ha permesso di aprire la finestra della calcolatrice: si è aperta qui nella pagina. Per portarla su un altro schermo, consenti le finestre (pop-up) di questo sito.
+417	Calcolatrice · Equiper
+441	Mette il risultato in: {0}
+443	Copiato: {0}
+444	Fai prima clic sul campo dell'editor dove vuoi mettere il valore.
+445	{0} inserito in “{1}”.

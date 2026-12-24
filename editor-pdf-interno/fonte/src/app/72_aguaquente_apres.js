@@ -335,6 +335,7 @@ function aqPresDraw(time) {
   // 5) etiquetas
   const fs = 11 / S;
   const pill = (x, y, txt, bg, anchor) => {
+    txt = tr(txt);
     ctx.font = `700 ${fs}px Arial, Helvetica, sans-serif`;
     const w = ctx.measureText(txt).width + fs * 1.2, h = fs * 1.7, x0 = anchor === "r" ? x - w : anchor === "c" ? x - w / 2 : x;
     ctx.fillStyle = bg; ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x0, y - h / 2, w, h, h / 2); else ctx.rect(x0, y - h / 2, w, h); ctx.fill();

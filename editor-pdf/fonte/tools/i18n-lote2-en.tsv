@@ -1,0 +1,437 @@
+1	Letter
+2	Legal
+4	Confirm
+5	failed to start the engine
+6	The PDF engine stopped responding. Reload the page.
+7	Loading the PDF engine
+8	last change
+9	“{0}” is already open.
+10	At most {0} files open at the same time. Close one to open another.
+11	Password-protected PDF
+12	Open
+13	Password
+14	The password does not match. Try again. ({0})
+15	Type the password to open this file. ({0})
+16	Opening cancelled.
+17	Opened {0} — {1} page, {2}
+18	The file structure was damaged and was repaired on opening.
+19	Protected PDF: the copy you save will have no password.
+20	Close “{0}”?
+21	There are changes that have not been saved yet. They will be lost.
+22	Close without saving
+23	Close “{0}” without saving?
+24	{1} files have unsaved changes
+25	Unsaved changes will be lost.
+26	Close {0}
+27	Open in another window
+28	Close the others
+29	Close all
+30	Undo: {0} (Ctrl+Z)
+31	Redo: {0} (Ctrl+Y)
+32	Drag to rotate (Shift: in 15° steps)
+36	There is nothing to go back to.
+37	Clears from this sheet only what was done with this tool ({0})
+39	There are no {0} on sheet {1}.
+40	Erase {0} {1} from sheet {2}?
+41	Only what was done with this tool on this sheet is removed. The rest of the plan stays as it is, and you can put it back right afterwards.
+42	Sheet {0}: {1} {2} erased.
+43	Sheet {0}: {1} {2} erased.
+44	Put back
+45	Objects deleted
+46	Object deleted
+47	Inserted: {0} on sheet {1}{2}
+48	Edit text
+49	Apply
+50	Serif
+51	Serif font (Times)
+52	Smaller font
+53	Larger font
+54	Done
+55	Finish (Ctrl+Enter)
+56	Rotate 90° to the left (Shift+R)
+57	Rotate
+58	Angle in degrees, clockwise (negative turns the other way)
+59	E.g.: 45
+60	Type a number, for example 45 or -30.
+61	Rotated to {0} on sheet {1}
+62	Duplicate (Ctrl+D)
+63	Delete (Delete)
+64	Annotation from another program
+65	Edit the text (double-click)
+66	Thinner stroke
+67	Thicker stroke
+68	Name
+69	Name on the stroke: {0}
+70	Put a name on the stroke
+71	Appears in the middle of the line (leave blank to remove)
+72	E.g.: CW 25 mm
+74	Edit the text
+75	Layer: {0}…
+76	Copy the selected text
+77	Erase what is marked
+78	Erase {0} marked
+79	Erase permanently (Enter)
+80	Clear
+81	Unmark all
+82	Erasing…
+83	Erased from the file: {0} passage on {1} sheet
+84	Erased from the file: {0} passage on {1} sheets
+85	Erased from the file: {0} passages on {1} sheet
+86	Erased from the file: {0} passages on {1} sheets
+87	Sheet {0}{1}:
+88	Part of the text is still there
+89	What was marked has been erased, but there is still text in these areas. It may be overlapping text, or text drawn in a way the PDF stores separately.
+90	Mark what is left again and erase once more, or use Area mode over the passage.
+91	Erased from the file, with a black bar.
+92	Erased from the file.
+93	Undo
+94	Unmark
+95	Drag a rectangle. Everything inside disappears from the file: text, drawing lines and parts of images.
+96	Marked
+97	Erase permanently ({0})
+100	Keep the start in place (the text grows to the right)
+101	Keep the end in place (good for numbers in columns)
+102	Replace
+103	Replace (Enter)
+104	Replaced "{0}" with "{1}" on sheet {2}
+105	Erased "{3}" on sheet {4}
+108	searching…
+109	{0} of {1}…
+110	nothing found
+111	1 match
+112	{0} matches
+113	Replace all?
+114	Replace 1 occurrence of “{1}” with “{2}”, on all sheets. The font and size of each place are kept.
+115	Replace {0} occurrences of “{1}” with “{2}”, on all sheets. The font and size of each place are kept.
+116	Replacing…
+117	Nothing to replace.
+118	Replaced “{0}” with “{1}”: {2} time
+119	Replaced “{0}” with “{1}”: {2} times
+120	{0} replaced. {1} were left out because they break across lines.
+121	{2} occurrence replaced.
+122	{2} occurrences replaced.
+123	Nothing selected: drag over the text on the sheet.
+124	Text copied ({0} character). Paste with Ctrl+V.
+125	Text copied ({0} characters). Paste with Ctrl+V.
+126	Could not copy. Try again.
+127	This sheet has no text to copy (it may be a scanned image).
+128	Text of sheet {0} copied. Paste with Ctrl+V.
+129	Copy (Ctrl+C)
+130	Drag a box around what you want. Good for plans and tables: each line on the sheet becomes a row, and the columns are kept apart to paste into Excel.
+131	Copy {0} character
+132	Copy {0} characters
+133	revision cloud
+134	rectangle
+135	rectangles
+136	Drag to draw the arrow.
+137	freehand strokes
+138	freehand stroke
+139	Draw to point at something on screen: the stroke <b>fades by itself</b> after a few seconds and does not go into the PDF. Good for meetings and for showing something on screen.
+140	Used recently
+141	Recently used colour
+142	Fades after
+143	Stroke erased. Ctrl+Z brings it back.
+146	text highlights
+147	text highlight
+152	Back to 0°
+153	Angle in degrees, clockwise
+154	{0} in this PDF (sheet {1})
+155	{0} in this PDF (sheets {1})
+158	Count copied. Paste into Excel, an e-mail or WhatsApp.
+159	Could not copy.
+160	Already placed in this PDF
+161	Copy the count
+164	Could not read this image. Use PNG or JPG.
+165	The image was loaded but could not be kept on this computer.
+166	Image saved. Click the sheet to place it.
+167	Remove from the library?
+168	“{0}” no longer appears in the list. What has already been placed in PDFs does not change.
+169	Remove
+170	Write the text of the stamp.
+171	image “{0}”
+172	Image
+173	Remove from the library
+174	stamps, marks and equipment
+175	stamp, mark or equipment
+176	Now click the sheet to place it. Drag to choose the size.
+177	Click the sheet as many times as you like: it stays selected. Drag to choose the size. Esc to stop; to move one already placed, use Select.
+178	The rotation applies to the next items placed. <kbd>R</kbd> and <kbd>Shift</kbd>+<kbd>R</kbd> rotate 90° while you choose the place.
+179	Choose a stamp or an image in the panel.
+180	Could not draw the symbol.
+181	Real size at the sheet scale ({0}). Drag when placing to change the size.
+182	Could not draw the mark.
+183	All in the chosen colour. Click the same colour again to go back to each mark's own colour.
+184	No revision marked yet.
+187	revision table
+188	Revision table inserted. Double-click (with Select) to edit.
+189	What changed (goes into the table)
+190	Revision description
+191	Revision number
+192	(no description)
+193	Remove from the table
+194	Click the sheet where the table should go.
+195	Cloud of revision {0} on sheet {1}
+196	This tool does not work on a rotated sheet. Rotate the sheet to its normal position, edit, and rotate it back.
+197	Opening space…
+198	Removing the strip…
+199	Space of {0} mm inserted on sheet {1}
+200	Strip of {2} mm removed from sheet {3}
+201	({0} characters of text were removed)
+202	Space inserted.
+203	Strip removed{0}.
+204	Drag from top to bottom over the strip to be removed. What is below moves up to close the gap.
+206	Without this option the sheet keeps its size and blank space is left at the bottom.
+208	Drag over the strip to be removed.
+209	Rotated {0}
+210	Rotated {0}
+211	The PDF must keep at least one sheet.
+212	Delete {0} sheets?
+213	Delete sheet {1}?
+214	You can undo with Ctrl+Z while the file is open.
+215	Deleted {0}
+216	Deleted {0}
+217	Sheet {0} duplicated
+218	Blank sheet inserted at position {0}
+219	Moved {0}
+220	Moved {0}
+221	Extracted sheet {0}{1} to another PDF
+222	Extracted {2} sheets ({3}) to another PDF
+223	Merging {0}…
+224	Merged {0} ({1} sheet)
+225	Merged {0} ({1} sheets)
+226	{0} sheet merged.
+227	{0} sheets merged.
+228	{2} sheets chosen
+229	Go back to the current sheet only
+230	I did not understand the sheets. Write, for example, 18-35, 18-fim or 3, 5-7 (the PDF has {0}).
+232	A new PDF will be created with {1} sheet ({2}). The open file does not change.
+233	A new PDF will be created with {1} sheets ({2}). The open file does not change.
+234	I did not understand. Examples: 18-35 · 18-fim · 3, 5-7 (the PDF has {3}).
+235	The chosen ones
+236	Sheet {0} — {1}
+237	Delete {0} sheets
+238	Create
+239	E.g.: Air conditioning, Client
+240	Move this markup to the layer:
+241	Markup moved to layer {0}
+242	Layer {0} is hidden: the markup disappeared from the screen.
+243	Hidden layers
+244	Hidden: <b>{0}</b> ({1} markup).
+245	Hidden: <b>{0}</b> ({1} markups).
+246	Save the file without them (good for sending only part of it to the client) or with everything?
+247	Save with everything
+248	Save without the hidden ones
+250	The .zip file is damaged or incomplete.
+251	This .zip is too large to open here (ZIP64 format). Unzip it in Windows and open the PDFs.
+252	The .zip file is damaged.
+253	This .zip is password-protected. Unzip it in Windows (with the password) and open the PDFs.
+254	The file “{0}” uses a type of compression the editor cannot read. Unzip it in Windows and open the PDFs.
+255	The content of this .zip is too large to open at once. Unzip it in Windows and open the PDFs.
+256	This browser cannot unzip .zip files. Use an up-to-date Edge or Chrome.
+257	Could not unzip “{0}”. The .zip may be damaged.
+258	The set is too large for an ordinary .zip (more than 4 GB).
+259	Magnifier · Z turns it off
+260	Magnifier on: move the mouse over the sheet. Z turns it off.
+261	PDF document
+262	PDF or .zip with PDFs
+263	Compressed file (.zip)
+264	No permission to read “{0}”.
+265	“{0}” was not found. It may have been moved or deleted.
+266	Could not read “{1}” right now. Click it again so the browser asks for permission.
+267	Opening {0} of {1}: {2}
+268	Opened {0} of {1}. Did not open: {2}.
+269	{0} files opened.
+270	Could not read “{0}”. It may be open in another program or may have been moved.
+271	“{0}” is neither a PDF nor a .zip with PDFs.
+272	Unzipping {0}…
+273	“{0}” has no PDF inside.
+274	Opened {0}: {1} PDF
+275	Opened {0}: {1} PDFs
+276	{0} PDF opened from “{1}”. {2} did not open.{4}
+277	{0} PDF opened from “{1}”. {2} did not open.{4}
+278	{0} PDF opened from “{1}”.{4}
+279	{0} PDFs opened from “{1}”. {2} did not open.{4}
+280	{0} PDFs opened from “{1}”. {2} did not open.{4}
+281	{0} PDFs opened from “{1}”.{4}
+282	Preparing the PDF…
+283	No permission to write the file.
+284	The file is open in another program or is read-only. Close it and try again.
+285	Could not write the file: {0}
+286	Save as .zip
+287	What goes inside the .zip?
+288	<b>This file only:</b> {0}
+289	<b>All tabs:</b> the {0} PDFs open in this window.
+290	This file only
+291	All {0} tabs
+292	Preparing the .zip… {0} of {1}
+293	Preparing the .zip…
+294	Compressing…
+296	Saved {0} with {1} PDF
+297	Saved {0} with {1} PDFs
+298	Saved: {0} ({1} PDF, {2})
+299	Saved: {0} ({1} PDFs, {2})
+300	({0} object merged into the sheet)
+301	({0} objects merged into the sheet)
+302	— without {0} hidden markup
+303	— without {0} hidden markups
+304	Saved {0}{1}
+305	Saved: {0}
+307	print quality
+309	very good quality
+311	good for reading on screen and printing
+313	good for reading on screen
+315	photos visibly simpler
+317	photos much simpler
+318	Maximum size in MB
+319	Reduce the PDF size
+320	The file is still a normal PDF and goes to a new file; the open one does not change.
+321	Maximum size
+322	10 MB is the limit for signing on Gov.br.
+323	First the editor recompresses without changing anything. If it still does not fit, it lowers the resolution of photos and images little by little, only until it fits. Texts and line drawings stay the same.
+324	<b>This PDF already has a digital signature.</b> Reducing invalidates the signature: reduce first and sign afterwards.
+325	Reduce
+326	Recompressing without changing anything…
+327	Shrinking photos and images ({0})…
+328	Reduction stopped.
+329	Could not reduce the PDF: {0}
+330	Only recompressed: nothing changed on the sheets.
+331	Photos and images at up to {1} ({2}): {3} image shrunk. Texts and line drawings stayed the same.
+332	Photos and images at up to {1} ({2}): {3} images shrunk. Texts and line drawings stayed the same.
+333	<b>{0}</b> → <b>{1}</b> — fits in {2} MB
+334	<b>{0}</b> → <b>{1}</b> — still above {3} MB
+335	What still weighs are line drawings, texts or images the editor does not change (black-and-white scans, special colours). To make it fit, split the file into parts in Save › Extract sheets.
+336	The weight of this PDF is in the line drawings and texts, which the editor does not change. To make it fit, split the file into parts in Save › Extract sheets.
+337	PDF reduced
+338	Did not fit within the limit
+339	Save the reduced PDF
+340	Save anyway
+341	Saved {0} reduced: {1} → {2} (images at up to {3} dpi)
+342	Saved {0} reduced: {1} → {2} (only recompressed)
+343	Saved: {0} ({1})
+344	Type the password.
+345	The password needs at least 4 characters.
+346	The password can have at most 64 characters.
+347	Use unaccented letters, numbers and symbols, with no spaces and no commas.
+348	The two passwords are not the same.
+349	The editor saves a copy that only opens with the password. It works in any PDF reader.
+350	Repeat the password
+351	Show the password
+352	Keep the password safe: without it the file cannot be opened, and the editor cannot recover it.
+353	Saved {0} with password
+354	Saved with password: {0}
+355	Save over the original?
+356	“{0}” will be replaced by the edited version. What was erased cannot be recovered from this file.
+357	Save over it
+358	Save to {0} (Ctrl+S)
+359	Save to {0}
+360	Save as .zip (this tab or all)…
+361	Keep texts and markups editable
+362	They stay as PDF annotations; this editor reopens and changes them later.
+363	Clear author, title and other data
+364	Removes the file information that does not appear on the sheet.
+365	Drop a PDF file or a .zip with PDFs.
+366	{0} PDFs dropped
+367	What to do with these files?
+368	What to do with this file?
+369	Merge at the end of “{0}”
+370	Open in tabs
+371	Open in another tab
+372	Arrived from Windows: “{0}” (tab opened).
+374	Windows asked to open PDFs while the editor was still loading. If any is missing, open it again: with the editor open, they all arrive.
+375	Loading was interrupted by files arriving from Windows; {0} recovered
+376	Loading was interrupted by files arriving from Windows; {0} recovered
+377	Loading was interrupted by files arriving from Windows
+378	The editor opened without receiving any request from Windows (requests lost during loading)
+379	Opening {1} files…
+380	The browser blocked the new window. Allow pop-up windows for this site and try again.
+381	Opening in another window…
+382	Could not detach the tab: {0}
+383	The new window did not respond. The tab stays here.
+384	“{0}” detached into another window
+385	I could not find the file that came from the other window.
+386	version {0} of {1}
+387	version {0}
+388	Editor installed. It appears in the Start menu and can be pinned to the taskbar.
+389	Update
+390	There is a new version of the editor
+391	Installed
+392	The editor is already installed on this computer
+393	Version {0} of {1} — click to check for an update
+394	Update the installed program
+395	Checking for an update…
+396	The editor is up to date
+397	No connection to the site
+398	This is the newest version: {0}.
+399	Could not reach the site right now (no internet?). You have {1}.
+400	The editor also looks for new versions by itself whenever it opens with internet access.
+401	Update anyway
+402	You have {0}. {1} is already available.
+403	<b>Attention:</b> there are unsaved changes in the open PDF. Save first, or they will be lost.
+404	The update takes a few seconds and the editor reopens by itself.
+405	Later
+406	Update now
+407	Update now?
+408	Unsaved changes in the open PDF will be lost.
+409	Updating the editor…
+410	Could not update right now: {0}
+411	The installed program is out of date
+412	{0} is installed on this computer. This page is already {1}.
+413	After updating, the program in the Start menu opens in the new version.
+414	Update the program
+415	Install the editor
+416	The editor is already installed and open as a program.
+417	In <b>Edge</b> or <b>Chrome</b>, click the install icon at the end of the address bar (a monitor with an arrow) or open the <b>⋯</b> menu and choose <b>Apps → Install this site as an app</b>.
+418	Once installed
+419	It opens in its own window, from the Start menu, and can be pinned to the taskbar.
+420	It works without internet: the PDF engine is kept on this computer.
+421	To open PDFs directly in it, right-click a PDF → Open with → {0}.
+422	When there is a new version, it tells you on opening and asks whether to update.
+423	Use the light theme
+424	Open · Save · Save as
+425	<kbd>Ctrl</kbd>+<kbd>O</kbd> · <kbd>Ctrl</kbd>+<kbd>S</kbd> · <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd>
+426	Undo · Redo
+427	<kbd>Ctrl</kbd>+<kbd>Z</kbd> · <kbd>Ctrl</kbd>+<kbd>Y</kbd>
+428	<kbd>Ctrl</kbd>+<kbd>F</kbd>, then <kbd>Enter</kbd> and <kbd>Shift</kbd>+<kbd>Enter</kbd>
+429	Zoom in · Zoom out
+430	<kbd>Ctrl</kbd> + wheel, <kbd>+</kbd> and <kbd>−</kbd>
+431	Sheet width · Whole sheet · 100%
+432	<kbd>Ctrl</kbd>+<kbd>0</kbd> · <kbd>Ctrl</kbd>+<kbd>9</kbd> · <kbd>Ctrl</kbd>+<kbd>1</kbd>
+433	Previous · next sheet
+434	<kbd>PgUp</kbd> · <kbd>PgDn</kbd> (<kbd>Home</kbd> and <kbd>End</kbd> go to the start and the end)
+435	Move around the sheet
+436	<kbd>Space</kbd> + drag, or the middle mouse button
+437	Magnifier on/off
+438	Delete · Duplicate · Nudge
+439	<kbd>Delete</kbd> · <kbd>Ctrl</kbd>+<kbd>D</kbd> · arrows (with <kbd>Shift</kbd>, 10×)
+440	Finish a text
+441	<kbd>Ctrl</kbd>+<kbd>Enter</kbd> or click outside; <kbd>Esc</kbd> cancels
+442	Back to Select
+443	Switch tabs
+444	<kbd>Ctrl</kbd>+<kbd>Tab</kbd> · <kbd>Ctrl</kbd>+<kbd>PgDn</kbd> / <kbd>PgUp</kbd>
+445	Help
+447	General
+449	Provided to
+450	Friends and partners
+451	<b>Program for internal use at {0}.</b>
+452	<b>A gift from Equiper Engenharia to friends and partners.</b> Made by our team to make daily work easier for those who work with projects. Improvements arrive by themselves: just click Update when the editor tells you.
+453	A gift from <b>Equiper Engenharia</b> to <b>{0}</b>. The editor receives the same improvements Equiper uses.
+454	PDFs are opened, changed and saved on this computer. No file is sent to the internet; the connection is only used to download the program itself and its updates.
+455	Uses <b>MuPDF</b> (Artifex Software), under the AGPL-3.0 licence. The source code of this editor comes with the program, in the <b>fonte</b> folder of the address where it is published. Figtree and Barlow fonts, under the SIL Open Font licence.
+456	Seconds
+457	Example: PEDIDO_010980.pdf becomes PEDIDO_010980{0}.pdf
+458	Example: PEDIDO_010980.pdf becomes PEDIDO_010980{0}.pdf (same name: Windows asks before replacing)
+460	“Together” = up to
+461	seconds apart
+462	All PDFs get the text above.
+463	All keep their original name.
+464	Turning it off clears the list. It is stored permanently.
+465	Turning it off clears the list on the home screen.
+466	Icon fix started. If nothing happened, download and run the fix again.
+467	Restore the defaults?
+468	All settings on this screen go back to the factory defaults.
+469	Restore
+470	Settings restored.
+471	Nothing yet.
+472	Could not start the editor
+473	Opened straight from the file, the browser blocks the PDF engine. Open it from the address where the editor was published.
+474	Check the internet on the first opening (the PDF engine is downloaded once) and reload the page. Detail: {0}

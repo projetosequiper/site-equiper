@@ -13,6 +13,9 @@ const BUILTIN_STAMPS = [
   { id: "b-cancelado", type: "stamp", text: "CANCELADO", color: [0.84, 0.1, 0.12] },
 ];
 
+/** Texto do carimbo: os prontos saem no idioma do programa; os que o usuário criou, como ele escreveu. */
+const stampText = (item) => (String(item.id || "").startsWith("b-") ? tr(item.text) : item.text);
+
 const Lib = {
   items: [], loaded: false, pick: null, urls: new Map(),
   sub: prefs.get("stampSub", true), who: prefs.get("stampName", ""),
@@ -132,7 +135,7 @@ function libSize(item, pg, i) {
     return [w, h];
   }
   const h0 = Lib.mm * 72 / 25.4, sub = stampSub(), h = sub ? h0 * 36 / 28 : h0;
-  return [h * stampAspect(item.text, sub), h];
+  return [h * stampAspect(stampText(item), sub), h];
 }
 
 /** Lê uma imagem, reduz se for enorme e, se pedido, deixa o fundo branco transparente. */
@@ -196,7 +199,7 @@ async function libPlace(i, rect) {
   } else if (item.type === "image") {
     id = await objAdd(i, { kind: "image", data: item.bytes.slice(), x: rect[0], y: rect[1], w: rect[2] - rect[0], h: rect[3] - rect[1], name: item.name }, item.name ? "imagem “" + item.name + "”" : "imagem");
   } else {
-    id = await objAdd(i, { kind: "stamp", text: item.text, sub: stampSub(), color: item.color, x: rect[0], y: rect[1], h: rect[3] - rect[1] }, "carimbo " + item.text);
+    id = await objAdd(i, { kind: "stamp", text: stampText(item), sub: stampSub(), color: item.color, x: rect[0], y: rect[1], h: rect[3] - rect[1] }, "carimbo " + stampText(item));
   }
   } finally { PlaceRot = 0; }
   if (id && item.type !== "image") { renderPanel(); return; }   // continua escolhido: dá para carimbar vários seguidos (e desfazer não para o carimbo)
@@ -211,7 +214,7 @@ function libTile(item, custom) {
     const prev = el("div", { class: "stamp-prev" }, [item.text, Lib.sub && stampSub() ? el("small", { text: stampSub() }) : null]);
     prev.style.setProperty("--c", rgbCss(item.color));
     kids.push(prev);
-    kids.push(libBadge("s:" + item.text));
+    kids.push(libBadge("s:" + stampText(item)));
   }
   const t = el("div", { class: "lib-item" + (item.type === "image" ? " img" : "") + (on ? " on" : ""), role: "button", tabindex: "0", title: item.type === "image" ? (item.name || "Imagem") : item.text }, kids);
   t.addEventListener("click", () => { Lib.pick = on ? null : item; renderPanel(); });

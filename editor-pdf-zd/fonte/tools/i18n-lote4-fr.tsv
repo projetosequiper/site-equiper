@@ -1,0 +1,424 @@
+4	Aller (eau chaude)
+5	Retour
+8	eau chaude
+9	circuits d'eau chaude
+10	circuit d'eau chaude
+11	{0} · R fait pivoter · {1}
+12	diviser ici · {0}
+13	diviser ici
+14	cliquez sur la vanne · {0}
+15	cliquez sur la vanne{0}
+16	vanne → douche : {0} m
+17	{0} (saisi : {1}) · {2}
+18	Pour dessiner, revenez à l'onglet Dessiner.
+19	Choisissez l'échelle de la feuille dans le panneau.
+20	tracé de la salle de bain {0}
+21	tuyau de retour
+22	tuyau d'eau chaude
+23	équipement déplacé
+24	tuyau modifié
+25	Pour diviser, cliquez au milieu du tuyau, pas à l'extrémité.
+26	tuyau divisé
+27	Tuyau divisé. Le tronçon après le point est sélectionné : changez son diamètre dans le panneau.
+28	eau chaude modifiée
+29	équipement supprimé
+30	tuyau supprimé
+31	données de l'équipement
+32	{0} {1} · extérieur {2} mm, paroi {3} mm
+33	Volume (gamme Solis)
+34	Température de stockage
+35	Température du ballon
+36	Température de sortie
+37	Température de sortie du chauffe-eau
+38	Temps d'allumage
+39	Temps pour que le chauffe-eau s'allume
+40	sans ballon et sans bouclage
+41	Redémarre en dessous de
+42	Température à laquelle la pompe redémarre
+43	température du retour
+44	Débit de la pompe
+45	Débit de service de la pompe de bouclage
+46	indique seulement le temps de la boucle, dans la présentation
+47	Numéro
+48	Numéro de {0}
+49	s'il existe déjà, les deux s'échangent
+50	Débit
+51	Débit de {0}
+52	numéro de {0}
+53	Ø {0} mm · {1} mm de tuyau à tuyau
+54	équipement pivoté
+55	À la pose : {0}
+56	Salle de bain : tracé de la vanne à la douche
+57	Cliquez sur la <b>vanne</b> et continuez jusqu'à la <b>douche</b>, point par point (terminez sur la douche). Le programme mesure la distance à l'échelle de la feuille. Terminez avec <kbd>Entrée</kbd>, un clic droit ou un double-clic. Ensuite, <b>Simuler la salle de bain</b> ouvre la fenêtre avec les vannes, le mitigeur et la douche. C'est la deuxième simulation : elle ne change ni les tuyaux d'aller et de retour ni l'attente de l'eau chaude.
+58	Diamètre du tuyau jusqu'à la douche
+59	Diamètre du tronçon
+60	changez-le avant le prochain clic
+61	Tuyau avec isolation thermique
+62	Cliquez du ballon (ou du chauffe-eau) jusqu'à la douche, point par point. Pour changer le diamètre en cours de route, comme 28 → 22 au lavabo, choisissez le nouveau avant le prochain clic. Saisissez la longueur (ex. : 3,20) et <kbd>Entrée</kbd> pour donner la mesure. <kbd>Maj</kbd> bloque à 0°/45°/90°. Terminez avec <kbd>Entrée</kbd>, le <b>bouton droit de la souris</b>, un double-clic ou <kbd>Échap</kbd> ; <kbd>Retour arrière</kbd> revient d'un point. Le retour part du dernier point de puisage et revient au ballon.
+63	Apparence
+64	Étiquettes (diamètre, longueur, équipements)
+65	étiquettes de l'eau chaude
+66	Symboles
+67	taille des symboles
+68	Effacer le circuit de cette feuille
+69	Effacer l'eau chaude de la feuille {0}{1} ?
+70	Les tuyaux, équipements et données de cette feuille sont retirés. On peut revenir en arrière avec Ctrl+Z.
+71	Mesurer est à {0} et ce circuit à ≈ 1:{1}.
+72	Utiliser celle du circuit
+73	échelle de l'eau chaude
+74	Cliquez sur un tuyau ou un équipement pour le choisir. Faites glisser un équipement ou l'angle d'un tuyau pour le déplacer : les tuyaux reliés suivent. Pour changer le diamètre d'une partie seulement du tuyau, faites un <b>double-clic</b> à l'endroit où il change : le tuyau y est divisé. <kbd>R</kbd> fait pivoter l'équipement ; <kbd>Suppr</kbd> supprime l'élément choisi.
+75	Salle de bain {0}
+76	De la vanne à la douche : <b>{0} m</b> sur le plan · alimente la <b>{1}</b>.
+77	De la vanne à la douche : <b>{0} m</b> sur le plan.
+78	Simuler la salle de bain
+79	Numéro de la salle de bain
+80	matériau du tuyau
+81	diamètre du tuyau
+82	Faites glisser les extrémités pour ajuster le tracé. Les options (vanne unique ou doubles, Y, douche murale ou de plafond) sont dans la fenêtre de la simulation.
+83	Tuyau de retour
+84	Tuyau d'eau chaude (aller)
+85	isolation du tuyau
+86	Longueur <b>{0} m</b> · diamètre intérieur {1} mm · <b>{2} L</b> d'eau à l'intérieur.
+87	Cliquez sur le tuyau à l'endroit à diviser…
+88	Diviser le tuyau en un point
+89	Pour changer le diamètre d'une partie seulement : divisez le tuyau à l'endroit où il change (le bouton et un clic sur le tuyau, ou un double-clic directement sur le tuyau). Le tronçon après le point reste sélectionné pour changer le diamètre. On peut diviser en plusieurs points ; <kbd>Échap</kbd> quitte.
+90	Salle de bain {0} · {1}{2}
+91	Salle de bain {0}{2}
+92	Retour · {1}{2}
+93	Retour{2}
+94	Aller · {1}{2}
+95	Aller{2}
+96	Choisir ce tuyau
+97	Aucun tuyau pour l'instant.
+98	{0} m de la vanne à la douche · {1}
+99	{0} m de la vanne à la douche
+100	Simuler
+101	Cliquez sur la vanne et continuez jusqu'à la douche…
+102	Simulation 2 · Salle de bain
+103	réglage de la température
+104	Simulation 3 · Douchette hygiénique
+105	démonstration prête
+106	numéro de la salle de bain
+107	Présenter
+108	Simulation 1 · Attente de l'eau chaude
+109	sans → avec bouclage
+110	du chauffe-eau à la douche
+111	données de l'eau chaude
+112	Appartement
+113	Étages au-dessus de l'appartement
+114	Étages au-dessus
+115	étages au-dessus
+116	Sans surpression : {0} × {1} mCE = <b>{2} mCE</b>
+117	Pression par étage
+118	pression par étage
+119	Avec surpresseur
+120	Pression avec surpresseur
+121	pression avec surpresseur
+122	0 = sans surpresseur
+123	Les débits valent à
+124	Pression des débits indiqués
+125	pression des débits
+126	pression du débit de la douche
+127	Ambiance et eau froide
+128	Température ambiante
+129	température ambiante
+130	faux plafond, mur
+131	« Chaude » à partir de
+132	Température de l'eau chaude
+133	température de l'eau chaude
+134	Tuyau à l'arrêt depuis
+135	Temps avec le tuyau à l'arrêt
+136	temps d'arrêt
+137	Dessinez le circuit dans l'onglet <b>Dessiner</b> pour voir le résultat.
+138	Équipements sur le plan
+139	Point de puisage du test
+140	Tester
+141	Voir le test de {0}
+142	Présenter au client · {0}
+143	Présenter au client
+144	La présentation ne modifie pas le PDF. Pour présenter à nouveau après avoir enregistré et rouvert, enregistrez avec <b>Garder les textes et annotations modifiables</b>.
+145	Dessinez le tuyau de retour (Tuyaux › Retour) de la douche au ballon et placez la pompe dessus.
+146	Chauffe-eau à gaz en série, avant le ballon
+147	L'eau froide passe d'abord par le chauffe-eau et entre déjà chaude dans le ballon. C'est le ballon qui alimente les points de puisage.
+148	Chauffe-eau à gaz en série, après le ballon
+149	L'eau sort du ballon et passe par le chauffe-eau, qui complète la température au besoin, avant de continuer vers les points de puisage.
+150	Chauffe-eau à gaz en parallèle avec le ballon (appoint gaz)
+151	Une petite pompe fait passer l'eau du ballon par le chauffe-eau et la ramène plus chaude ; la résistance électrique reste éteinte. C'est le ballon qui alimente les points de puisage.
+152	Ballon et chauffe-eau reliés en série
+153	Les deux alimentent des points de puisage : chaque point reçoit l'eau de la source la plus proche.
+154	Plusieurs sources reliées entre elles
+155	Chaque point de puisage reçoit l'eau de la source la plus proche.
+156	chauffe-eau à gaz en série, avant
+157	ballon en série, avant
+158	chauffe-eau à gaz en parallèle
+159	en série
+160	plusieurs sources
+161	Sans surpression
+162	Avec surpression
+163	Sans bouclage
+164	Avec bouclage
+165	Alimentée par
+166	Débit sans / avec surpression
+167	Pression à la sortie
+168	Vitesse de l'eau
+169	Eau dans le tuyau jusqu'ici
+170	Eau froide à l'égout par douche, sans bouclage
+171	Un ballon plein donne
+172	~{0} min de douche à 40 °C
+173	Vitesse supérieure à 3 m/s (NBR 5626) : augmentez le diamètre.
+174	Reliez la douche au ballon ou au chauffe-eau par le tuyau d'aller avant de présenter.
+175	le bouclage revient par ici
+176	chauffe-eau allumé
+177	chauffe-eau en attente
+178	eau chaude en arrivée · {0} °C
+180	Bouclage d'eau chaude
+181	Quitter la présentation
+182	L'eau restée dans le tuyau refroidit pendant le temps choisi dans « Tuyau à l'arrêt depuis »
+183	Tuyau à l'arrêt depuis (heures)
+184	{0} min {1} s
+185	té du retour en
+186	pompe en
+187	(à {0} L/min)
+188	Temps de parcours de l'eau avec la pompe en marche (volume du tuyau ÷ débit de la pompe) : {0} du {1} jusqu'au té où commence le retour ; {2} jusqu'à la pompe, par le retour. La boucle entière dure {3} ({4}). Simple information : cela ne change pas la simulation. Le débit se règle sur la pompe, dans Dessiner › Modifier.
+189	Temps de parcours de l'eau avec la pompe en marche (volume du tuyau ÷ débit de la pompe) : {0} du {1} jusqu'au té où commence le retour ; {2} jusqu'à la pompe. La boucle entière dure {3} ({4}). Simple information : cela ne change pas la simulation. Le débit se règle sur la pompe, dans Dessiner › Modifier.
+190	Temps de parcours de l'eau avec la pompe en marche (volume du tuyau ÷ débit de la pompe) : {0} du {1} jusqu'au té où commence le retour. La boucle entière dure {3} ({4}). Simple information : cela ne change pas la simulation. Le débit se règle sur la pompe, dans Dessiner › Modifier.
+191	Ouvrir la douche
+192	Pause
+193	Continuer
+194	Refroidissement…
+195	Refroidir l'eau dans le tuyau
+196	Tuyau à l'arrêt depuis {0}
+197	Au refroidissement : {1} à l'arrêt
+198	0 min
+199	0 min (juste après une douche)
+200	l'eau immobile dans le tuyau refroidit
+201	l'eau chaude n'arrive pas (pas de pression ?)
+202	l'eau sort déjà chaude
+203	l'eau chaude mettra {0}
+204	eau chaude arrivée en moins de 1 s
+205	eau chaude arrivée en {0} s
+206	l'eau chaude arrive en ~{0} s
+207	en attente…
+208	Douche fermée
+209	Douche ouverte depuis
+214	Eau à la {0}
+216	Eau froide gaspillée
+217	Débit · pression
+220	Économie par douche
+222	<b>Retour relié à l'aller en {0} points.</b> Le bouclage revient par la liaison la plus proche du chauffage ; ce qui se trouve après ne circule pas et refroidit.
+223	chaude · {0} °C ou plus
+224	Vérifiez l'échelle de la feuille : le tracé de la salle de bain n'a pas de longueur.
+225	Simulation de la salle de bain
+226	Fermer la simulation
+227	Unique
+228	Doubles
+229	Y aux vannes
+230	Y mélangeur près des vannes : l'eau mélangée parcourt tout le tuyau jusqu'à la douche
+231	Solution Equiper
+232	Chaude et froide restent séparées et le Y est près de la douche
+233	Murale
+234	De plafond
+235	36 à 40 °C : confortable
+236	Mesures et températures
+237	Mitigeur (vannes)
+238	Hauteur du mitigeur
+239	hauteur sur le mur
+240	Tronçon horizontal
+241	Hauteur du tronçon horizontal
+242	Hauteur de la douche
+243	Faux plafond
+244	Hauteur du faux plafond
+245	Débit de la douche
+246	à {0} mCE
+247	Température de l'eau chaude aux vannes
+248	aux vannes
+249	celle de Données › Ambiance et eau froide
+250	La personne sort en dessous de
+251	La personne sort au-dessus de
+252	Mélange
+253	Avec une vanne unique, le mélange se fait dans la vanne elle-même.
+254	Du réglage de la vanne jusqu'à la douche
+255	Eau à la douche
+256	Pression
+257	Eau mélangée dans le tuyau
+258	4 fois plus lent
+259	2 fois plus lent
+260	En temps réel
+261	2 fois plus rapide
+262	5 fois plus rapide
+263	Indiquez la pression avec surpresseur dans Données et résultat
+264	Vitesse du temps
+265	Remet les vannes sur une douche à 38 °C, avec le tuyau déjà rempli de cette eau
+266	Recommencer
+267	Ouverture de la vanne
+268	Température
+269	Vanne d'eau chaude
+270	Vanne d'eau froide
+272	tronçon horizontal
+273	{0} m de la vanne à la douche (mesuré sur le plan)
+274	chaude {0} °C
+275	froide {0} °C
+276	Y mélangeur
+277	vanne unique · {0} %
+278	2 coudes à 45° + 1 à 90°
+279	{0} L/min · {1}
+280	douche fermée
+281	C'est froid !
+282	C'est trop chaud !
+283	démonstration prête · n'utilise pas le plan
+284	Fermer la démonstration
+285	Situations à montrer
+286	Le chauffe-eau instantané retient davantage l'eau : plus d'eau froide entre dans le tuyau d'eau chaude
+287	Pressions et températures
+288	Pression de l'eau chaude
+289	à l'entrée du chauffage
+290	Pression de l'eau froide
+291	à l'entrée de la salle de bain
+292	Température de l'eau chaude
+293	Température de l'eau froide
+294	Douche réglée à
+295	Température de la douche
+296	avec les vannes fermées
+297	Débit de la douche
+298	À pressions égales, l'eau ne passe d'un tuyau à l'autre que lorsqu'un point est ouvert. À pressions différentes, elle passe tout le temps.
+299	Montrer au client
+300	Par le mitigeur
+301	Douche
+302	Robinet d'eau froide
+303	En sortie du ballon
+304	En passant par le chauffe-eau
+305	froide · {0} °C
+306	chaude · {0} °C
+307	La froide passe dans la chaude
+308	La douche est à {0} °C ; les vannes de la douchette hygiénique restent ouvertes, gâchette relâchée
+309	La chaude passe dans la froide
+310	Les vannes de la douchette hygiénique restent ouvertes et quelqu'un ouvre le robinet d'eau froide du lavabo
+311	Fermer les vannes de la douchette hygiénique
+312	La bonne méthode : après usage, fermer les deux vannes au mur
+313	Fermer : {0}
+314	Ouvrir : {0}
+315	Ferme tout et remet les tuyaux au départ : chaude dans celui d'eau chaude, froide dans celui d'eau froide
+316	Douchette hygiénique (mitigeur au mur)
+317	Dans la même salle de bain
+318	Temps
+319	Les pressions sont différentes : l'eau passe tout le temps, même quand tout est fermé.
+320	Eau froide entrant dans le tuyau d'eau chaude
+321	{0} L/min d'eau froide passent par le mitigeur de la douchette hygiénique vers le tuyau d'eau chaude, sans passer par le {1}. La douche, réglée à {2} °C, passe à {3} °C.{4}
+322	{0} L/min d'eau froide passent par le mitigeur de la douchette hygiénique vers le tuyau d'eau chaude, sans passer par le {1}.{4}
+323	Eau chaude entrant dans le tuyau d'eau froide
+324	{0} L/min d'eau chaude passent par le mitigeur de la douchette hygiénique vers le tuyau d'eau froide. Le robinet d'eau froide donnera de l'eau à {1} °C.{2}
+325	{0} L/min d'eau chaude passent par le mitigeur de la douchette hygiénique vers le tuyau d'eau froide.{2}
+326	Douchette hygiénique en service
+327	Gâchette pressée, la chaude et la froide arrivent au mitigeur et sortent ensemble par la douchette. Rien ne passe d'un tuyau à l'autre.
+328	Chaude et froide reliées par le mitigeur
+329	Vannes ouvertes et gâchette relâchée : le mitigeur relie le tuyau d'eau chaude à celui d'eau froide. Ouvrez la douche ou le robinet d'eau froide pour voir l'eau passer de l'un à l'autre.
+330	Chaude et froide séparées
+331	L'une des vannes est fermée : l'eau ne peut pas passer d'un tuyau à l'autre.
+332	Avec les vannes de la douchette hygiénique fermées, chaque eau reste dans son tuyau.
+334	WC avec douchette hygiénique
+335	eau chaude · {0} °C · {1} mCE
+336	eau froide · {0} °C · {1} mCE
+337	alimentation du ballon
+338	alimentation du chauffe-eau
+339	{0} °C dans le tuyau d'eau chaude
+340	{0} °C dans le tuyau d'eau froide
+341	Fermer la vanne d'eau chaude de la douchette hygiénique
+342	Ouvrir la vanne d'eau chaude de la douchette hygiénique
+343	Fermer la vanne d'eau froide de la douchette hygiénique
+344	Ouvrir la vanne d'eau froide de la douchette hygiénique
+345	Mitigeur de la douchette hygiénique
+346	les deux vannes ouvertes
+347	vannes fermées
+348	seule celle d'eau chaude ouverte
+349	seule celle d'eau froide ouverte
+350	froide → chaude · {0} L/min
+351	chaude → froide · {0} L/min
+352	chaude et froide reliées
+353	Fermer la douche
+354	Relâcher la gâchette
+355	Presser la gâchette
+356	gâchette pressée · {0} °C
+357	gâchette pressée
+358	gâchette relâchée
+359	Fermer le robinet d'eau froide
+360	Ouvrir le robinet d'eau froide
+361	robinet d'eau froide · {0} °C
+362	robinet d'eau froide · fermé
+363	Ça a refroidi !
+364	Ça ne chauffe pas !
+365	Ça a chauffé !
+366	douche · {0} °C
+367	douche · ouverture
+368	douche · fermée
+369	Ouvrez un PDF pour démarrer une réunion.
+370	Le service qui relie les invités n'a pas encore été configuré dans cette version du programme.
+371	Lien de la salle changé : l'ancien n'est plus valable
+372	Nouveau lien, valable uniquement pour cette réunion. C'est celui conseillé avec des personnes extérieures.
+373	Le lien est toujours le même : ceux qui l'ont déjà entrent de nouveau aux prochaines réunions, quand vous ouvrez la salle.
+374	Présentateur
+375	Impossible d'ouvrir la session : le service n'a pas répondu. Vérifiez la connexion internet et réessayez.
+376	Réunion ouverte (ma salle)
+377	Réunion ouverte
+378	Le fichier de la réunion a été fermé : la réunion est terminée.
+379	Réunion : le service a refusé l'enregistrement. La session a peut-être été terminée.
+380	Réunion : pas de réponse du service. Vérifiez la connexion internet.
+381	Sans nom
+382	Réunion ouverte : afficher ou réduire le panneau
+383	Copié
+384	Copiez à la main
+385	Corriger le nom de {0}
+386	pas de signal
+387	Le dessin est verrouillé pour tous
+388	{0} ne peut pas dessiner. Cliquez pour l'autoriser.
+389	{1} peut dessiner. Cliquez pour verrouiller seulement cette personne.
+390	Autoriser le dessin de {0}
+391	Verrouiller le dessin de {0}
+392	Retirer {0} de la réunion
+393	Personne n'est encore entré. Envoyez le lien.
+394	Réunion en pause
+395	Réduire le panneau (le bouton Réunion, dans la barre du haut, l'affiche à nouveau)
+396	Réduire le panneau
+397	Vous êtes dans un autre fichier. Les invités voient un avis de pause ; revenez à l'onglet de la réunion pour continuer.
+398	Lien de votre salle (toujours le même)
+399	Lien pour les invités
+400	Les invités peuvent dessiner
+401	{0} dans la réunion
+402	1 trait
+403	Effacer ▾
+404	Effacer les traits des invités, ceux d'un invité ou tout, y compris vos dessins
+405	Terminer…
+406	Retirer {0} de la réunion ?
+407	Cette personne ne voit plus la feuille et ne peut plus dessiner. Les traits déjà faits restent.
+408	Retirer
+409	Nom de l'invité
+410	Le nouveau nom s'affiche pour tous, y compris sur l'écran de l'invité lui-même.
+411	Traits des invités ({0})
+412	Traits des invités
+413	Seulement ceux de {0} ({1})
+414	Tout, y compris mes dessins
+415	Effacer les traits de {0} ?
+416	Effacer les traits des invités ?
+417	Ils disparaissent de l'écran de tous. Votre PDF ne change pas.
+418	Tout effacer ?
+419	Les traits des invités et ce que vous avez dessiné sur la feuille depuis l'ouverture de la réunion (stylo, flèche, rectangle, nuage et surligneur) disparaissent. Les textes, notes et tampons restent. Vos dessins reviennent avec Annuler ; ceux des invités, non.
+420	Tout effacer
+421	Les traits des invités ont été effacés. Revenez à l'onglet de la réunion pour effacer vos dessins.
+422	Réunion : 1 de mes dessins effacé
+423	Réunion : {0} de mes dessins effacés
+424	Tout est effacé. Vos dessins reviennent avec Annuler.
+425	Traits des invités effacés. Vous n'aviez pas de dessins faits pendant cette réunion.
+426	Terminer la réunion
+427	Les invités ont fait <b>1 trait</b>.
+428	Les invités ont fait <b>{0} traits</b>.
+429	Continuer la réunion
+430	Abandonner les traits
+431	Enregistrer dans le PDF
+432	Terminer la réunion ?
+433	Les invités ne voient plus la feuille et ce qui était sur le service est effacé.
+434	Terminer
+435	Réunion terminée. Les traits ont été enregistrés sur le calque {0}.
+436	Réunion terminée.
+437	Revenez à l'onglet de la réunion pour enregistrer les traits.
+438	Réunion : 1 trait enregistré sur le calque {1}
+439	Réunion : {0} traits enregistrés sur le calque {1}
+440	Réunion terminée

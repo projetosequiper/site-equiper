@@ -180,7 +180,7 @@ function aqCrzPresets() {
 }
 function aqCrzBar() {
   const B = AqCrz, c = B.sim.ctl, bar = B.ui.bar;
-  const tg = (k) => { const d = AQX_CTL[k], on = c[k]; return el("button", { class: "aqx-tg " + d.cls + (on ? " on" : ""), "aria-pressed": String(on), "data-k": k, title: (on ? "Fechar: " : "Abrir: ") + d.name.toLowerCase(), onclick: () => aqCrzToggle(k) }, [el("span", { text: d.name }), el("b", { text: on ? d.on : d.off })]); };
+  const tg = (k) => { const d = AQX_CTL[k], on = c[k]; return el("button", { class: "aqx-tg " + d.cls + (on ? " on" : ""), "aria-pressed": String(on), "data-k": k, title: T(on ? "Fechar: {0}" : "Abrir: {0}", I18n.map ? tr(d.name) : d.name.toLowerCase()), onclick: () => aqCrzToggle(k) }, [el("span", { text: d.name }), el("b", { text: on ? d.on : d.off })]); };
   const grp = (label, kids) => el("div", { class: "aqx-grp" }, [el("small", { text: label }), el("div", { class: "aqx-row" }, kids)]);
   const speed = el("div", { class: "aqp-speed aqb-speed", role: "group", "aria-label": "Velocidade do tempo" }, AQB_SPEEDS.map((v) => el("button", { class: B.speed === v.s ? "on" : "", "aria-pressed": String(B.speed === v.s), title: v.t, text: v.l, onclick: () => { B.speed = v.s; aqCrzBar(); } })));
   const again = el("button", { class: "aqb-again", title: "Fecha tudo e volta os tubos para o começo: quente no de quente, fria no de fria", onclick: () => aqCrzPreset("zero") }, [ic("refresh", 17), el("span", { text: "Recomeçar" })]);
@@ -288,7 +288,7 @@ function aqCrzDraw() {
   const path = (pts) => { ctx.beginPath(); pts.forEach((k, j) => (j ? ctx.lineTo(X(k[0]), Y(k[1])) : ctx.moveTo(X(k[0]), Y(k[1])))); };
   const line = (pts, color, w) => { path(pts); ctx.strokeStyle = color; ctx.lineWidth = w; ctx.stroke(); };
   const text = (s, x, y, o) => {
-    o = o || {};
+    o = o || {}; s = tr(s);
     ctx.font = `${o.bold ? 700 : 500} ${o.size || 11.5}px ${FONT}`; ctx.textAlign = o.align || "left"; ctx.textBaseline = o.base || "middle";
     if (o.halo !== false) { ctx.lineWidth = 3.5; ctx.strokeStyle = "rgba(255,255,255,.92)"; ctx.strokeText(s, x, y); }
     ctx.fillStyle = o.color || "#5d6673"; ctx.fillText(s, x, y);
@@ -296,6 +296,7 @@ function aqCrzDraw() {
   };
   const rrect = (x, y, w, h, r) => { ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x, y, w, h, r); else ctx.rect(x, y, w, h); };
   const pill = (x, y, txt, col, anchor) => {
+    txt = tr(txt);
     ctx.font = `700 12px ${FONT}`;
     const w = ctx.measureText(txt).width + 16, h = 21, x0 = anchor === "r" ? x - w : anchor === "c" ? x - w / 2 : x;
     ctx.fillStyle = AQUA.cssRgb(col); rrect(x0, y - h / 2, w, h, h / 2); ctx.fill();
@@ -472,7 +473,7 @@ function aqCrzDraw() {
     rrect(px - 0.15 * u, yf - 0.86 * u, 0.135 * u, 0.86 * u, 0.05 * u); ctx.fill();
     rrect(px + 0.015 * u, yf - 0.86 * u, 0.135 * u, 0.86 * u, 0.05 * u); ctx.fill();
     if (complain) {
-      const msg = { fria: "Tá fria!", esfriou: "Esfriou!", morna: "Não esquenta!", quente: "Tá quente demais!", esquentou: "Esquentou!" }[P.why];
+      const msg = tr({ fria: "Tá fria!", esfriou: "Esfriou!", morna: "Não esquenta!", quente: "Tá quente demais!", esquentou: "Esquentou!" }[P.why]);
       ctx.font = `700 14px ${FONT}`;
       const w = ctx.measureText(msg).width + 22, h = 30;
       const bx0 = Math.min(px + 0.2 * u, V.area.r - w), by = yf - (hotOut ? 2.04 : 1.62) * u - h / 2, tx0 = bx0 + 12;

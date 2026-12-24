@@ -1,0 +1,83 @@
+0	Idiomas: programa entero traducido
+1	Español, italiano, francés, alemán e inglés cubren ahora el programa entero: avisos, ventanas, mediciones, croquis, comparación, calculadora, la ayuda completa y estas notas de versión. Los sellos listos, la tabla de revisiones, la leyenda y los nombres sugeridos para los archivos también siguen el idioma.
+2	Idiomas: portugués, español, italiano, francés, alemán e inglés
+3	El botón con la bandera, arriba, abre la lista de idiomas. El cambio vale al momento y queda guardado en este ordenador. En esta primera etapa están traducidos la pantalla inicial, la barra de arriba, las herramientas y sus paneles, la Configuración, la calculadora y los menús principales; la ayuda, los avisos y las ventanas menos usadas siguen en portugués por ahora.
+4	Reunión: Seguir al presentador más a la vista
+5	En la pantalla del invitado, el botón volvió a la barra de abajo. Mientras el invitado se mueve por la hoja por su cuenta, se pone rojo, con el texto Seguir al presentador: un clic vuelve a lo que estás mostrando.
+6	Reunión: más herramientas para el invitado
+7	El invitado entra en Mover, para no dibujar sin querer, y se mueve por la hoja por su cuenta (arrastrar, rueda, Mayús + rueda, Ctrl + rueda, pellizco). Se añadieron lápiz fino, medio y grueso, línea, flecha, rectángulo, elipse, el lápiz que desaparece solo y la goma. Quien sale y vuelve sigue con el mismo color.
+8	Reunión: control por invitado y sala fija
+9	En el panel, el lápiz al lado de cada nombre bloquea o permite solo a esa persona, y Limpiar borra los trazos de los invitados, solo los de un invitado, o todo, incluidos tus dibujos hechos en la reunión. Hacer clic en el nombre de un invitado permite corregirlo. Cuando alguien deja de dibujar, el nombre aparece al lado del trazo durante 2 segundos. Al abrir, se puede elegir entre una reunión única (enlace nuevo) y Mi sala, con el enlace siempre igual.
+10	En la flecha al lado de Guardar, Guardar con contraseña genera una copia del PDF que solo se abre con la contraseña que elijas. Quitar la contraseña de un PDF sigue como antes: ábrelo con la contraseña y guarda, la copia sale sin contraseña.
+11	El botón Reunión, en la barra de arriba, abre una sesión y da un enlace. Quien recibe el enlace lo abre en el navegador (ordenador, tableta o móvil), ve la hoja que estás mostrando, siguiendo tu zoom, y dibuja o señala en ella en directo, cada uno con su nombre y su color. Al final, los trazos se pueden guardar en el PDF, en la capa Reunión, o descartar.
+12	La Configuración cabe en la pantalla
+13	La ventana de Configuración vuelve a caber entera en pantallas de portátil (1366 × 768), sin desplazarse.
+14	Icono del programa instalado
+15	El icono del programa instalado en el ordenador pasa a seguir el de la pantalla inicial. Como el navegador pide confirmación para cambiar el icono de un programa ya instalado, puede hacer falta aceptar la actualización en el menú de tres puntos de la ventana del programa.
+16	Lista de recientes protegida
+17	El programa pide al navegador que guarde de forma permanente la lista de archivos recientes, los sellos y las preferencias. Y un archivo solo sale de la lista cuando ya no existe; dejar de dar el permiso de lectura no lo quita.
+18	Botón Abrir solo con el icono
+19	En la barra de arriba, Abrir quedó solo con la carpeta. El atajo Ctrl+O sigue valiendo.
+20	Ducha higiénica: agua cruzándose
+21	En Agua caliente, Simulación 3: una demostración lista, sin necesidad de dibujar. Con las dos llaves de la ducha higiénica abiertas y el gatillo suelto, el agua fría pasa al tubo de caliente (con la ducha abierta) y la caliente pasa al tubo de fría (con el grifo de fría abierto). El agua aparece moviéndose en los tubos, con el color de la temperatura.
+22	Calentador conectado al acumulador
+23	En Agua caliente, el propio dibujo dice cómo trabaja el calentador a gas con el acumulador: un tubo del calentador al acumulador es en serie, antes; un tubo del acumulador al calentador, con las duchas saliendo del calentador, es en serie, después; dos tubos entre los dos, con una bomba pequeña en uno de ellos, es en paralelo (apoyo a gas). La presentación muestra el agua moviéndose en cada caso.
+24	Más de una fuente en el plano
+25	Con dos calentamientos en el mismo plano (por ejemplo, un acumulador y un calentador), cada ducha se calcula y se presenta con la fuente que la alimenta. Antes solo valía la última fuente colocada.
+26	Tiempo de la vuelta de la circulación
+27	En la presentación de Agua caliente, junto al botón Con circulación: el tiempo que tarda el agua, con la bomba encendida, hasta la te donde empieza el retorno y hasta la bomba. Es solo información; el caudal de la bomba se ajusta en la bomba.
+28	Retorno conectado en dos puntos
+29	En Agua caliente, cuando el retorno se conecta a la ida en más de un punto, la circulación vuelve por la conexión más cercana al calentamiento. La presentación muestra el error: al enfriar, la ida y el retorno después de esa conexión se enfrían.
+30	Barra de arriba más sencilla
+31	Se quitó el texto «Editor de PDF» al lado del nombre del programa. Hacer clic en el nombre o en el icono sigue abriendo Acerca de.
+32	Medidas con texto legible
+33	El texto de las medidas queda fijado a la hoja y es proporcional a la escala: al acercar la vista, crece junto con el plano. Vale también para las cotas del Croquis y para la longitud escrita en los trayectos.
+34	Calibrar ya viene rellenado
+35	El campo trae lo que la medida elegida da a la escala actual. Si es correcto, basta con pulsar Intro; si no, escribe la medida real.
+36	Revisiones en la pantalla inicial
+37	Las últimas versiones y lo que trajo cada una, encima del cajetín, como en un plano.
+38	Nuevo nombre: {0}
+39	El programa pasa a llamarse {0}.
+40	Icono nuevo del programa
+41	El icono nuevo aparece en el programa instalado, en el acceso directo, en la pestaña y en el cajetín de la pantalla inicial.
+42	En la flecha al lado de Guardar. Sugiere 10 MB, el límite para firmar en Gov.br: recomprime sin cambiar nada y, si no cabe, reduce fotos e imágenes solo hasta que quepa.
+43	Escala única para el PDF
+44	La escala elegida o calibrada en una herramienta vale para todas. El Croquis ganó Calibrar con una medida.
+45	El botón derecho termina el tubo
+46	En Agua caliente, al dibujar un tubo, el botón derecho del ratón vale como Intro.
+47	Baño: velocidad del tiempo
+48	En la simulación del baño, botones para hacer el tiempo más lento o más rápido (¼× a 5×).
+49	Agua caliente: dos simulaciones
+50	Simulación 1, la espera del agua caliente hasta la ducha; Simulación 2, el baño, con el tiempo después de mover la llave. Las dos están siempre presentes.
+51	De la llave a la ducha: llave única o dobles, Y mezcladora cerca de las llaves o solución Equiper, ducha de pared o de techo.
+52	En Editar, para cambiar el diámetro solo de una parte del tubo.
+53	Cambiar de ducha mantiene el agua
+54	En la presentación, el agua caliente sigue en el tubo al cambiar de ducha; solo el botón Enfriar la enfría.
+55	Duchas numeradas
+56	Cada punto de consumo entra numerado (Ducha 1, 2, 3…) y se puede elegir cuál probar.
+57	Botón en la presentación para reiniciar con el tubo frío.
+58	Dos versiones de Equiper
+59	La interna, con todo, y la cedida a amigos y socios.
+60	Calentadores y acumuladores reales
+61	Calentador a gas normal y grande y acumuladores a tamaño real, a la escala del plano.
+62	Circulación más fácil de conectar
+63	El cuadro de tiempos dice lo que falta para que la circulación funcione; la escala se puede calibrar en una medida conocida.
+64	Los sellos, marcas, equipos e imágenes se pueden girar.
+65	Tubos de ida y retorno en el plano, tiempo hasta que llega el agua caliente y presentación para el cliente.
+66	Medir: Offset y Arco
+67	Líneas de construcción paralelas y arcos, a la escala de la hoja.
+68	Botón + para la pantalla inicial
+69	Muestra los archivos recientes sin cerrar lo que está abierto.
+70	Barra de título propia
+71	En el programa instalado, la barra negra del editor puede pasar a ser la barra de título.
+72	El editor viene al frente
+73	Abrir un PDF desde Windows trae el editor al frente, con el plano nuevo en la pestaña activa. Pasó a ser lo predeterminado.
+74	Volver y Limpiar todo
+75	Botones en lo alto del panel de las herramientas de dibujo, de los Sellos, del Croquis y de Medir.
+76	Un botón cierra todas las pestañas menos la actual.
+77	Extraer varias hojas
+78	A otro PDF, por intervalo: 18-35, 18-fim, 3, 5-7.
+79	y {0} más
+80	esta versión
+81	Idiomas: Agua caliente y Reunión
+82	Las simulaciones de Agua caliente y el panel de la Reunión también están traducidos. La página que abre el invitado aparece en el idioma de su navegador.
