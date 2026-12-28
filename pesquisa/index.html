@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<!-- Lista de sites permitidos (CSP): só roda o script desta página (conferido pela impressão digital sha256) e a biblioteca do banco; dados só para o banco.
+     Mudou QUALQUER letra do script desta página? Refaça o sha256 (o teste t328 da frente Qualidade mostra o valor certo), senão a pesquisa não abre. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-yr36nDByH5RmJTObF091n1YDgPTNABwUPmUWW5hRuUo=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js; style-src 'unsafe-inline'; img-src 'self'; connect-src https://yzuwlgmufrrynwrufpug.supabase.co; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#141416">
+<title>Pesquisa de satisfação · Equiper</title>
+<!-- Página que o CLIENTE abre pelo link enviado na janela Qualidade do ERP: https://equiper.com.br/pesquisa/#t=… (os convites
+     anteriores a 28/12/2026 usam …/ERP---EQUIPER/pesquisa.html#t=… e continuam valendo). O código vem depois do "#", então não vai
+     para o servidor. A página só chama qc_pesquisa_abrir e qc_pesquisa_responder. As perguntas estão na função perguntas().
+     ESTA PÁGINA FICA EM DOIS LUGARES e tem de ser igual nos dois: pesquisa.html no repositório do ERP e pesquisa/index.html no
+     repositório do site (site-equiper). Mudou aqui? Rode: python ferramentas/qualidade/site_pesquisa.py publicar
+     e depois: python ferramentas/qualidade/site_pesquisa.py conferir (ver frentes/qualidade.md). -->
+<link rel="icon" href="icones/favicon-32.png">
+<style>
+:root{--preto:#141416;--fundo:#f2f2f5;--card:#fff;--borda:#e3e3e8;--texto:#1d1d1f;--texto2:#6e6e73;--verm:#d0151b;--verm2:#a8000a;--verde:#1f8a4c;--r:16px;
+  --f:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Helvetica,Arial,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--fundo);color:var(--texto);font-family:var(--f);-webkit-font-smoothing:antialiased}
+.topo{background:#fff;border-bottom:3px solid var(--verm);padding:calc(14px + env(safe-area-inset-top)) 18px 14px;display:flex;justify-content:center}
+.topo img{height:30px}
+main{max-width:560px;margin:0 auto;padding:18px 16px 120px}
+h1{font-size:22px;margin:6px 0 6px;letter-spacing:-.2px}
+.sub{color:var(--texto2);font-size:15px;line-height:1.45;margin:0 0 16px}
+.ctx{background:var(--card);border:1px solid var(--borda);border-radius:var(--r);padding:12px 14px;margin-bottom:16px;font-size:14px;display:grid;grid-template-columns:auto 1fr;gap:4px 12px}
+.ctx b{color:var(--texto2);font-weight:500}
+.q{background:var(--card);border:1px solid var(--borda);border-radius:var(--r);padding:16px 14px;margin-bottom:12px;transition:border-color .2s}
+.q.falta{border-color:var(--verm);box-shadow:0 0 0 3px rgba(208,21,27,.12)}
+.q h2{font-size:16px;font-weight:600;margin:0 0 12px;line-height:1.35}
+.q h2 .num{display:inline-block;min-width:22px;height:22px;border-radius:6px;background:var(--preto);color:#fff;font-size:12px;text-align:center;line-height:22px;margin-right:8px;vertical-align:1px}
+.nps{display:grid;grid-template-columns:repeat(11,1fr);gap:4px}
+.nps button{appearance:none;border:1px solid var(--borda);background:#fafafa;border-radius:8px;height:42px;font:600 15px var(--f);color:var(--texto);padding:0;cursor:pointer}
+.nps button.on{background:var(--verm);border-color:var(--verm);color:#fff}
+.nps-leg{display:flex;justify-content:space-between;font-size:12px;color:var(--texto2);margin-top:6px}
+.ops{display:flex;flex-direction:column;gap:8px}
+.ops button{appearance:none;text-align:left;border:1px solid var(--borda);background:#fafafa;border-radius:12px;padding:12px 14px;font:500 15px var(--f);color:var(--texto);cursor:pointer;display:flex;align-items:center;gap:10px}
+.ops button::before{content:"";width:18px;height:18px;border-radius:50%;border:2px solid #c7c7cc;flex:none}
+.ops button.on{border-color:var(--verm);background:#fff5f5}
+.ops button.on::before{border-color:var(--verm);background:radial-gradient(circle,var(--verm) 45%,transparent 50%)}
+.est{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-top:1px solid #f0f0f2;gap:10px}
+.est:first-of-type{border-top:0;padding-top:0}
+.est span{font-size:15px;flex:1}
+.est .st{display:flex;gap:2px}
+.est .st button{appearance:none;border:0;background:none;font-size:28px;line-height:1;padding:2px;color:#d6d6db;cursor:pointer}
+.est .st button.on{color:#f5a400}
+textarea{width:100%;min-height:96px;border:1px solid var(--borda);border-radius:12px;padding:12px;font:15px var(--f);resize:vertical;background:#fafafa}
+textarea:focus{outline:2px solid var(--verm);border-color:transparent;background:#fff}
+.barra{position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.96);backdrop-filter:blur(8px);border-top:1px solid var(--borda);padding:12px 16px calc(12px + env(safe-area-inset-bottom))}
+.barra div{max-width:560px;margin:0 auto;display:flex;align-items:center;gap:12px}
+.prog{flex:1;height:6px;background:#e9e9ee;border-radius:3px;overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--verm);transition:width .3s}
+.btn{appearance:none;border:0;border-radius:12px;padding:14px 22px;font:600 16px var(--f);background:linear-gradient(180deg,#ff2828,#c8000c);color:#fff;cursor:pointer}
+.btn:disabled{opacity:.5}
+.fim{text-align:center;padding:40px 10px}
+.fim .ic{width:72px;height:72px;border-radius:50%;background:var(--verde);color:#fff;font-size:40px;line-height:72px;margin:0 auto 18px}
+.fim.cinza .ic{background:#8e8e93}
+.lgpd{font-size:12px;color:var(--texto2);text-align:center;margin-top:18px;line-height:1.45}
+.rod{font-size:12px;color:var(--texto2);text-align:center;margin-top:8px}
+@media (max-width:380px){.nps{grid-template-columns:repeat(6,1fr)}.nps-leg{display:none}}
+</style>
+</head>
+<body>
+<div class="topo"><img src="icones/logo-equiper.png" alt="Equiper"></div>
+<main id="app"><p class="sub" style="text-align:center;margin-top:40px">Carregando…</p></main>
+<div class="barra" id="barra" hidden><div><div class="prog"><i id="prog"></i></div><button class="btn" id="enviar">Enviar</button></div></div>
+
+<!-- Biblioteca do banco: versão fixa e conferida (integrity). Se o arquivo desse site de terceiros for trocado, o navegador não o executa.
+     Para mudar de versão, troque o número E o integrity juntos (sha384 do arquivo novo): com integrity errado a pesquisa não abre. -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js" integrity="sha384-8iyj9fdzaHyaEbnrpV+/XO7DfQDpyCLUCXjvf8ZUSCdo2V6Tl2aFEkgp+PKsaN+p" crossorigin="anonymous"></script>
+<script>
+const sb = window.supabase.createClient('https://yzuwlgmufrrynwrufpug.supabase.co', 'sb_publishable_Ijt5zBuf2CDbJ1f2GUFkig_7N9q_OrI', { auth:{ persistSession:false, autoRefreshToken:false } });
+const TOKEN = new URLSearchParams(location.hash.slice(1)).get('t') || new URLSearchParams(location.search).get('t') || '';
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtData = d => d ? new Date(d + 'T12:00:00').toLocaleDateString('pt-BR') : '';
+
+/* ---------- Perguntas por papel e tipo ---------- */
+const O_RESOLV_V = [['sim','Sim, totalmente'],['parcial','Parcialmente'],['nao','Não foi resolvido']];
+const O_RESOLV_R = [['sim','Sim, nesse contato'],['parcial','Precisei de outro contato'],['nao','Não foi resolvido']];
+const O_PONT     = [['sim','Sim'],['avisou','Atrasou, mas avisou'],['nao','Atrasou sem avisar']];
+const O_FACIL    = [['sim','Sim, foi fácil'],['demorou','Demorou um pouco'],['insistir','Tive que insistir']];
+const O_SN       = [['sim','Sim'],['nao','Não']];
+const O_DOC      = [['sim','Sim'],['parcial','Parcialmente'],['nao','Não']];
+
+const O_CONF   = [['sim','Sim'],['parcial','Em parte'],['nao','Não']];
+const O_PRAZO  = [['sim','Sim'],['avisou','Atrasou, mas avisaram'],['nao','Atrasou sem aviso']];
+const O_AJUSTE = [['sim','Sim'],['parcial','Em parte'],['nao','Não'],['na','Não pedi ajustes']];
+const O_OBRA   = [['sim','Sim'],['ajustes','Precisaram de pequenos ajustes'],['problema','Deram problema'],['na','A obra ainda não chegou nessa fase']];
+
+function perguntasProjeto(papel, momento){
+  const eng = papel.startsWith('eng'), contato = { id:'contato', t:'op', q:'Podemos entrar em contato sobre sua resposta?', o:O_SN };
+  if(momento === 'primeira') return [
+    { id:'nota', t:'nps', q:'De 0 a 10, como está sendo sua experiência com a Equiper neste projeto?', leg:['Muito ruim','Excelente'] },
+    { id:'conforme', t:'op', q:'O que recebeu está de acordo com o que foi combinado nas reuniões?', o:O_CONF },
+    { id:'prazo_ok', t:'op', q:'A entrega foi feita no prazo combinado?', o:O_PRAZO },
+    { id:'estrelas', t:'est', q:'Avalie de 1 a 5:', i:[['pranchas','Clareza das pranchas'],['duvidas','Atendimento às suas dúvidas']] },
+    { id:'comentario', t:'txt', q:'Há algo que devemos ajustar antes das próximas entregas?', opc:true }, contato ];
+  return [
+    { id:'nota', t:'nps', q:'De 0 a 10, quanto você recomendaria os projetos da Equiper?' },
+    { id:'ajustes', t:'op', q:'Os ajustes que você pediu foram atendidos?', o:O_AJUSTE },
+    { id:'prazo_ok', t:'op', q:'No geral, os prazos foram cumpridos?', o:O_PRAZO },
+    { id:'estrelas', t:'est', q:'Avalie de 1 a 5:', i:[['qualidade','Qualidade técnica dos projetos'],['pranchas','Clareza e nível de detalhe'],['revisoes','Agilidade nas revisões'],['atendimento','Atendimento da equipe'],
+      ...(eng ? [['compat','Compatibilização com arquitetura e estrutura']] : [])] },
+    { id:'documentacao', t:'op', q:'A documentação entregue foi suficiente?', o:O_CONF },
+    ...(eng ? [{ id:'na_obra', t:'op', q:'Na obra, os projetos funcionaram bem?', o:O_OBRA }] : []),
+    { id:'comentario', t:'txt', q:'O que poderíamos melhorar?', opc:true }, contato ];
+}
+
+function perguntas(papel, tipo){
+  const V = tipo === 'visita', L = [];
+  const nota = {
+    cliente:  'De 0 a 10, quanto você recomendaria a Equiper a um amigo ou familiar?',
+    local:    'De 0 a 10, como você avalia o atendimento da Equiper?',
+    eng_obra: 'De 0 a 10, quanto você indicaria ou especificaria a Equiper em outras obras?',
+    eng_pos:  'De 0 a 10, quanto você indicaria a Equiper para outros clientes ou obras?'
+  }[papel];
+  L.push({ id:'nota', t:'nps', q:nota, leg: papel === 'local' ? ['Muito ruim','Excelente'] : null });
+  L.push({ id:'resolvido', t:'op', q: V ? 'O problema foi resolvido?' : 'Sua dúvida ou problema foi resolvido?', o: V ? O_RESOLV_V : O_RESOLV_R });
+  if(V) L.push({ id:'pontualidade', t:'op', q: papel === 'cliente' || papel === 'local' ? 'O técnico chegou no horário combinado?' : 'A equipe cumpriu o horário e o prazo combinados?', o:O_PONT });
+  else  L.push({ id:'facilidade', t:'op', q:'Foi fácil falar com a Equiper?', o:O_FACIL });
+
+  if(papel === 'cliente') L.push({ id:'estrelas', t:'est', q:'Avalie de 1 a 5:', i: V
+      ? [['cordialidade','Cordialidade e apresentação'],['explicacao','Explicação do que foi feito'],['limpeza','Limpeza e organização ao terminar']]
+      : [['clareza','Clareza das explicações'],['tempo','Tempo de retorno'],['cordialidade','Cordialidade']] });
+  if(papel === 'local') L.push({ id:'estrelas', t:'est', q:'Avalie de 1 a 5:', i: V
+      ? [['cordialidade','Cordialidade do técnico'],['clareza','Clareza das orientações']]
+      : [['clareza','Clareza das orientações'],['tempo','Tempo de retorno']] });
+  if(papel === 'eng_obra') L.push({ id:'estrelas', t:'est', q:'Avalie de 1 a 5:', i:
+      [['comunicacao','Comunicação com a obra'],['prazo','Cumprimento de prazos'],['qualidade','Qualidade técnica'],['conformidade','Conformidade com o projeto'],['postura','Postura da equipe na obra']] });
+  if(papel === 'eng_pos') L.push({ id:'estrelas', t:'est', q:'Avalie de 1 a 5:', i:
+      [['rapidez','Rapidez no retorno'],['qualidade','Qualidade técnica da solução'],['comunicacao','Comunicação']] });
+
+  if(V && (papel === 'cliente' || papel === 'local')) L.push({ id:'orientacao', t:'op', q:'Você recebeu orientação sobre o uso e os cuidados com o equipamento?', o:O_SN });
+  if(!V) L.push({ id:'retorno', t:'op', q:'Você recebeu um retorno da Equiper depois que o problema foi resolvido?', o:[['sim','Sim'],['nao','Não'],['na','Ainda não foi resolvido']] });
+  if(papel === 'eng_obra' || papel === 'eng_pos') L.push({ id:'documentacao', t:'op', q:'A documentação e as informações entregues foram suficientes?', o:O_DOC });
+
+  L.push({ id:'comentario', t:'txt', q: papel.startsWith('eng') ? 'O que poderíamos melhorar no próximo trabalho com você?' : 'Quer deixar algum comentário ou sugestão?', opc:true });
+  L.push({ id:'contato', t:'op', q:'Podemos entrar em contato sobre sua resposta?', o:O_SN });
+  return L;
+}
+
+/* ---------- Tela ---------- */
+const R = {};          // respostas
+let P = [], INFO = null;
+
+function telaFim(ic, tit, txt, cinza){
+  $('#barra').hidden = true;
+  $('#app').innerHTML = `<div class="fim ${cinza?'cinza':''}"><div class="ic">${ic}</div><h1>${tit}</h1><p class="sub">${txt}</p></div><p class="rod">Equiper Projetos e Instalações</p>`;
+}
+
+function montar(){
+  const proj = INFO.area === 'projeto', atend = proj ? (INFO.momento === 'primeira' ? 'a primeira entrega do seu projeto' : 'o trabalho nos seus projetos') : INFO.tipo === 'visita' ? 'a visita' : 'o atendimento';
+  const quem = INFO.atendente && !proj ? ` feit${INFO.tipo === 'visita' ? 'a' : 'o'} por <b>${esc(INFO.atendente)}</b>` : '';
+  let n = 0;
+  $('#app').innerHTML = `
+    <h1>Olá, ${esc(INFO.nome)}!</h1>
+    <p class="sub">Queremos saber como foi ${atend}${quem}. São menos de 2 minutos e sua opinião nos ajuda a melhorar sempre.</p>
+    <div class="ctx">
+      <b>Data</b><span>${fmtData(INFO.data)}</span>
+      <b>${proj ? 'Entrega' : 'Atendimento'}</b><span>${proj ? (INFO.momento === 'primeira' ? 'Primeiros projetos' : 'Projetos completos') : INFO.tipo === 'visita' ? 'Visita técnica' : 'Atendimento remoto (telefone / WhatsApp)'}</span>
+      ${proj && INFO.atendente ? `<b>Equipe</b><span>${esc(INFO.atendente)}</span>` : ''}
+      ${INFO.sistema ? `<b>${proj ? 'Projetos' : 'Sistema'}</b><span>${esc(INFO.sistema)}</span>` : ''}
+      ${INFO.cliente ? `<b>Local</b><span>${esc(INFO.cliente)}</span>` : ''}
+    </div>
+    ${P.map(p => { n++; const h = `<h2><span class="num">${n}</span>${esc(p.q)}${p.opc?' <small style="color:var(--texto2);font-weight:400">(opcional)</small>':''}</h2>`;
+      if(p.t === 'nps') return `<div class="q" data-id="${p.id}">${h}<div class="nps">${[...Array(11)].map((_,i)=>`<button type="button" data-v="${i}">${i}</button>`).join('')}</div><div class="nps-leg"><span>${p.leg ? p.leg[0] : 'Nada provável'}</span><span>${p.leg ? p.leg[1] : 'Muito provável'}</span></div></div>`;
+      if(p.t === 'op')  return `<div class="q" data-id="${p.id}">${h}<div class="ops">${p.o.map(([v,l])=>`<button type="button" data-v="${v}">${esc(l)}</button>`).join('')}</div></div>`;
+      if(p.t === 'est') return `<div class="q" data-id="${p.id}">${h}${p.i.map(([k,l])=>`<div class="est" data-k="${k}"><span>${esc(l)}</span><div class="st">${[1,2,3,4,5].map(v=>`<button type="button" data-v="${v}" aria-label="${v} estrela${v>1?'s':''}">★</button>`).join('')}</div></div>`).join('')}</div>`;
+      return `<div class="q" data-id="${p.id}">${h}<textarea id="txt" maxlength="2000" placeholder="Escreva aqui…"></textarea></div>`;
+    }).join('')}
+    <p class="lgpd">Suas respostas são usadas somente pela Equiper para melhorar o atendimento, conforme a LGPD.</p>
+    <p class="rod">Equiper Projetos e Instalações</p>`;
+  $('#barra').hidden = false;
+
+  document.querySelectorAll('.q').forEach(q => q.addEventListener('click', e => {
+    const b = e.target.closest('button'); if(!b) return;
+    const id = q.dataset.id, p = P.find(x => x.id === id);
+    if(p.t === 'est'){
+      const row = b.closest('.est'), v = +b.dataset.v;
+      R.estrelas = R.estrelas || {}; R.estrelas[row.dataset.k] = v;
+      row.querySelectorAll('button').forEach(x => x.classList.toggle('on', +x.dataset.v <= v));
+    } else {
+      R[id] = p.t === 'nps' ? +b.dataset.v : b.dataset.v;
+      q.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+    }
+    if(completa(p)) q.classList.remove('falta');
+    progresso();
+  }));
+  progresso();
+}
+
+function completa(p){
+  if(p.opc) return true;
+  if(p.t === 'est') return p.i.every(([k]) => R.estrelas && R.estrelas[k]);
+  return R[p.id] !== undefined;
+}
+function progresso(){
+  const obr = P.filter(p => !p.opc);
+  $('#prog').style.width = (obr.filter(completa).length / obr.length * 100) + '%';
+}
+
+$('#enviar').onclick = async () => {
+  const falta = P.filter(p => !completa(p));
+  document.querySelectorAll('.q').forEach(q => q.classList.toggle('falta', falta.some(p => p.id === q.dataset.id)));
+  if(falta.length){ document.querySelector(`.q[data-id="${falta[0].id}"]`).scrollIntoView({ behavior:'smooth', block:'center' }); return; }
+  const b = $('#enviar'); b.disabled = true; b.textContent = 'Enviando…';
+  const { nota, contato, comentario, ...resto } = R;
+  const { data, error } = await sb.rpc('qc_pesquisa_responder', {
+    p_token: TOKEN, p_nota: nota, p_respostas: resto,
+    p_comentario: ($('#txt')?.value || '').trim(), p_contato: contato === 'sim' });
+  if(error || !data?.ok){
+    const e = data?.erro;
+    if(e === 'respondida') return telaFim('✓','Pesquisa já respondida','Recebemos suas respostas anteriormente. Obrigado!');
+    if(e === 'expirada')   return telaFim('⏱','Link expirado','Este link não está mais válido. Se quiser, fale direto com a gente pelo WhatsApp.', true);
+    b.disabled = false; b.textContent = 'Enviar';
+    alert('Não conseguimos enviar agora. Verifique sua internet e tente de novo.');
+    return;
+  }
+  const txt = (nota <= 6 || R.resolvido === 'nao' || R.conforme === 'nao' || R.na_obra === 'problema')
+    ? (contato === 'sim' ? 'Sentimos muito que não tenha sido como esperado. Nossa equipe vai entrar em contato com você em breve.' : 'Sentimos muito que não tenha sido como esperado. Sua resposta vai direto para a nossa diretoria.')
+    : 'Sua opinião é muito importante para nós. Conte sempre com a Equiper!';
+  telaFim('✓', 'Obrigado, ' + esc(INFO.nome) + '!', txt);
+};
+
+(async () => {
+  if(!TOKEN) return telaFim('?','Link incompleto','Abra o link exatamente como recebeu pelo WhatsApp.', true);
+  const { data, error } = await sb.rpc('qc_pesquisa_abrir', { p_token: TOKEN });
+  if(error) return telaFim('!','Não foi possível abrir','Verifique sua internet e tente de novo.', true);
+  if(data.status === 'invalida')   return telaFim('?','Link inválido','Abra o link exatamente como recebeu pelo WhatsApp.', true);
+  if(data.status === 'respondida') return telaFim('✓','Pesquisa já respondida','Recebemos suas respostas. Obrigado!');
+  if(data.status === 'expirada')   return telaFim('⏱','Link expirado','Este link não está mais válido. Se quiser, fale direto com a gente pelo WhatsApp.', true);
+  INFO = data; P = data.area === 'projeto' ? perguntasProjeto(data.papel, data.momento) : perguntas(data.papel, data.tipo); montar();
+})();
+</script>
+</body>
+</html>
