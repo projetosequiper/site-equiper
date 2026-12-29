@@ -11,7 +11,7 @@ const SRC = path.join(ROOT, "src");
 const STATIC = path.join(ROOT, "static");
 const MUPDF = path.join(ROOT, "node_modules", "mupdf");
 
-const VERSION = "3.52";
+const VERSION = "3.53";
 // carimbo da montagem (horário de Brasília): é por ele que o programa sabe que há versão nova
 const BUILD = new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 16).replace("T", " ");
 const MUPDF_VERSION = JSON.parse(fs.readFileSync(path.join(MUPDF, "package.json"), "utf8")).version;
@@ -112,7 +112,12 @@ const withIcons = (text, what) => {
   }
   return text;
 };
-fs.writeFileSync(path.join(DIST, "index.html"), withIcons(html));
+// iPhone/iPad: o ícone da tela de início não pode ser transparente (o aparelho pinta de preto). A marca que tiver ícone transparente
+// traz um icons/apple-touch-icon.png com fundo; as outras continuam usando o icon-192.
+const APPLE = '<link rel="apple-touch-icon" href="icons/icon-192.png">';
+if (!html.includes(APPLE)) throw new Error("o modelo não tem o link do apple-touch-icon esperado");
+const htmlOut = fs.existsSync(path.join(DIST, "icons", "apple-touch-icon.png")) ? html.replace(APPLE, '<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">') : html;
+fs.writeFileSync(path.join(DIST, "index.html"), withIcons(htmlOut));
 // manifesto e service worker com o nome, a cor e o prefixo da marca
 const man = JSON.parse(withIcons(read(path.join(STATIC, "manifest.json")), "manifest.json"));
 man.name = B.name || "Editor de PDF · " + B.short;
