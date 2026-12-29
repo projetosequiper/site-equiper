@@ -1,0 +1,25 @@
+0	Paste
+1	Paste a copied number or calculation (Ctrl+V)
+2	Copy calculations
+3	Copy all the calculations, in the order they were made
+4	Export
+5	Download the calculations as an Excel spreadsheet (.xlsx)
+6	There is nothing copied to paste.
+7	Could not paste: copy just a number or a calculation (e.g. 1.234,56 or 12,5 × 4).
+8	Pasted: {0}
+9	The browser did not allow reading what was copied. Use Ctrl+V with the calculator in front.
+10	Calculator — sequence of calculations ({0})
+11	1 calculation copied.
+12	{0} calculations copied.
+13	Calculator — sequence of calculations
+14	Exported on {0}
+15	No.
+16	Calculation
+17	Result
+18	Calculations
+19	Calculations_{0}.xlsx
+20	Spreadsheet downloaded: {0}
+21	Do the calculation with the keyboard or the buttons. <b>Ctrl+V</b> or the <b>Paste</b> button brings in a number or a calculation you copied.
+22	<b>Paste and export:</b> with the calculator in front, <kbd>Ctrl</kbd>+<kbd>V</kbd> (or the <b>Paste</b> button) brings in what you copied: a number as it is written (1.234,56, R$ 1.234,56, 12,5 m), a calculation (12,5 × 4) or a column of numbers from Excel, which becomes their sum. The pasted calculation stays on the display so you can check it before pressing =. In the history (clock button), <b>Copy calculations</b> takes all the calculations made, in order, to paste into WhatsApp, e-mail or Excel, and <b>Export</b> downloads a spreadsheet with the date, the calculation and the result of each one. The history keeps the last 200 calculations.
+23	Calculator: paste and export
+24	The calculator now accepts pasting: Ctrl+V or the Paste button brings in a number, a calculation or a column of numbers copied from Excel. In the history, Copy calculations takes the sequence of calculations as text and Export downloads an Excel spreadsheet with the date, the calculation and the result of each one.

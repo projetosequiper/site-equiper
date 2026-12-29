@@ -86,7 +86,7 @@ const HELP_TOPICS = [
     steps: ["Escolha <b>Páginas</b>.", "Arraste as miniaturas para mudar a ordem; use os botões para girar, duplicar ou excluir.", "<b>Juntar PDF</b> traz outro arquivo. Para tirar um pedaço, escreva as folhas em <b>Extrair várias folhas</b> (ex.: <b>18-35</b> ou <b>18-fim</b>): sai um PDF novo só com elas e o arquivo aberto continua igual."],
     tip: "<b>Espaço</b> abre ou fecha um espaço numa folha e o que está embaixo acompanha.", more: () => HELP_MORE.folhas },
   { id: "calc", cat: "fol", ic: "plus", pic: "calc", title: "Calculadora", sub: "A mesma do ERP, ao lado das Configurações.",
-    steps: ["Clique no botão da calculadora, no alto.", "Faça a conta pelo teclado ou pelos botões.", "<b>Inserir no campo</b> põe o resultado no último campo em que você clicou."],
+    steps: ["Clique no botão da calculadora, no alto.", "Faça a conta pelo teclado ou pelos botões. <b>Ctrl+V</b> ou o botão <b>Colar</b> traz um número ou uma conta que você copiou.", "<b>Inserir no campo</b> põe o resultado no último campo em que você clicou."],
     tip: "No computador ela abre numa janela própria, que pode ir para outra tela.", more: () => HELP_MORE.calc },
 ];
 
@@ -250,6 +250,7 @@ HELP_MORE.iguais = [
 ];
 HELP_MORE.calc = [
   "A <b>calculadora</b> (botão ao lado das Configurações) é a mesma do ERP: básica ou científica, algébrica ou RPN (como a HP 12C), com memória e histórico. No computador ela abre numa janela própria, que pode ir para outra tela. Funciona pelo teclado. <b>Inserir no campo</b> põe o resultado no último campo do editor em que você clicou (ex.: Tamanho, pé-direito). Esc fecha.",
+  "<b>Colar e exportar:</b> com a calculadora na frente, <kbd>Ctrl</kbd>+<kbd>V</kbd> (ou o botão <b>Colar</b>) traz o que você copiou: um número como estiver escrito (1.234,56, R$ 1.234,56, 12,5 m), uma conta (12,5 × 4) ou uma coluna de números do Excel, que vira a soma deles. A conta colada fica no visor para conferir antes do =. No histórico (botão do relógio), <b>Copiar contas</b> leva todas as contas feitas, em ordem, para colar no WhatsApp, no e-mail ou no Excel, e <b>Exportar</b> baixa uma planilha com a data, a conta e o resultado de cada uma. O histórico guarda as últimas 200 contas.",
 ];
 HELP_MORE.comparar = [
   "<b>Comparar</b>: abra as duas versões da planta (em abas) e o editor gera um PDF novo, em vermelho o que saiu, em verde o que entrou e em cinza o que ficou igual. Se uma versão veio deslocada, ele alinha sozinho. Quando o automático não acerta (folha exportada em outra escala, carimbo diferente, desenho girado), use <b>Alinhar à mão e comparar</b>: a nova aparece em verde e a antiga em vermelho, uma sobre a outra; arraste a vermelha (ou use as setas, com <kbd>Shift</kbd> para passos maiores) até as linhas baterem e ficarem escuras. Com <b>Marcar pontos</b>, clique num canto na verde e no mesmo canto na vermelha, duas vezes, e o editor acerta posição, escala e giro sozinho. Roda do mouse dá zoom; botão do meio ou <kbd>Espaço</kbd> + arrastar anda pela folha.",

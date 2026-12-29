@@ -1,0 +1,25 @@
+0	Incolla
+1	Incolla un numero o un calcolo copiato (Ctrl+V)
+2	Copia calcoli
+3	Copia tutti i calcoli, nell'ordine in cui sono stati fatti
+4	Esporta
+5	Scarica i calcoli in un foglio Excel (.xlsx)
+6	Non c'è niente di copiato da incollare.
+7	Impossibile incollare: copia solo un numero o un calcolo (es.: 1.234,56 o 12,5 × 4).
+8	Incollato: {0}
+9	Il browser non ha permesso di leggere ciò che è stato copiato. Usa Ctrl+V con la calcolatrice in primo piano.
+10	Calcolatrice — sequenza di calcoli ({0})
+11	1 calcolo copiato.
+12	{0} calcoli copiati.
+13	Calcolatrice — sequenza di calcoli
+14	Esportata il {0}
+15	N.
+16	Calcolo
+17	Risultato
+18	Calcoli
+19	Calcoli_{0}.xlsx
+20	Foglio scaricato: {0}
+21	Fai il calcolo con la tastiera o con i pulsanti. <b>Ctrl+V</b> o il pulsante <b>Incolla</b> porta un numero o un calcolo che hai copiato.
+22	<b>Incollare ed esportare:</b> con la calcolatrice in primo piano, <kbd>Ctrl</kbd>+<kbd>V</kbd> (o il pulsante <b>Incolla</b>) porta ciò che hai copiato: un numero così com'è scritto (1.234,56, R$ 1.234,56, 12,5 m), un calcolo (12,5 × 4) o una colonna di numeri di Excel, che diventa la loro somma. Il calcolo incollato resta sul display per controllarlo prima del =. Nella cronologia (pulsante dell'orologio), <b>Copia calcoli</b> porta tutti i calcoli fatti, in ordine, da incollare in WhatsApp, nell'e-mail o in Excel, ed <b>Esporta</b> scarica un foglio con la data, il calcolo e il risultato di ciascuno. La cronologia conserva gli ultimi 200 calcoli.
+23	Calcolatrice: incollare ed esportare
+24	La calcolatrice accetta l'incolla: Ctrl+V o il pulsante Incolla porta un numero, un calcolo o una colonna di numeri copiata da Excel. Nella cronologia, Copia calcoli porta la sequenza dei calcoli fatti come testo ed Esporta scarica un foglio Excel con la data, il calcolo e il risultato di ciascuno.

@@ -7,6 +7,9 @@
 //            only: "agua" (só onde existe a Água quente) | "interna" (só na versão interna da Equiper) | "equiper" (as duas da Equiper) }
 // Escreva para quem usa o programa: o que dá para fazer agora, sem nomes de arquivo ou de função.
 const REVS = [
+  { v: "3.52", d: "28/12/2026", items: [
+    { t: "Calculadora: colar e exportar", s: "A calculadora aceita colar: Ctrl+V ou o botão Colar traz um número, uma conta ou uma coluna de números copiada do Excel. No histórico, Copiar contas leva a sequência de contas feitas como texto e Exportar baixa uma planilha do Excel com a data, a conta e o resultado de cada uma." },
+  ] },
   { v: "3.51", d: "24/12/2026", items: [
     { t: "Ajuda: assuntos das ferramentas novas", s: "A ajuda ganhou um assunto para cada uma das ferramentas mais novas, no mesmo padrão dos outros: abas e janelas, proteger com senha, reduzir o tamanho do PDF, arquivos .zip, configurações, idioma do programa, buscar no PDF, nuvem numerada e tabela de revisões, camadas, offset e arco e equipamentos em escala." },
     { t: "Ajuda: simulações do banheiro e da ducha higiênica", s: "As duas simulações mais novas da Água quente ganharam assunto próprio na ajuda, com os passos para mostrar ao cliente.", only: "interna" },

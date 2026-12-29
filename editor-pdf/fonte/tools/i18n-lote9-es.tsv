@@ -1,0 +1,25 @@
+0	Pegar
+1	Pegar un número o una cuenta copiada (Ctrl+V)
+2	Copiar cuentas
+3	Copiar todas las cuentas, en el orden en que se hicieron
+4	Exportar
+5	Descargar las cuentas en una hoja de Excel (.xlsx)
+6	No hay nada copiado para pegar.
+7	No se pudo pegar: copia solo un número o una cuenta (ej.: 1.234,56 o 12,5 × 4).
+8	Pegado: {0}
+9	El navegador no permitió leer lo copiado. Usa Ctrl+V con la calculadora al frente.
+10	Calculadora — secuencia de cuentas ({0})
+11	1 cuenta copiada.
+12	{0} cuentas copiadas.
+13	Calculadora — secuencia de cuentas
+14	Exportada el {0}
+15	N.º
+16	Cuenta
+17	Resultado
+18	Cuentas
+19	Cuentas_{0}.xlsx
+20	Hoja descargada: {0}
+21	Haz la cuenta con el teclado o con los botones. <b>Ctrl+V</b> o el botón <b>Pegar</b> trae un número o una cuenta que copiaste.
+22	<b>Pegar y exportar:</b> con la calculadora al frente, <kbd>Ctrl</kbd>+<kbd>V</kbd> (o el botón <b>Pegar</b>) trae lo que copiaste: un número tal como está escrito (1.234,56, R$ 1.234,56, 12,5 m), una cuenta (12,5 × 4) o una columna de números de Excel, que se convierte en la suma de ellos. La cuenta pegada queda en el visor para revisarla antes del =. En el historial (botón del reloj), <b>Copiar cuentas</b> lleva todas las cuentas hechas, en orden, para pegarlas en WhatsApp, en el correo o en Excel, y <b>Exportar</b> descarga una hoja con la fecha, la cuenta y el resultado de cada una. El historial guarda las últimas 200 cuentas.
+23	Calculadora: pegar y exportar
+24	La calculadora acepta pegar: Ctrl+V o el botón Pegar trae un número, una cuenta o una columna de números copiada de Excel. En el historial, Copiar cuentas lleva la secuencia de cuentas hechas como texto y Exportar descarga una hoja de Excel con la fecha, la cuenta y el resultado de cada una.

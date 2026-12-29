@@ -33,6 +33,10 @@ a = "const el = CALC.alvo; if(!el || !el.isConnected || el.disabled || el.readOn
 assert js.count(a) == 1; js = js.replace(a, "const el = calcAlvoVivo(); if(!el || el.disabled || el.readOnly)")
 a = "CALC.alvo = t; if(CALC.aberta) calcVisor();"
 assert js.count(a) == 1; js = js.replace(a, "CALC.alvo = t; CALC.alvoNome = t.getAttribute('aria-label') || t.placeholder || ''; if(CALC.aberta) calcVisor();")
+# idiomas (3.50): a janela própria da calculadora acompanha o idioma do programa
+a = "  d.body.appendChild(el);\n  win.addEventListener('pagehide', () => calcVolta());"
+assert js.count(a) == 1
+js = js.replace(a, "  d.body.appendChild(el);\n  if(typeof i18nAdopt === 'function'){ d.documentElement.lang = document.documentElement.lang; d.title = tr(d.title); i18nAdopt(d); }   // idiomas: a janela própria acompanha o programa\n  win.addEventListener('pagehide', () => calcVolta());")
 js += """
 function calcAlvoVivo(){
   const a = CALC.alvo; if(a && a.isConnected && a.offsetParent !== null) return a;
@@ -50,6 +54,7 @@ head = '''/**
  */
 (function () {
 const CALC_STYLE = ''' + repr(css).replace('\\n', '\\n') + ''';
+const calcTraduz = (s, ...a) => T(s, ...a);   // idiomas: os textos que a calculadora escreve fora da tela (o que copia e a planilha que exporta)
 { const st = document.createElement("style"); st.id = "calcCss"; st.textContent = CALC_STYLE; document.head.appendChild(st); }
 { const d = document.createElement("div"); d.id = "calc"; d.className = "hidden"; d.tabIndex = -1; d.setAttribute("role", "application"); d.setAttribute("aria-label", "Calculadora"); document.body.appendChild(d); }
 '''

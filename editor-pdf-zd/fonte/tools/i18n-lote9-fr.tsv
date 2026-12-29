@@ -1,0 +1,25 @@
+0	Coller
+1	Coller un nombre ou un calcul copié (Ctrl+V)
+2	Copier les calculs
+3	Copier tous les calculs, dans l'ordre où ils ont été faits
+4	Exporter
+5	Télécharger les calculs dans une feuille Excel (.xlsx)
+6	Il n'y a rien de copié à coller.
+7	Impossible de coller : copiez seulement un nombre ou un calcul (ex. : 1.234,56 ou 12,5 × 4).
+8	Collé : {0}
+9	Le navigateur n'a pas permis de lire ce qui a été copié. Utilisez Ctrl+V avec la calculatrice au premier plan.
+10	Calculatrice — suite de calculs ({0})
+11	1 calcul copié.
+12	{0} calculs copiés.
+13	Calculatrice — suite de calculs
+14	Exportée le {0}
+15	N°
+16	Calcul
+17	Résultat
+18	Calculs
+19	Calculs_{0}.xlsx
+20	Feuille téléchargée : {0}
+21	Faites le calcul au clavier ou avec les boutons. <b>Ctrl+V</b> ou le bouton <b>Coller</b> apporte un nombre ou un calcul que vous avez copié.
+22	<b>Coller et exporter :</b> avec la calculatrice au premier plan, <kbd>Ctrl</kbd>+<kbd>V</kbd> (ou le bouton <b>Coller</b>) apporte ce que vous avez copié : un nombre tel qu'il est écrit (1.234,56, R$ 1.234,56, 12,5 m), un calcul (12,5 × 4) ou une colonne de nombres d'Excel, qui devient leur somme. Le calcul collé reste à l'écran pour le vérifier avant le =. Dans l'historique (bouton de l'horloge), <b>Copier les calculs</b> emporte tous les calculs faits, dans l'ordre, pour les coller dans WhatsApp, dans un e-mail ou dans Excel, et <b>Exporter</b> télécharge une feuille avec la date, le calcul et le résultat de chacun. L'historique garde les 200 derniers calculs.
+23	Calculatrice : coller et exporter
+24	La calculatrice accepte le collage : Ctrl+V ou le bouton Coller apporte un nombre, un calcul ou une colonne de nombres copiée d'Excel. Dans l'historique, Copier les calculs emporte la suite des calculs faits sous forme de texte et Exporter télécharge une feuille Excel avec la date, le calcul et le résultat de chacun.

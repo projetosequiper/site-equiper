@@ -1,0 +1,25 @@
+0	Einfügen
+1	Eine kopierte Zahl oder Rechnung einfügen (Strg+V)
+2	Rechnungen kopieren
+3	Alle Rechnungen in der Reihenfolge kopieren, in der sie gemacht wurden
+4	Exportieren
+5	Die Rechnungen als Excel-Tabelle (.xlsx) herunterladen
+6	Es ist nichts zum Einfügen kopiert.
+7	Einfügen nicht möglich: Kopieren Sie nur eine Zahl oder eine Rechnung (z. B. 1.234,56 oder 12,5 × 4).
+8	Eingefügt: {0}
+9	Der Browser hat das Lesen des Kopierten nicht erlaubt. Verwenden Sie Strg+V mit dem Rechner im Vordergrund.
+10	Rechner — Folge der Rechnungen ({0})
+11	1 Rechnung kopiert.
+12	{0} Rechnungen kopiert.
+13	Rechner — Folge der Rechnungen
+14	Exportiert am {0}
+15	Nr.
+16	Rechnung
+17	Ergebnis
+18	Rechnungen
+19	Rechnungen_{0}.xlsx
+20	Tabelle heruntergeladen: {0}
+21	Rechnen Sie mit der Tastatur oder den Schaltflächen. <b>Strg+V</b> oder die Schaltfläche <b>Einfügen</b> holt eine Zahl oder eine Rechnung, die Sie kopiert haben.
+22	<b>Einfügen und Exportieren:</b> Mit dem Rechner im Vordergrund holt <kbd>Strg</kbd>+<kbd>V</kbd> (oder die Schaltfläche <b>Einfügen</b>) das, was Sie kopiert haben: eine Zahl, so wie sie geschrieben ist (1.234,56, R$ 1.234,56, 12,5 m), eine Rechnung (12,5 × 4) oder eine Spalte mit Zahlen aus Excel, die zu deren Summe wird. Die eingefügte Rechnung bleibt in der Anzeige, damit Sie sie vor dem = prüfen können. Im Verlauf (Schaltfläche mit der Uhr) übernimmt <b>Rechnungen kopieren</b> alle gemachten Rechnungen der Reihe nach, zum Einfügen in WhatsApp, in eine E-Mail oder in Excel, und <b>Exportieren</b> lädt eine Tabelle mit Datum, Rechnung und Ergebnis jeder einzelnen herunter. Der Verlauf behält die letzten 200 Rechnungen.
+23	Rechner: Einfügen und Exportieren
+24	Der Rechner nimmt jetzt Eingefügtes an: Strg+V oder die Schaltfläche Einfügen holt eine Zahl, eine Rechnung oder eine aus Excel kopierte Spalte mit Zahlen. Im Verlauf übernimmt Rechnungen kopieren die Folge der gemachten Rechnungen als Text, und Exportieren lädt eine Excel-Tabelle mit Datum, Rechnung und Ergebnis jeder einzelnen herunter.
