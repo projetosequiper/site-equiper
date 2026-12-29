@@ -7,6 +7,12 @@
 //            only: "agua" (só onde existe a Água quente) | "interna" (só na versão interna da Equiper) | "equiper" (as duas da Equiper) }
 // Escreva para quem usa o programa: o que dá para fazer agora, sem nomes de arquivo ou de função.
 const REVS = [
+  { v: "3.54", d: "29/12/2026", items: [
+    { t: "Medir: acha a escala no carimbo", s: "A escala escrita na folha agora é achada também no carimbo, quando o rótulo “Escala:” fica em cima e o valor embaixo, e quando vem escrita com espaços (1 : 50). O Medir, o Croqui e o Comparar já começam com ela, e continua dando para trocar na lista ou calibrar. Se a folha tiver mais de uma escala, o painel avisa." },
+  ] },
+  { v: "3.53", d: "28/12/2026", items: [
+    { t: "Ícone do programa sem o fundo branco", s: "O ícone do Equiper Studio Pro no atalho, na barra de tarefas e na aba não tem mais o quadrado branco em volta. No programa já instalado, a troca aparece depois de aceitar a atualização nos três pontinhos da barra de título.", only: "interna" },
+  ] },
   { v: "3.52", d: "28/12/2026", items: [
     { t: "Calculadora: colar e exportar", s: "A calculadora aceita colar: Ctrl+V ou o botão Colar traz um número, uma conta ou uma coluna de números copiada do Excel. No histórico, Copiar contas leva a sequência de contas feitas como texto e Exportar baixa uma planilha do Excel com a data, a conta e o resultado de cada uma." },
   ] },

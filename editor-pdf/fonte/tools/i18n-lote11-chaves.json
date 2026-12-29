@@ -1,0 +1,5 @@
+[
+"Há mais de uma escala escrita nesta folha ({0}). Troque acima se for medir um desenho em outra escala.",
+"Medir: acha a escala no carimbo",
+"A escala escrita na folha agora é achada também no carimbo, quando o rótulo “Escala:” fica em cima e o valor embaixo, e quando vem escrita com espaços (1 : 50). O Medir, o Croqui e o Comparar já começam com ela, e continua dando para trocar na lista ou calibrar. Se a folha tiver mais de uma escala, o painel avisa."
+]

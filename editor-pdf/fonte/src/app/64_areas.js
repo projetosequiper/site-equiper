@@ -207,16 +207,71 @@ function areaScaleFromPage(i) {
   ScaleSeen.set(key, c.scaleRead);
   return c.scaleRead;
 }
+/**
+ * Rótulo de escala: "ESC", "ESC.", "ESC.:", "Escala", "Escala:", "ESCALAS" (e a palavra nos outros idiomas do programa).
+ * Palavras que só começam igual ("Escada", "Escritório", "Escoamento") não são rótulo.
+ */
+const SCALE_LABEL = /^(?:esc(?:ala)?s?|scale|[ée]chelle|scala|ma(?:ß|ss)stab)[.:=]*$/i;
+const scaleLabelWord = (t) => SCALE_LABEL.test(String(t).replace(/^[^A-Za-zÀ-ÿ]+/, ""));
+/** Outros rótulos de carimbo, donos de números parecidos com escala ("Prancha: 1/5", "Folha 1/3"): palavra terminada em ":" ou destas. */
+const OTHER_LABEL = /^(?:folhas?|fls?|pranchas?|p[áa]g(?:ina)?s?|rev(?:is[ãa]o)?|data|des(?:enho)?|n[ºo°]?|sheet|page)[.:]*$|:$/i;
+/**
+ * Lê a escala escrita na folha. Acha os valores ("1:50", "1/50", também escritos com espaços: "1 : 50") e fica com os que têm
+ * um rótulo de escala: colado ("ESC.:1/50"), na mesma linha ("ESCALA 1:100"), logo em seguida, ou perto na folha — é o caso
+ * do carimbo, em que "Escala:" fica em cima, pequeno, e o valor embaixo, na mesma casa. No carimbo, cada valor é do rótulo mais
+ * perto que vem antes dele (em cima ou à esquerda, no sentido do texto): assim o "1/5" de "Prancha:" não vira escala.
+ * Sem rótulo junto, vale o valor único escrito com dois-pontos se a folha tiver a palavra "escala".
+ * Com mais de um valor diferente, fica o que aparece mais (empatou, o primeiro) e `c.scaleAll` guarda todos.
+ */
 function areaScaleRead(c) {
-  const W = c.words;
+  const W = c.words, cands = [], labels = [], others = [];
+  const boxOf = (a, b) => { let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    for (let k = a; k <= b; k++) { const q = W[k].q; if (!q) continue; for (let j = 0; j < 8; j += 2) { x0 = Math.min(x0, q[j]); x1 = Math.max(x1, q[j]); y0 = Math.min(y0, q[j + 1]); y1 = Math.max(y1, q[j + 1]); } }
+    return x0 === Infinity ? null : [x0, y0, x1, y1]; };
+  const gap = (A, B) => (A && B ? Math.hypot(Math.max(0, A[0] - B[2], B[0] - A[2]), Math.max(0, A[1] - B[3], B[1] - A[3])) : Infinity);
+  // o valor vem depois do rótulo, no sentido em que o rótulo está escrito (vale para folha deitada e texto na vertical)
+  const after = (w, box) => { const q = w.q; if (!q || !box) return false;
+    const ex = q[2] - q[0], ey = q[3] - q[1], L = Math.hypot(ex, ey) || 1, dx = q[4] - q[0], dy = q[5] - q[1], H = Math.hypot(dx, dy) || 1;
+    const cx = (box[0] + box[2]) / 2 - q[0], cy = (box[1] + box[3]) / 2 - q[1];
+    return (cx * dx + cy * dy) / H > -0.6 * H && (cx * ex + cy * ey) / L > -2 * H; };
   for (let n = 0; n < W.length; n++) {
-    const m = /^1[:/](\d{1,4})$/.exec(W[n].t);
-    if (!m) continue;
-    const near = W.slice(Math.max(0, n - 3), n).some((w) => /^esc/i.test(w.t)) || W.some((w) => w.l === W[n].l && /^esc/i.test(w.t));
-    if (near) return +m[1];
+    if (scaleLabelWord(W[n].t)) labels.push(n); else if (OTHER_LABEL.test(W[n].t) && /[A-Za-zÀ-ÿ]/.test(W[n].t)) others.push(n);
+    // o valor pode vir numa palavra só ou em até três seguidas na mesma linha ("1", ":", "50")
+    let t = "";
+    for (let k = n; k < Math.min(W.length, n + 3) && W[k].l === W[n].l; k++) {
+      t += W[k].t;
+      const m = /^(.*?)1([:/])(\d{1,4})[).,;]*$/.exec(t);
+      if (!m || !+m[3]) continue;
+      if (m[1] && !(k === n && scaleLabelWord(m[1]))) continue;                 // algo antes do 1: só vale o rótulo colado ("ESC.:1/50")
+      if (!m[1] && n > 0 && W[n - 1].l === W[n].l && /\d$/.test(W[n - 1].t) && gap(boxOf(n - 1, n - 1), boxOf(n, n)) < (W[n].s || 6) * 0.2) continue;   // pedaço de um número maior
+      cands.push({ d: +m[3], n, last: k, box: boxOf(n, k), colon: m[2] === ":", own: m[1] ? "scale" : null });
+      n = k; break;
+    }
   }
-  return null;
+  c.scaleAll = [];
+  if (!cands.length) return null;
+  for (const x of cands) {
+    if (x.own) continue;
+    // rótulo de escala na mesma linha, antes do valor, ou a palavra imediatamente anterior
+    if (labels.some((L) => L < x.n && (W[L].l === W[x.n].l || L === x.n - 1))) { x.own = "scale"; continue; }
+    if (others.some((L) => L < x.n && W[L].l === W[x.n].l)) { x.own = "other"; continue; }
+    // carimbo: o rótulo mais perto que vem antes do valor
+    let bd = Infinity;
+    for (const [list, kind] of [[labels, "scale"], [others, "other"]]) for (const L of list) {
+      const g = gap(boxOf(L, L), x.box);
+      if (g <= Math.max(12, (W[L].s || 6) * 6) && g < bd && after(W[L], x.box)) { bd = g; x.own = kind; }
+    }
+  }
+  let use = cands.filter((x) => x.own === "scale");
+  if (!use.length && labels.length) { const livre = cands.filter((x) => x.colon && !x.own); if (new Set(livre.map((x) => x.d)).size === 1) use = livre; }
+  if (!use.length) return null;
+  const cnt = new Map(); for (const x of use) cnt.set(x.d, (cnt.get(x.d) || 0) + 1);
+  c.scaleAll = [...cnt.keys()];
+  let d = use[0].d; for (const [k, v] of cnt) if (v > cnt.get(d)) d = k;
+  return d;
 }
+/** As escalas diferentes escritas na folha `i` (quase sempre uma só). */
+function areaScalesOnPage(i) { const c = Words.get(i); areaScaleFromPage(i); return (c && c.scaleAll) || []; }
 /** Metros reais por ponto do PDF na página `i` (ou null, se não houver escala). */
 function areaMpp(i) {
   const s = areasState().scale;
@@ -1103,6 +1158,7 @@ Tools.areas = {
         scaleSel,
         el("div", { class: "row" }, [P_.btn(Areas.cal ? "Clique nos 2 pontos…" : "Calibrar com uma medida", "ruler", areasCalibrate, "grow")]),
         P_.hint(sc ? "Usando " + sc + "." : "Sem escala: escolha acima ou calibre numa cota."),
+        !st.scale && areaScalesOnPage(i).length > 1 ? el("p", { class: "hint warn", text: T("Há mais de uma escala escrita nesta folha ({0}). Troque acima se for medir um desenho em outra escala.", areaScalesOnPage(i).map((d) => "1:" + d).join(", ")) }) : null,
       ]) : null,
       ...surveyPanelList(),
       S.empty ? P_.sec(null, [P_.hint("Nada medido ainda.")]) : null,
