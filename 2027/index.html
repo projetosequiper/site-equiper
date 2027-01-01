@@ -24,21 +24,21 @@
 @font-face{font-family:Jost;font-weight:500;font-display:swap;src:url(fonte/jost-latin-500-normal.woff2) format("woff2")}
 :root{--azul:#123665;--fundo:#0a1d3d;--tinta:#f2f6ff;--suave:#b9cbe6;--traco:rgba(190,214,255,.26);--linha:#f0303a}
 *{box-sizing:border-box;margin:0}
-html{background:var(--fundo)}
+html{background:var(--fundo);overflow-x:hidden}
 body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;color:var(--tinta);font:400 18px/1.35 Jost,"Century Gothic",Futura,system-ui,sans-serif;
  background:linear-gradient(rgba(180,210,255,.05) 1px,transparent 1px) 0 0/38px 38px,linear-gradient(90deg,rgba(180,210,255,.05) 1px,transparent 1px) 0 0/38px 38px,radial-gradient(120% 80% at 50% 45%,var(--azul),var(--fundo))}
 body.aberto{overflow:hidden}
 header{background:#fff;border-bottom:4px solid #d52b27;padding:12px max(20px,env(safe-area-inset-left));text-align:center}
 header img{height:38px;width:auto;display:inline-block;vertical-align:middle}
-main{flex:1;width:100%;max-width:1040px;margin:0 auto;padding:30px 20px 34px;display:flex;flex-direction:column;justify-content:center}
+main{flex:1;width:100%;max-width:1040px;margin:0 auto;padding:22px 20px 30px;display:flex;flex-direction:column;justify-content:center}
 h1{font-weight:500;font-size:clamp(50px,15vw,92px);line-height:1;text-align:center;letter-spacing:-.01em}
 h1 b{font-weight:500;color:#ffd86a}
 .sub{text-align:center;color:var(--suave);margin-top:10px;text-wrap:balance}
 .casa{width:100vw;margin:12px calc(50% - 50vw) 0;overflow:hidden;animation:traca 2.2s cubic-bezier(.45,.05,.3,1) both}
-.casa svg{display:block;height:124px;width:172px;margin:0 auto;overflow:visible}
+.casa svg{display:block;height:84px;width:116px;margin:0 auto;overflow:visible}
 .casa path{fill:none;stroke:var(--linha);stroke-width:3;stroke-linejoin:round;vector-effect:non-scaling-stroke}
 @keyframes traca{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
-ul{list-style:none;padding:0;margin:26px 0 0;display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+ul{list-style:none;padding:0;margin:20px 0 0;display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
 li{flex:1 1 100%}
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 .op{width:100%;min-height:64px;display:flex;align-items:center;gap:16px;text-align:left;padding:9px 16px 9px 12px;border:1px solid var(--traco);border-radius:6px;background:rgba(8,24,54,.45);transition:background .18s,border-color .18s,transform .18s}
@@ -50,8 +50,9 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 .op:hover,.op:focus-visible{background:rgba(44,92,160,.5);border-color:rgba(220,234,255,.65)}
 .op:active{transform:scale(.985)}
 :focus-visible{outline:3px solid #ffd86a;outline-offset:3px}
-.trilha{border:0;padding:0;margin:26px 0 0;text-align:center}
-.trilha legend{width:100%;color:var(--suave);padding:0 0 10px}
+.trilha{border:0;padding:0;margin:16px 0 0;text-align:center}
+.trilha legend{width:100%;padding:0 0 10px}.trilha legend i{font-style:normal}
+.trilha legend svg{width:18px;height:18px;margin-right:8px;vertical-align:-3px;fill:none;stroke:#ffd86a;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .trilha div{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .trilha label{position:relative;cursor:pointer}
 .trilha input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
@@ -63,12 +64,12 @@ footer a{color:var(--tinta);text-underline-offset:4px}
 @media(min-width:720px){
  header img{height:46px}
  .casa svg{height:150px;width:208px}
- ul{gap:16px;margin-top:34px}
+ ul{gap:16px;margin-top:28px}
  li{flex:0 0 calc(25% - 12px)}
  .op{flex-direction:column;text-align:center;gap:14px;padding:22px 12px 18px}
  .op img{width:112px;height:75px}
  .op svg{display:none}
- .trilha{margin-top:34px}
+ .trilha{margin-top:22px}
  .trilha div{display:flex;justify-content:center;gap:12px}
  .trilha span{padding:6px 22px}
 }
@@ -105,8 +106,8 @@ footer a{color:var(--tinta);text-underline-offset:4px}
   <h1>Feliz 202<b>7!</b></h1>
   <p class="sub">Toque na bandeira e veja no seu idioma<br><span lang="en">Tap your flag to watch in your language</span></p>
   <div class="casa" aria-hidden="true"><svg viewBox="0 0 970 700"><path d="M-9000 590H58V166H20L320 10L621 166H583V590H638V694H900V590H9000"/></svg></div>
+  <fieldset class="trilha"><legend><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>Escolha a música · <i lang="en">Choose the music</i></legend><div id="trilhas"></div></fieldset>
   <ul id="lista"></ul>
-  <fieldset class="trilha"><legend>Trilha sonora · <span lang="en" style="all:unset">Soundtrack</span></legend><div id="trilhas"></div></fieldset>
 </main>
 <footer><a href="https://equiper.com.br/">equiper.com.br</a></footer>
 
@@ -204,7 +205,7 @@ footer a{color:var(--tinta);text-underline-offset:4px}
   }
   function sair(){if(daLista){daLista=false;history.back()} else {history.replaceState(null,'',location.pathname);fechar()}}
   function abreMenu(s){menu.hidden=!s;$('musica').setAttribute('aria-expanded',s);if(s){var m=menu.querySelector('[aria-checked=true]');m&&m.focus({preventScroll:true})} acorda()}
-  function acorda(){tela.classList.remove('quieta');clearTimeout(relogio);relogio=setTimeout(function(){if(atual&&!video.paused&&menu.hidden&&!arrasta) tela.classList.add('quieta')},2600)}
+  function acorda(){tela.classList.remove('quieta');clearTimeout(relogio);relogio=setTimeout(function(){if(atual&&!video.paused&&menu.hidden&&!arrasta) tela.classList.add('quieta')},5000)}
   function botao(){$('pausa').querySelector('path').setAttribute('d',video.paused?'M7 4v16l13-8z':'M8 5v14M16 5v14')}
   function alterna(){if(video.paused) iniciar(); else video.pause()}
   video.addEventListener('play',function(){tocar.hidden=true;botao();acorda()});
